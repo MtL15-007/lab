@@ -9,6 +9,7 @@ nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}nav a
 .yt{background:var(--ink);color:#fff;padding:8px 14px;border-radius:4px;text-decoration:none;font-size:13px;font-weight:600}
 main{max-width:1100px;margin:auto;padding:0 5vw}.kicker{font:12px ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--mut)}
 .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;padding:56px 0;align-items:center;border-bottom:1px solid var(--line)}
+.intro{grid-column:1/-1;margin:0}.intro video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--ink);border-radius:4px;background:var(--ink)}
 h1{font-size:clamp(40px,7vw,76px);line-height:1;margin:.2em 0;letter-spacing:-.03em}.lead{max-width:40ch}
 .chips{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0}.chips li{border:1px solid var(--ink);padding:3px 10px;font:12px ui-monospace,monospace;background:#fff}
 .board{margin:0}.board div{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);aspect-ratio:1;max-width:320px}
