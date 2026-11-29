@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Levitsky – Marshall 1912 · 23…Dg3!!</title>
+<style>
+  :root{
+    --bg:#121417;
+    --bg2:#171a1f;
+    --panel:#1d2127;
+    --panel2:#232830;
+    --line:#31363f;
+    --text:#f2f3f5;
+    --muted:#b9bec8;
+    --faint:#8b919d;
+    --gold:#e8b93e;
+    --gold-dark:#9a7414;
+    --green:#81b64c;
+    --green-dark:#5d8a34;
+    --light-sq:#ebecd0;
+    --dark-sq:#739552;
+    --hl:#f6f669;
+    --danger:#e0654f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family: ui-sans-system, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{min-height:44px}
+  a{color:var(--gold)}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+
+  /* ---------- Header ---------- */
+  header{padding:14px 0 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .kicker{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+  h1{font-family: Georgia, "Times New Roman", serif;font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.12;margin:0 0 10px;font-weight:700}
+  h1 .move{color:var(--gold);white-space:nowrap}
+  .lede{color:var(--muted);font-size:1.02rem;max-width:46rem;margin:0}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .meta-chip{font-size:.82rem;color:var(--muted);border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:5px 11px}
+  .meta-chip strong{color:var(--text);font-weight:700}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:26px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+
+  /* ---------- Board ---------- */
+  .board-zone{position:relative}
+  .board-frame{
+    background:#0b0c0e;border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px;position:relative;overflow:hidden;
+  }
+  .board-wrap{position:relative;width:100%;aspect-ratio:1/1;container-type:inline-size}
+  .board{
+    display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+    width:100%;height:100%;border-radius:6px;overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  .sq{position:relative;display:flex;align-items:center;justify-content:center;user-select:none}
+  .sq.light{background:var(--light-sq)}
+  .sq.dark{background:var(--dark-sq)}
+  .sq.hl-from::after,.sq.hl-to::after{
+    content:"";position:absolute;inset:0;background:var(--hl);opacity:.45;pointer-events:none;
+  }
+  .sq.hl-to::before{
+    content:"";position:absolute;width:34%;height:34%;border-radius:50%;
+    background:rgba(20,60,20,.28);z-index:1;
+  }
+  .sq.sq-final{background:#c94f38 !important}
+  .piece{
+    position:relative;z-index:2;line-height:1;pointer-events:none;
+    font-size:11.5cqw;
+    font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif;
+  }
+  @supports not (font-size:1cqw){.piece{font-size:clamp(22px,9vw,58px)}}
+  .piece.w{color:#fafafa;text-shadow:0 0 3px #000,0 2px 2px rgba(0,0,0,.75),1px 0 1px #000,-1px 0 1px #000}
+  .piece.b{color:#151515;text-shadow:0 0 3px rgba(255,255,255,.35),0 2px 2px rgba(0,0,0,.4)}
+  .coord{position:absolute;z-index:3;font-size:clamp(9px,2.4cqw,13px);font-weight:700;pointer-events:none}
+  .coord.file{right:4px;bottom:2px}
+  .coord.rank{left:4px;top:2px}
+  .sq.light .coord{color:var(--dark-sq)}
+  .sq.dark .coord{color:var(--light-sq)}
+  .arrow-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
+  .coin{
+    position:absolute;top:-28px;width:22px;height:22px;border-radius:50%;z-index:6;pointer-events:none;
+    background:radial-gradient(circle at 35% 30%, #ffe98a, var(--gold) 55%, var(--gold-dark));
+    border:2px solid #b98c1d;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:#7a5c08;
+    animation:coinfall linear forwards;
+  }
+  @keyframes coinfall{
+    to{transform:translateY(640px) rotate(560deg);opacity:.15}
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .controls button{
+    flex:1 1 auto;cursor:pointer;border:1px solid var(--line);border-radius:10px;
+    background:var(--panel2);color:var(--text);font-size:.95rem;font-weight:700;padding:10px 14px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .controls button:hover:not(:disabled){background:#2c333e}
+  .controls button:active:not(:disabled){transform:scale(.98)}
+  .controls button:disabled{opacity:.38;cursor:not-allowed}
+  @media (max-width:560px){
+    .controls{display:grid;grid-template-columns:1fr 1fr}
+    .controls button{width:100%}
+  }
+  .controls button.primary{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+  .controls button.primary:hover:not(:disabled){background:var(--green)}
+  .controls button:focus-visible,.movelist button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .progress-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .progress-track{flex:1;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .progress-bar{height:100%;background:var(--gold);border-radius:99px;transition:width .3s ease;width:0%}
+  .progress-label{font-size:.85rem;color:var(--muted);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .flip-row{margin-top:10px}
+  .flip-row button{
+    cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:8px;padding:6px 12px;font-size:.85rem;font-weight:600;min-height:38px;
+  }
+  .flip-row button:hover{color:var(--text);background:var(--panel2)}
+  .kbd-hint{font-size:.78rem;color:var(--faint);margin-top:8px}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.75rem;font-family:inherit}
+
+  /* ---------- Explanation under the board ---------- */
+  .explain{
+    margin-top:16px;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px 18px 16px;
+  }
+  .explain .badge{
+    display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:#151310;background:var(--gold);border-radius:6px;padding:3px 8px;margin-bottom:10px;
+  }
+  .explain .badge.calm{background:var(--panel2);color:var(--gold);border:1px solid var(--gold-dark)}
+  .explain h2{margin:0 0 4px;font-size:1.3rem;line-height:1.25}
+  .explain h2 .san{color:var(--gold)}
+  .explain .side{font-size:.85rem;color:var(--faint);font-weight:700;margin:0 0 10px}
+  .explain p{margin:0 0 10px;color:#e6e8ec}
+  .explain p:last-child{margin-bottom:0}
+  .explain .variant-note{
+    border-top:1px dashed var(--line);padding-top:12px;margin-top:12px;font-size:.95rem;color:var(--muted);
+  }
+  .explain .variant-note strong{color:var(--text)}
+  .explain .variant-note .line{display:block;margin-top:6px}
+  .explain .variant-note .line b{color:var(--gold);font-weight:700}
+
+  /* ---------- Sidebar ---------- */
+  .side-col{display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h3{margin:0 0 10px;font-size:1.02rem}
+  .card p{margin:0 0 10px;color:var(--muted);font-size:.94rem}
+  .card p:last-child{margin-bottom:0}
+  .card p strong{color:var(--text)}
+
+  .movelist{display:flex;flex-wrap:wrap;gap:6px}
+  .movelist button{
+    cursor:pointer;border:1px solid var(--line);background:var(--bg2);color:var(--muted);
+    border-radius:8px;padding:7px 10px;font-size:.86rem;font-weight:700;min-height:38px;
+    font-variant-numeric:tabular-nums;
+  }
+  .movelist button:hover{color:var(--text);border-color:var(--faint)}
+  .movelist button.active{background:var(--gold);border-color:var(--gold);color:#171307}
+  /* The last move must not look selected until it is the current step. */
+  .movelist button.final:not(.active){border-color:var(--line);color:var(--muted)}
+  .movelist button.final.active{background:var(--gold);border-color:var(--gold);color:#171307}
+  .site-nav{margin:0 0 14px}
+  .site-nav a{color:var(--faint);text-decoration:none;font-size:.85rem;font-weight:700}
+  .site-nav a:hover{color:var(--gold)}
+  footer .credit{display:block;margin-top:6px;color:var(--faint)}
+
+  .variant{border-top:1px solid var(--line);padding:12px 0 4px}
+  .variant:first-of-type{border-top:none;padding-top:2px}
+  .variant .try{font-weight:800;font-size:.98rem;margin:0 0 4px}
+  .variant .try .no{color:var(--danger)}
+  .variant .reply{color:var(--gold);font-weight:700}
+  .variant p{font-size:.92rem}
+
+  .legend-gold{
+    background:linear-gradient(160deg,#26200e,#1d2127 55%);
+    border:1px solid var(--gold-dark);
+  }
+  .legend-gold h3{color:var(--gold)}
+  .score-line{
+    font-family: Georgia, serif;font-size:1.5rem;text-align:center;color:var(--gold);
+    border:1px solid var(--line);border-radius:10px;background:var(--bg2);padding:8px;margin-top:6px;
+  }
+  .full-game{font-size:.86rem;color:var(--muted);word-break:break-word}
+  .full-game strong{color:var(--text)}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:.82rem}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .coin{animation:none;display:none}
+    .progress-bar{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="site-nav"><a href="../echecs.html">← Le Labo · Atelier Échecs</a></p>
+  <header>
+    <p class="kicker">Partie célèbre · Breslau 1912</p>
+    <h1>Levitsky – Marshall : le jour où la dame valait de l'or <span class="move">23…Dg3!!</span></h1>
+    <p class="lede">Frank Marshall, avec les Noirs, termine la partie par l'un des sacrifices de dame les plus célèbres de l'histoire des échecs. Avance coup par coup et découvre pourquoi personne ne peut prendre cette dame.</p>
+    <div class="meta-row">
+      <span class="meta-chip"><strong>Blancs :</strong> Stepan Levitsky</span>
+      <span class="meta-chip"><strong>Noirs :</strong> Frank Marshall</span>
+      <span class="meta-chip"><strong>Lieu :</strong> Breslau (aujourd'hui Wrocław), 1912</span>
+      <span class="meta-chip"><strong>Résultat :</strong> 0–1</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ============ BOARD COLUMN ============ -->
+    <div class="board-zone">
+      <div class="board-frame" id="boardFrame">
+        <div class="board-wrap">
+          <div class="board" id="board" role="img" aria-label="Échiquier de la partie Levitsky contre Marshall"></div>
+          <svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <marker id="arrowHead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"></path>
+              </marker>
+            </defs>
+            <line id="arrowLine" x1="0" y1="0" x2="0" y2="0" stroke="rgba(129,182,76,.85)" stroke-width="34" stroke-linecap="round" marker-end="url(#arrowHead)" style="display:none"></line>
+          </svg>
+        </div>
+      </div>
+
+      <div class="controls" role="group" aria-label="Navigation dans la partie">
+        <button type="button" id="btnStart" aria-label="Revenir au début">⏮ Début</button>
+        <button type="button" id="btnPrev">◀ Précédent</button>
+        <button type="button" id="btnNext" class="primary">Suivant ▶</button>
+        <button type="button" id="btnEnd" aria-label="Aller au coup final">Fin ⏭</button>
+      </div>
+      <div class="progress-row">
+        <span class="progress-label" id="progressLabel">Position de départ</span>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <span class="progress-label" id="progressCount">0 / 10</span>
+      </div>
+      <div class="flip-row">
+        <button type="button" id="btnFlip">⇅ Retourner l'échiquier</button>
+      </div>
+      <p class="kbd-hint">Astuce clavier : <kbd>←</kbd> et <kbd>→</kbd> pour naviguer, <kbd>Début</kbd> / <kbd>Fin</kbd> pour les extrémités.</p>
+
+      <!-- Explanation directly under the board -->
+      <section class="explain" aria-live="polite">
+        <span class="badge calm" id="exBadge">Position de départ</span>
+        <h2 id="exTitle">Le décor est planté</h2>
+        <p class="side" id="exSide">Après 18…Dxc3 — trait aux Blancs</p>
+        <div id="exBody"></div>
+        <div class="variant-note" id="exVariant" style="display:none"></div>
+      </section>
+    </div>
+
+    <!-- ============ SIDEBAR ============ -->
+    <div class="side-col">
+      <div class="card">
+        <h3>Les coups de la combinaison</h3>
+        <p>Clique sur un coup pour y aller directement. La flèche sur l'échiquier montre le coup joué, comme sur Chess.com.</p>
+        <div class="movelist" id="movelist"></div>
+      </div>
+
+      <div class="card">
+        <h3>Pourquoi on ne peut pas prendre la dame ?</h3>
+        <p>Après <strong>23…Dg3!!</strong>, la dame noire se pose en g3, juste devant le roi blanc. Trois pièces blanches peuvent la capturer… et les trois perdent !</p>
+
+        <div class="variant">
+          <p class="try"><span class="no">✕</span> Si 24. hxg3 <span class="reply">alors 24…Ce2#</span></p>
+          <p>Le pion h2 prend la dame, mais il libère la case e2 : le cavalier noir y saute et c'est <strong>mat</strong>. Le roi g1 est enfermé par sa propre tour f1 et ses pions.</p>
+        </div>
+        <div class="variant">
+          <p class="try"><span class="no">✕</span> Si 24. fxg3 <span class="reply">alors 24…Ce2+ 25. Rh1 Txf1#</span></p>
+          <p>Le pion f2 prend, le cavalier donne échec en e2, le roi se réfugie en h1… et la tour f8 descend prendre la tour f1 : <strong>mat</strong>, car le cavalier e2 bouche la fuite.</p>
+        </div>
+        <div class="variant">
+          <p class="try"><span class="no">✕</span> Si 24. Dxg3 <span class="reply">alors 24…Ce2+ 25. Rh1 Cxg3+ 26. Rg1 Cxf1</span></p>
+          <p>La dame blanche prend, mais le cavalier donne échec, force le roi en h1, capture la dame avec échec, puis prend la tour f1. Les Noirs restent avec <strong>une tour de plus</strong> : c'est gagné.</p>
+        </div>
+        <p>Et si les Blancs ne prennent pas ? La dame en g3, soutenue par la tour h3 et le cavalier d4, menace par exemple …Dxh2#, un mat que le roi ne peut pas empêcher. Il n'y a aucune bonne défense : Levitsky a abandonné.</p>
+      </div>
+
+      <div class="card legend-gold">
+        <h3>💰 La légende des pièces d'or</h3>
+        <p>On raconte que le public, bluffé par ce coup, a couvert l'échiquier de <strong>pièces d'or</strong> en l'honneur de Marshall. Vraie ou embellie avec le temps, l'anecdote est restée : encore aujourd'hui, les joueurs surnomment 23…Dg3!! le <strong>« coup des pièces d'or »</strong>.</p>
+        <div class="score-line">23…Dg3!! &nbsp;0–1</div>
+      </div>
+
+      <div class="card">
+        <h3>Le début de la partie</h3>
+        <p class="full-game"><strong>1.</strong> d4 e6 <strong>2.</strong> e4 d5 <strong>3.</strong> Cc3 c5 <strong>4.</strong> Cf3 Cc6 <strong>5.</strong> exd5 exd5 <strong>6.</strong> Fe2 Cf6 <strong>7.</strong> O-O Fe7 <strong>8.</strong> Fg5 O-O <strong>9.</strong> dxc5 Fe6 <strong>10.</strong> Cd4 Fxc5 <strong>11.</strong> Cxe6 fxe6 <strong>12.</strong> Fg4 Dd6 <strong>13.</strong> Fh3 Tae8 <strong>14.</strong> Dd2 Fb4 <strong>15.</strong> Fxf6 Txf6 <strong>16.</strong> Tad1 Dc5 <strong>17.</strong> De2 Fxc3 <strong>18.</strong> bxc3 Dxc3 — puis la combinaison ci-contre : <strong>19.</strong> Txd5 Cd4! <strong>20.</strong> Dh5 Tef8 <strong>21.</strong> Te5 Th6 <strong>22.</strong> Dg5 Txh3! <strong>23.</strong> Tc5 Dg3!! <strong>0–1</strong></p>
+        <p>Notation française : <strong>D</strong> = Dame, <strong>T</strong> = Tour, <strong>C</strong> = Cavalier, <strong>F</strong> = Fou, <strong>R</strong> = Roi.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>Partie : Stepan Levitsky – Frank James Marshall, tournoi de Breslau, 1912 (20 juillet 1912). Positions reproduites coup par coup d'après le score officiel de la partie.<span class="credit">Page créée avec Muse.</span></footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var GLYPH = {
+    K:"\u2654", Q:"\u2655", R:"\u2656", B:"\u2657", N:"\u2658", P:"\u2659",
+    k:"\u265A", q:"\u265B", r:"\u265C", b:"\u265D", n:"\u265E", p:"\u265F"
+  };
+
+  // Positions verified move by move from the official game score.
+  // fen = piece placement only. from/to = arrow squares. san = French notation.
+  var STEPS = [
+    {
+      label:"Départ", san:"", side:"Après 18…Dxc3 — trait aux Blancs",
+      fen:"4r1k1/pp4pp/2n1pr2/3p4/8/2q4B/P1P1QPPP/3R1RK1",
+      from:null, to:null, badge:"Position de départ", calm:true,
+      title:"Le décor est planté",
+      body:"<p>Marshall, avec les Noirs, vient de jouer <strong>18…Dxc3</strong> : sa dame a pris le pion c3. Les Blancs ont une dame en e2, un fou en h3 et deux tours prêtes à agir.</p><p>Les Noirs, eux, ont un cavalier en c6, une tour en f6 et une dame très active. Clique sur <strong>Suivant</strong> : la tempête arrive en cinq coups.</p>",
+      variant:""
+    },
+    {
+      label:"19. Txd5", san:"19. Txd5", side:"Blancs · Levitsky",
+      fen:"4r1k1/pp4pp/2n1pr2/3R4/8/2q4B/P1P1QPPP/5RK1",
+      from:"d1", to:"d5", badge:"Coup 19", calm:true,
+      title:"La tour reprend le pion",
+      body:"<p>Levitsky joue <strong>19. Txd5</strong> : la tour de d1 capture le pion noir en d5. Les Blancs récupèrent leur pion et placent une tour bien au centre.</p><p>Mais cette tour va vite devoir bouger encore… et pendant ce temps, Marshall prépare un piège.</p>",
+      variant:""
+    },
+    {
+      label:"19…Cd4!", san:"19…Cd4 !", side:"Noirs · Marshall",
+      fen:"4r1k1/pp4pp/4pr2/3R4/3n4/2q4B/P1P1QPPP/5RK1",
+      from:"c6", to:"d4", badge:"Coup 19…", calm:true,
+      title:"Le cavalier saute au centre",
+      body:"<p><strong>19…Cd4 !</strong> Le cavalier noir bondit en plein centre. Il attaque la dame e2 et le pion c2, et il vise deux cases magiques : <strong>e2</strong> et <strong>f3</strong>.</p><p>Retiens bien ce cavalier : sans lui, le coup final Dg3 ne fonctionnerait pas. C'est la pièce clé de toute la combinaison.</p>",
+      variant:""
+    },
+    {
+      label:"20. Dh5", san:"20. Dh5", side:"Blancs · Levitsky",
+      fen:"4r1k1/pp4pp/4pr2/3R3Q/3n4/2q4B/P1P2PPP/5RK1",
+      from:"e2", to:"h5", badge:"Coup 20", calm:true,
+      title:"La dame blanche part à l'attaque",
+      body:"<p>Chassée par le cavalier, la dame blanche file en <strong>h5</strong>. De là, elle vise le pion h7 et le roi noir : Levitsky cherche du contre-jeu sur l'aile roi plutôt que de défendre passivement.</p>",
+      variant:""
+    },
+    {
+      label:"20…Tef8", san:"20…Tef8", side:"Noirs · Marshall",
+      fen:"5rk1/pp4pp/4pr2/3R3Q/3n4/2q4B/P1P2PPP/5RK1",
+      from:"e8", to:"f8", badge:"Coup 20…", calm:true,
+      title:"Un coup calme… et menaçant",
+      body:"<p><strong>20…Tef8</strong> : la tour de e8 vient en f8, juste derrière sa collègue de f6. Elle protège la première tour et se place sur la colonne f, face au pion f2.</p><p>Souviens-toi d'elle : dans une variante du coup final, c'est elle qui donnera le mat en f1 !</p>",
+      variant:""
+    },
+    {
+      label:"21. Te5", san:"21. Te5", side:"Blancs · Levitsky",
+      fen:"5rk1/pp4pp/4pr2/4R2Q/3n4/2q4B/P1P2PPP/5RK1",
+      from:"d5", to:"e5", badge:"Coup 21", calm:true,
+      title:"La tour se recentre",
+      body:"<p><strong>21. Te5</strong> : la tour blanche glisse en e5. Elle soutient la dame h5, surveille le pion e6 et reste prête à aider l'attaque contre le roi noir.</p><p>Les Blancs ont l'air actifs… mais leur propre roi, en g1, est entouré de ses pièces et manque d'air.</p>",
+      variant:""
+    },
+    {
+      label:"21…Th6", san:"21…Th6", side:"Noirs · Marshall",
+      fen:"5rk1/pp4pp/4p2r/4R2Q/3n4/2q4B/P1P2PPP/5RK1",
+      from:"f6", to:"h6", badge:"Coup 21…", calm:true,
+      title:"La tour noire fonce sur le roi",
+      body:"<p><strong>21…Th6 !</strong> La tour noire traverse l'échiquier et arrive en h6, juste en face du fou h3 et du pion h2. L'attaque change de camp : c'est maintenant le roi blanc qui est visé.</p>",
+      variant:""
+    },
+    {
+      label:"22. Dg5", san:"22. Dg5", side:"Blancs · Levitsky",
+      fen:"5rk1/pp4pp/4p2r/4R1Q1/3n4/2q4B/P1P2PPP/5RK1",
+      from:"h5", to:"g5", badge:"Coup 22", calm:true,
+      title:"La dame attaque la tour",
+      body:"<p><strong>22. Dg5</strong> : la dame blanche recule d'une case en diagonale et attaque la tour h6. Levitsky espère gagner un temps et calmer l'attaque noire.</p><p>Marshall accepte le défi… à sa manière.</p>",
+      variant:""
+    },
+    {
+      label:"22…Txh3!", san:"22…Txh3 !", side:"Noirs · Marshall",
+      fen:"5rk1/pp4pp/4p3/4R1Q1/3n4/2q4r/P1P2PPP/5RK1",
+      from:"h6", to:"h3", badge:"Coup 22… · Sacrifice !", calm:false,
+      title:"Premier sacrifice : la tour !",
+      body:"<p><strong>22…Txh3 !</strong> Marshall sacrifie sa tour pour le fou h3. La tour noire s'installe au pied du roi blanc et met une pression terrible sur les pions g2 et h2, les deux gardes du roi.</p><p>L'abri du roi blanc vient de craquer. Il ne reste qu'un coup aux Blancs avant le coup de tonnerre.</p>",
+      variant:""
+    },
+    {
+      label:"23. Tc5", san:"23. Tc5", side:"Blancs · Levitsky — position exacte avant 23…Dg3",
+      fen:"5rk1/pp4pp/4p3/2R3Q1/3n4/2q4r/P1P2PPP/5RK1",
+      from:"e5", to:"c5", badge:"★ Position clé — trait aux Noirs", calm:false,
+      title:"La position exacte avant Dg3",
+      body:"<p><strong>23. Tc5</strong> : Levitsky éloigne sa tour vers c5, en quête de contre-jeu. Voici la position exacte, trait aux Noirs, juste avant le coup le plus célèbre de Marshall.</p><p>Regarde le roi blanc en g1 : il est entouré par sa tour f1 et ses pions f2, g2, h2. Et regarde la dame noire en c3, le cavalier en d4, la tour en h3… Toutes les pièces noires visent le même endroit. À toi de deviner le coup, puis clique sur Suivant !</p>",
+      variant:""
+    },
+    {
+      label:"23…Dg3!!", san:"23…Dg3 !!", side:"Noirs · Marshall — Levitsky abandonne (0–1)",
+      fen:"5rk1/pp4pp/4p3/2R3Q1/3n4/6qr/P1P2PPP/5RK1",
+      from:"c3", to:"g3", badge:"💰 Le coup des pièces d'or", calm:false,
+      title:"La dame s'offre en cadeau",
+      body:"<p><strong>23…Dg3 !!</strong> Marshall pose sa dame en g3, juste devant le roi blanc, sur une case où <strong>trois pièces peuvent la prendre</strong> : le pion h2, le pion f2 et la dame g5. Un cadeau empoisonné !</p><p>Levitsky a tout de suite compris et a abandonné. La légende raconte que les spectateurs ont alors jeté des pièces d'or sur l'échiquier.</p>",
+      variant:"<strong>Pourquoi aucune capture ne marche :</strong>" +
+        "<span class='line'><b>24. hxg3</b> → <b>24…Ce2#</b> : mat ! Le cavalier saute sur la case libérée par le pion h.</span>" +
+        "<span class='line'><b>24. fxg3</b> → <b>24…Ce2+ 25. Rh1 Txf1#</b> : échec du cavalier, puis la tour f8 donne mat en f1.</span>" +
+        "<span class='line'><b>24. Dxg3</b> → <b>24…Ce2+ 25. Rh1 Cxg3+ 26. Rg1 Cxf1</b> : le cavalier dévore la dame puis la tour. Les Noirs gagnent une tour entière.</span>" +
+        "<span class='line'>Et sans prendre ? La dame g3 menace par exemple …Dxh2#, mat soutenu par la tour h3. Il n'y a <b>aucune</b> défense : c'est pour cela que ce coup vaut de l'or.</span>"
+    }
+  ];
+
+  var boardEl = document.getElementById("board");
+  var arrowLine = document.getElementById("arrowLine");
+  var exBadge = document.getElementById("exBadge");
+  var exTitle = document.getElementById("exTitle");
+  var exSide = document.getElementById("exSide");
+  var exBody = document.getElementById("exBody");
+  var exVariant = document.getElementById("exVariant");
+  var btnPrev = document.getElementById("btnPrev");
+  var btnNext = document.getElementById("btnNext");
+  var btnStart = document.getElementById("btnStart");
+  var btnEnd = document.getElementById("btnEnd");
+  var btnFlip = document.getElementById("btnFlip");
+  var progressBar = document.getElementById("progressBar");
+  var progressLabel = document.getElementById("progressLabel");
+  var progressCount = document.getElementById("progressCount");
+  var movelistEl = document.getElementById("movelist");
+  var frameEl = document.getElementById("boardFrame");
+
+  var idx = 0;
+  var flipped = false;
+  var coinsShownForFinal = false;
+
+  function parseFen(fen){
+    var map = {}; // "a8" -> piece char
+    var rows = fen.split("/");
+    for (var r = 0; r < 8; r++){
+      var rank = 8 - r, file = 0, row = rows[r];
+      for (var i = 0; i < row.length; i++){
+        var ch = row[i];
+        if (/\d/.test(ch)){ file += parseInt(ch, 10); }
+        else {
+          map[String.fromCharCode(97 + file) + rank] = ch;
+          file++;
+        }
+      }
+    }
+    return map;
+  }
+
+  function squareCenter(sq){
+    // returns {x,y} in 0..800 viewBox coords, honoring flip
+    var file = sq.charCodeAt(0) - 97;      // a=0
+    var rank = parseInt(sq[1], 10);        // 1..8
+    var col = flipped ? 7 - file : file;
+    var row = flipped ? rank - 1 : 8 - rank;
+    return { x: col * 100 + 50, y: row * 100 + 50 };
+  }
+
+  function render(){
+    var step = STEPS[idx];
+    var map = parseFen(step.fen);
+    boardEl.innerHTML = "";
+
+    for (var row = 0; row < 8; row++){
+      for (var col = 0; col < 8; col++){
+        var file = flipped ? 7 - col : col;
+        var rank = flipped ? row + 1 : 8 - row;
+        var sqName = String.fromCharCode(97 + file) + rank;
+        var isLight = (file + rank) % 2 === 1;
+        var div = document.createElement("div");
+        div.className = "sq " + (isLight ? "light" : "dark");
+        if (step.from === sqName) div.className += " hl-from";
+        if (step.to === sqName) div.className += (idx === STEPS.length - 1 ? " sq-final" : " hl-to");
+
+        // coordinates on edge squares
+        if (col === 0){
+          var rc = document.createElement("span");
+          rc.className = "coord rank"; rc.textContent = rank;
+          div.appendChild(rc);
+        }
+        if (row === 7){
+          var fc = document.createElement("span");
+          fc.className = "coord file"; fc.textContent = String.fromCharCode(97 + file);
+          div.appendChild(fc);
+        }
+
+        var piece = map[sqName];
+        if (piece){
+          var sp = document.createElement("span");
+          sp.className = "piece " + (piece === piece.toUpperCase() ? "w" : "b");
+          sp.textContent = GLYPH[piece];
+          div.appendChild(sp);
+        }
+        boardEl.appendChild(div);
+      }
+    }
+
+    // Arrow (chess.com style)
+    if (step.from && step.to){
+      var a = squareCenter(step.from), b = squareCenter(step.to);
+      // shorten the line so the arrowhead lands inside the target square
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var len = Math.sqrt(dx*dx + dy*dy) || 1;
+      var shorten = 26;
+      var ex = b.x - (dx/len)*shorten, ey = b.y - (dy/len)*shorten;
+      var isFinal = idx === STEPS.length - 1;
+      arrowLine.setAttribute("x1", a.x); arrowLine.setAttribute("y1", a.y);
+      arrowLine.setAttribute("x2", ex);  arrowLine.setAttribute("y2", ey);
+      arrowLine.setAttribute("stroke", isFinal ? "rgba(232,185,62,.92)" : "rgba(129,182,76,.85)");
+      arrowLine.style.display = "";
+    } else {
+      arrowLine.style.display = "none";
+    }
+
+    // Explanation
+    exBadge.textContent = step.badge;
+    exBadge.className = "badge" + (step.calm ? " calm" : "");
+    exTitle.innerHTML = step.san
+      ? "<span class='san'>" + step.san + "</span> — " + step.title
+      : step.title;
+    exSide.textContent = step.side;
+    exBody.innerHTML = step.body;
+    if (step.variant){
+      exVariant.style.display = "";
+      exVariant.innerHTML = step.variant;
+    } else {
+      exVariant.style.display = "none";
+      exVariant.innerHTML = "";
+    }
+
+    // Controls / progress
+    btnPrev.disabled = idx === 0;
+    btnStart.disabled = idx === 0;
+    btnNext.disabled = idx === STEPS.length - 1;
+    btnEnd.disabled = idx === STEPS.length - 1;
+    btnNext.textContent = idx === STEPS.length - 2 ? "Le coup final ▶" : "Suivant ▶";
+    progressBar.style.width = (idx / (STEPS.length - 1)) * 100 + "%";
+    progressLabel.textContent = idx === 0 ? "Position de départ" : step.label;
+    progressCount.textContent = idx + " / " + (STEPS.length - 1);
+
+    // Movelist highlight
+    var buttons = movelistEl.querySelectorAll("button");
+    for (var i = 0; i < buttons.length; i++){
+      if (parseInt(buttons[i].getAttribute("data-step"), 10) === idx){
+        buttons[i].classList.add("active");
+      } else {
+        buttons[i].classList.remove("active");
+      }
+    }
+
+    boardEl.setAttribute("aria-label",
+      "Échiquier — " + (idx === 0 ? "position de départ après 18 coups" : "après " + step.label));
+
+    // Gold coins on the final move
+    if (idx === STEPS.length - 1 && !coinsShownForFinal){
+      coinsShownForFinal = true;
+      rainCoins();
+    }
+    if (idx !== STEPS.length - 1){ coinsShownForFinal = false; }
+  }
+
+  function rainCoins(){
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (var i = 0; i < 22; i++){
+      var coin = document.createElement("div");
+      coin.className = "coin";
+      coin.textContent = "★";
+      coin.style.left = (4 + Math.random() * 90) + "%";
+      coin.style.animationDuration = (1.4 + Math.random() * 1.1) + "s";
+      coin.style.animationDelay = (Math.random() * 0.7) + "s";
+      frameEl.appendChild(coin);
+      (function(el){
+        setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 3600);
+      })(coin);
+    }
+  }
+
+  function go(n){
+    idx = Math.max(0, Math.min(STEPS.length - 1, n));
+    render();
+  }
+
+  // Build movelist, including the starting position so a chip is selected at load.
+  STEPS.forEach(function(step, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = step.label;
+    b.setAttribute("data-step", i);
+    if (i === STEPS.length - 1) b.className = "final";
+    b.setAttribute("aria-label", i === 0 ? "Aller à la position de départ" : "Aller au coup " + step.label);
+    b.addEventListener("click", function(){ go(i); });
+    movelistEl.appendChild(b);
+  });
+
+  btnPrev.addEventListener("click", function(){ go(idx - 1); });
+  btnNext.addEventListener("click", function(){ go(idx + 1); });
+  btnStart.addEventListener("click", function(){ go(0); });
+  btnEnd.addEventListener("click", function(){ go(STEPS.length - 1); });
+  btnFlip.addEventListener("click", function(){ flipped = !flipped; render(); });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight"){ go(idx + 1); }
+    else if (e.key === "ArrowLeft"){ go(idx - 1); }
+    else if (e.key === "Home"){ go(0); }
+    else if (e.key === "End"){ go(STEPS.length - 1); }
+    else { return; }
+    e.preventDefault();
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
