@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Physique en s'amusant — Gravité, Lumière et Pendule</title>
+<style>
+:root{
+  --bg:#FFF6D6; --card:#FFFFFF; --ink:#1A233A; --muted:#5A6478;
+  --yellow:#FFC91F; --coral:#FF5A4E; --teal:#00BFA6; --blue:#2D9CDB; --pink:#FF7BAC; --orange:#FF8A1E;
+  --border:#1A233A; --soft:#FFF0B8; --track:#EDEFF5;
+  --shadow:6px 6px 0 #1A233A;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141A2E; --card:#1F2847; --ink:#F5F2E6; --muted:#B8C0D6; --border:#F5F2E6; --soft:#2A3358; --track:#2A3358; --shadow:6px 6px 0 #000; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+background-image:radial-gradient(var(--soft) 1.6px, transparent 1.7px);background-size:22px 22px;}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 48px}
+.hero{background:var(--yellow);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:26px 22px 22px;text-align:center;position:relative;overflow:hidden;color:#1A233A}
+.hero h1{margin:0;font-size:clamp(32px,7vw,56px);line-height:1.05;letter-spacing:-.5px;font-weight:900}
+.hero h1 span{color:#E6392E;text-shadow:2px 2px 0 #fff}
+.hero p{max-width:640px;margin:12px auto 0;font-size:18px;font-weight:700}
+.hero .ar{font-size:20px;margin-top:6px}
+.burst{display:inline-block;background:#fff;border:2.5px solid #1A233A;border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-2deg)}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.nav a,.btn{border:3px solid var(--border);border-radius:999px;padding:12px 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--border);transition:transform .12s, box-shadow .12s;background:var(--card);color:var(--ink);font-family:inherit}
+.nav a:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--border)}
+.btn-coral{background:var(--coral);color:#fff}.btn-teal{background:var(--teal);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-yellow{background:var(--yellow);color:#1A233A}.btn-pink{background:var(--pink);color:#1A233A}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.progressbar{background:var(--card);border:3px solid var(--border);border-radius:18px;padding:14px 16px;margin:16px 0;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.progressbar strong{font-size:17px}
+.dots{display:flex;gap:8px}
+.dot{width:44px;height:44px;border-radius:50%;border:3px solid var(--border);display:grid;place-items:center;font-size:20px;background:var(--track)}
+.dot.done{background:var(--teal);color:#fff}
+#badgeBox{display:none;background:#1A233A;color:#FFC91F;border:3px solid var(--border);border-radius:18px;padding:18px;text-align:center;margin:16px 0}
+#badgeBox.show{display:block;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+#badgeBox .big{font-size:52px}
+#badgeBox h3{margin:4px 0;font-size:24px;color:#fff}
+.card{background:var(--card);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:22px;margin:26px 0;overflow:hidden}
+.card-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.num{flex:0 0 auto;width:56px;height:56px;border-radius:16px;border:3px solid var(--border);display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff}
+.n1{background:var(--coral)}.n2{background:var(--blue)}.n3{background:var(--teal)}
+.card h2{margin:0;font-size:clamp(24px,4.5vw,34px);line-height:1.1}
+.card h2 .ar-sub{display:block;font-size:18px;color:var(--muted);margin-top:4px}
+.explain{background:var(--soft);border:2.5px dashed var(--border);border-radius:16px;padding:14px 16px;margin:16px 0;font-size:16.5px}
+.explain b{background:var(--yellow);color:#1A233A;padding:0 5px;border-radius:5px}
+.tip{font-size:14.5px;color:var(--muted)}
+.ar-trans{display:none;font-size:16px;color:var(--muted);border-top:1.5px dashed var(--muted);margin-top:10px;padding-top:8px;direction:rtl;text-align:right}
+body.show-ar .ar-trans{display:block}
+.sim{border:3px solid var(--border);border-radius:18px;padding:16px;background:var(--bg)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}
+label{font-weight:800}
+input[type=range]{accent-color:var(--coral);height:36px;flex:1;min-width:140px;cursor:pointer}
+select{font:inherit;font-weight:800;padding:10px;border:2.5px solid var(--border);border-radius:12px;min-height:44px;background:var(--card);color:var(--ink)}
+/* Gravity */
+.planets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.planets{grid-template-columns:1fr}}
+.planet{border:3px solid var(--border);border-radius:16px;overflow:hidden;background:#0F1830;color:#fff;text-align:center}
+.planet h3{margin:0;padding:10px;font-size:18px;color:#1A233A}
+.ph-earth h3{background:#7ED957}.ph-moon h3{background:#D9DEE8}.ph-mars h3{background:#FF9E6B}
+.track{height:250px;position:relative;background:linear-gradient(#1B2A52,#0F1830);margin:0 10px;border-radius:12px 12px 0 0;overflow:hidden}
+.track::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(45deg,#FFC91F 0 10px,#1A233A 10px 20px)}
+.ball{position:absolute;left:50%;width:38px;height:38px;margin-left:-19px;border-radius:50%;border:3px solid #fff;top:8px;font-size:18px;display:grid;place-items:center}
+.b-earth{background:#2D9CDB}.b-moon{background:#C0C6D4}.b-mars{background:#FF5A4E}
+.planet .stats{padding:10px;font-weight:800;font-size:15px;min-height:64px}
+.result-line{font-weight:900;text-align:center;font-size:17px;min-height:28px;margin-top:10px}
+/* Light */
+.light-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.light-grid{grid-template-columns:1fr}}
+.stage{background:#0B0B12;border-radius:16px;min-height:250px;display:grid;place-items:center;position:relative;padding:16px}
+.mix-circles{position:relative;width:210px;height:190px}
+.mc{position:absolute;width:130px;height:130px;border-radius:50%;mix-blend-mode:screen}
+.mc-r{background:#F00;left:40px;top:0}.mc-g{background:#0F0;left:0;top:55px}.mc-b{background:#00F;left:80px;top:55px}
+#bigSwatch{width:150px;height:150px;border-radius:50%;border:4px solid #fff;margin:0 auto;box-shadow:0 0 40px rgba(255,255,255,.25)}
+.slider-row{display:grid;grid-template-columns:110px 1fr 52px;align-items:center;gap:10px;margin:10px 0;font-weight:900}
+.slider-row output{text-align:center;background:var(--track);border-radius:8px;padding:6px}
+.hexcode{font-family:ui-monospace,Menlo,monospace;font-weight:900;font-size:20px;text-align:center;margin-top:10px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.preset{border:2.5px solid var(--border);border-radius:999px;padding:10px 14px;min-height:44px;font-weight:900;cursor:pointer;font-family:inherit;font-size:14px}
+/* Pendulum */
+canvas{max-width:100%;height:auto;display:block;margin:0 auto;background:#10182E;border-radius:16px;border:3px solid var(--border)}
+.readouts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.readout{flex:1;min-width:130px;background:var(--track);border:2.5px solid var(--border);border-radius:14px;padding:10px;text-align:center}
+.readout b{display:block;font-size:22px}
+.readout span{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+/* Quiz */
+.quiz{margin-top:22px;border-top:3px dashed var(--border);padding-top:18px}
+.quiz h3{font-size:22px;margin:0 0 4px}
+.q{margin:16px 0}
+.q p{font-weight:900;margin:0 0 8px;font-size:16.5px}
+.opts{display:grid;gap:8px}
+.opt{border:2.5px solid var(--border);border-radius:14px;padding:12px 14px;min-height:48px;text-align:left;font:inherit;font-weight:700;cursor:pointer;background:var(--card);color:var(--ink);width:100%}
+.opt.sel{outline:4px solid var(--yellow);background:var(--soft)}
+.opt.correct{background:#C8F7C5!important;border-color:#1E7A1E}
+.opt.wrong{background:#FFD6D2!important;border-color:#B42318}
+.score{display:none;margin-top:12px;font-weight:900;font-size:18px;border-radius:14px;padding:12px 14px}
+.score.show{display:block}
+.score.good{background:#C8F7C5;color:#14532D;border:2.5px solid #1E7A1E}
+.score.mid{background:#FFF0B8;color:#5B4300;border:2.5px solid var(--border)}
+/* Defi */
+.defi{background:var(--pink);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:22px;color:#1A233A}
+.defi h2{margin:0;font-size:28px}
+.defi .date{font-weight:900;text-transform:uppercase;font-size:13px;letter-spacing:.06em}
+#defiText{font-size:19px;font-weight:800;background:#fff;border:2.5px solid #1A233A;border-radius:14px;padding:14px 16px}
+footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-size:14px}
+.lang-toggle{position:sticky;top:10px;z-index:5;text-align:right}
+:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang-toggle"><button class="btn btn-yellow" id="arBtn" type="button">🇲🇦 العربية : afficher les traductions</button></div>
+
+  <header class="hero">
+    <span class="burst">🎬 Pour les fans de montage vidéo &amp; de dessin ✏️</span>
+    <h1>Physique en <span>s'amusant&nbsp;!</span></h1>
+    <p>3 mini-expériences à toucher, tester et filmer dans ta tête comme au ralenti : fais tomber, mélange les couleurs, balance un pendule… puis relève les quiz !</p>
+    <p class="ar" lang="ar">الفيزياء باللعب — ثلاث تجارب ممتعة</p>
+    <nav class="nav" aria-label="Expériences">
+      <a href="#gravite" style="background:var(--coral);color:#fff">🪂 1. Gravité</a>
+      <a href="#lumiere" style="background:var(--blue);color:#fff">🌈 2. Lumière &amp; couleurs</a>
+      <a href="#pendule" style="background:var(--teal);color:#fff">⏱️ 3. Pendule</a>
+      <a href="#defi" style="background:var(--yellow)">⭐ Défi du jour</a>
+    </nav>
+  </header>
+
+  <div class="progressbar" role="status" aria-live="polite">
+    <strong>🏅 Tes quiz : <span id="progText">0 / 3 terminés</span></strong>
+    <div class="dots"><span class="dot" id="dot1">🪂</span><span class="dot" id="dot2">🌈</span><span class="dot" id="dot3">⏱️</span></div>
+    <span class="tip">Termine les 3 quiz pour débloquer le badge secret !</span>
+  </div>
+  <div id="badgeBox" role="alert">
+    <div class="big">🏆</div>
+    <h3>Badge débloqué : Champion·ne de Physique !</h3>
+    <p style="margin:0;font-weight:700;color:#fff">Tu as terminé les 3 quiz. Gravité, lumière et pendule n'ont plus de secret pour toi. Dessine ce badge dans ton carnet ! 🎨</p>
+  </div>
+
+  <!-- DEFI -->
+  <section class="defi" id="defi">
+    <p class="date">⭐ Défi du jour — <span id="defiDate"></span></p>
+    <h2>Défi du jour</h2>
+    <p id="defiText">…</p>
+    <button class="btn" style="background:#1A233A;color:#FFC91F" id="defiBtn" type="button">✅ J'ai relevé le défi !</button>
+    <span id="defiDone" style="font-weight:900;margin-left:10px"></span>
+  </section>
+
+  <!-- 1 GRAVITE -->
+  <article class="card" id="gravite">
+    <div class="card-head"><div class="num n1">1</div><div><h2>Gravité : la grande course des chutes <span class="ar-sub" lang="ar">الجاذبية — سباق السقوط</span></h2></div></div>
+    <div class="explain">
+      La <b>gravité</b>, c'est une force invisible qui attire les objets vers le sol. Sur la <b>Terre</b>, elle est forte (g = 9,81). Sur la <b>Lune</b>, elle est environ 6 fois plus faible (g = 1,62) : tout tombe au ralenti, comme une vidéo en <i>slow-motion</i> ! Sur <b>Mars</b>, c'est entre les deux (g = 3,71). À hauteur égale, la balle arrive donc toujours dans le même ordre… à toi de vérifier lequel !
+      <div class="ar-trans" lang="ar">الجاذبية قوة تجذب الأجسام نحو الأرض. على القمر هي أضعف بحوالي ٦ مرات، فيسقط كل شيء ببطء. على المريخ هي بين الأرض والقمر.</div>
+    </div>
+    <div class="sim">
+      <div class="controls">
+        <label for="heightRange">Hauteur de chute : <output id="heightOut">15 m</output></label>
+        <input type="range" id="heightRange" min="5" max="30" step="5" value="15">
+        <button class="btn btn-coral" id="dropAll" type="button">🚀 LÂCHER LES 3 BALLES !</button>
+        <button class="btn" id="resetDrop" type="button">↺ Recommencer</button>
+      </div>
+      <div class="planets">
+        <div class="planet ph-earth"><h3>🌍 TERRE — g = 9,81</h3><div class="track" id="track-earth"><div class="ball b-earth" id="ball-earth">⚽</div></div><div class="stats" id="stat-earth">Prête…</div></div>
+        <div class="planet ph-mars"><h3>🔴 MARS — g = 3,71</h3><div class="track" id="track-mars"><div class="ball b-mars" id="ball-mars">🏀</div></div><div class="stats" id="stat-mars">Prête…</div></div>
+        <div class="planet ph-moon"><h3>🌙 LUNE — g = 1,62</h3><div class="track" id="track-moon"><div class="ball b-moon" id="ball-moon">🎾</div></div><div class="stats" id="stat-moon">Prête…</div></div>
+      </div>
+      <p class="result-line" id="raceResult" aria-live="polite"></p>
+      <p class="tip">💡 Astuce de monteur : sur la Lune, la même chute dure plus de 2 fois plus longtemps. C'est pour ça que les astronautes ont l'air de rebondir au ralenti dans les vidéos !</p>
+    </div>
+
+    <div class="quiz" data-quiz="1">
+      <h3>🧠 Quiz 1 — Gravité</h3>
+      <p class="tip">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <div class="q" data-answer="0"><p>1. On lâche 3 balles de la même hauteur. Laquelle touche le sol en premier ?</p><div class="opts">
+        <button class="opt" type="button">🌍 Celle de la Terre</button><button class="opt" type="button">🔴 Celle de Mars</button><button class="opt" type="button">🌙 Celle de la Lune</button></div></div>
+      <div class="q" data-answer="1"><p>2. Pourquoi tombe-t-on plus lentement sur la Lune ?</p><div class="opts">
+        <button class="opt" type="button">Parce qu'il y fait plus froid</button><button class="opt" type="button">Parce que sa gravité est plus faible</button><button class="opt" type="button">Parce que les objets y sont plus légers à fabriquer</button></div></div>
+      <div class="q" data-answer="2"><p>3. Sur la Lune (sans air), on lâche un marteau et une plume ensemble. Que se passe-t-il ?</p><div class="opts">
+        <button class="opt" type="button">Le marteau arrive largement avant la plume</button><button class="opt" type="button">La plume arrive avant le marteau</button><button class="opt" type="button">Ils touchent le sol en même temps — c'est vraiment arrivé avec Apollo 15 !</button></div></div>
+      <button class="btn btn-coral check-btn" type="button">✔️ Vérifier mes réponses</button>
+      <div class="score" aria-live="polite"></div>
+    </div>
+  </article>
+
+  <!-- 2 LUMIERE -->
+  <article class="card" id="lumiere">
+    <div class="card-head"><div class="num n2">2</div><div><h2>Lumière &amp; couleurs : le mélangeur RVB <span class="ar-sub" lang="ar">الضوء والألوان — خلط الأحمر والأخضر والأزرق</span></h2></div></div>
+    <div class="explain">
+      L'écran de ton téléphone ou de ton logiciel de montage mélange seulement <b>3 lumières</b> : <b style="background:#FF5A4E;color:#fff">Rouge</b>, <b style="background:#2FBF71;color:#fff">Vert</b> et <b style="background:#2D9CDB;color:#fff">Bleu</b> — c'est le système <b>RVB</b>. Rouge + Vert = <b>Jaune</b> (surprenant, non ?). Les trois à fond = <b>Blanc</b>. C'est le mélange <i>additif</i> : on ajoute de la lumière, contrairement à la peinture où l'on en enlève. Bouge les curseurs et trouve tes propres couleurs à dessiner ensuite !
+      <div class="ar-trans" lang="ar">شاشة هاتفك تخلط ثلاث أضواء فقط: الأحمر والأخضر والأزرق. الأحمر + الأخضر = أصفر، والثلاثة معاً = أبيض.</div>
+    </div>
+    <div class="sim">
+      <div class="light-grid">
+        <div class="stage"><div class="mix-circles"><div class="mc mc-r" id="mcR"></div><div class="mc mc-g" id="mcG"></div><div class="mc mc-b" id="mcB"></div></div></div>
+        <div>
+          <div id="bigSwatch" style="background:rgb(255,180,0)"></div>
+          <p class="hexcode" id="hexOut">#FFB400</p>
+          <p style="text-align:center;font-weight:900" id="colorName">Couleur : Orange doré</p>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="slider-row"><span>🔴 Rouge</span><input type="range" id="rRange" min="0" max="255" value="255"><output id="rOut">255</output></div>
+        <div class="slider-row"><span>🟢 Vert</span><input type="range" id="gRange" min="0" max="255" value="180"><output id="gOut">180</output></div>
+        <div class="slider-row"><span>🔵 Bleu</span><input type="range" id="bRange" min="0" max="255" value="0"><output id="bOut">0</output></div>
+      </div>
+      <div class="presets">
+        <span style="font-weight:900;align-self:center">Essaie :</span>
+        <button class="preset" type="button" data-r="255" data-g="255" data-b="255">⚪ Blanc</button>
+        <button class="preset" type="button" data-r="255" data-g="255" data-b="0">🟡 Jaune</button>
+        <button class="preset" type="button" data-r="0" data-g="255" data-b="255">🩵 Cyan</button>
+        <button class="preset" type="button" data-r="255" data-g="0" data-b="255">🩷 Magenta</button>
+        <button class="preset" type="button" data-r="0" data-g="0" data-b="0">⚫ Noir (éteint)</button>
+        <button class="preset" type="button" id="randomColor">🎲 Couleur surprise !</button>
+      </div>
+    </div>
+
+    <div class="quiz" data-quiz="2">
+      <h3>🧠 Quiz 2 — Lumière &amp; couleurs</h3>
+      <p class="tip">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <div class="q" data-answer="1"><p>1. En mélangeant de la lumière rouge et de la lumière verte, on obtient…</p><div class="opts">
+        <button class="opt" type="button">Du marron, comme en peinture</button><button class="opt" type="button">Du jaune</button><button class="opt" type="button">Du violet</button></div></div>
+      <div class="q" data-answer="2"><p>2. Rouge + Vert + Bleu au maximum, ça donne…</p><div class="opts">
+        <button class="opt" type="button">Du noir</button><button class="opt" type="button">De l'arc-en-ciel</button><button class="opt" type="button">Du blanc</button></div></div>
+      <div class="q" data-answer="0"><p>3. Les écrans (téléphone, tablette, logiciel de montage) fabriquent leurs couleurs avec…</p><div class="opts">
+        <button class="opt" type="button">Le RVB : rouge, vert, bleu</button><button class="opt" type="button">Uniquement du jaune et du noir</button><button class="opt" type="button">Des milliers de petites peintures</button></div></div>
+      <button class="btn btn-blue check-btn" type="button">✔️ Vérifier mes réponses</button>
+      <div class="score" aria-live="polite"></div>
+    </div>
+  </article>
+
+  <!-- 3 PENDULE -->
+  <article class="card" id="pendule">
+    <div class="card-head"><div class="num n3">3</div><div><h2>Le pendule : le roi du rythme <span class="ar-sub" lang="ar">البندول — إيقاع التأرجح</span></h2></div></div>
+    <div class="explain">
+      Un pendule, c'est une boule accrochée à un fil qui se balance. Le temps d'un aller-retour complet s'appelle la <b>période</b>. Le secret : elle dépend presque uniquement de la <b>longueur du fil</b> ! Fil court = balancement rapide (comme un métronome pressé). Fil long = balancement lent et majestueux. Le poids de la boule, lui, ne change presque rien. La formule des physiciens : <b>T = 2π × √(L ÷ g)</b>. C'est ce principe qui faisait tic-tac dans les horloges de grand-mère !
+      <div class="ar-trans" lang="ar">زمن التأرجح الكامل يعتمد أساساً على طول الخيط: خيط قصير يعني تأرجحاً سريعاً، وخيط طويل يعني تأرجحاً بطيئاً.</div>
+    </div>
+    <div class="sim">
+      <canvas id="pendCanvas" width="520" height="340" aria-label="Animation du pendule"></canvas>
+      <div class="controls">
+        <label for="lenRange">Longueur du fil : <output id="lenOut">100 cm</output></label>
+        <input type="range" id="lenRange" min="25" max="200" step="5" value="100">
+      </div>
+      <div class="controls">
+        <button class="btn btn-teal" id="pendToggle" type="button">⏸️ Pause</button>
+        <button class="btn" id="pendReset" type="button">↺ Remettre à zéro le compteur</button>
+      </div>
+      <div class="readouts">
+        <div class="readout"><b id="periodOut">2,01 s</b><span>Période (1 aller-retour)</span></div>
+        <div class="readout"><b id="countOut">0</b><span>Allers-retours comptés</span></div>
+        <div class="readout"><b id="freqOut">0,50 /s</b><span>Fréquence</span></div>
+      </div>
+      <p class="tip">🎯 Mini-test : mets le fil à 25 cm, compte les allers-retours en 10 secondes. Recommence à 200 cm. Lequel balance le plus vite ?</p>
+    </div>
+
+    <div class="quiz" data-quiz="3">
+      <h3>🧠 Quiz 3 — Pendule</h3>
+      <p class="tip">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <div class="q" data-answer="1"><p>1. Si on allonge le fil du pendule, la période…</p><div class="opts">
+        <button class="opt" type="button">Diminue : il balance plus vite</button><button class="opt" type="button">Augmente : il balance plus lentement</button><button class="opt" type="button">Ne change pas du tout</button></div></div>
+      <div class="q" data-answer="2"><p>2. Si on remplace la boule par une boule deux fois plus lourde (même fil)…</p><div class="opts">
+        <button class="opt" type="button">La période double</button><button class="opt" type="button">La période est divisée par deux</button><button class="opt" type="button">La période reste presque la même</button></div></div>
+      <div class="q" data-answer="0"><p>3. La période d'un pendule dépend surtout de…</p><div class="opts">
+        <button class="opt" type="button">La longueur du fil et la gravité</button><button class="opt" type="button">La couleur de la boule</button><button class="opt" type="button">La force avec laquelle on le pousse au départ (petits angles)</button></div></div>
+      <button class="btn btn-teal check-btn" type="button">✔️ Vérifier mes réponses</button>
+      <div class="score" aria-live="polite"></div>
+    </div>
+  </article>
+
+  <footer>✏️ Dessine ton expérience préférée, filme une vraie chute d'objet au ralenti avec un téléphone, et compare avec tes résultats ici !<br>Aucune inscription, aucune donnée personnelle — juste de la physique et du fun.</footer>
+</div>
+
+<script>
+// ---------- Langue arabe (traductions bonus) ----------
+document.getElementById('arBtn').addEventListener('click', function(){
+  document.body.classList.toggle('show-ar');
+  this.textContent = document.body.classList.contains('show-ar') ? '🇫🇷 Français : masquer l\u2019arabe' : '🇲🇦 العربية : afficher les traductions';
+});
+
+// ---------- Défi du jour ----------
+var defis = [
+  "Lâche une balle et une feuille de papier en même temps. Laquelle touche le sol en premier ? Maintenant mets la feuille en boule bien serrée et recommence. Que se passe-t-il ? (Indice : c\u2019est la faute de l\u2019air !)",
+  "Avec le mélangeur RVB, trouve comment fabriquer du ORANGE, puis du VIOLET. Note les 3 chiffres de chaque couleur dans ton carnet de dessin.",
+  "Fabrique un pendule avec une ficelle et une gomme. Chronomètre 10 allers-retours, puis raccourcis la ficelle de moitié et recommence. Lequel est le plus rapide ?",
+  "Filme (ou imagine) une chute au ralenti : lâche les 3 balles de l\u2019expérience 1 avec une hauteur de 30 m. Peux-tu prédire l\u2019ordre d\u2019arrivée AVANT de cliquer ?",
+  "Défi dessin : avec seulement du rouge, du vert et du bleu en lumière, quelles couleurs peux-tu obtenir ? Dessine un arc-en-ciel RVB avec les valeurs que tu as trouvées.",
+  "Sur la Lune, un astronaute lâche un marteau et une plume. Raconte en 3 phrases (ou en mini-BD !) ce qui se passe et pourquoi.",
+  "Pendule géant : essaie les longueurs 25 cm, 100 cm et 200 cm. Pour laquelle la période dépasse-t-elle 2 secondes et demie ? Vérifie avec le simulateur !"
+];
+var now = new Date();
+var dayIndex = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+document.getElementById('defiDate').textContent = now.toLocaleDateString('fr-FR',{weekday:'long', day:'numeric', month:'long'});
+document.getElementById('defiText').textContent = defis[dayIndex % defis.length];
+document.getElementById('defiBtn').addEventListener('click', function(){
+  document.getElementById('defiDone').textContent = '🎉 Bravo, défi relevé aujourd\u2019hui !';
+  this.disabled = true;
+});
+
+// ---------- 1. GRAVITÉ ----------
+var G = { earth: 9.81, mars: 3.71, moon: 1.62 };
+var names = { earth: '🌍 Terre', mars: '🔴 Mars', moon: '🌙 Lune' };
+var race = { running:false, start:0, h:15, finished:{}, raf:0 };
+var heightRange = document.getElementById('heightRange');
+heightRange.addEventListener('input', function(){
+  document.getElementById('heightOut').textContent = this.value + ' m';
+  resetRace();
+});
+function fallTime(h,g){ return Math.sqrt(2*h/g); }
+function resetRace(){
+  cancelAnimationFrame(race.raf); race.running=false; race.finished={};
+  ['earth','mars','moon'].forEach(function(k){
+    document.getElementById('ball-'+k).style.top = '8px';
+    document.getElementById('stat-'+k).textContent = 'Prête… chute de ' + heightRange.value + ' m : ~' + fallTime(+heightRange.value, G[k]).toFixed(2).replace('.',',') + ' s prévue';
+  });
+  document.getElementById('raceResult').textContent = '';
+}
+function dropAll(){
+  resetRace();
+  race.h = +heightRange.value; race.running = true; race.start = performance.now();
+  var trackH = 250, ballH = 38, maxTop = trackH - ballH - 14;
+  function frame(t){
+    var elapsed = (t - race.start)/1000; var allDone = true; var order = [];
+    ['earth','mars','moon'].forEach(function(k){
+      var total = fallTime(race.h, G[k]);
+      var frac = Math.min(1, 0.5*G[k]*elapsed*elapsed / race.h);
+      document.getElementById('ball-'+k).style.top = (8 + frac*maxTop) + 'px';
+      if(elapsed >= total){
+        if(!race.finished[k]){ race.finished[k] = Object.keys(race.finished).length + 1; }
+        document.getElementById('stat-'+k).textContent = '💥 Arrivée ' + race.finished[k] + (race.finished[k]===1?'ère':'e') + ' — ' + total.toFixed(2).replace('.',',') + ' s';
+      } else {
+        allDone = false;
+        document.getElementById('stat-'+k).textContent = '⏱️ ' + elapsed.toFixed(2).replace('.',',') + ' s… ça tombe !';
+      }
+    });
+    if(!allDone){ race.raf = requestAnimationFrame(frame); }
+    else {
+      race.running = false;
+      document.getElementById('raceResult').textContent = '🏁 Résultat pour ' + race.h + ' m : 1. Terre (' + fallTime(race.h,G.earth).toFixed(2).replace('.',',') + ' s) → 2. Mars (' + fallTime(race.h,G.mars).toFixed(2).replace('.',',') + ' s) → 3. Lune (' + fallTime(race.h,G.moon).toFixed(2).replace('.',',') + ' s). La gravité la plus forte gagne toujours !';
+    }
+  }
+  race.raf = requestAnimationFrame(frame);
+}
+document.getElementById('dropAll').addEventListener('click', dropAll);
+document.getElementById('resetDrop').addEventListener('click', resetRace);
+resetRace();
+
+// ---------- 2. LUMIÈRE RVB ----------
+var rR=document.getElementById('rRange'), gR=document.getElementById('gRange'), bR=document.getElementById('bRange');
+function hex2(n){ var s=n.toString(16).toUpperCase(); return s.length===1?'0'+s:s; }
+function colorName(r,g,b){
+  if(r===0&&g===0&&b===0) return 'Noir — tout est éteint';
+  if(r===255&&g===255&&b===255) return 'Blanc pur !';
+  if(r>200&&g>200&&b<80) return 'Jaune soleil';
+  if(r>200&&g<80&&b>200) return 'Magenta';
+  if(r<80&&g>200&&b>200) return 'Cyan';
+  if(r>200&&g>120&&g<210&&b<80) return 'Orange doré';
+  if(r>200&&g<90&&b<90) return 'Rouge vif';
+  if(r<90&&g>200&&b<90) return 'Vert vif';
+  if(r<90&&g<90&&b>200) return 'Bleu vif';
+  if(r>150&&g>150&&b>150) return 'Gris clair / blanc cassé';
+  if(r>120&&g<120&&b>120) return 'Violet';
+  return 'Une couleur unique, inventée par toi !';
+}
+function updateColor(){
+  var r=+rR.value, g=+gR.value, b=+bR.value;
+  document.getElementById('rOut').textContent=r; document.getElementById('gOut').textContent=g; document.getElementById('bOut').textContent=b;
+  document.getElementById('bigSwatch').style.background='rgb('+r+','+g+','+b+')';
+  document.getElementById('hexOut').textContent='#'+hex2(r)+hex2(g)+hex2(b);
+  document.getElementById('colorName').textContent='Couleur : '+colorName(r,g,b);
+  document.getElementById('mcR').style.opacity=r/255; document.getElementById('mcG').style.opacity=g/255; document.getElementById('mcB').style.opacity=b/255;
+}
+[rR,gR,bR].forEach(function(el){ el.addEventListener('input', updateColor); });
+document.querySelectorAll('.preset[data-r]').forEach(function(btn){
+  btn.addEventListener('click', function(){ rR.value=this.dataset.r; gR.value=this.dataset.g; bR.value=this.dataset.b; updateColor(); });
+});
+document.getElementById('randomColor').addEventListener('click', function(){
+  rR.value=Math.floor(Math.random()*256); gR.value=Math.floor(Math.random()*256); bR.value=Math.floor(Math.random()*256); updateColor();
+});
+updateColor();
+
+// ---------- 3. PENDULE ----------
+var canvas=document.getElementById('pendCanvas'), ctx=canvas.getContext('2d');
+var pend={ L:1.0, running:true, t0:performance.now(), lastPhase:0, count:0 };
+var lenRange=document.getElementById('lenRange');
+function period(){ return 2*Math.PI*Math.sqrt(pend.L/9.81); }
+function updatePendUI(){
+  document.getElementById('lenOut').textContent = lenRange.value + ' cm';
+  var T=period();
+  document.getElementById('periodOut').textContent = T.toFixed(2).replace('.',',')+' s';
+  document.getElementById('freqOut').textContent = (1/T).toFixed(2).replace('.',',')+' /s';
+  document.getElementById('countOut').textContent = pend.count;
+}
+lenRange.addEventListener('input', function(){ pend.L = +this.value/100; updatePendUI(); });
+document.getElementById('pendToggle').addEventListener('click', function(){
+  pend.running=!pend.running;
+  if(pend.running){ pend.t0 = performance.now() - pend.lastPhase*1000/(2*Math.PI/period()); }
+  this.textContent = pend.running ? '⏸️ Pause' : '▶️ Reprendre';
+});
+document.getElementById('pendReset').addEventListener('click', function(){ pend.count=0; updatePendUI(); });
+function drawPend(now){
+  var W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  // support
+  ctx.fillStyle='#FFC91F'; ctx.fillRect(W/2-90,14,180,16);
+  ctx.fillStyle='#1A233A'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center';
+  var T=period(), phase = pend.running ? (now-pend.t0)/1000 * (2*Math.PI/T) : pend.lastPhase;
+  if(pend.running){ pend.lastPhase = phase; }
+  var cycles = Math.floor(phase/(2*Math.PI));
+  if(cycles>pend.count){ pend.count=cycles; document.getElementById('countOut').textContent=pend.count; }
+  var theta = 0.55*Math.cos(phase);
+  var pixLen = 60 + pend.L*110; // 25cm->~87px, 200cm->280px
+  var ox=W/2, oy=30, bx=ox+pixLen*Math.sin(theta), by=oy+pixLen*Math.cos(theta);
+  ctx.strokeStyle='#F5F2E6'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.fillStyle='#FF5A4E'; ctx.beginPath(); ctx.arc(bx,by,24,0,Math.PI*2); ctx.fill();
+  ctx.lineWidth=3; ctx.strokeStyle='#fff'; ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font='bold 22px sans-serif'; ctx.fillText('🎾', bx, by+7);
+  ctx.fillStyle='#B8C0D6'; ctx.font='bold 14px sans-serif';
+  ctx.fillText('Fil : '+(pend.L*100)+' cm — Période : '+T.toFixed(2).replace('.',',')+' s', W/2, H-14);
+  requestAnimationFrame(drawPend);
+}
+updatePendUI(); requestAnimationFrame(drawPend);
+
+// ---------- QUIZ ----------
+var completed={1:false,2:false,3:false};
+var feedback=[
+  " Essaie encore : relis l\u2019explication juste au-dessus, tu vas y arriver ! 💪",
+  " Bien joué ! Encore un petit effort sur la question en rouge. 👀",
+  " Presque parfait ! Regarde la réponse en rouge. 🌟",
+  " Score parfait ! Tu es imbattable ! 🎉"
+];
+document.querySelectorAll('.quiz').forEach(function(quiz){
+  var qnum=+quiz.dataset.quiz;
+  quiz.querySelectorAll('.q').forEach(function(q){
+    q.querySelectorAll('.opt').forEach(function(opt){
+      opt.addEventListener('click', function(){
+        q.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('sel'); });
+        opt.classList.add('sel');
+      });
+    });
+  });
+  quiz.querySelector('.check-btn').addEventListener('click', function(){
+    var score=0, answered=0;
+    quiz.querySelectorAll('.q').forEach(function(q){
+      var correct=+q.dataset.answer; var opts=Array.prototype.slice.call(q.querySelectorAll('.opt'));
+      var sel=q.querySelector('.opt.sel');
+      opts.forEach(function(o){ o.classList.remove('correct','wrong'); });
+      if(sel){ answered++; var idx=opts.indexOf(sel); if(idx===correct){ score++; sel.classList.add('correct'); } else { sel.classList.add('wrong'); opts[correct].classList.add('correct'); } }
+      else { opts[correct].classList.add('correct'); }
+    });
+    var box=quiz.querySelector('.score');
+    box.className='score show '+(score===3?'good':'mid');
+    if(answered<3){ box.textContent='⚠️ Tu as répondu à '+answered+' question(s) sur 3. Complète tout, puis revérifie ! Score actuel : '+score+' / 3.'; return; }
+    box.textContent='🏅 Ton score : '+score+' / 3.'+feedback[score];
+    if(!completed[qnum]){
+      completed[qnum]=true;
+      document.getElementById('dot'+qnum).classList.add('done');
+      var doneCount=Object.values(completed).filter(Boolean).length;
+      document.getElementById('progText').textContent=doneCount+' / 3 terminés';
+      if(doneCount===3){ document.getElementById('badgeBox').classList.add('show'); document.getElementById('badgeBox').scrollIntoView({behavior:'smooth', block:'center'}); }
+    }
+  });
+});
+</script>
+</body>
+</html>
