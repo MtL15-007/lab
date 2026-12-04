@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Le coin des énigmes — Le Labo</title>
+<style>
+:root{--bg:#F6F0E3;--card:#fff;--ink:#22201C;--muted:#6B655B;--line:#DDD3C2;--accent:#2F5D50;
+--moyen:#C9681B;--moyen-bg:#FCEBDA;--facile:#2E7D46;--facile-bg:#DFF2E4;--diff:#B3261E;--diff-bg:#F9DEDC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.crumb a{color:var(--muted)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1.15}
+h1{font-size:clamp(32px,8vw,48px);margin:14px 0 8px}
+.intro{font-size:18px;color:var(--muted);margin:0 0 18px}
+.how{background:#FBF7EE;border:1px dashed var(--line);border-radius:14px;padding:14px 16px}
+.count{margin:16px 0 4px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.card.solved{border-color:var(--facile);box-shadow:0 0 0 2px var(--facile-bg)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
+.MOYEN{color:var(--moyen);background:var(--moyen-bg)}.FACILE{color:var(--facile);background:var(--facile-bg)}.DIFFICILE{color:var(--diff);background:var(--diff-bg)}
+.card h2{font-size:24px;margin:10px 0 6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:#F1EBDD}
+button:disabled{opacity:.45;cursor:default}
+button.found[aria-pressed=true]{background:var(--facile);border-color:var(--facile);color:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hint{background:#FBF7EE;border-left:3px solid var(--moyen);border-radius:8px;padding:8px 12px;margin:10px 0 0}
+.lock{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FBF7EE}
+.eq{font-family:Georgia,serif;font-size:22px;font-weight:700;margin:4px 0 8px}
+.lock input{font:inherit;font-size:18px;width:110px;min-height:44px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:10px}
+.fb{min-height:1.4em;margin:8px 0 0;font-weight:600}
+.fb.bad{color:var(--diff)}
+.sol{margin-top:12px;padding:14px;border-radius:12px;background:var(--facile-bg)}
+.sol ol{margin:6px 0;padding-left:22px}
+footer{margin-top:30px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<nav class="mono crumb" aria-label="Fil d'Ariane"><a href="/">Le Labo</a> / le coin des énigmes</nav>
+<h1>Le coin des énigmes</h1>
+<p class="intro">Cinq grands classiques de la logique. Lis, réfléchis, débloque les indices un par un… et ne regarde la solution que quand tu as vraiment essayé.</p>
+<div class="how"><strong>Comment ça marche :</strong> chaque énigme cache trois indices progressifs et une solution verrouillée : pour l'ouvrir, il faut résoudre une petite équation. Quand tu as trouvé tout seul, clique « J'ai trouvé ! » pour cocher l'énigme.</div>
+<p class="count" aria-live="polite">Énigmes résolues : <span id="n">0</span> / 5</p>
+<div id="list"></div>
+<footer>Le coin des énigmes · un atelier du Labo · prototype — aucune donnée n'est envoyée, les coches restent dans ton navigateur.</footer>
+</main>
+<script>
+var R=[
+{t:"Les deux gardiens",d:"MOYEN",s:"Devant toi, deux portes : l'une mène à la liberté, l'autre au piège. Deux gardiens les surveillent. L'un dit toujours la vérité, l'autre ment toujours… mais tu ignores qui est qui. Tu n'as le droit de poser qu'une seule question, à un seul gardien, pour trouver la bonne porte. Que demandes-tu ?",
+h:["Inutile de chercher à savoir qui ment : une seule question ne suffit pas pour ça ET pour la porte.","Et si ta question faisait parler les deux gardiens en même temps ? Demande à l'un ce que dirait l'autre.","Un mensonge passé par la vérité reste un mensonge… et une vérité passée par un menteur aussi ! La réponse est donc toujours fausse."],
+sol:"<p>Demande à n'importe quel gardien : <strong>« Quelle porte l'autre gardien m'indiquerait-il comme celle de la liberté ? »</strong> Puis prends <strong>l'autre porte</strong>.</p><p>Si tu parles au gardien honnête, il te répète fidèlement le mensonge du menteur : il montre le piège. Si tu parles au menteur, il ment sur la bonne réponse de l'honnête : il montre aussi le piège. Dans les deux cas, la porte indiquée est le piège.</p>"},
+{t:"Le loup, la chèvre et le chou",d:"FACILE",s:"Un passeur doit faire traverser une rivière à un loup, une chèvre et un chou. Sa barque ne peut contenir que lui et un seul des trois. Attention : laissés seuls, le loup mange la chèvre, et la chèvre mange le chou. Comment fait-il pour que tout le monde arrive intact sur l'autre rive ?",
+h:["Le loup et le chou peuvent rester ensemble sans problème. C'est la chèvre qui pose souci.","La chèvre doit donc traverser en premier.","Personne n'a dit qu'on ne pouvait pas ramener quelqu'un en arrière…"],
+sol:"<ol><li>Il traverse avec la <strong>chèvre</strong> et revient seul.</li><li>Il traverse avec le <strong>loup</strong>, puis <strong>ramène la chèvre</strong>.</li><li>Il traverse avec le <strong>chou</strong> (le loup et le chou restent ensemble) et revient seul.</li><li>Il traverse enfin avec la <strong>chèvre</strong>. Tout le monde est intact !</li></ol>"},
+{t:"Les trois chapeaux",d:"MOYEN",s:"Trois sages, A, B et C, sont assis en ligne : C voit B et A, B voit A, A ne voit personne. On leur montre cinq chapeaux : trois blancs et deux noirs, puis on leur bande les yeux, on pose un chapeau sur chaque tête et on cache les deux restants. On retire les bandeaux. On demande à C : « connais-tu la couleur de ton chapeau ? » — « Non. » On demande à B : « Non. » Alors A s'écrie : « Je sais ! » Quelle est la couleur du chapeau de A ?",
+h:["Il n'y a que deux chapeaux noirs. Dans quel cas C aurait-il pu savoir tout de suite ?","C aurait su s'il avait vu deux chapeaux noirs devant lui. Il dit « non » : donc A et B ne portent pas tous les deux du noir.","Mets-toi à la place de B : si le chapeau de A était noir, que pourrait-il en déduire ?"],
+sol:"<p>Le chapeau de A est <strong>blanc</strong>.</p><ol><li>Si C avait vu deux chapeaux noirs (sur A et B), il aurait su que le sien est blanc. Il dit « non » : A et B n'ont donc pas tous les deux un chapeau noir.</li><li>B le sait aussi. Si B avait vu un chapeau noir sur A, il aurait conclu : « Le mien ne peut pas être noir, donc il est blanc. » Mais B dit « non ».</li><li>Donc B ne voit pas de noir sur A : le chapeau de A est blanc. A n'a pas besoin de voir quoi que ce soit, il lui suffit d'écouter !</li></ol>"},
+{t:"Les trois interrupteurs",d:"FACILE",s:"Au rez-de-chaussée : trois interrupteurs. À l'étage : une pièce fermée avec une ampoule. Un seul interrupteur allume l'ampoule, les deux autres ne font rien. Tu peux manipuler les interrupteurs comme tu veux, mais tu ne peux monter voir l'ampoule qu'une seule fois. Comment trouves-tu le bon interrupteur ?",
+h:["Allumée ou éteinte, ça ne donne que deux possibilités. Or il y a trois interrupteurs.","Utilise un autre de tes sens que la vue.","Une ampoule qui a brillé un moment… chauffe !"],
+sol:"<ol><li>Allume l'interrupteur 1 et attends quelques minutes.</li><li>Éteins-le, puis allume l'interrupteur 2. Monte.</li><li>Ampoule <strong>allumée</strong> → c'est le 2. Ampoule <strong>éteinte mais chaude</strong> → c'est le 1. Ampoule <strong>éteinte et froide</strong> → c'est le 3.</li></ol><p>(Attention, ne touche pas une ampoule chaude trop longtemps !)</p>"},
+{t:"Les neuf billes",d:"DIFFICILE",s:"Tu as neuf billes identiques en apparence, mais l'une d'elles est plus lourde que les autres. Tu disposes d'une balance à deux plateaux, sans poids. En seulement deux pesées, trouve la bille la plus lourde.",
+h:["Une pesée a trois résultats possibles : à gauche, à droite, ou équilibre.","Ne pèse pas toutes les billes : fais trois groupes de trois.","Une fois le bon groupe trouvé, recommence la même idée avec trois billes."],
+sol:"<ol><li><strong>Pesée 1 :</strong> mets 3 billes à gauche et 3 à droite, garde 3 de côté. Si un plateau descend, la lourde est dans ce groupe. S'il y a équilibre, elle est dans les 3 mises de côté.</li><li><strong>Pesée 2 :</strong> prends ce groupe de 3. Pose 1 bille de chaque côté, garde la 3ᵉ. Le plateau qui descend contient la lourde. En cas d'équilibre, c'est la bille gardée de côté.</li></ol>"}];
+var K="labo-enigmes-v1",st;try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){st={}}
+st.found=st.found||{};st.open=st.open||{};
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function eq(){var a=rnd(2,9),x=rnd(2,12),b=rnd(1,30);return{a:a,b:b,c:a*x+b,x:x}}
+function count(){var n=0;for(var k in st.found)if(st.found[k])n++;document.getElementById('n').textContent=n}
+var list=document.getElementById('list');
+R.forEach(function(r,i){
+ var id=i+1,num=("0"+id).slice(-2),c=document.createElement('article');c.className='card';c.id='enigme-'+num;
+ c.innerHTML='<div class="top"><span class="mono">Énigme '+num+'</span><span class="pill '+r.d+'">'+r.d+'</span></div><h2>'+r.t+'</h2><p>'+r.s+'</p><div class="hints" aria-live="polite"></div><div class="btns"><button class="bh">Indice 1</button><button class="bs" aria-expanded="false">Voir la solution</button><button class="found" aria-pressed="false">J\'ai trouvé !</button></div><div class="lockzone"></div>';
+ list.appendChild(c);
+ var hn=0,bh=c.querySelector('.bh'),bs=c.querySelector('.bs'),bf=c.querySelector('.found'),hz=c.querySelector('.hints'),lz=c.querySelector('.lockzone');
+ bh.onclick=function(){if(hn>=3)return;var p=document.createElement('p');p.className='hint';p.innerHTML='<strong>Indice '+(hn+1)+' :</strong> '+r.h[hn];hz.appendChild(p);hn++;if(hn<3)bh.textContent='Indice '+(hn+1);else{bh.textContent='Plus d\'indices';bh.disabled=true}};
+ function showSol(){lz.innerHTML='<div class="sol" tabindex="-1"><strong>Solution</strong>'+r.sol+'</div>';bs.textContent='Solution ouverte';bs.disabled=true;bs.setAttribute('aria-expanded','true')}
+ bs.onclick=function(){
+  if(st.open[id]){showSol();return}
+  if(lz.querySelector('.lock')){lz.innerHTML='';bs.setAttribute('aria-expanded','false');return}
+  var e=eq();bs.setAttribute('aria-expanded','true');
+  lz.innerHTML='<form class="lock"><p style="margin:0">🔒 Pour ouvrir la solution, trouve <strong>x</strong> :</p><p class="eq"></p><label>x = <input type="number" inputmode="numeric" required aria-label="Valeur de x"></label> <button type="submit">Déverrouiller</button><p class="fb" role="status"></p></form>';
+  var f=lz.querySelector('form'),q=f.querySelector('.eq'),inp=f.querySelector('input'),fb=f.querySelector('.fb');
+  function put(){q.textContent=e.a+'x + '+e.b+' = '+e.c}put();inp.focus();
+  f.onsubmit=function(ev){ev.preventDefault();if(parseInt(inp.value,10)===e.x){st.open[id]=1;save();showSol();lz.querySelector('.sol').focus()}
+   else{e=eq();put();inp.value='';fb.className='fb bad';fb.textContent='Pas tout à fait ! Pas de souci, voici une nouvelle équation. Astuce : enlève d\'abord '+e.b+' des deux côtés.';inp.focus()}};
+ };
+ function paint(){var on=!!st.found[id];bf.setAttribute('aria-pressed',on);bf.textContent=on?'✓ Trouvé !':'J\'ai trouvé !';c.classList.toggle('solved',on)}
+ bf.onclick=function(){st.found[id]=!st.found[id];save();paint();count()};paint();
+});
+count();
+</script>
+</body>
+</html>
