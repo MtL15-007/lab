@@ -128,8 +128,34 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
  #toast{top:auto;bottom:calc(250px + env(safe-area-inset-bottom));font-size:14px;max-width:86vw}
 }
 @media (max-width:460px){
- #hudL .sc{display:none}
+ #hudL .sc,#hudL b{display:none}
+ #hudL{gap:10px}
+ .qhead{flex-wrap:wrap}
+ .qhead .grow{flex:1 1 calc(100% - 70px)}
+ .qhead .pill{margin-left:64px}
 }
+
+.lvl{display:flex;gap:12px;align-items:center;background:#f5f7fc;border-radius:14px;padding:12px;margin:8px 0;border:2px solid transparent}
+.lvl.cur{border-color:#1a2140;background:#fff9e0}
+.lvl.locked{opacity:.72}
+.lvl .num{width:48px;height:48px;border-radius:13px;background:#ffd23f;display:grid;place-items:center;font-weight:900;font-size:22px;flex:none}
+.lvl.locked .num{background:#d8dcea}
+.lvl .info{flex:1;min-width:0}
+.lvl .info b{font-size:16px;display:block}
+.lvl .info small{display:block;color:#5a6488;line-height:1.35;margin-top:2px}
+.lvl .info .lock{color:#b3261e;font-weight:700}
+.lvl .info .rw{color:#0f8f7a;font-weight:700}
+.lvl .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.lvl .side .ms{color:#e0a800;font-weight:800;white-space:nowrap}
+.lvl .side .btn{padding:8px 14px;font-size:14px}
+.lvl .side .btn:disabled{opacity:.5;cursor:not-allowed}
+.veh button:disabled{opacity:.5;cursor:not-allowed}
+.veh .lk{font-size:11px;color:#b3261e;font-weight:800}
+.mlist .lh{background:#1a2140;color:#fff;font-weight:800;font-size:14px;justify-content:space-between}
+#hudL .lv{color:#fff;font-weight:800;background:rgba(255,255,255,.16);border-radius:8px;padding:1px 7px;font-size:13px;white-space:nowrap}
+#qTimer{font-variant-numeric:tabular-nums}
+.unlock{background:#eafaf6;border:1px solid #9fe3d3;border-radius:12px;padding:8px 12px;margin-top:10px;font-weight:700;text-align:left}
+@media (max-width:520px){.lvl{flex-wrap:wrap}.lvl .side{flex-direction:row;align-items:center;width:100%;justify-content:space-between}}
 #joyHelp{white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8);font-weight:600}
 </style>
 </head>
@@ -139,7 +165,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 
 <div id="topL" class="hud">
  <a id="backLab" class="glass" href="../index.html">← Retour au Labo</a>
- <div id="hudL" class="glass"><b>Ville des Maths</b><span class="st" id="hStars">★ 0/27</span><span class="sc" id="hScore">0 pts</span></div>
+ <div id="hudL" class="glass"><b>Ville des Maths</b><span class="lv" id="hLevel">Niv. 1</span><span class="st" id="hStars">★ 0/39</span><span class="sc" id="hScore">0 pts</span></div>
 </div>
 <div id="obj" class="hud glass"></div>
 <div id="hudR" class="hud">
@@ -167,9 +193,9 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
   <div class="hero-start">
    <p class="kicker" style="color:#5b2a00">Le Labo · Maths &amp; Physique</p>
    <h1>Ville des Maths</h1>
-   <p style="margin:0;font-weight:600">Prends le volant, explore la ville et réussis 9 missions de maths et de physique — niveau 3<sup>e</sup> année collège. Nouveaux nombres à chaque partie !</p>
+   <p style="margin:0;font-weight:600">Prends le volant, explore la ville et réussis 13 missions de maths et de physique réparties en 3 niveaux, de l’échauffement jusqu’au défi expert (niveau 3<sup>e</sup> année collège). Nouveaux nombres à chaque partie !</p>
   </div>
-  <p style="margin:0 0 4px;font-weight:700">Choisis ton véhicule :</p>
+  <p style="margin:0 0 4px;font-weight:700">Choisis ton véhicule <span style="font-weight:600;color:#5a6488;font-size:13px">(les autres se débloquent en montant de niveau)</span> :</p>
   <div class="veh" id="vehPick"></div>
   <div class="row">
    <button class="btn yellow" id="bPlay">▶ Jouer</button>
@@ -179,6 +205,20 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
   </div>
   <p class="ctrls">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner, puis marche arrière à l’arrêt · <kbd>←</kbd> <kbd>→</kbd> tourner. Sur écran tactile : joystick, <b>Frein</b> (freiner seulement) et <b>R</b> (maintenir pour la marche arrière).</p>
   <p class="credit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.<br><a href="../index.html">← Retour au Labo</a></p>
+ </div>
+</div>
+
+<!-- Choix du niveau -->
+<div id="levels" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+ <div class="card">
+  <p class="kicker">Choisis ton niveau</p>
+  <h2 id="lvTitle">Les niveaux</h2>
+  <p id="lvInfo" style="color:#5a6488;font-size:14px"></p>
+  <div id="lvList"></div>
+  <div class="row">
+   <button class="btn ghost" id="lvBack">← Retour</button>
+   <a class="btn ghost" href="../index.html">← Retour au Labo</a>
+  </div>
  </div>
 </div>
 
@@ -196,6 +236,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
    <span><kbd>M</kbd></span><span>Liste des missions et GPS</span>
    <span>Écran tactile</span><span>Glisse le pouce à gauche dans la direction voulue ; bouton <b>A</b> pour agir ; <b>Frein</b> pour freiner seulement ; maintenir <b>R · Marche arrière</b> pour reculer.</span>
   </div>
+  <p><b>Niveaux :</b> le niveau 1 est ouvert dès le départ. Gagne <b>6 étoiles</b> au niveau 1 pour débloquer le niveau 2 (et le bus), puis <b>8 étoiles</b> au niveau 2 pour débloquer le niveau 3 (et la voiture électrique). Au niveau 3, le chrono est plus serré et les indices apparaissent plus progressivement.</p>
   <p><b>Étoiles :</b> ★★★ sans erreur, ★★ avec une ou deux erreurs, ★ au-delà. Après deux erreurs sur une question, un <b>indice</b> explique la méthode étape par étape. Tu peux rejouer une mission pour améliorer ton score : les nombres changent à chaque fois.</p>
   <div class="row"><button class="btn primary" data-close>J’ai compris</button></div>
  </div>
@@ -214,7 +255,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 <!-- Questions -->
 <div id="quiz" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="qTitle">
  <div class="card">
-  <div class="qhead"><div class="ico" id="qIcon"></div><div class="grow"><p class="kicker" id="qTopic"></p><h2 id="qTitle"></h2></div><span class="pill" id="qStep"></span></div>
+  <div class="qhead"><div class="ico" id="qIcon"></div><div class="grow"><p class="kicker" id="qTopic"></p><h2 id="qTitle"></h2></div><span class="pill hidden" id="qTimer"></span><span class="pill" id="qStep"></span></div>
   <p class="story" id="qStory"></p>
   <div id="qFigWrap"><canvas id="qFig"></canvas><div id="qLegend"></div></div>
   <div id="qText" class="qtext"></div>
@@ -233,7 +274,8 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
   <h2 id="rTitle"></h2>
   <div class="bigstars" id="rStars"></div>
   <p id="rText"></p>
-  <div class="row" style="justify-content:center"><button class="btn yellow" id="rOk">Continuer à rouler</button></div>
+  <div id="rUnlock" class="unlock hidden"></div>
+  <div class="row" style="justify-content:center"><button class="btn yellow" id="rOk">Continuer à rouler</button><button class="btn ghost hidden" id="rLevels">Choisir un niveau</button></div>
  </div>
 </div>
 
@@ -247,6 +289,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
   <div class="row">
    <button class="btn primary" data-close>Reprendre</button>
    <button class="btn ghost hidden" id="mAbort">Abandonner la mission</button>
+   <button class="btn ghost" id="mLevels">Niveaux</button>
    <button class="btn ghost" id="mFinal">Bilan</button>
    <button class="btn ghost" id="mHome">Écran d’accueil</button>
    <a class="btn ghost" href="../index.html">← Retour au Labo</a>
@@ -555,7 +598,7 @@ function arrowLine(g,x0,y0,x1,y1,col,dash){g.strokeStyle=col;g.lineWidth=2;g.set
 function label(g,t,x,y,col='#1a2140',align='center',size=14){g.font=`bold ${size}px system-ui,sans-serif`;g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.fillText(t,x,y);}
 
 const MISSIONS=[
-{id:'m1',place:'gare',dest:'stade',icon:'🚌',title:'La ligne express',topic:'Physique · Vitesse moyenne',
+{id:'m1',level:1,place:'gare',dest:'stade',icon:'🚌',title:'La ligne express',topic:'Physique · Vitesse moyenne',
  intro:'Le chef de gare a besoin de toi : conduis les supporters jusqu’au Stade avant le coup d’envoi !',
  gen(){let v,h,m,d,t;do{v=pick([40,45,48,50,54,60,64,72,75,80,90]);[h,m]=pick([[1,30],[2,0],[1,15],[0,45],[2,30],[1,45],[3,0],[0,30]]);t=h+m/60;d=v*t}while(!isNice(d,0));
   const conv=m?`${m} min = ${m} ÷ 60 h = ${fmt(m/60)} h, donc t = ${fmt(t)} h.`:`La durée est déjà en heures : t = ${h} h.`;
@@ -568,7 +611,7 @@ const MISSIONS=[
     hint:[`Convertis d’abord la durée en heures : ${conv}`,'Applique la formule de la vitesse moyenne : v = d ÷ t.',`Calcule v = ${d} ÷ ${fmt(t)}.`],sol:`v = d ÷ t = ${d} ÷ ${fmt(t)} = ${v} km/h.`},
    {q:`Exprime cette vitesse en m/s (arrondis au dixième).`,fields:[F('v ≈',Math.round(v/3.6*10)/10,'m/s',0.06)],
     hint:['1 km = 1 000 m et 1 h = 3 600 s.','Donc 1 km/h = 1 000 ÷ 3 600 m/s : pour passer des km/h aux m/s, on divise par 3,6.',`Calcule ${v} ÷ 3,6 et arrondis au dixième.`],sol:`${v} ÷ 3,6 ≈ ${fmt(v/3.6,1)} m/s.`}]}}},
-{id:'m2',place:'atelier',dest:'college',icon:'🔧',title:'Livraison urgente',topic:'Physique · Distance d = v × t',
+{id:'m2',level:1,place:'atelier',dest:'college',icon:'🔧',title:'Livraison urgente',topic:'Physique · Distance d = v × t',
  intro:'L’atelier doit livrer des pièces au club de technologie du Collège. Fonce !',
  gen(){let v,m,d;do{v=pick([36,40,45,48,50,60,72,75,80,90]);m=pick([10,12,15,18,20,24,25,30,36,40,45,48,50]);d=v*m/60}while(!isNice(d,1));
   let m2,d2;do{m2=pick([6,8,9,12,15,16,18,20,21,24,27,30,32,35,40,42,45,54,60,75,90]);d2=v*m2/60}while(!isNice(d2,1)||m2===m);
@@ -582,13 +625,13 @@ const MISSIONS=[
     hint:['La vitesse est en km/h : il faut donc exprimer la durée en heures.',`t = ${m} min = ${m} ÷ 60 h = ${tq}.`,'Applique d = v × t.',`Calcule d = ${v} × ${tq.replace(' h','')}.`],sol:`d = v × t = ${v} × ${tq} = ${fmt(d)} km.`},
    {q:`À la même vitesse, combien de minutes faut-il pour parcourir ${fmt(d2)} km ?`,fields:[F('t =',m2,'min')],
     hint:['De d = v × t on tire t = d ÷ v.',`t = ${fmt(d2)} ÷ ${v} (en heures).`,'Multiplie le résultat par 60 pour obtenir des minutes.'],sol:`t = ${fmt(d2)} ÷ ${v} = ${fmt(m2/60,4)} h = ${m2} min.`}]}}},
-{id:'m3',place:'mairie',dest:'bib',icon:'🏛️',title:'Le nouveau rond-point',topic:'Maths · Systèmes de deux équations',
+{id:'m3',level:2,place:'mairie',dest:'bib',icon:'🏛️',title:'Le nouveau rond-point',topic:'Maths · Systèmes de deux équations',
  intro:'Le maire te confie une mission : va chercher les plans des nouvelles routes à la Bibliothèque.',
  gen(){let x0,y0,a1,a2;do{x0=ri(2,8);y0=ri(2,9);a1=pick([-2,-1,1,2,3]);a2=pick([-2,-1,1,2,3,0.5])}while(a1===a2||Math.abs(a1-a2)<1);
   const b1=y0-a1*x0,b2=y0-a2*x0;
   const o={xmin:-1,xmax:11,ymin:Math.min(-1,y0-7),ymax:y0+7,xs:1,ys:y0+7-Math.min(-1,y0-7)>14?2:1,xl:'x',yl:'y'};
   let pp,pr,cpp,cpr,k2;do{pp=pick([150,180,200,220,250,300,350]);pr=pick([15,20,25,30,35,40,45]);cpp=pick([2,3,4]);cpr=pick([3,5,6,7,8,10]);k2=pick([2,3,4,5])}while(cpr-cpp*k2===0);const C1=cpp*pp+cpr*pr,C2=pp+k2*pr;
-  return{story:`Voici les plans ! Sur le plan (1 unité = 100 m), les deux nouvelles routes ont pour équations (D₁) : y = ${lin(a1,b1)} et (D₂) : y = ${lin(a2,b2)}. Le rond-point sera construit à leur croisement.`,
+  return{figFirstOnly:true,story:`Voici les plans ! Sur le plan (1 unité = 100 m), les deux nouvelles routes ont pour équations (D₁) : y = ${lin(a1,b1)} et (D₂) : y = ${lin(a2,b2)}. Le rond-point sera construit à leur croisement.`,
   legend:[['#e8590c',`(D₁) : y = ${lin(a1,b1)}`],['#1c7ed6',`(D₂) : y = ${lin(a2,b2)}`]],
   fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);const L=[{a:a1,b:b1,col:'#e8590c',label:'(D₁)'},{a:a2,b:b2,col:'#1c7ed6',label:'(D₂)'}];
    for(const l of L){const s=visSeg(o,l.a,l.b);if(!s)continue;g.strokeStyle=l.col;g.lineWidth=3;g.beginPath();g.moveTo(T.X(s[0]),T.Y(l.a*s[0]+l.b));g.lineTo(T.X(s[1]),T.Y(l.a*s[1]+l.b));g.stroke();}
@@ -600,7 +643,7 @@ const MISSIONS=[
    {q:`Pour décorer le rond-point, la mairie achète des palmiers (prix x DH) et des rosiers (prix y DH) :<br><span class="sys">${cpp}x + ${cpr}y = ${C1}<br>x + ${k2}y = ${C2}</span><br>Résous le système : quel est le prix d’un palmier et d’un rosier ?`,fields:[F('x =',pp,'DH'),F('y =',pr,'DH')],
     hint:[`Méthode par substitution : de la 2ᵉ équation, x = ${C2} − ${k2}y.`,`Remplace x dans la 1ʳᵉ : ${cpp}(${C2} − ${k2}y) + ${cpr}y = ${C1}.`,`Développe : ${fmt(cpp*C2)} − ${cpp*k2}y + ${cpr}y = ${fmt(C1)}, donc ${fmt(cpr-cpp*k2)}y = ${fmt(C1-cpp*C2)}. Trouve y.`,`Enfin calcule x = ${C2} − ${k2} × y.`],
     sol:`y = ${fmt(C1-cpp*C2)} ÷ ${par(cpr-cpp*k2)} = ${pr} DH et x = ${C2} − ${k2} × ${pr} = ${pp} DH.`}]}}},
-{id:'m4',place:'taxis',dest:'cinema',icon:'🚕',title:'Le compteur du taxi',topic:'Maths · Fonctions affines',
+{id:'m4',level:1,place:'taxis',dest:'cinema',icon:'🚕',title:'Le compteur du taxi',topic:'Maths · Fonctions affines',
  intro:'Un client attend devant la Compagnie de taxis : emmène-le au Cinéma pour la séance du soir.',
  gen(){const b=pick([5,6,7,8,10]),a=pick([2,3,4,5,2.5,1.5]),x1=pick([4,6,8,10]),y1=a*x1+b;let d;do{d=pick([3,5,7,9,11,12,14,15])}while(d===x1);
   let d3;do{d3=pick([2,4,6,9,13,16,18,20])}while(d3===d||d3===x1);const P=a*d3+b;
@@ -617,7 +660,7 @@ const MISSIONS=[
     hint:['Utilise l’expression trouvée : f(x) = ax + b.',`Remplace x par ${d} : f(${d}) = ${fmt(a)} × ${d} + ${fmt(b)}.`],sol:`f(${d}) = ${fmt(a)} × ${d} + ${fmt(b)} = ${fmt(a*d+b)} DH.`},
    {q:`Un autre client a payé ${fmt(P)} DH. Quelle distance a-t-il parcourue ?`,fields:[F('x =',d3,'km')],
     hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${lin(a,b)} = ${fmt(P)}.`,`Soustrais ${fmt(b)} des deux côtés : ${fmt(a)}x = ${fmt(P-b)}.`,`Divise par ${fmt(a)}.`],sol:`${fmt(a)}x = ${fmt(P)} − ${fmt(b)} = ${fmt(P-b)}, donc x = ${fmt(P-b)} ÷ ${fmt(a)} = ${d3} km.`}]}}},
-{id:'m5',place:'parc',dest:'musee',icon:'🌳',title:'Le raccourci du parc',topic:'Maths · Théorème de Pythagore',
+{id:'m5',level:2,place:'parc',dest:'musee',icon:'🌳',title:'Le raccourci du parc',topic:'Maths · Théorème de Pythagore',
  intro:'Le jardinier du Parc central doit envoyer des plantes rares au Musée des sciences. En route !',
  gen(){const T=pick([[[3,4,5],[40,50,60,80]],[[5,12,13],[10,20,30]],[[8,15,17],[10,20]],[[7,24,25],[10]],[[20,21,29],[5,10]],[[9,12,15],[20,30]]]);const k=pick(T[1]);let [a,b,c]=T[0].map(v=>v*k);if(Math.random()<.5)[a,b]=[b,a];
   return{story:`Les plantes sont livrées ! Au retour, le jardinier t’explique son raccourci : le Parc central est un rectangle de ${a} m sur ${b} m, et l’allée traverse le parc en diagonale.`,
@@ -631,7 +674,7 @@ const MISSIONS=[
     hint:['Le coin B du parc est un angle droit : le triangle ABC est rectangle en B.','Théorème de Pythagore : AC² = AB² + BC².',`AC² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}.`,'Prends la racine carrée pour trouver AC.'],sol:`AC² = ${a*a} + ${b*b} = ${c*c}, donc AC = √${c*c} = ${c} m.`},
    {q:`Combien de mètres économises-tu par rapport au trajet qui longe deux côtés du parc (A → B → C) ?`,fields:[F('',a+b-c,'m')],
     hint:['Le trajet par les côtés mesure AB + BC.',`AB + BC = ${a} + ${b} = ${a+b} m.`,'Économie = (AB + BC) − AC.'],sol:`(${a} + ${b}) − ${c} = ${a+b-c} m économisés.`}]}}},
-{id:'m6',place:'tour',dest:'marche',icon:'📡',title:'L’ombre de la tour',topic:'Maths · Théorème de Thalès',
+{id:'m6',level:2,place:'tour',dest:'marche',icon:'📡',title:'L’ombre de la tour',topic:'Maths · Théorème de Thalès',
  intro:'La Tour de la radio a besoin d’une nouvelle antenne. Le technicien doit d’abord passer au Marché acheter du matériel.',
  gen(){const p=pick([1,1.5,2]),s=pick([0.8,1.2,1.5,2,2.4]);let r;do{r=ri(14,30)}while(!isNice(p*r,1)||!isNice(s*r,1));const H=p*r,S=s*r;
   const q=pick([3,4,5,6]);
@@ -650,11 +693,11 @@ const MISSIONS=[
     hint:['La tour et le bâton sont verticaux, et les rayons du soleil sont parallèles : on obtient deux triangles en configuration de Thalès.','Les longueurs sont donc proportionnelles : H ÷ (hauteur du bâton) = (ombre de la tour) ÷ (ombre du bâton).',`H ÷ ${fmt(p)} = ${fmt(S)} ÷ ${fmt(s)}, donc H = ${fmt(p)} × ${fmt(S)} ÷ ${fmt(s)}.`],sol:`H = ${fmt(p)} × ${fmt(S)} ÷ ${fmt(s)} = ${fmt(H)} m.`},
    {q:`Au même moment, quelle est la longueur de l’ombre d’un lampadaire de ${q} m de haut ?`,fields:[F('ombre =',q*s/p,'m',0.06)],
     hint:['Même situation : les ombres sont proportionnelles aux hauteurs.',`ombre ÷ ${q} = ${fmt(s)} ÷ ${fmt(p)}.`,`Donc ombre = ${q} × ${fmt(s)} ÷ ${fmt(p)}.`],sol:`ombre = ${q} × ${fmt(s)} ÷ ${fmt(p)} = ${fmt(q*s/p)} m.`}]}}},
-{id:'m7',place:'parking',dest:'galerie',icon:'🅿️',title:'La rampe du parking',topic:'Maths · Trigonométrie',
+{id:'m7',level:3,place:'parking',dest:'galerie',icon:'🅿️',title:'La rampe du parking',topic:'Maths · Trigonométrie',
  intro:'Le gardien du Parking a perdu les plans de la rampe. La copie se trouve à la Galerie marchande : va la chercher.',
  gen(){const A=pick([[10,0.17,0.98],[12,0.21,0.98],[15,0.26,0.97],[18,0.31,0.95],[20,0.34,0.94]]);const [al,sn,cs]=A;const L=ri(12,36);
   const h=Math.round(L*sn*10)/10,dd=Math.round(L*cs*10)/10;const [h2,d2]=pick([[3,20],[2,16],[3,24],[4,25],[2,25],[3,15]]);
-  return{story:`Voici les plans ! La rampe du parking est une pente droite de ${L} m de long qui fait un angle de ${al}° avec le sol horizontal.`,
+  return{figFirstOnly:true,story:`Voici les plans ! La rampe du parking est une pente droite de ${L} m de long qui fait un angle de ${al}° avec le sol horizontal.`,
   fig:(g,w,hh)=>{figBase(g,w,hh);const x0=60,y0=hh-40,len=w-140,ang=Math.max(al,14)*Math.PI/180,x1=x0+len*Math.cos(ang),y1=y0-len*Math.sin(ang);
    g.fillStyle='#e9edf6';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.lineTo(x1,y1);g.closePath();g.fill();
    g.strokeStyle='#1a2140';g.lineWidth=3;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
@@ -667,7 +710,7 @@ const MISSIONS=[
     hint:['La longueur au sol est le côté adjacent à l’angle.','cos(angle) = côté adjacent ÷ hypoténuse, donc d = longueur × cos(angle).',`d = ${L} × ${fmt(cs)}.`],sol:`d = ${L} × ${fmt(cs)} ≈ ${fmt(dd,1)} m.`},
    {q:`La rampe de secours monte de ${h2} m sur ${d2} m au sol. Calcule la tangente de son angle avec le sol (arrondis au centième).`,fields:[F('tan α ≈',Math.round(h2/d2*100)/100,'',0.006)],
     hint:['tan(angle) = côté opposé ÷ côté adjacent.',`Ici le côté opposé est la hauteur (${h2} m) et le côté adjacent est la longueur au sol (${d2} m).`,`Calcule ${h2} ÷ ${d2}.`],sol:`tan α = ${h2} ÷ ${d2} ≈ ${fmt(h2/d2)}.`}]}}},
-{id:'m8',place:'centrale',dest:'lac',icon:'⚡',title:'Recharge du bus électrique',topic:'Physique · Puissance et énergie électriques',
+{id:'m8',level:3,place:'centrale',dest:'lac',icon:'⚡',title:'Recharge du bus électrique',topic:'Physique · Puissance et énergie électriques',
  intro:'Le bus électrique du Lac a besoin d’un technicien : pars de la Centrale solaire et rejoins le Lac.',
  gen(){const U=pick([400,500,600]),I=pick([40,50,60,80,100]),P=U*I,Pk=P/1000;const [h,m]=pick([[1,30],[2,0],[0,45],[2,30],[1,15],[3,0]]),t=h+m/60,E=Pk*t;const pr=pick([1.2,1.5,1.6,2]);
   return{story:`Te voilà au Lac. Le bus électrique est branché à une borne de recharge qui délivre une tension U = ${U} V et un courant d’intensité I = ${I} A.`,
@@ -682,7 +725,7 @@ const MISSIONS=[
     hint:['L’énergie électrique se calcule avec E = P × t.','Avec P en kW et t en heures, on obtient E en kWh.',`t = ${hm(h,m)} = ${fmt(t)} h, donc E = ${fmt(Pk)} × ${fmt(t)}.`],sol:`E = ${fmt(Pk)} × ${fmt(t)} = ${fmt(E)} kWh.`},
    {q:`Le kWh coûte ${fmt(pr)} DH. Combien coûte cette recharge ?`,fields:[F('coût =',Math.round(E*pr*100)/100,'DH',0.051)],
     hint:['Coût = énergie consommée (kWh) × prix d’un kWh.',`Coût = ${fmt(E)} × ${fmt(pr)}.`],sol:`${fmt(E)} × ${fmt(pr)} = ${fmt(E*pr)} DH.`}]}}},
-{id:'m9',place:'trafic',dest:'stade',icon:'📊',title:'Le comptage du trafic',topic:'Maths · Statistiques',
+{id:'m9',level:3,place:'trafic',dest:'stade',icon:'📊',title:'Le comptage du trafic',topic:'Maths · Statistiques',
  intro:'Le Bureau du trafic installe un capteur près du Stade. Apporte-le sur place !',
  gen(){const days=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];let base;do{const set=new Set();while(set.size<6)set.add(ri(18,64));base=[...set]}while(false);
   const dup=pick(base);const vals=[...base,dup].sort(()=>Math.random()-.5);const sum=vals.reduce((s,v)=>s+v,0),mean=Math.round(sum/7*10)/10,sorted=[...vals].sort((a,b)=>a-b),med=sorted[3];
@@ -699,15 +742,104 @@ const MISSIONS=[
     hint:['Range d’abord les valeurs dans l’ordre croissant.',`Valeurs rangées : ${sorted.join(' ; ')}.`,'Avec 7 valeurs, la médiane est la 4ᵉ valeur : il y a autant de valeurs avant qu’après.'],sol:`Série rangée : ${sorted.join(' ; ')}. La 4ᵉ valeur est ${med} : la médiane vaut ${med}.`},
    {q:`Quel est le mode de cette série (la valeur qui apparaît le plus souvent) ?`,fields:[F('mode =',dup,'bus')],
     hint:['Le mode est la valeur la plus fréquente.',`Regarde la série rangée : ${sorted.join(' ; ')}. Quelle valeur apparaît deux fois ?`],sol:`La valeur ${dup} apparaît deux fois : le mode est ${dup}.`}]}}}
+
+,{id:'m10',level:1,place:'marche',dest:'college',icon:'⛽',title:'Le plein du camion',topic:'Maths · Fonction linéaire',
+ intro:'Le marchand du Marché te prête son camion de fruits : livre-les au Collège, puis passe à la station-service.',
+ gen(){const a=pick([8,9,10,11,12,13,14]),x1=pick([2,3,4,5]),y1=a*x1;let d;do{d=pick([6,7,8,9])}while(d===x1);const d3=pick([15,20,25,30,40]),P=a*d3;
+  const ymax=Math.ceil(a*10/20)*20,o={xmin:0,xmax:10,ymin:0,ymax,xs:1,ys:20,xl:'x (litres)',yl:'f(x) (DH)',showZeroX:true};
+  return{story:`Livraison faite ! À la station-service, le prix à payer est proportionnel au nombre de litres : c’est une fonction linéaire f(x) = ax, où x est le volume en litres et f(x) le prix en dirhams (DH). Voici sa représentation graphique : une droite qui passe par l’origine.`,
+  fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);g.strokeStyle='#e8590c';g.lineWidth=3;g.beginPath();g.moveTo(T.X(0),T.Y(0));g.lineTo(T.X(10),T.Y(a*10));g.stroke();
+   g.setLineDash([5,4]);g.strokeStyle='#5a6488';g.lineWidth=1.4;g.beginPath();g.moveTo(T.X(x1),T.Y(0));g.lineTo(T.X(x1),T.Y(y1));g.lineTo(T.X(0),T.Y(y1));g.stroke();g.setLineDash([]);
+   g.fillStyle='#1a2140';g.beginPath();g.arc(T.X(x1),T.Y(y1),5,0,TAU);g.fill();
+   pillText(g,`B (${x1} ; ${y1})`,T.X(x1)+12,T.Y(y1)+18,'#1a2140','left');pillText(g,'f',T.X(9.3),T.Y(a*9.3)+20,'#e8590c');},
+  steps:[{q:`Lis le graphique : quel est le prix d’un litre, c’est-à-dire le coefficient a ?`,fields:[F('a =',a,'DH par litre')],
+    hint:['Une fonction linéaire s’écrit f(x) = ax : sa droite passe par l’origine et a est son coefficient directeur.','Pour trouver a, utilise un point de la droite : a = f(x) ÷ x.',`Avec le point B : a = ${y1} ÷ ${x1}.`],sol:`a = f(${x1}) ÷ ${x1} = ${y1} ÷ ${x1} = ${a} DH par litre, donc f(x) = ${a}x.`},
+   {q:`Tu mets ${d} litres dans le camion. Combien dois-tu payer ?`,fields:[F(`f(${d}) =`,a*d,'DH')],
+    hint:[`Utilise f(x) = ${a}x.`,`Remplace x par ${d} : f(${d}) = ${a} × ${d}.`],sol:`f(${d}) = ${a} × ${d} = ${fmt(a*d)} DH.`},
+   {q:`Avec ${fmt(P)} DH, combien de litres peux-tu acheter ?`,fields:[F('x =',d3,'litres')],
+    hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${a}x = ${fmt(P)}.`,`Divise les deux côtés par ${a}.`],sol:`x = ${fmt(P)} ÷ ${a} = ${d3} litres.`}]}}}
+,{id:'m11',level:2,place:'bib',dest:'stade',icon:'🗺️',title:'Le plan de la ville',topic:'Maths · Repère du plan et distance',
+ intro:'La Bibliothèque expose le plan de la ville : va chercher le plan puis apporte-le au Stade pour le match.',
+ gen(){const T=pick([[3,4],[4,3],[6,8],[8,6]]),dx=T[0]*pick([1,-1]),dy=T[1]*pick([1,-1]);
+  const xA=dx>0?ri(1,11-dx):ri(1-dx,11),yA=dy>0?ri(1,11-dy):ri(1-dy,11),xB=xA+dx,yB=yA+dy,AB=Math.hypot(dx,dy),Mx=(xA+xB)/2,My=(yA+yB)/2,u=pick([50,100]);
+  const o={xmin:0,xmax:12,ymin:0,ymax:12,xs:1,ys:1,xl:'x',yl:'y',showZeroX:true};
+  return{story:`Voici le plan ! Il est tracé dans un repère orthonormé où 1 unité représente ${u} m. Un arrêt de bus est placé en A (${xA} ; ${yA}) et une école en B (${xB} ; ${yB}).`,
+  fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);const ax=T.X(xA),ay=T.Y(yA),bx=T.X(xB),by=T.Y(yB);
+   g.strokeStyle='#1c7ed6';g.lineWidth=3;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
+   const n=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/n,uy=(by-ay)/n,placed=[];
+   for(const [px,py,lab,s] of [[ax,ay,`A (${xA} ; ${yA})`,-1],[bx,by,`B (${xB} ; ${yB})`,1]]){g.fillStyle='#1a2140';g.beginPath();g.arc(px,py,5.5,0,TAU);g.fill();
+    const x0=T.X(0)+4,x1=T.X(12)+8,y0=T.Y(12)-16,y1=T.Y(0)-4,hw=Math.ceil(g.measureText(lab).width/2)+14;
+     const offs=[[s*ux*(hw+4),s*uy*26],[s*ux*(hw+4),-26],[s*ux*(hw+4),26],[0,-26],[0,26],[-hw-8,-8],[hw+8,-8],[-hw-8,18],[hw+8,18],[-hw-8,-26],[hw+8,-26],[-hw-8,30],[hw+8,30]];
+     let best=null,bc=1e9;offs.forEach(([ox,oy],i)=>{const cx=px+ox,cy=py+oy;if(cx-hw<x0||cx+hw>x1||cy-12<y0||cy+12>y1)return;let c=i*.1;if(Math.abs(ax-cx)<hw+6&&Math.abs(ay-cy)<18)c+=100;if(Math.abs(bx-cx)<hw+6&&Math.abs(by-cy)<18)c+=100;for(const q of placed)if(Math.abs(q[0]-cx)<hw+q[2]+4&&Math.abs(q[1]-cy)<26)c+=100;for(let t=0;t<=1;t+=.04){const qx=ax+(bx-ax)*t,qy=ay+(by-ay)*t;if(Math.abs(qx-cx)<hw+3&&Math.abs(qy-cy)<15){c+=10;break}}if(c<bc){bc=c;best=[cx,cy]}});
+     if(!best)best=[clamp(px,x0+hw,x1-hw),clamp(py-26,y0+12,y1-12)];placed.push([best[0],best[1],hw]);pillText(g,lab,best[0],best[1],'#1a2140');}},
+  steps:[{q:`Quelles sont les coordonnées du milieu M du segment [AB] ?`,fields:[F('xM =',Mx),F('yM =',My)],
+    hint:['Le milieu d’un segment a pour coordonnées la moyenne des coordonnées des extrémités.',`xM = (xA + xB) ÷ 2 = (${xA} + ${xB}) ÷ 2.`,`yM = (yA + yB) ÷ 2 = (${yA} + ${yB}) ÷ 2.`],sol:`xM = (${xA} + ${xB}) ÷ 2 = ${fmt(Mx)} et yM = (${yA} + ${yB}) ÷ 2 = ${fmt(My)}. M (${fmt(Mx)} ; ${fmt(My)}).`},
+   {q:`Calcule la distance AB, en unités du repère.`,fields:[F('AB =',AB,'unités')],
+    hint:['Dans un repère orthonormé : AB² = (xB − xA)² + (yB − yA)². C’est le théorème de Pythagore.',`xB − xA = ${fmt(xB)} − ${par(xA)} = ${fmt(dx)} et yB − yA = ${fmt(yB)} − ${par(yA)} = ${fmt(dy)}.`,`AB² = ${fmt(dx)}² + ${fmt(dy)}² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}. Prends la racine carrée.`],sol:`AB² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}, donc AB = √${fmt(dx*dx+dy*dy)} = ${fmt(AB)} unités.`},
+   {q:`Sachant que 1 unité représente ${u} m, quelle est la distance réelle entre l’arrêt et l’école ?`,fields:[F('',AB*u,'m')],
+    hint:[`La distance sur le plan est ${fmt(AB)} unités.`,`Multiplie par ${u} m pour une unité.`],sol:`${fmt(AB)} × ${u} = ${fmt(AB*u)} m.`}]}}}
+,{id:'m12',level:3,place:'college',dest:'centrale',icon:'🚁',title:'Drone contre camion',topic:'Maths · Pythagore et vitesse (problème en plusieurs étapes)',
+ intro:'Le Collège doit envoyer un colis urgent à la Centrale solaire. Conduis le colis jusqu’à la Centrale avant la fin du chrono !',
+ gen(){let k,v,w,a,b,c,t1,t2;do{k=pick([20,30,40,60,80,100]);a=3*k;b=4*k;c=5*k;if(Math.random()<.5)[a,b]=[b,a];v=pick([5,10,15,20,25]);w=pick([4,5,6,8,10,12,14]);t1=c/v;t2=(a+b)/w}while(!(isNice(t1,1)&&isNice(t2,1)&&t2>t1+1));
+  const diff=Math.round((t2-t1)*10)/10;
+  return{story:`Colis livré ! Un chantier voisin compare deux livraisons sur un terrain rectangulaire ABCD de ${a} m sur ${b} m. Un drone vole en ligne droite de A à C à ${v} m/s. Un camion longe deux côtés (A → B → C) à ${w} m/s.`,
+  fig:(g,W2,hh)=>{figBase(g,W2,hh);const s=Math.min((W2-150)/Math.max(a,b),(hh-122)/Math.min(a,b)),pw=Math.max(a,b)*s,ph=Math.min(a,b)*s,x=(W2-pw)/2-14,y=Math.max(26,(hh-ph-70)/2);
+   g.fillStyle='#e6f3d9';g.fillRect(x,y,pw,ph);g.strokeStyle='#2f8a4a';g.lineWidth=2;g.strokeRect(x,y,pw,ph);
+   arrowLine(g,x,y+ph,x+pw,y,'#d23b30');g.setLineDash([8,5]);g.strokeStyle='#8a5a2b';g.lineWidth=3;g.beginPath();g.moveTo(x,y+ph+8);g.lineTo(x+pw+8,y+ph+8);g.lineTo(x+pw+8,y);g.stroke();g.setLineDash([]);
+   g.strokeStyle='#1a2140';g.lineWidth=1.5;g.strokeRect(x+pw-14,y+ph-14,14,14);
+   label(g,`${Math.max(a,b)} m`,x+pw/2,y+ph+28);label(g,`${Math.min(a,b)} m`,x+pw+44,y+ph/2);
+   pillText(g,`Drone ${v} m/s`,x+pw/2-26,y+ph/2-16,'#d23b30');pillText(g,`Camion ${w} m/s`,x+pw/2,y+ph+50,'#8a5a2b');
+   label(g,'A',x-12,y+ph+8);label(g,'B',x+pw+18,y+ph+16);label(g,'C',x+pw+18,y-8);label(g,'D',x-12,y-8);},
+  steps:[{q:`Calcule la longueur AC de la trajectoire du drone.`,fields:[F('AC =',c,'m')],
+    hint:['Le triangle ABC est rectangle en B : utilise le théorème de Pythagore.',`AC² = ${a}² + ${b}² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(c*c)}.`,'AC est la racine carrée de ce nombre.'],sol:`AC² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(c*c)}, donc AC = ${c} m.`},
+   {q:`Quelle est la durée du vol du drone ?`,fields:[F('t =',t1,'s')],
+    hint:['Durée = distance ÷ vitesse.',`t = ${c} ÷ ${v}.`],sol:`t = ${c} ÷ ${v} = ${fmt(t1)} s.`},
+   {q:`Le camion roule sur AB puis BC. De combien de secondes le drone arrive-t-il avant le camion ?`,fields:[F('écart =',diff,'s',0.06)],
+    hint:[`Distance du camion : AB + BC = ${a} + ${b} = ${a+b} m.`,`Durée du camion = ${a+b} ÷ ${w} = ${fmt(t2)} s.`,`Écart = durée du camion − durée du drone = ${fmt(t2)} − ${fmt(t1)}.`],sol:`Camion : ${a+b} ÷ ${w} = ${fmt(t2)} s. Écart : ${fmt(t2)} − ${fmt(t1)} = ${fmt(diff)} s.`}]}}}
+,{id:'m13',level:3,place:'galerie',dest:'mairie',icon:'💰',title:'Deux tarifs de taxi',topic:'Maths · Fonctions affines et système (problème en plusieurs étapes)',
+ intro:'La Galerie marchande te confie un dossier pour la mairie : apporte-le à l’Hôtel de ville, puis compare deux compagnies de taxi.',
+ gen(){const a1=pick([2,2.5,3]),da=pick([1,1.5,2]),a2=a1+da,x0=ri(4,10),b2=pick([4,5,6,8]),b1=b2+da*x0,y0=a1*x0+b1;
+  const d2=x0+ri(3,6),eco=da*(d2-x0),d3=pick([12,14,16,18,20]),P=a1*d3+b1;
+  const f14=a1*14+b1,g14=a2*14+b2,ymax=Math.ceil(Math.max(f14,g14)/10)*10,o={xmin:0,xmax:14,ymin:0,ymax,xs:2,ys:ymax>60?20:10,xl:'x (km)',yl:'prix (DH)',showZeroX:true};
+  const fA=lin(a1,b1,'x'),fB=lin(a2,b2,'x');
+  return{figFirstOnly:true,story:`Dossier remis ! Deux compagnies de taxi proposent ces tarifs (x en km, prix en DH) : compagnie A : f(x) = ${fA} ; compagnie B : g(x) = ${fB}.`,
+  legend:[['#e8590c',`Compagnie A : f(x) = ${fA}`],['#1c7ed6',`Compagnie B : g(x) = ${fB}`]],
+  fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);const L=[{a:a1,b:b1,col:'#e8590c',label:'A'},{a:a2,b:b2,col:'#1c7ed6',label:'B'}];
+   for(const l of L){const s=visSeg(o,l.a,l.b);if(!s)continue;g.strokeStyle=l.col;g.lineWidth=3;g.beginPath();g.moveTo(T.X(s[0]),T.Y(l.a*s[0]+l.b));g.lineTo(T.X(s[1]),T.Y(l.a*s[1]+l.b));g.stroke();}
+   placeLineLabels(g,o,T,L,[{x:T.X(x0),y:T.Y(y0)}]);},
+  steps:[{q:`À partir de quelle distance les deux compagnies coûtent-elles le même prix ? Donne cette distance et ce prix.`,fields:[F('x =',x0,'km'),F('prix =',y0,'DH')],
+    hint:['On cherche x tel que f(x) = g(x) : c’est un système de deux équations.',`${fA} = ${fB}.`,`Regroupe : ${fmt(a1)}x − ${fmt(a2)}x = ${fmt(b2)} − ${par(b1)}, soit ${fmt(a1-a2)}x = ${fmt(b2-b1)}. Trouve x.`,'Remplace x dans f(x) pour obtenir le prix.'],sol:`${fmt(a1-a2)}x = ${fmt(b2-b1)} donc x = ${x0} km. Prix : f(${x0}) = ${fmt(a1)} × ${x0} + ${fmt(b1)} = ${fmt(y0)} DH.`},
+   {q:`Pour un trajet de ${d2} km, combien de DH économise-t-on en choisissant la compagnie la moins chère ?`,fields:[F('économie =',eco,'DH')],
+    hint:[`Calcule f(${d2}) = ${fmt(a1)} × ${d2} + ${fmt(b1)}.`,`Calcule g(${d2}) = ${fmt(a2)} × ${d2} + ${fmt(b2)}.`,'Fais la différence entre le prix le plus élevé et le prix le moins élevé.'],sol:`f(${d2}) = ${fmt(a1*d2+b1)} DH et g(${d2}) = ${fmt(a2*d2+b2)} DH. Économie : ${fmt(eco)} DH.`},
+   {q:`Avec un budget de ${fmt(P)} DH, quelle distance maximale peut-on parcourir avec la compagnie A ?`,fields:[F('x =',d3,'km')],
+    hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${fA} = ${fmt(P)}.`,`Soustrais ${fmt(b1)} : ${fmt(a1)}x = ${fmt(P-b1)}.`,`Divise par ${fmt(a1)}.`],sol:`${fmt(a1)}x = ${fmt(P)} − ${fmt(b1)} = ${fmt(P-b1)}, donc x = ${fmt(P-b1)} ÷ ${fmt(a1)} = ${d3} km.`}]}}}
+];
+
+/* ---------------- Niveaux ---------------- */
+const LEVELS=[
+ {n:1,ids:['m1','m2','m10','m4'],name:'Échauffement',icon:'🚦',topics:'Vitesse, distance, fonctions linéaire et affine',need:0,hintAt:2,hintFull:2,solAt:3,reward:'Taxi (au départ)'},
+ {n:2,ids:['m3','m5','m6','m11'],name:'Programme de 3e année collège',icon:'🏙️',topics:'Systèmes, Pythagore, Thalès, repère du plan',need:6,hintAt:2,hintFull:2,solAt:4,reward:'Bus urbain'},
+ {n:3,ids:['m7','m8','m9','m12','m13'],name:'Défi expert',icon:'🏆',topics:'Trigonométrie, électricité, statistiques, problèmes en plusieurs étapes · chrono serré, indices raccourcis',need:8,hintAt:2,hintFull:4,solAt:6,reward:'Voiture électrique'}
 ];
 /* ---------------- Sauvegarde ---------------- */
 const SKEY='villeDesMaths.v1';
-let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false};
+let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')save={...save,...s};}catch(e){}
+if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.pts||typeof save.pts!=='object')save.pts={};
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 const totalStars=()=>MISSIONS.reduce((s,m)=>s+(save.stars[m.id]||0),0);
 const totalPts=()=>MISSIONS.reduce((s,m)=>s+(save.pts[m.id]||0),0);
 const MAXS=MISSIONS.length*3;
+const LV=n=>LEVELS[n-1];
+const missionsOf=n=>LV(n).ids.map(id=>MISSIONS.find(m=>m.id===id));
+const lvStars=n=>missionsOf(n).reduce((s,m)=>s+(save.stars[m.id]||0),0);
+const lvMax=n=>missionsOf(n).length*3;
+const lvUnlocked=n=>n<=1||missionsOf(n).some(m=>save.stars[m.id])||lvStars(n-1)>=LV(n).need;
+const VEHLV={taxi:1,bus:2,ev:3};
+const vehUnlocked=k=>lvUnlocked(VEHLV[k]||1);
+if(![1,2,3].includes(save.level)||!lvUnlocked(save.level))save.level=1;
+if(!VEH[save.veh]||!vehUnlocked(save.veh))save.veh='taxi';
+if(save.finalSeen&&!MISSIONS.every(m=>save.stars[m.id]))save.finalSeen=false;
 
 /* ---------------- État ---------------- */
 const car={x:2*B+W+170,y:3*B+W/2+LANE,a:0,vx:0,vy:0,type:save.veh,col:VEH[save.veh].col,brake:false,shake:0};
@@ -892,7 +1024,7 @@ function render(){
  const S=(x,y)=>({x:(x-vx)*z,y:(y-vy)*z});
  ctx.textBaseline='middle';
  for(const k in PLACES){const p=PLACES[k],b=p.b;const wx=b?b.rx:p.cx,wy=b?b.ry:p.cy;if(!inView(wx,wy,200))continue;const q=S(wx,wy);
-  const m=MISSIONS.find(m=>m.place===k);const txt=p.name;ctx.font='bold 13px system-ui,sans-serif';const tw=ctx.measureText(txt).width+18;
+  const m=MISSIONS.find(m=>m.level===save.level&&m.place===k);const txt=p.name;ctx.font='bold 13px system-ui,sans-serif';const tw=ctx.measureText(txt).width+18;
   ctx.fillStyle=m?'rgba(26,33,64,.88)':'rgba(255,255,255,.88)';rrect(ctx,q.x-tw/2,q.y-12,tw,24,12);ctx.fill();
   ctx.fillStyle=m?'#ffd23f':'#1a2140';ctx.textAlign='center';ctx.fillText(txt,q.x,q.y+1);}
  for(const mk of markers()){if(!inView(mk.x,mk.y,60))continue;const q=S(mk.x,mk.y);const bob=Math.sin(performance.now()/300)*4;
@@ -931,15 +1063,15 @@ function hide(id){$(id).classList.add('hidden');}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide('#'+b.closest('.overlay').id)));
 let toastT=0;function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms);}
 const starStr=n=>'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`;
-function updHud(){$('#hStars').textContent=`★ ${totalStars()}/${MAXS}`;$('#hScore').textContent=`${totalPts()} pts`;}
+function updHud(){$('#hStars').textContent=`★ ${totalStars()}/${MAXS}`;$('#hScore').textContent=`${totalPts()} pts`;$('#hLevel').textContent=`Niv. ${save.level}`;}
 function markers(){if(active){const d=PLACES[active.m.dest];return[{x:d.mx,y:d.my,dest:true,m:active.m}];}
- return MISSIONS.map(m=>{const p=PLACES[m.place];return{x:p.mx,y:p.my,m}});}
+ return missionsOf(save.level).map(m=>{const p=PLACES[m.place];return{x:p.mx,y:p.my,m}});}
 let near=null;
 function updObjective(){const o=$('#obj');
  if(active){const d=PLACES[active.m.dest];const dist=curRoute?curRoute.l:Math.hypot(d.mx-car.x,d.my-car.y);const left=Math.max(0,Math.ceil(active.limit-active.time));
   o.innerHTML=`<span class="t">${active.m.icon} ${active.m.title}</span><br>Conduis jusqu’à : <b>${d.name}</b> · ${Math.round(dist/10)*10} m · ${left>0?'⏱ bonus '+left+' s':'bonus de temps épuisé'}`;}
  else if(gpsTarget){const d=PLACES[gpsTarget];o.innerHTML=`GPS : <b>${d.name}</b> · ${curRoute?Math.round(curRoute.l/10)*10:'…'} m`;}
- else o.innerHTML=totalStars()===0?'Rejoins un <span class="t">marqueur jaune ★</span> et arrête-toi dessus pour lancer une mission.':`<span class="t">★ ${totalStars()}/${MAXS}</span> · ${MISSIONS.filter(m=>save.stars[m.id]).length}/${MISSIONS.length} missions réussies · <b>M</b> : liste`;}
+ else o.innerHTML=totalStars()===0?'Rejoins un <span class="t">marqueur jaune ★</span> et arrête-toi dessus pour lancer une mission.':`<span class="t">Niveau ${save.level} · ★ ${lvStars(save.level)}/${lvMax(save.level)}</span> · ${missionsOf(save.level).filter(m=>save.stars[m.id]).length}/${missionsOf(save.level).length} missions réussies · <b>M</b> : liste`;}
 const isTouch=()=>document.body.classList.contains('touch');
 function updPrompt(){const pr=$('#prompt'),A=$('#btnA');near=null;
  if(!active&&!overlayOpen()){for(const mk of markers()){if(Math.hypot(mk.x-car.x,mk.y-car.y)<62){near=mk;break;}}}
@@ -953,16 +1085,17 @@ function openIntro(m){pending=m;const d=PLACES[m.dest];$('#iIcon').textContent=m
  $('#iGoal').innerHTML=`Destination : <b>${d.name}</b> (suis la ligne bleue du GPS).${save.stars[m.id]?` Meilleur résultat : <span style="color:#e0a800">${'★'.repeat(save.stars[m.id])}</span> — de nouveaux nombres t’attendent.`:''}`;show('#intro');setTimeout(()=>$('#iGo').focus(),30);}
 $('#iGo').addEventListener('click',()=>{const m=pending;hide('#intro');startMission(m);});
 $('#iLater').addEventListener('click',()=>hide('#intro'));
-function startMission(m){const d=PLACES[m.dest];gpsTarget=null;curRoute=null;const r=route(d.mx,d.my);active={m,time:0,limit:Math.round(r.l/150)+15};sfx('go');toast(`Mission lancée : direction ${d.name} !`);}
+function startMission(m){const d=PLACES[m.dest];gpsTarget=null;curRoute=null;const r=route(d.mx,d.my);active={m,time:0,limit:m.level===3?Math.round(r.l/185)+8:Math.round(r.l/150)+15};sfx('go');toast(`Mission lancée : direction ${d.name} !`);}
 function abortMission(){active=null;curRoute=null;toast('Mission abandonnée.');}
 
 /* quiz */
-let Q=null;
-function openQuiz(){const g=active.m.gen();Q={m:active.m,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3};
+let Q=null,qTick=0;
+function openQuiz(){const g=active.m.gen();Q={m:active.m,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
  $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;
  const L=$('#qLegend');L.innerHTML=(g.legend||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+ const tm=$('#qTimer');tm.classList.toggle('hidden',Q.m.level!==3);clearInterval(qTick);if(Q.m.level===3){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
  show('#quiz');drawFig();renderStep();}
-function drawFig(){const c=$('#qFig'),wrap=$('#qFigWrap');if(!Q.g.fig||(Q.step>0&&Q.m.id==='m3')){wrap.classList.add('hidden');return;}wrap.classList.remove('hidden');
+function drawFig(){const c=$('#qFig'),wrap=$('#qFigWrap');if(!Q.g.fig||(Q.step>0&&Q.g.figFirstOnly)){wrap.classList.add('hidden');return;}wrap.classList.remove('hidden');
  const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);c._dpr=d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);Q.g.fig(g,r.width,r.height);}
 addEventListener('resize',()=>{if(Q&&!$('#quiz').classList.contains('hidden'))drawFig();});
 function renderStep(){const s=Q.g.steps[Q.step];Q.stepWrong=0;
@@ -979,27 +1112,39 @@ $('#qForm').addEventListener('submit',e=>{e.preventDefault();if(!Q||$('#qOk').di
   s.fields.forEach((f,k)=>$('#qi'+k).readOnly=true);$('#qNext').textContent=Q.step<Q.g.steps.length-1?'Question suivante →':'Terminer la mission →';$('#qNext').classList.remove('hidden');$('#qSol').classList.add('hidden');setTimeout(()=>$('#qNext').focus(),30);}
  else{Q.wrong++;Q.stepWrong++;sfx('ko');fb.className='ko';
   fb.textContent=Q.stepWrong===1?'Pas tout à fait… vérifie ton calcul et tes unités.':Q.stepWrong===2?'Encore raté : voici un indice pour t’aider.':'Ce n’est pas encore ça. Suis l’indice étape par étape.';
-  if(Q.stepWrong>=2){const h=$('#qHint');h.innerHTML=`<b>💡 Indice : la méthode</b><ol>${s.hint.map(x=>`<li>${x}</li>`).join('')}</ol>`;h.classList.remove('hidden');}
-  if(Q.stepWrong>=4)$('#qSol').classList.remove('hidden');}
+  const Lv=LV(Q.m.level);
+  if(Q.stepWrong>=Lv.hintAt){const n=s.hint.length,cnt=Q.stepWrong>=Lv.hintFull?n:Math.max(1,Math.ceil(n/2)),h=$('#qHint');
+   h.innerHTML=`<b>💡 Indice : la méthode</b><ol>${s.hint.slice(0,cnt).map(x=>`<li>${x}</li>`).join('')}</ol>${cnt<n?'<p style="margin:6px 0 0;font-size:13px;color:#7a6a2a">La suite de l’indice apparaît si tu te trompes encore.</p>':''}`;h.classList.remove('hidden');}
+  if(Q.stepWrong>=Lv.solAt)$('#qSol').classList.remove('hidden');}
 });
 $('#qSol').addEventListener('click',()=>{const s=Q.g.steps[Q.step];const b=$('#qSolBox');b.innerHTML=`<b>Solution :</b> ${s.sol}`;b.classList.remove('hidden');$('#qSol').classList.add('hidden');
  $('#qOk').disabled=true;$('#qNext').textContent=Q.step<Q.g.steps.length-1?'Question suivante →':'Terminer la mission →';$('#qNext').classList.remove('hidden');});
 $('#qNext').addEventListener('click',()=>{if(Q.step<Q.g.steps.length-1){Q.step++;renderStep();$('#quiz .card').scrollTop=0;}else finishMission();});
-function finishMission(){const stars=Q.wrong===0?3:Q.wrong<=2?2:1,pts=stars*100+Q.bonus,id=Q.m.id;const prevS=save.stars[id]||0,prevP=save.pts[id]||0;
+function finishMission(){clearInterval(qTick);const before=[1,2,3].map(lvUnlocked);const lvl=Q.m.level;
+ const secs=Math.round((performance.now()-Q.t0)/1000),speedBonus=lvl===3?Math.max(0,150-secs):0;
+ const stars=Q.wrong===0?3:Q.wrong<=2?2:1,pts=stars*100+Q.bonus+speedBonus,id=Q.m.id;const prevS=save.stars[id]||0,prevP=save.pts[id]||0;
  save.stars[id]=Math.max(prevS,stars);save.pts[id]=Math.max(prevP,pts);persist();
+ const after=[1,2,3].map(lvUnlocked),newly=[2,3].filter(n=>!before[n-1]&&after[n-1]);
  hide('#quiz');active=null;curRoute=null;
  $('#rTitle').textContent=`${Q.m.icon} ${Q.m.title}`;$('#rStars').innerHTML=starStr(stars);
- $('#rText').innerHTML=`${Q.wrong===0?'Sans aucune erreur, chapeau !':Q.wrong===1?'Une seule erreur : très bien !':`${Q.wrong} erreurs : continue de t’entraîner, tu progresses !`}<br>+${stars*100} points d’étoiles${Q.bonus?` · +${Q.bonus} points de bonus de temps`:''}.${prevS&&stars<=prevS?`<br><small>Ton meilleur résultat (${'★'.repeat(prevS)}) est conservé.</small>`:''}`;
+ $('#rText').innerHTML=`${Q.wrong===0?'Sans aucune erreur, chapeau !':Q.wrong===1?'Une seule erreur : très bien !':`${Q.wrong} erreurs : continue de t’entraîner, tu progresses !`}<br>+${stars*100} points d’étoiles${Q.bonus?` · +${Q.bonus} points de bonus de temps`:''}${speedBonus?` · +${speedBonus} points de bonus de rapidité`:''}.${prevS&&stars<=prevS?`<br><small>Ton meilleur résultat (${'★'.repeat(prevS)}) est conservé.</small>`:''}`;
+ const ub=$('#rUnlock'),lb=$('#rLevels');let msg='';
+ for(const n of newly)msg+=`🔓 <b>Niveau ${n} débloqué : ${LV(n).name}</b> · nouveau véhicule : <b>${LV(n).reward}</b> (à choisir sur l’écran d’accueil) !<br>`;
+ if(!newly.length&&missionsOf(lvl).every(m=>save.stars[m.id])&&!Q.lvDone&&lvl<3&&lvUnlocked(lvl+1))msg+=`✅ Niveau ${lvl} terminé ! Le niveau ${lvl+1} t’attend.<br>`;
+ else if(!newly.length&&lvl<3&&!lvUnlocked(lvl+1)){const need=LV(lvl+1).need-lvStars(lvl);if(need>0)msg+=`Encore <b>${need} ★</b> au niveau ${lvl} pour débloquer le niveau ${lvl+1}.`;}
+ ub.innerHTML=msg;ub.classList.toggle('hidden',!msg);lb.classList.toggle('hidden',!(newly.length||(lvl<3&&lvUnlocked(lvl+1))));
  updHud();show('#result');sfx(stars===3?'win':'ok');Q.done=true;}
 $('#rOk').addEventListener('click',()=>{hide('#result');if(MISSIONS.every(m=>save.stars[m.id])&&!save.finalSeen){save.finalSeen=true;persist();openFinal();}});
+$('#rLevels').addEventListener('click',()=>{hide('#result');openLevels(false);});
 
 /* menu */
-function openMenu(){const L=$('#mList');$('#mInfo').textContent=`★ ${totalStars()}/${MAXS} étoiles · ${totalPts()} points. Choisis une mission pour activer le GPS.`;
- L.innerHTML=MISSIONS.map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic} · ${PLACES[m.place].name}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span><button class="btn" data-gps="${m.id}" ${active?'disabled':''}>GPS</button></li>`).join('');
+function openMenu(){const L=$('#mList'),lv=LV(save.level);$('#mInfo').textContent=`Niveau ${lv.n} · ${lv.name} — ★ ${lvStars(lv.n)}/${lvMax(lv.n)} (total ${totalStars()}/${MAXS}) · ${totalPts()} points. Choisis une mission pour activer le GPS.`;
+ L.innerHTML=missionsOf(save.level).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic} · ${PLACES[m.place].name}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span><button class="btn" data-gps="${m.id}" ${active?'disabled':''}>GPS</button></li>`).join('');
  L.querySelectorAll('[data-gps]').forEach(b=>b.addEventListener('click',()=>{const m=MISSIONS.find(x=>x.id===b.dataset.gps);gpsTarget=m.place;curRoute=null;hide('#menu');toast(`GPS : ${PLACES[m.place].name}`);}));
  $('#mAbort').classList.toggle('hidden',!active);show('#menu');}
 $('#bMenu').addEventListener('click',()=>{if(playing)openMenu()});$('#mini').addEventListener('click',()=>{if(playing)openMenu()});
 $('#mAbort').addEventListener('click',()=>{abortMission();hide('#menu');});
+$('#mLevels').addEventListener('click',()=>{hide('#menu');openLevels(false);});
 $('#mFinal').addEventListener('click',()=>{hide('#menu');openFinal();});
 $('#mHome').addEventListener('click',()=>{hide('#menu');openStart();});
 $('#bHelp').addEventListener('click',()=>show('#help'));$('#bHow').addEventListener('click',()=>show('#help'));
@@ -1007,24 +1152,41 @@ function openFinal(){const t=totalStars(),all=MISSIONS.every(m=>save.stars[m.id]
  $('#fTitle').textContent=all?'Bravo, tu as terminé la Ville des Maths !':'Ton bilan';
  $('#fStars').innerHTML=`★ ${t} / ${MAXS}`;
  $('#fText').textContent=`${totalPts()} points · ${t===MAXS?'Score parfait : toutes les missions à 3 étoiles !':all?'Rejoue les missions pour décrocher toutes les étoiles.':`${MISSIONS.filter(m=>save.stars[m.id]).length}/${MISSIONS.length} missions réussies.`}`;
- $('#fList').innerHTML=MISSIONS.map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span></li>`).join('');show('#final');}
-function resetProgress(){save.stars={};save.pts={};save.finalSeen=false;persist();active=null;gpsTarget=null;updHud();}
+ $('#fList').innerHTML=LEVELS.map(L=>`<li class="lh"><span>${L.icon} Niveau ${L.n} · ${L.name}</span><span>★ ${lvStars(L.n)}/${lvMax(L.n)}</span></li>`+missionsOf(L.n).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span></li>`).join('')).join('');show('#final');}
+function resetProgress(){save.stars={};save.pts={};save.finalSeen=false;save.level=1;save.veh='taxi';car.type='taxi';car.col=VEH.taxi.col;persist();active=null;gpsTarget=null;updHud();}
 $('#fReset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){resetProgress();hide('#final');toast('Nouvelle partie !');}});
 $('#bReset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){resetProgress();openStart();}});
 
 /* écran d'accueil */
 function openStart(){playing=false;$('#bPlay').textContent=totalStars()?'▶ Continuer':'▶ Jouer';$('#bReset').classList.toggle('hidden',!totalStars());
- const vp=$('#vehPick');vp.innerHTML='';for(const k of ['taxi','bus','ev']){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(save.veh===k));
+ const vp=$('#vehPick');vp.innerHTML='';for(const k of ['taxi','bus','ev']){const b=document.createElement('button');b.type='button';const ok=vehUnlocked(k);b.setAttribute('aria-pressed',String(save.veh===k));b.disabled=!ok;
   const c=document.createElement('canvas');c.width=192;c.height=96;const g=c.getContext('2d');g.scale(2,2);drawCar(g,k,48,24,0,VEH[k].col);b.appendChild(c);b.appendChild(document.createTextNode(VEH[k].name));
-  b.addEventListener('click',()=>{save.veh=k;persist();car.type=k;car.col=VEH[k].col;vp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});vp.appendChild(b);}
+  if(!ok){const lk=document.createElement('span');lk.className='lk';lk.textContent='🔒 Niveau '+VEHLV[k];b.appendChild(lk);}
+  b.addEventListener('click',()=>{if(!vehUnlocked(k))return;save.veh=k;persist();car.type=k;car.col=VEH[k].col;vp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});vp.appendChild(b);}
  show('#start');}
-$('#bPlay').addEventListener('click',()=>{hide('#start');playing=true;if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}if(!totalStars())toast('Suis la mini-carte : les ★ jaunes sont des missions.',3500);});
+$('#bPlay').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}openLevels(true);});
+
+/* choix du niveau */
+let lvFromStart=false;
+function openLevels(fromStart){lvFromStart=fromStart;const L=$('#lvList');
+ $('#lvInfo').textContent=`★ ${totalStars()}/${MAXS} au total · ${totalPts()} points. Chaque niveau débloque un véhicule.`;
+ L.innerHTML=LEVELS.map(Lv=>{const un=lvUnlocked(Lv.n),prev=Lv.n>1?lvStars(Lv.n-1):0,cur=save.level===Lv.n;
+  return `<div class="lvl${un?'':' locked'}${cur&&un?' cur':''}"><div class="num">${un?Lv.n:'🔒'}</div><div class="info"><b>${Lv.icon} Niveau ${Lv.n} · ${Lv.name}</b><small>${Lv.topics}</small>${un?`<small class="rw">Véhicule : ${Lv.reward}</small>`:`<small class="lock">Débloqué avec ${Lv.need} ★ au niveau ${Lv.n-1} (tu en as ${prev}).</small>`}</div><div class="side"><span class="ms">★ ${lvStars(Lv.n)}/${lvMax(Lv.n)}</span><button class="btn ${un?'yellow':''}" data-lv="${Lv.n}" ${un?'':'disabled'}>${un?(cur&&!fromStart?'Rester ici':'Jouer'):'Verrouillé'}</button></div></div>`;}).join('');
+ L.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>chooseLevel(+b.dataset.lv)));
+ $('#lvBack').textContent=fromStart?'← Retour à l’accueil':'← Retour au jeu';
+ show('#levels');}
+function chooseLevel(n){if(!lvUnlocked(n))return;const changed=save.level!==n;save.level=n;persist();
+ if(changed){active=null;gpsTarget=null;curRoute=null;}
+ hide('#levels');playing=true;updHud();
+ toast(`Niveau ${n} · ${LV(n).name}`,2800);
+ if(!totalStars()&&n===1)setTimeout(()=>toast('Suis la mini-carte : les ★ jaunes sont des missions.',3500),3000);}
+$('#lvBack').addEventListener('click',()=>{hide('#levels');if(lvFromStart)openStart();});
 
 /* ---------------- Entrées ---------------- */
 const GAMEKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space'];
 addEventListener('keydown',e=>{
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
- if(overlayOpen()){if(e.key==='Escape'){const o=document.querySelector('.overlay:not(.hidden)');if(o&&['help','menu','final','intro'].includes(o.id))hide('#'+o.id);}return;}
+ if(overlayOpen()){if(e.key==='Escape'){const o=document.querySelector('.overlay:not(.hidden)');if(o&&(['help','menu','final','intro'].includes(o.id)||(o.id==='levels'&&!lvFromStart)))hide('#'+o.id);}return;}
  if(GAMEKEYS.includes(e.code))e.preventDefault();
  keys[e.code]=true;
  if(!e.repeat&&(e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter'))action();
@@ -1064,7 +1226,7 @@ buildLayer();resize();setSoundBtn();updHud();openStart();requestAnimationFrame(l
 
 /* Accès de test (lecture et téléportation uniquement, aucune donnée envoyée) */
 window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);return{x:car.x,y:car.y,a:car.a,speed:speed(),vf,rev:!!car.rev}},setVel(vx,vy){car.vx=vx;car.vy=vy;},get active(){return active&&{id:active.m.id,dest:active.m.dest}},get route(){return curRoute&&curRoute.p.map(p=>({x:p.x,y:p.y}))},
- get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,place:m.place,dest:m.dest})),
+ get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,level:m.level,place:m.place,dest:m.dest})),levels:LEVELS.map(L=>({n:L.n,ids:L.ids,need:L.need})),
  genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;cam.x=x;cam.y=y;},setTime(t){dayT=t},get save(){return JSON.parse(JSON.stringify(save))},rects};
 })();
 </script>
