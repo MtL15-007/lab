@@ -1,0 +1,93 @@
+{
+ "id": "m05",
+ "type": "letters",
+ "number": 5,
+ "level": 3,
+ "title": "Mots fléchés #05",
+ "rows": 9,
+ "cols": 9,
+ "labels": "numbers",
+ "solution": [
+  "###PGCD#I",
+  "###A##I#S",
+  "TIERS#A#O",
+  "###A##G#M",
+  "#POLYNOME",
+  "#O#L##N#T",
+  "AIRE#PAIR",
+  "#N#L##L#I",
+  "#THEOREME"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 3,
+   "len": 4,
+   "text": "Plus grand diviseur commun à deux entiers (sigle)"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 5,
+   "text": "Une des trois parts égales d’un tout"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 1,
+   "len": 8,
+   "text": "Somme de monômes, comme x² − 3x + 2"
+  },
+  {
+   "dir": "H",
+   "row": 6,
+   "col": 0,
+   "len": 4,
+   "text": "Mesure de la surface d’une figure"
+  },
+  {
+   "dir": "H",
+   "row": 6,
+   "col": 5,
+   "len": 4,
+   "text": "Se dit d’un nombre divisible par 2"
+  },
+  {
+   "dir": "H",
+   "row": 8,
+   "col": 1,
+   "len": 8,
+   "text": "Résultat démontré, comme celui de Pythagore"
+  },
+  {
+   "dir": "V",
+   "row": 4,
+   "col": 1,
+   "len": 5,
+   "text": "Il n’a ni longueur ni largeur : on le marque d’une croix ou d’un petit rond"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 3,
+   "len": 9,
+   "text": "Se dit de deux droites qui ne se coupent jamais dans un plan"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 6,
+   "len": 9,
+   "text": "Segment qui joint deux sommets non consécutifs d’un polygone"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 8,
+   "len": 9,
+   "text": "Transformation qui conserve les longueurs"
+  }
+ ]
+}

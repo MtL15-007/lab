@@ -1,0 +1,62 @@
+{
+ "id": "m01",
+ "type": "letters",
+ "number": 1,
+ "level": 1,
+ "title": "Mots fléchés #01",
+ "rows": 6,
+ "cols": 6,
+ "labels": "numbers",
+ "solution": [
+  "SOMME#",
+  "O##O#Q",
+  "MILIEU",
+  "M##T#A",
+  "ENTIER",
+  "T##E#T"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 5,
+   "text": "Résultat d’une addition"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 6,
+   "text": "Point situé à égale distance des deux extrémités d’un segment"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 6,
+   "text": "Nombre sans virgule : 0, 1, 2, 3…"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 6,
+   "text": "Point où se rejoignent plusieurs arêtes d’un solide"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 3,
+   "len": 6,
+   "text": "Une partie sur deux d’un tout"
+  },
+  {
+   "dir": "V",
+   "row": 1,
+   "col": 5,
+   "len": 5,
+   "text": "Une des quatre parts égales d’un tout"
+  }
+ ]
+}

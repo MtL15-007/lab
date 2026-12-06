@@ -1,0 +1,124 @@
+{
+ "id": "n06",
+ "type": "numbers",
+ "number": 6,
+ "level": 3,
+ "title": "Nombres fléchés #06",
+ "rows": 6,
+ "cols": 6,
+ "labels": "numbers",
+ "solution": [
+  "113#33",
+  "##56#7",
+  "2898#8",
+  "1#3920",
+  "7772##",
+  "32#161"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 3,
+   "text": "Racine carrée de 12 769 (√12769)",
+   "calc": "Math.sqrt(12769)"
+  },
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 4,
+   "len": 2,
+   "text": "Solution de 9x − 4 = 293",
+   "calc": "33"
+  },
+  {
+   "dir": "H",
+   "row": 1,
+   "col": 2,
+   "len": 2,
+   "text": "8² − 2³",
+   "calc": "8**2-2**3"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 4,
+   "text": "46 × 63",
+   "calc": "46*63"
+  },
+  {
+   "dir": "H",
+   "row": 3,
+   "col": 2,
+   "len": 4,
+   "text": "Aire d’un triangle de base 98 et de hauteur 80",
+   "calc": "98*80/2"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 4,
+   "text": "6⁵ − 2²",
+   "calc": "6**5-2**2"
+  },
+  {
+   "dir": "H",
+   "row": 5,
+   "col": 0,
+   "len": 2,
+   "text": "Nombre de diviseurs positifs de 840",
+   "calc": "ndiv(840)"
+  },
+  {
+   "dir": "H",
+   "row": 5,
+   "col": 3,
+   "len": 3,
+   "text": "5² + 136",
+   "calc": "5**2+136"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 0,
+   "len": 4,
+   "text": "8³ × 4 + 5³",
+   "calc": "8**3*4+5**3"
+  },
+  {
+   "dir": "V",
+   "row": 4,
+   "col": 1,
+   "len": 2,
+   "text": "3 × 13 + 33",
+   "calc": "3*13+33"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 5,
+   "text": "Le cube de 33 (33³)",
+   "calc": "33**3"
+  },
+  {
+   "dir": "V",
+   "row": 1,
+   "col": 3,
+   "len": 5,
+   "text": "Le cube de 41 (41³)",
+   "calc": "41**3"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 5,
+   "len": 4,
+   "text": "54 × 71 − 54",
+   "calc": "54*71-54"
+  }
+ ]
+}

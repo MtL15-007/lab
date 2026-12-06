@@ -1,0 +1,56 @@
+# Mots fléchés mathématiques — format des grilles
+
+Page : `/sciences/mots-fleches/` (générée par `build.js`, code dans `static/sciences/mots-fleches/`).
+Les grilles sont des fichiers JSON dans `static/sciences/mots-fleches/grilles/` : **un fichier par grille** + un manifeste `index.json`.
+
+## Ajouter une grille
+1. Créer `grilles/xxx.json` (schéma ci-dessous).
+2. L'ajouter dans `index.json` : dans `grids` (métadonnées) et dans la liste `grids` du bon niveau dans `levels`.
+3. Lancer `node tools/mots-fleches/verify.js` : il vérifie chaque grille (mots croisés cohérents, calculs exacts, réponses jamais écrites dans l'énoncé, vocabulaire).
+4. `node build.js`, puis commit + push.
+
+(`node tools/mots-fleches/generate.js` régénère les 12 grilles actuelles de façon déterministe à partir de `vocab.js` et `numpool.js` ; la grille n01 est écrite à la main.)
+
+## Schéma d'une grille (`grilles/<id>.json`)
+```json
+{
+  "id": "n01",                // identifiant unique, = nom du fichier ; n… nombres, m… mots
+  "type": "numbers",          // "numbers" (chiffres 0-9) ou "letters" (lettres A-Z sans accent)
+  "number": 1,                // numéro affiché : « Nombres fléchés #01 » / « Mots fléchés #01 »
+  "level": 1,                 // 1, 2 ou 3
+  "title": "Nombres fléchés #01",
+  "rows": 4, "cols": 4,
+  "labels": "edges",          // "edges" : H1…Hn à gauche et V1…Vn en haut (1 mot par ligne et par colonne) ; "numbers" : numéros dans les cases de départ
+  "solution": ["144#", "2025", "8901", "#602"],   // une chaîne par ligne ; '#' = case noire
+  "clues": [
+    { "dir": "H", "row": 0, "col": 0, "len": 3,    // H = horizontal, V = vertical ; départ (ligne, colonne) à partir de 0
+      "text": "Carré de 12 (12²)",                  // énoncé affiché : le calcul ou la définition, jamais la réponse
+      "calc": "12**2" }                              // nombres uniquement : expression JS vérifiée = réponse (Math.sqrt, gcd, lcm, fact, ndiv autorisés)
+  ]
+}
+```
+Règles vérifiées : tout mot de 2 cases ou plus de la grille a exactement une définition (et inversement) ; toute case blanche appartient à au moins un mot ; pas de zéro initial ; réponses distinctes ; pour les lettres, chaque mot est dans `tools/mots-fleches/vocab.js` avec la même définition et le niveau du mot ≤ niveau de la grille.
+
+## Manifeste (`grilles/index.json`)
+```json
+{ "version": 1,
+  "levels": [ { "n": 1, "name": "Échauffement", "icon": "🚦", "topics": "…", "need": 0, "grids": ["n01","m01","n02","m02"] } ],
+  "grids":  [ { "id": "n01", "file": "n01.json", "type": "numbers", "number": 1, "level": 1, "title": "Nombres fléchés #01", "rows": 4, "cols": 4, "clues": 8 } ] }
+```
+`need` = nombre d'étoiles à gagner au niveau précédent pour débloquer ce niveau (6 pour le niveau 2, 8 pour le niveau 3 ; 12 étoiles maximum par niveau).
+
+## Sauvegarde (localStorage `laboMotsFleches.v1`)
+`{ "stars": {"n01": 3}, "best": {"n01": 102000}, "sound": true }` — étoiles max par grille, meilleur temps en ms, son activé.
+Étoiles : 3 = aucun indice, 2 = un indice, 1 = deux indices ou plus.
+
+## Partage (spoiler-free)
+```
+Le Labo · Nombres fléchés #01 (niveau 1)
+⭐⭐⭐ – 01:42 (0 indice)
+🟩🟩🟩🟩🟩🟩🟩🟩
+https://lab.laatigue.com/sciences/mots-fleches/#n01
+```
+Une 🟩 par définition résolue ; « indices » au pluriel dès 2.
+
+## Crédits
+Confettis : [canvas-confetti](https://github.com/catdad/canvas-confetti) 1.9.4 (licence ISC), copie locale dans `static/sciences/mots-fleches/vendor/`.

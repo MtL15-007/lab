@@ -1,0 +1,85 @@
+{
+ "id": "m04",
+ "type": "letters",
+ "number": 4,
+ "level": 2,
+ "title": "Mots fléchés #04",
+ "rows": 8,
+ "cols": 9,
+ "labels": "numbers",
+ "solution": [
+  "PAIR#I##C",
+  "G##A#D##Y",
+  "CERCLE##L",
+  "D##I#N##I",
+  "#FONCTION",
+  "#A#E#I##D",
+  "#C###T##R",
+  "PERIMETRE"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 4,
+   "text": "Se dit d’un nombre divisible par 2"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 6,
+   "text": "Courbe fermée dont tous les points sont à égale distance du centre"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 1,
+   "len": 8,
+   "text": "Relation qui associe à chaque nombre x un seul nombre f(x)"
+  },
+  {
+   "dir": "H",
+   "row": 7,
+   "col": 0,
+   "len": 9,
+   "text": "Longueur du tour d’une figure"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 4,
+   "text": "Plus grand diviseur commun à deux entiers (sigle)"
+  },
+  {
+   "dir": "V",
+   "row": 4,
+   "col": 1,
+   "len": 4,
+   "text": "Chacune des parties plates qui limitent un solide"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 3,
+   "len": 6,
+   "text": "Opération réciproque du carré : √"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 5,
+   "len": 8,
+   "text": "Égalité vraie quelle que soit la valeur de la lettre, comme (a+b)²"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 8,
+   "len": 8,
+   "text": "Solide à deux bases circulaires, comme une boîte de conserve"
+  }
+ ]
+}

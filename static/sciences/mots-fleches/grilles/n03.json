@@ -1,0 +1,115 @@
+{
+ "id": "n03",
+ "type": "numbers",
+ "number": 3,
+ "level": 2,
+ "title": "Nombres fléchés #03",
+ "rows": 5,
+ "cols": 5,
+ "labels": "numbers",
+ "solution": [
+  "2#227",
+  "8192#",
+  "92#81",
+  "#2809",
+  "150#6"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 2,
+   "len": 3,
+   "text": "5000 − 4773",
+   "calc": "5000-4773"
+  },
+  {
+   "dir": "H",
+   "row": 1,
+   "col": 0,
+   "len": 4,
+   "text": "2 puissance 13 (2¹³)",
+   "calc": "2**13"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 2,
+   "text": "9² + 11",
+   "calc": "9**2+11"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 3,
+   "len": 2,
+   "text": "3 puissance 4 (3⁴)",
+   "calc": "3**4"
+  },
+  {
+   "dir": "H",
+   "row": 3,
+   "col": 1,
+   "len": 4,
+   "text": "Carré de 53 (53²)",
+   "calc": "53**2"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 3,
+   "text": "Hypoténuse d’un triangle rectangle de côtés 90 et 120",
+   "calc": "Math.sqrt(90**2+120**2)"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 3,
+   "text": "(13 + 4)²",
+   "calc": "(13+4)**2"
+  },
+  {
+   "dir": "V",
+   "row": 1,
+   "col": 1,
+   "len": 4,
+   "text": "Aire d’un triangle de base 70 et de hauteur 35",
+   "calc": "70*35/2"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 2,
+   "text": "Racine carrée de 841 (√841)",
+   "calc": "Math.sqrt(841)"
+  },
+  {
+   "dir": "V",
+   "row": 3,
+   "col": 2,
+   "len": 2,
+   "text": "12² − 8²",
+   "calc": "12**2-8**2"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 3,
+   "len": 4,
+   "text": "40 × 57",
+   "calc": "40*57"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 4,
+   "len": 3,
+   "text": "Carré de 14 (14²)",
+   "calc": "14**2"
+  }
+ ]
+}

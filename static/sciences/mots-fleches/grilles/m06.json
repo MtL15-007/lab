@@ -1,0 +1,94 @@
+{
+ "id": "m06",
+ "type": "letters",
+ "number": 6,
+ "level": 3,
+ "title": "Mots fléchés #06",
+ "rows": 10,
+ "cols": 10,
+ "labels": "numbers",
+ "solution": [
+  "V#P##A#T#R",
+  "ALGORITHME",
+  "R#C##R#E#C",
+  "I#D##E#O#I",
+  "A###P##R#P",
+  "NUMERATEUR",
+  "C###I##M#O",
+  "E#MESURE#Q",
+  "####M####U",
+  "CONJECTURE"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 1,
+   "col": 0,
+   "len": 10,
+   "text": "Suite d’instructions précises pour résoudre un problème"
+  },
+  {
+   "dir": "H",
+   "row": 5,
+   "col": 0,
+   "len": 10,
+   "text": "Nombre du haut d’une fraction"
+  },
+  {
+   "dir": "H",
+   "row": 7,
+   "col": 2,
+   "len": 6,
+   "text": "Valeur numérique d’une grandeur, comme une longueur ou une masse"
+  },
+  {
+   "dir": "H",
+   "row": 9,
+   "col": 0,
+   "len": 10,
+   "text": "Affirmation que l’on pense vraie mais qu’on n’a pas encore démontrée"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 8,
+   "text": "Mesure de la dispersion des valeurs autour de leur moyenne"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 4,
+   "text": "Plus grand diviseur commun à deux entiers (sigle)"
+  },
+  {
+   "dir": "V",
+   "row": 4,
+   "col": 4,
+   "len": 6,
+   "text": "Solide dont deux faces parallèles sont des polygones identiques"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 5,
+   "len": 4,
+   "text": "Mesure de la surface d’une figure"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 7,
+   "len": 8,
+   "text": "Résultat démontré, comme celui de Pythagore"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 9,
+   "len": 10,
+   "text": "Énoncé obtenu en échangeant hypothèse et conclusion"
+  }
+ ]
+}

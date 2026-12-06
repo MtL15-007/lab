@@ -1,0 +1,69 @@
+{
+ "id": "m02",
+ "type": "letters",
+ "number": 2,
+ "level": 1,
+ "title": "Mots fléchés #02",
+ "rows": 6,
+ "cols": 7,
+ "labels": "numbers",
+ "solution": [
+  "HAUTEUR",
+  "##N#N#A",
+  "POINT#Y",
+  "L#T#I#O",
+  "ARETE#N",
+  "N###R##"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 7,
+   "text": "Droite issue d’un sommet et perpendiculaire au côté opposé"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 5,
+   "text": "Il n’a ni longueur ni largeur : on le marque d’une croix ou d’un petit rond"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 5,
+   "text": "Segment où se rencontrent deux faces d’un solide"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 0,
+   "len": 4,
+   "text": "Surface plate qui s’étend à l’infini dans toutes les directions"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 5,
+   "text": "Premier rang d’un nombre entier, à droite des dizaines"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 4,
+   "len": 6,
+   "text": "Nombre sans virgule : 0, 1, 2, 3…"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 6,
+   "len": 5,
+   "text": "Segment du centre d’un cercle à un point du cercle"
+  }
+ ]
+}

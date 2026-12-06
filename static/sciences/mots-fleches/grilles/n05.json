@@ -1,0 +1,132 @@
+{
+ "id": "n05",
+ "type": "numbers",
+ "number": 5,
+ "level": 3,
+ "title": "Nombres fléchés #05",
+ "rows": 6,
+ "cols": 5,
+ "labels": "numbers",
+ "solution": [
+  "3##91",
+  "6#130",
+  "1200#",
+  "#6561",
+  "550#2",
+  "57#75"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 3,
+   "len": 2,
+   "text": "Image de 5 par f(x) = 4x² − 9",
+   "calc": "4*5**2-9"
+  },
+  {
+   "dir": "H",
+   "row": 1,
+   "col": 2,
+   "len": 3,
+   "text": "Racine carrée de 16 900 (√16900)",
+   "calc": "Math.sqrt(16900)"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 4,
+   "text": "1,2 × 10³",
+   "calc": "1.2*10**3"
+  },
+  {
+   "dir": "H",
+   "row": 3,
+   "col": 1,
+   "len": 4,
+   "text": "9 puissance 4 (9⁴)",
+   "calc": "9**4"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 3,
+   "text": "525 + 25",
+   "calc": "525+25"
+  },
+  {
+   "dir": "H",
+   "row": 5,
+   "col": 0,
+   "len": 2,
+   "text": "Racine carrée de 3249 (√3249)",
+   "calc": "Math.sqrt(3249)"
+  },
+  {
+   "dir": "H",
+   "row": 5,
+   "col": 3,
+   "len": 2,
+   "text": "15 % de 500",
+   "calc": "500*15/100"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 3,
+   "text": "(14 + 5)²",
+   "calc": "(14+5)**2"
+  },
+  {
+   "dir": "V",
+   "row": 4,
+   "col": 0,
+   "len": 2,
+   "text": "4³ − 3²",
+   "calc": "4**3-3**2"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 1,
+   "len": 4,
+   "text": "7⁴ + 4⁴",
+   "calc": "7**4+4**4"
+  },
+  {
+   "dir": "V",
+   "row": 1,
+   "col": 2,
+   "len": 4,
+   "text": "Périmètre d’un rectangle de 285 sur 240",
+   "calc": "2*(285+240)"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 3,
+   "len": 4,
+   "text": "94 × 99",
+   "calc": "94*99"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 4,
+   "len": 2,
+   "text": "La moitié de 20",
+   "calc": "20/2"
+  },
+  {
+   "dir": "V",
+   "row": 3,
+   "col": 4,
+   "len": 3,
+   "text": "5 puissance 3 (5³)",
+   "calc": "5**3"
+  }
+ ]
+}

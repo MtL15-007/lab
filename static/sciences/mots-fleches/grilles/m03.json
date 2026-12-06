@@ -1,0 +1,77 @@
+{
+ "id": "m03",
+ "type": "letters",
+ "number": 3,
+ "level": 2,
+ "title": "Mots fléchés #03",
+ "rows": 7,
+ "cols": 7,
+ "labels": "numbers",
+ "solution": [
+  "PGCD###",
+  "A#O#D##",
+  "INSCRIT",
+  "R#I#O#E",
+  "#ENTIER",
+  "##U#T#M",
+  "SYSTEME"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 4,
+   "text": "Plus grand diviseur commun à deux entiers (sigle)"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 7,
+   "text": "Se dit d’un polygone dont tous les sommets sont sur un même cercle"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 1,
+   "len": 6,
+   "text": "Nombre sans virgule : 0, 1, 2, 3…"
+  },
+  {
+   "dir": "H",
+   "row": 6,
+   "col": 0,
+   "len": 7,
+   "text": "Deux équations à résoudre ensemble"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 4,
+   "text": "Se dit d’un nombre divisible par 2"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 7,
+   "text": "Dans un triangle rectangle : côté adjacent divisé par l’hypoténuse"
+  },
+  {
+   "dir": "V",
+   "row": 1,
+   "col": 4,
+   "len": 6,
+   "text": "Ligne sans épaisseur qui ne s’arrête jamais, ni d’un côté ni de l’autre"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 6,
+   "len": 5,
+   "text": "Chacun des nombres que l’on additionne"
+  }
+ ]
+}

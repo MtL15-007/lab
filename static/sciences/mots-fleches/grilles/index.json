@@ -1,0 +1,178 @@
+{
+ "version": 1,
+ "levels": [
+  {
+   "n": 1,
+   "name": "Échauffement",
+   "icon": "🚦",
+   "topics": "Carrés, cubes, doubles, produits et mots de base",
+   "need": 0,
+   "grids": [
+    "n01",
+    "m01",
+    "n02",
+    "m02"
+   ]
+  },
+  {
+   "n": 2,
+   "name": "3e année collège",
+   "icon": "🏙️",
+   "topics": "Racines, pourcentages, PGCD, Pythagore et vocabulaire du programme",
+   "need": 6,
+   "grids": [
+    "n03",
+    "m03",
+    "n04",
+    "m04"
+   ]
+  },
+  {
+   "n": 3,
+   "name": "Défi",
+   "icon": "🏆",
+   "topics": "Calculs en plusieurs étapes et vocabulaire expert",
+   "need": 8,
+   "grids": [
+    "n05",
+    "m05",
+    "n06",
+    "m06"
+   ]
+  }
+ ],
+ "grids": [
+  {
+   "id": "n01",
+   "file": "n01.json",
+   "type": "numbers",
+   "number": 1,
+   "level": 1,
+   "title": "Nombres fléchés #01",
+   "rows": 4,
+   "cols": 4,
+   "clues": 8
+  },
+  {
+   "id": "m01",
+   "file": "m01.json",
+   "type": "letters",
+   "number": 1,
+   "level": 1,
+   "title": "Mots fléchés #01",
+   "rows": 6,
+   "cols": 6,
+   "clues": 6
+  },
+  {
+   "id": "n02",
+   "file": "n02.json",
+   "type": "numbers",
+   "number": 2,
+   "level": 1,
+   "title": "Nombres fléchés #02",
+   "rows": 4,
+   "cols": 4,
+   "clues": 8
+  },
+  {
+   "id": "m02",
+   "file": "m02.json",
+   "type": "letters",
+   "number": 2,
+   "level": 1,
+   "title": "Mots fléchés #02",
+   "rows": 6,
+   "cols": 7,
+   "clues": 7
+  },
+  {
+   "id": "n03",
+   "file": "n03.json",
+   "type": "numbers",
+   "number": 3,
+   "level": 2,
+   "title": "Nombres fléchés #03",
+   "rows": 5,
+   "cols": 5,
+   "clues": 12
+  },
+  {
+   "id": "m03",
+   "file": "m03.json",
+   "type": "letters",
+   "number": 3,
+   "level": 2,
+   "title": "Mots fléchés #03",
+   "rows": 7,
+   "cols": 7,
+   "clues": 8
+  },
+  {
+   "id": "n04",
+   "file": "n04.json",
+   "type": "numbers",
+   "number": 4,
+   "level": 2,
+   "title": "Nombres fléchés #04",
+   "rows": 5,
+   "cols": 6,
+   "clues": 15
+  },
+  {
+   "id": "m04",
+   "file": "m04.json",
+   "type": "letters",
+   "number": 4,
+   "level": 2,
+   "title": "Mots fléchés #04",
+   "rows": 8,
+   "cols": 9,
+   "clues": 9
+  },
+  {
+   "id": "n05",
+   "file": "n05.json",
+   "type": "numbers",
+   "number": 5,
+   "level": 3,
+   "title": "Nombres fléchés #05",
+   "rows": 6,
+   "cols": 5,
+   "clues": 14
+  },
+  {
+   "id": "m05",
+   "file": "m05.json",
+   "type": "letters",
+   "number": 5,
+   "level": 3,
+   "title": "Mots fléchés #05",
+   "rows": 9,
+   "cols": 9,
+   "clues": 10
+  },
+  {
+   "id": "n06",
+   "file": "n06.json",
+   "type": "numbers",
+   "number": 6,
+   "level": 3,
+   "title": "Nombres fléchés #06",
+   "rows": 6,
+   "cols": 6,
+   "clues": 13
+  },
+  {
+   "id": "m06",
+   "file": "m06.json",
+   "type": "letters",
+   "number": 6,
+   "level": 3,
+   "title": "Mots fléchés #06",
+   "rows": 10,
+   "cols": 10,
+   "clues": 10
+  }
+ ]
+}

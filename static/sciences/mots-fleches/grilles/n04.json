@@ -1,0 +1,139 @@
+{
+ "id": "n04",
+ "type": "numbers",
+ "number": 4,
+ "level": 2,
+ "title": "Nombres fléchés #04",
+ "rows": 5,
+ "cols": 6,
+ "labels": "numbers",
+ "solution": [
+  "111#81",
+  "16384#",
+  "5#34#2",
+  "#11449",
+  "49#870"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 3,
+   "text": "Hypoténuse d’un triangle rectangle de côtés 36 et 105",
+   "calc": "Math.sqrt(36**2+105**2)"
+  },
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 4,
+   "len": 2,
+   "text": "9 puissance 2 (9²)",
+   "calc": "9**2"
+  },
+  {
+   "dir": "H",
+   "row": 1,
+   "col": 0,
+   "len": 5,
+   "text": "2 puissance 14 (2¹⁴)",
+   "calc": "2**14"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 2,
+   "len": 2,
+   "text": "Le double de 17",
+   "calc": "2*17"
+  },
+  {
+   "dir": "H",
+   "row": 3,
+   "col": 1,
+   "len": 5,
+   "text": "(98 + 9)²",
+   "calc": "(98+9)**2"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 2,
+   "text": "Carré de 7 (7²)",
+   "calc": "7**2"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 3,
+   "len": 3,
+   "text": "Aire d’un triangle de base 174 et de hauteur 10",
+   "calc": "174*10/2"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 3,
+   "text": "Hypoténuse d’un triangle rectangle de côtés 69 et 92",
+   "calc": "Math.sqrt(69**2+92**2)"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 1,
+   "len": 2,
+   "text": "Carré de 4 (4²)",
+   "calc": "4**2"
+  },
+  {
+   "dir": "V",
+   "row": 3,
+   "col": 1,
+   "len": 2,
+   "text": "38 ÷ 2",
+   "calc": "38/2"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 4,
+   "text": "Le cube de 11 (11³)",
+   "calc": "11**3"
+  },
+  {
+   "dir": "V",
+   "row": 1,
+   "col": 3,
+   "len": 4,
+   "text": "88 × 96",
+   "calc": "88*96"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 4,
+   "len": 2,
+   "text": "336 ÷ 4",
+   "calc": "336/4"
+  },
+  {
+   "dir": "V",
+   "row": 3,
+   "col": 4,
+   "len": 2,
+   "text": "Racine carrée de 2209 (√2209)",
+   "calc": "Math.sqrt(2209)"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 5,
+   "len": 3,
+   "text": "13² + 11²",
+   "calc": "13**2+11**2"
+  }
+ ]
+}
