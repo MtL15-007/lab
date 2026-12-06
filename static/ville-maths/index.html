@@ -35,6 +35,9 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #speed{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));padding:8px 14px;text-align:center;min-width:92px}
 #speed b{font-size:26px;font-variant-numeric:tabular-nums;display:block;line-height:1}
 #speed small{color:var(--mut);font-size:11px}
+#gear{display:none;position:absolute;top:5px;left:6px;min-width:18px;height:18px;padding:0 4px;border-radius:4px;background:#ff5a4e;color:#fff;font-weight:900;font-size:11px;line-height:18px;letter-spacing:.3px}
+#speed.rev #gear{display:block}
+#speed.rev{border-color:rgba(255,90,78,.7)}
 #prompt{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;font-weight:700;font-size:15px;border-color:rgba(255,210,63,.6);text-align:center;max-width:90vw}
 #prompt kbd{background:var(--y);color:#1a2140;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800}
 #toast{left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);padding:10px 16px;font-weight:700;transition:opacity .3s;opacity:0;text-align:center}
@@ -48,6 +51,10 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #btnA{position:absolute;right:calc(22px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:3px solid #fff;background:rgba(255,210,63,.92);color:#1a2140;font-weight:900;font-size:26px;pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #btnA.glow{animation:pulse 1s infinite}
 #btnB{position:absolute;right:calc(110px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,90,78,.85);color:#fff;font-weight:800;font-size:13px;pointer-events:auto}
+#btnR{position:absolute;right:calc(110px + env(safe-area-inset-right));bottom:calc(102px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:18px;border:3px solid #fff;background:rgba(25,195,166,.94);color:#08332c;font-weight:800;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:4px 2px}
+#btnR b{font-size:22px;letter-spacing:.4px}
+#btnR span{font-size:9px;font-weight:800;text-align:center;max-width:68px}
+#btnR.on,#btnR:active{background:#0e7a68;color:#fff;transform:scale(.96)}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.8)}50%{box-shadow:0 0 0 14px rgba(255,210,63,0)}}
 body.touch #speed{bottom:auto;top:calc(190px + env(safe-area-inset-top));padding:6px 10px;min-width:74px}
 body.touch #speed b{font-size:20px}
@@ -71,6 +78,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 .veh button{background:#f3f5fb;border:2px solid transparent;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:13px;color:var(--ink)}
 .veh button[aria-pressed="true"]{border-color:#1a2140;background:#fff7d6}
 .veh canvas{width:96px;height:48px}
+.ctrls{font-size:13px;color:#3a4366;line-height:1.5;margin:12px 0 0}.ctrls kbd{background:#eef1fa;border:1px solid #d5daea;border-bottom-width:3px;border-radius:7px;padding:1px 6px;font-family:inherit;font-weight:700;font-size:12px;white-space:nowrap}
 .credit{font-size:13px;color:#5a6488;border-top:1px solid #e6e9f3;margin-top:14px;padding-top:10px}
 .credit a{color:#1a2140}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;align-items:center}
@@ -142,13 +150,14 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
  </div>
  <canvas id="mini" aria-label="Mini-carte (toucher pour ouvrir les missions)"></canvas>
 </div>
-<div id="speed" class="hud glass"><b id="spd">0</b><small>km/h</small></div>
+<div id="speed" class="hud glass"><span id="gear" aria-live="polite">R</span><b id="spd">0</b><small>km/h</small></div>
 <div id="prompt" class="hud glass hidden"></div>
 <div id="toast" class="hud glass"></div>
 
 <div id="touch" class="hidden">
  <div id="joyZone"><div id="joy"><div id="joyHelp">Glisse pour conduire</div><div id="knob"></div></div></div>
- <button id="btnB" aria-label="Frein et marche arrière">Frein</button>
+ <button id="btnB" aria-label="Frein">Frein</button>
+ <button id="btnR" type="button" aria-label="Marche arrière : maintenir pour reculer"><b>R</b><span>Marche arrière</span></button>
  <button id="btnA" aria-label="Action : démarrer la mission">A</button>
 </div>
 
@@ -168,6 +177,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
    <button class="btn ghost hidden" id="bReset">Nouvelle partie</button>
    <a class="btn ghost" href="../index.html">← Retour au Labo</a>
   </div>
+  <p class="ctrls">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner, puis marche arrière à l’arrêt · <kbd>←</kbd> <kbd>→</kbd> tourner. Sur écran tactile : joystick, <b>Frein</b> (freiner seulement) et <b>R</b> (maintenir pour la marche arrière).</p>
   <p class="credit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.<br><a href="../index.html">← Retour au Labo</a></p>
  </div>
 </div>
@@ -180,11 +190,11 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
   <p>Roule jusqu’à un <b>marqueur jaune</b> (★ sur la mini-carte) et arrête-toi dessus pour lancer une mission. Conduis jusqu’à la destination indiquée par le <b>GPS</b> (ligne bleue), puis résous les questions.</p>
   <div class="keys">
    <span><kbd>↑</kbd> <kbd>Z</kbd>/<kbd>W</kbd></span><span>Accélérer</span>
-   <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Freiner / marche arrière</span>
+   <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Freiner, puis marche arrière une fois à l’arrêt</span>
    <span><kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd>/<kbd>A</kbd> <kbd>D</kbd></span><span>Tourner</span>
    <span><kbd>Espace</kbd> <kbd>Entrée</kbd></span><span>Démarrer une mission / parler</span>
    <span><kbd>M</kbd></span><span>Liste des missions et GPS</span>
-   <span>Écran tactile</span><span>Glisse le pouce à gauche dans la direction voulue ; bouton <b>A</b> pour agir, <b>Frein</b> pour reculer.</span>
+   <span>Écran tactile</span><span>Glisse le pouce à gauche dans la direction voulue ; bouton <b>A</b> pour agir ; <b>Frein</b> pour freiner seulement ; maintenir <b>R · Marche arrière</b> pour reculer.</span>
   </div>
   <p><b>Étoiles :</b> ★★★ sans erreur, ★★ avec une ou deux erreurs, ★ au-delà. Après deux erreurs sur une question, un <b>indice</b> explique la méthode étape par étape. Tu peux rejouer une mission pour améliorer ton score : les nombres changent à chaque fois.</p>
   <div class="row"><button class="btn primary" data-close>J’ai compris</button></div>
@@ -704,7 +714,7 @@ const car={x:2*B+W+170,y:3*B+W/2+LANE,a:0,vx:0,vy:0,type:save.veh,col:VEH[save.v
 const cam={x:car.x,y:car.y,z:1};
 let active=null,gpsTarget=null,playing=false,dayT=40,lastCrash=0,frame=0;
 const keys={};
-const joy={on:false,id:null,ox:0,oy:0,dx:0,dy:0};let brakeBtn=false;
+const joy={on:false,id:null,ox:0,oy:0,dx:0,dy:0};let brakeBtn=false,revBtn=false;
 
 /* ---------------- Trafic ---------------- */
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -771,27 +781,30 @@ function collide(){
 }
 function controls(){
  let th=0,st=0;
- if(keys.ArrowUp||keys.KeyW)th+=1;if(keys.ArrowDown||keys.KeyS)th-=1;
+ if(keys.ArrowUp||keys.KeyW)th+=1;
  if(keys.ArrowLeft||keys.KeyA)st-=1;if(keys.ArrowRight||keys.KeyD)st+=1;
+ const keyRev=!!(keys.ArrowDown||keys.KeyS);
  if(joy.on){const mag=Math.min(1,Math.hypot(joy.dx,joy.dy)/56);if(mag>0.18){const want=Math.atan2(joy.dy,joy.dx),da=angDiff(car.a,want);
-  const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);
-  if(Math.abs(da)>2.2&&vf<60){th=-mag;st=-Math.sign(da);}else{st=clamp(da*2.2,-1,1);th=mag*(Math.abs(da)>1.3?0.45:1);}}}
- if(brakeBtn)th=-1;
- return{th,st};
+  st=clamp(da*2.2,-1,1);
+  if(!revBtn&&!keyRev&&!brakeBtn)th=Math.max(th,mag*(Math.abs(da)>1.3?0.45:1));}}
+ return{th,st,keyRev,brake:brakeBtn,rev:revBtn};
 }
 function updateCar(dt){
- const v=VEH[car.type],{th,st}=controls();
+ const v=VEH[car.type],{th,st,keyRev,brake,rev}=controls();
+ const wantRev=(rev||keyRev)&&!brake;
  let fx=Math.cos(car.a),fy=Math.sin(car.a);let vf=car.vx*fx+car.vy*fy;
- const sf=clamp(Math.abs(vf)/150,0,1)*(vf>=0?1:-1);
+ const goingBack=vf<-6||(wantRev&&vf<=18);
+ const sf=clamp(Math.max(Math.abs(vf)/150,(th>0||wantRev)?0.42:0),0,1)*(goingBack?-1:1);
  car.a+=st*v.turn*sf*dt*(1-0.3*clamp(Math.abs(vf)/v.max,0,1));
  fx=Math.cos(car.a);fy=Math.sin(car.a);const rx=-fy,ry=fx;
  vf=car.vx*fx+car.vy*fy;let vl=car.vx*rx+car.vy*ry;
  car.brake=false;
- if(th>0)vf+=v.acc*th*dt*(vf<0?2:1);
- else if(th<0){if(vf>15){vf-=620*(-th)*dt;car.brake=true}else vf+=v.acc*0.55*th*dt;}
+ if(brake){if(Math.abs(vf)>8){vf-=Math.sign(vf)*620*dt;car.brake=true}else vf=0;}
+ else if(wantRev){if(vf>15){vf-=620*dt;car.brake=true}else vf-=v.acc*0.7*dt;}
+ else if(th>0)vf+=v.acc*th*dt*(vf<0?2:1);
  else vf-=Math.sign(vf)*Math.min(Math.abs(vf),90*dt);
- const road=onRoad(car.x,car.y),mx=road?v.max:v.max*0.55;
- vf=clamp(vf,-v.max*0.35,Math.max(mx,Math.min(vf,v.max)));
+ const road=onRoad(car.x,car.y),mx=road?v.max:v.max*0.55,rmax=v.max*0.38;
+ vf=clamp(vf,-rmax,Math.max(mx,Math.min(vf,v.max)));
  if(!road&&vf>mx)vf-=(vf-mx)*Math.min(1,2.5*dt);
  vf-=vf*0.25*dt;
  vl-=vl*Math.min(1,v.grip*dt);
@@ -799,6 +812,7 @@ function updateCar(dt){
  car.x+=car.vx*dt;car.y+=car.vy*dt;
  collide();
  if(car.shake>0)car.shake=Math.max(0,car.shake-dt*30);
+ car.rev=(wantRev&&vf<=8)||vf<-8;
 }
 const speed=()=>Math.hypot(car.vx,car.vy);
 const kmh=()=>Math.round(speed()*0.22);
@@ -912,7 +926,7 @@ $('#bSound').addEventListener('click',()=>{save.sound=!save.sound;if(save.sound)
 
 /* ---------------- Interface ---------------- */
 const overlayOpen=()=>!!document.querySelector('.overlay:not(.hidden)');
-function show(id){for(const k in keys)keys[k]=false;joy.on=false;brakeBtn=false;$(id).classList.remove('hidden');const c=$(id).querySelector('.card');if(c)c.scrollTop=0;}
+function show(id){for(const k in keys)keys[k]=false;joy.on=false;brakeBtn=false;revBtn=false;$(id).classList.remove('hidden');const c=$(id).querySelector('.card');if(c)c.scrollTop=0;}
 function hide(id){$(id).classList.add('hidden');}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide('#'+b.closest('.overlay').id)));
 let toastT=0;function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms);}
@@ -1030,7 +1044,9 @@ jz.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;e.
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.dx=joy.dy=0;joyHome();};
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);
 $('#btnA').addEventListener('pointerdown',e=>{e.preventDefault();action();});
-const bB=$('#btnB');bB.addEventListener('pointerdown',e=>{e.preventDefault();brakeBtn=true;});['pointerup','pointercancel','pointerleave'].forEach(t=>bB.addEventListener(t,()=>brakeBtn=false));
+const holdBtn=(el,set)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();set(true);try{el.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(t=>el.addEventListener(t,()=>set(false)));};
+holdBtn($('#btnB'),on=>{brakeBtn=on});
+holdBtn($('#btnR'),on=>{revBtn=on;$('#btnR').classList.toggle('on',on)});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 
@@ -1041,13 +1057,13 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
   if(playing&&!overlayOpen()){dayT+=dt;updateCar(dt);for(const c of ai)updateAI(c,dt);for(const p of peds)updatePed(p,dt);
    if(active){active.time+=dt;const d=PLACES[active.m.dest];if(Math.hypot(d.mx-car.x,d.my-car.y)<70){car.vx*=.3;car.vy*=.3;openQuiz();}}
    else if(gpsTarget){const d=PLACES[gpsTarget];if(Math.hypot(d.mx-car.x,d.my-car.y)<55){gpsTarget=null;curRoute=null;toast('Tu es arrivé ! Appuie sur Espace / A pour démarrer.');}}}
-  render();hudT-=dt;if(hudT<=0){hudT=0.12;$('#spd').textContent=kmh();updObjective();updPrompt();}
+  render();hudT-=dt;if(hudT<=0){hudT=0.12;$('#spd').textContent=kmh();$('#speed').classList.toggle('rev',!!car.rev);updObjective();updPrompt();}
   updateEngine();}
  requestAnimationFrame(loop);}
 buildLayer();resize();setSoundBtn();updHud();openStart();requestAnimationFrame(loop);
 
 /* Accès de test (lecture et téléportation uniquement, aucune donnée envoyée) */
-window.__ville={get car(){return{x:car.x,y:car.y,a:car.a,speed:speed()}},get active(){return active&&{id:active.m.id,dest:active.m.dest}},get route(){return curRoute&&curRoute.p.map(p=>({x:p.x,y:p.y}))},
+window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);return{x:car.x,y:car.y,a:car.a,speed:speed(),vf,rev:!!car.rev}},setVel(vx,vy){car.vx=vx;car.vy=vy;},get active(){return active&&{id:active.m.id,dest:active.m.dest}},get route(){return curRoute&&curRoute.p.map(p=>({x:p.x,y:p.y}))},
  get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,place:m.place,dest:m.dest})),
  genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;cam.x=x;cam.y=y;},setTime(t){dayT=t},get save(){return JSON.parse(JSON.stringify(save))},rects};
 })();
