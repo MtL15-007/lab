@@ -17,7 +17,11 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .hidden{display:none!important}
 .hud{position:absolute;z-index:5;pointer-events:none}
 .glass{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
-#hudL{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));padding:8px 12px;display:flex;gap:12px;align-items:center}
+#topL{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:6;pointer-events:none}
+#topL .glass{pointer-events:auto}
+#backLab{padding:8px 14px;font-weight:800;font-size:14px;color:#1a2140;text-decoration:none;letter-spacing:.2px;background:rgba(255,210,63,.95);border:1px solid #ffd23f;display:inline-flex;align-items:center;white-space:nowrap}
+#backLab:hover,#backLab:focus-visible{background:#fff;outline:2px solid #ffd23f;outline-offset:2px}
+#hudL{position:static;padding:8px 12px;display:flex;gap:12px;align-items:center}
 #hudL b{font-size:15px;letter-spacing:.3px}
 #hudL .st{color:var(--y);font-weight:800;font-variant-numeric:tabular-nums}
 #hudL .sc{color:#9fe8d9;font-weight:700;font-variant-numeric:tabular-nums}
@@ -55,7 +59,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 .card h2{margin:0;font-size:21px;line-height:1.2}
 .card p{line-height:1.5;margin:.5em 0}
 .kicker{margin:0!important;font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:#5a6488;font-weight:700}
-.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;background:#e9ecf6;color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;background:#e9ecf6;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.primary{background:#1a2140;color:#fff}
 .btn.yellow{background:var(--y);color:#1a2140}
 .btn.ghost{background:transparent;border:2px solid #d5daea}
@@ -108,10 +112,11 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 @media (max-width:760px){
  #mini{width:120px;height:101px}
  #hudL{padding:6px 10px;gap:8px}#hudL b{font-size:13px}
+ #backLab{padding:7px 12px;font-size:13px}
  .ib{width:38px;height:38px;font-size:16px}
  .card{padding:16px 14px 14px;border-radius:16px}
  #qFig{height:210px}
- #obj{top:calc(56px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:auto;transform:none;max-width:none;width:calc(100vw - 160px);font-size:12.5px;padding:6px 10px;text-align:left}
+ #obj{top:calc(108px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:auto;transform:none;max-width:none;width:calc(100vw - 160px);font-size:12.5px;padding:6px 10px;text-align:left}
  #toast{top:auto;bottom:calc(250px + env(safe-area-inset-bottom));font-size:14px;max-width:86vw}
 }
 @media (max-width:460px){
@@ -124,7 +129,10 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 <canvas id="game" aria-label="Ville des Maths : la ville vue du dessus"></canvas>
 <noscript><p style="padding:20px">Ce jeu a besoin de JavaScript.</p></noscript>
 
-<div id="hudL" class="hud glass"><b>Ville des Maths</b><span class="st" id="hStars">★ 0/27</span><span class="sc" id="hScore">0 pts</span></div>
+<div id="topL" class="hud">
+ <a id="backLab" class="glass" href="../index.html">← Retour au Labo</a>
+ <div id="hudL" class="glass"><b>Ville des Maths</b><span class="st" id="hStars">★ 0/27</span><span class="sc" id="hScore">0 pts</span></div>
+</div>
 <div id="obj" class="hud glass"></div>
 <div id="hudR" class="hud">
  <div class="btns">
@@ -158,6 +166,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
    <button class="btn yellow" id="bPlay">▶ Jouer</button>
    <button class="btn ghost" id="bHow">Comment jouer</button>
    <button class="btn ghost hidden" id="bReset">Nouvelle partie</button>
+   <a class="btn ghost" href="../index.html">← Retour au Labo</a>
   </div>
   <p class="credit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.<br><a href="../index.html">← Retour au Labo</a></p>
  </div>
@@ -230,6 +239,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
    <button class="btn ghost hidden" id="mAbort">Abandonner la mission</button>
    <button class="btn ghost" id="mFinal">Bilan</button>
    <button class="btn ghost" id="mHome">Écran d’accueil</button>
+   <a class="btn ghost" href="../index.html">← Retour au Labo</a>
   </div>
  </div>
 </div>
