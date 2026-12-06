@@ -1,0 +1,43 @@
+/* Outils interactifs du Labo : carnet de dessin et quiz de montage */
+.tool{margin:28px 0 36px;padding:22px;border:1px solid var(--line);background:#fff}
+.tool h2{margin:.2em 0 .35em;font-size:28px}
+.tool .sub{color:var(--mut);max-width:60ch;margin:0 0 16px}
+.tool button,.tool .tbtn{font:600 14px system-ui,-apple-system,sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;border-radius:4px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.tool button:hover,.tool .tbtn:hover{background:#f3efe6}
+.tool button:disabled{opacity:.4;cursor:default}
+.tool button:focus-visible,.tool .tbtn:focus-visible,.tool input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tool button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tool .prim{background:var(--ink);color:#fff}
+.tool .prim:hover{background:#333}
+/* dessin */
+.dz-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.dz-grp{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dz-grp>span.lab{font:12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-right:2px}
+.tool .dz-sw{width:44px;height:44px;min-width:44px;border-radius:50%;border:2px solid var(--ink);padding:0;min-height:44px;display:block}
+.tool .dz-sw[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.tool .dz-sw:hover{background:inherit;filter:brightness(1.08)}
+.tool .dz-size{min-width:44px;justify-content:center}
+.dz-size i{display:block;background:currentColor;border-radius:50%}
+.dz-color{width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:50%;background:none;cursor:pointer}
+.dz-wrap{border:2px solid var(--ink);background:#fff;line-height:0;touch-action:none}
+#dzCanvas{display:block;width:100%;height:auto;aspect-ratio:8/5;touch-action:none;cursor:crosshair;background:#fff}
+.dz-note{font:12px ui-monospace,monospace;color:var(--mut);margin:10px 0 0;line-height:1.5}
+.dz-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* quiz */
+.qz-prog{font:12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.qz-q{font-size:20px;font-weight:700;margin:0 0 14px;line-height:1.35}
+.qz-opts{display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.tool .qz-opts button{width:100%;justify-content:flex-start;text-align:left;font-weight:600;font-size:16px;padding:10px 14px;line-height:1.35}
+.tool .qz-opts button.ok{background:#d1fae5;border-color:#047857;color:#064e3b}
+.tool .qz-opts button.ko{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+.qz-fb{min-height:1.5em;margin:0 0 12px;font-weight:600}
+.qz-score{font-size:22px;font-weight:700;margin:6px 0 10px}
+/* cartes jeux */
+.gm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;list-style:none;padding:0;margin:0}
+.gm-grid li{border:1px solid var(--ink);padding:16px;background:#faf8f2}
+.gm-grid h3{margin:0 0 6px;font-size:20px}.gm-grid p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.gm-grid a{font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink)}
+.gm-grid a:hover{color:var(--blue);border-color:var(--blue)}
+@media(max-width:560px){.tool{padding:16px 14px}.dz-grp{gap:4px}}
+.tool [hidden]{display:none!important}
+.tool button,.tool .tbtn,#dzCanvas{-webkit-tap-highlight-color:transparent}

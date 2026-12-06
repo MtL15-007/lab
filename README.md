@@ -15,6 +15,14 @@ Texte en Markdown (**gras**, *italique*, [lien](https://...), listes « - », ti
 ```
 3. Commit + push sur `main` : le site se reconstruit et se publie automatiquement.
 
-Supprimer les 3 articles « (Exemple) » quand les vrais arrivent. Lien YouTube : constante `YT` dans `build.js`.
+Les 3 articles de démonstration ont été retirés de la publication : ils sont rangés dans `drafts/` (non publiés, hors listes, hors `sitemap.xml`). Pour en publier un, le remettre dans `posts/` après l'avoir réécrit.
+
+Bouton « ▶ Chaîne YouTube » : masqué tant que la constante `YT` de `build.js` est vide. Pour le réactiver, y mettre l'adresse de la chaîne (ex. `const YT='https://www.youtube.com/@…'`).
+
+Barre de navigation commune (menu hamburger sur mobile) : `static/labo-nav.css` + `static/labo-nav.js`, injectée au build (fonction `NAV` dans `build.js`) dans les pages générées **et** dans les pages autonomes (énigmes, échecs, physique). Ville des Maths garde son propre bandeau de jeu.
+
+Outils interactifs : `static/outils/` (carnet de dessin sur la page Art numérique, quiz de vocabulaire du montage vidéo sur la page Gaming & Vidéos). Aucune œuvre n'y est présentée : pas de fausse galerie.
+
+Favicon (`static/favicon.svg`, `apple-touch-icon.png`), image de partage (`static/og-image.png`, 1200×630), `sitemap.xml` et `robots.txt` sont générés/copiés au build.
 Aperçu local : `node build.js` puis ouvrir `_site/index.html`.
 Confidentialité : pas de vrai nom, âge, école, ville ni photo.

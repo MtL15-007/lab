@@ -110,32 +110,38 @@ canvas{max-width:100%;height:auto;display:block;margin:0 auto;background:#10182E
 .defi .date{font-weight:900;text-transform:uppercase;font-size:13px;letter-spacing:.06em}
 #defiText{font-size:19px;font-weight:800;background:#fff;border:2.5px solid #1A233A;border-radius:14px;padding:14px 16px}
 footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-size:14px}
-.lang-toggle{position:sticky;top:10px;z-index:5;text-align:right}
+.pbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:10px 14px;background:var(--card);border:3px solid var(--border);border-radius:16px;box-shadow:4px 4px 0 var(--border)}
+.pbar .back{display:flex;flex-wrap:wrap;gap:6px 16px}
+.pbar .back a{font-weight:800;font-size:15px;text-decoration:none;border-bottom:3px solid var(--yellow);padding:6px 0;min-height:32px;display:inline-block}
+.pbar .back a:hover{background:var(--soft)}
+.lang-toggle{text-align:right}
+[data-ar-on]{direction:rtl;font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,system-ui,sans-serif}
+body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
 :focus-visible{outline:4px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="lang-toggle"><button class="btn btn-yellow" id="arBtn" type="button">🇲🇦 العربية : afficher les traductions</button></div>
+  <div class="pbar"><nav class="back" aria-label="Retour"><a href="../index.html">← Accueil</a><a href="../sciences.html">← Maths &amp; Physique</a></nav><div class="lang-toggle"><button class="btn btn-yellow" id="arBtn" type="button" aria-pressed="false">🇲🇦 العربية : afficher les traductions</button></div></div>
 
   <header class="hero">
-    <span class="burst">🎬 Pour les fans de montage vidéo &amp; de dessin ✏️</span>
-    <h1>Physique en <span>s'amusant&nbsp;!</span></h1>
+    <span class="burst" data-ar="🎬 لعشّاق المونتاج والرسم ✏️">🎬 Pour les fans de montage vidéo &amp; de dessin ✏️</span>
+    <h1 data-ar="الفيزياء باللعب !">Physique en <span>s'amusant&nbsp;!</span></h1>
     <p>3 mini-expériences à toucher, tester et filmer dans ta tête comme au ralenti : fais tomber, mélange les couleurs, balance un pendule… puis relève les quiz !</p>
     <p class="ar" lang="ar">الفيزياء باللعب — ثلاث تجارب ممتعة</p>
     <nav class="nav" aria-label="Expériences">
-      <a href="#gravite" style="background:var(--coral);color:#fff">🪂 1. Gravité</a>
-      <a href="#lumiere" style="background:var(--blue);color:#fff">🌈 2. Lumière &amp; couleurs</a>
-      <a href="#pendule" style="background:var(--teal);color:#fff">⏱️ 3. Pendule</a>
-      <a href="#defi" style="background:var(--yellow)">⭐ Défi du jour</a>
+      <a href="#gravite" style="background:var(--coral);color:#fff" data-ar="🪂 ١. الجاذبية">🪂 1. Gravité</a>
+      <a href="#lumiere" style="background:var(--blue);color:#fff" data-ar="🌈 ٢. الضوء والألوان">🌈 2. Lumière &amp; couleurs</a>
+      <a href="#pendule" style="background:var(--teal);color:#fff" data-ar="⏱️ ٣. البندول">⏱️ 3. Pendule</a>
+      <a href="#defi" style="background:var(--yellow)" data-ar="⭐ تحدّي اليوم">⭐ Défi du jour</a>
     </nav>
   </header>
 
   <div class="progressbar" role="status" aria-live="polite">
     <strong>🏅 Tes quiz : <span id="progText">0 / 3 terminés</span></strong>
     <div class="dots"><span class="dot" id="dot1">🪂</span><span class="dot" id="dot2">🌈</span><span class="dot" id="dot3">⏱️</span></div>
-    <span class="tip">Termine les 3 quiz pour débloquer le badge secret !</span>
+    <span class="tip" data-ar="أنهِ الاختبارات الثلاثة لتفتح الشارة السرية !">Termine les 3 quiz pour débloquer le badge secret !</span>
   </div>
   <div id="badgeBox" role="alert">
     <div class="big">🏆</div>
@@ -146,9 +152,9 @@ footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-si
   <!-- DEFI -->
   <section class="defi" id="defi">
     <p class="date">⭐ Défi du jour — <span id="defiDate"></span></p>
-    <h2>Défi du jour</h2>
+    <h2 data-ar="تحدّي اليوم">Défi du jour</h2>
     <p id="defiText">…</p>
-    <button class="btn" style="background:#1A233A;color:#FFC91F" id="defiBtn" type="button">✅ J'ai relevé le défi !</button>
+    <button class="btn" style="background:#1A233A;color:#FFC91F" id="defiBtn" type="button" data-ar="✅ لقد أنجزت التحدّي !">✅ J'ai relevé le défi !</button>
     <span id="defiDone" style="font-weight:900;margin-left:10px"></span>
   </section>
 
@@ -161,30 +167,30 @@ footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-si
     </div>
     <div class="sim">
       <div class="controls">
-        <label for="heightRange">Hauteur de chute : <output id="heightOut">15 m</output></label>
+        <label for="heightRange"><span data-ar="ارتفاع السقوط :">Hauteur de chute :</span> <output id="heightOut">15 m</output></label>
         <input type="range" id="heightRange" min="5" max="30" step="5" value="15">
-        <button class="btn btn-coral" id="dropAll" type="button">🚀 LÂCHER LES 3 BALLES !</button>
-        <button class="btn" id="resetDrop" type="button">↺ Recommencer</button>
+        <button class="btn btn-coral" id="dropAll" type="button" data-ar="🚀 أسقِط الكرات الثلاث !">🚀 LÂCHER LES 3 BALLES !</button>
+        <button class="btn" id="resetDrop" type="button" data-ar="↺ من جديد">↺ Recommencer</button>
       </div>
       <div class="planets">
-        <div class="planet ph-earth"><h3>🌍 TERRE — g = 9,81</h3><div class="track" id="track-earth"><div class="ball b-earth" id="ball-earth">⚽</div></div><div class="stats" id="stat-earth">Prête…</div></div>
-        <div class="planet ph-mars"><h3>🔴 MARS — g = 3,71</h3><div class="track" id="track-mars"><div class="ball b-mars" id="ball-mars">🏀</div></div><div class="stats" id="stat-mars">Prête…</div></div>
-        <div class="planet ph-moon"><h3>🌙 LUNE — g = 1,62</h3><div class="track" id="track-moon"><div class="ball b-moon" id="ball-moon">🎾</div></div><div class="stats" id="stat-moon">Prête…</div></div>
+        <div class="planet ph-earth"><h3 data-ar="🌍 الأرض — g = 9,81">🌍 TERRE — g = 9,81</h3><div class="track" id="track-earth"><div class="ball b-earth" id="ball-earth">⚽</div></div><div class="stats" id="stat-earth">Prête…</div></div>
+        <div class="planet ph-mars"><h3 data-ar="🔴 المريخ — g = 3,71">🔴 MARS — g = 3,71</h3><div class="track" id="track-mars"><div class="ball b-mars" id="ball-mars">🏀</div></div><div class="stats" id="stat-mars">Prête…</div></div>
+        <div class="planet ph-moon"><h3 data-ar="🌙 القمر — g = 1,62">🌙 LUNE — g = 1,62</h3><div class="track" id="track-moon"><div class="ball b-moon" id="ball-moon">🎾</div></div><div class="stats" id="stat-moon">Prête…</div></div>
       </div>
       <p class="result-line" id="raceResult" aria-live="polite"></p>
       <p class="tip">💡 Astuce de monteur : sur la Lune, la même chute dure plus de 2 fois plus longtemps. C'est pour ça que les astronautes ont l'air de rebondir au ralenti dans les vidéos !</p>
     </div>
 
     <div class="quiz" data-quiz="1">
-      <h3>🧠 Quiz 1 — Gravité</h3>
-      <p class="tip">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <h3 data-ar="🧠 الاختبار ١ — الجاذبية">🧠 Quiz 1 — Gravité</h3>
+      <p class="tip" data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
       <div class="q" data-answer="0"><p>1. On lâche 3 balles de la même hauteur. Laquelle touche le sol en premier ?</p><div class="opts">
         <button class="opt" type="button">🌍 Celle de la Terre</button><button class="opt" type="button">🔴 Celle de Mars</button><button class="opt" type="button">🌙 Celle de la Lune</button></div></div>
       <div class="q" data-answer="1"><p>2. Pourquoi tombe-t-on plus lentement sur la Lune ?</p><div class="opts">
         <button class="opt" type="button">Parce qu'il y fait plus froid</button><button class="opt" type="button">Parce que sa gravité est plus faible</button><button class="opt" type="button">Parce que les objets y sont plus légers à fabriquer</button></div></div>
       <div class="q" data-answer="2"><p>3. Sur la Lune (sans air), on lâche un marteau et une plume ensemble. Que se passe-t-il ?</p><div class="opts">
         <button class="opt" type="button">Le marteau arrive largement avant la plume</button><button class="opt" type="button">La plume arrive avant le marteau</button><button class="opt" type="button">Ils touchent le sol en même temps — c'est vraiment arrivé avec Apollo 15 !</button></div></div>
-      <button class="btn btn-coral check-btn" type="button">✔️ Vérifier mes réponses</button>
+      <button class="btn btn-coral check-btn" type="button" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
       <div class="score" aria-live="polite"></div>
     </div>
   </article>
@@ -206,31 +212,31 @@ footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-si
         </div>
       </div>
       <div style="margin-top:14px">
-        <div class="slider-row"><span>🔴 Rouge</span><input type="range" id="rRange" min="0" max="255" value="255"><output id="rOut">255</output></div>
-        <div class="slider-row"><span>🟢 Vert</span><input type="range" id="gRange" min="0" max="255" value="180"><output id="gOut">180</output></div>
-        <div class="slider-row"><span>🔵 Bleu</span><input type="range" id="bRange" min="0" max="255" value="0"><output id="bOut">0</output></div>
+        <div class="slider-row"><span data-ar="🔴 أحمر">🔴 Rouge</span><input type="range" id="rRange" min="0" max="255" value="255"><output id="rOut">255</output></div>
+        <div class="slider-row"><span data-ar="🟢 أخضر">🟢 Vert</span><input type="range" id="gRange" min="0" max="255" value="180"><output id="gOut">180</output></div>
+        <div class="slider-row"><span data-ar="🔵 أزرق">🔵 Bleu</span><input type="range" id="bRange" min="0" max="255" value="0"><output id="bOut">0</output></div>
       </div>
       <div class="presets">
-        <span style="font-weight:900;align-self:center">Essaie :</span>
-        <button class="preset" type="button" data-r="255" data-g="255" data-b="255">⚪ Blanc</button>
-        <button class="preset" type="button" data-r="255" data-g="255" data-b="0">🟡 Jaune</button>
-        <button class="preset" type="button" data-r="0" data-g="255" data-b="255">🩵 Cyan</button>
-        <button class="preset" type="button" data-r="255" data-g="0" data-b="255">🩷 Magenta</button>
-        <button class="preset" type="button" data-r="0" data-g="0" data-b="0">⚫ Noir (éteint)</button>
-        <button class="preset" type="button" id="randomColor">🎲 Couleur surprise !</button>
+        <span style="font-weight:900;align-self:center" data-ar="جرّب :">Essaie :</span>
+        <button class="preset" type="button" data-r="255" data-g="255" data-b="255" data-ar="⚪ أبيض">⚪ Blanc</button>
+        <button class="preset" type="button" data-r="255" data-g="255" data-b="0" data-ar="🟡 أصفر">🟡 Jaune</button>
+        <button class="preset" type="button" data-r="0" data-g="255" data-b="255" data-ar="🩵 سماوي">🩵 Cyan</button>
+        <button class="preset" type="button" data-r="255" data-g="0" data-b="255" data-ar="🩷 أرجواني">🩷 Magenta</button>
+        <button class="preset" type="button" data-r="0" data-g="0" data-b="0" data-ar="⚫ أسود (مطفأ)">⚫ Noir (éteint)</button>
+        <button class="preset" type="button" id="randomColor" data-ar="🎲 لون مفاجئ !">🎲 Couleur surprise !</button>
       </div>
     </div>
 
     <div class="quiz" data-quiz="2">
-      <h3>🧠 Quiz 2 — Lumière &amp; couleurs</h3>
-      <p class="tip">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <h3 data-ar="🧠 الاختبار ٢ — الضوء والألوان">🧠 Quiz 2 — Lumière &amp; couleurs</h3>
+      <p class="tip" data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
       <div class="q" data-answer="1"><p>1. En mélangeant de la lumière rouge et de la lumière verte, on obtient…</p><div class="opts">
         <button class="opt" type="button">Du marron, comme en peinture</button><button class="opt" type="button">Du jaune</button><button class="opt" type="button">Du violet</button></div></div>
       <div class="q" data-answer="2"><p>2. Rouge + Vert + Bleu au maximum, ça donne…</p><div class="opts">
         <button class="opt" type="button">Du noir</button><button class="opt" type="button">De l'arc-en-ciel</button><button class="opt" type="button">Du blanc</button></div></div>
       <div class="q" data-answer="0"><p>3. Les écrans (téléphone, tablette, logiciel de montage) fabriquent leurs couleurs avec…</p><div class="opts">
         <button class="opt" type="button">Le RVB : rouge, vert, bleu</button><button class="opt" type="button">Uniquement du jaune et du noir</button><button class="opt" type="button">Des milliers de petites peintures</button></div></div>
-      <button class="btn btn-blue check-btn" type="button">✔️ Vérifier mes réponses</button>
+      <button class="btn btn-blue check-btn" type="button" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
       <div class="score" aria-live="polite"></div>
     </div>
   </article>
@@ -245,31 +251,31 @@ footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-si
     <div class="sim">
       <canvas id="pendCanvas" width="520" height="340" aria-label="Animation du pendule"></canvas>
       <div class="controls">
-        <label for="lenRange">Longueur du fil : <output id="lenOut">100 cm</output></label>
+        <label for="lenRange"><span data-ar="طول الخيط :">Longueur du fil :</span> <output id="lenOut">100 cm</output></label>
         <input type="range" id="lenRange" min="25" max="200" step="5" value="100">
       </div>
       <div class="controls">
         <button class="btn btn-teal" id="pendToggle" type="button">⏸️ Pause</button>
-        <button class="btn" id="pendReset" type="button">↺ Remettre à zéro le compteur</button>
+        <button class="btn" id="pendReset" type="button" data-ar="↺ صفّر العدّاد">↺ Remettre à zéro le compteur</button>
       </div>
       <div class="readouts">
-        <div class="readout"><b id="periodOut">2,01 s</b><span>Période (1 aller-retour)</span></div>
-        <div class="readout"><b id="countOut">0</b><span>Allers-retours comptés</span></div>
-        <div class="readout"><b id="freqOut">0,50 /s</b><span>Fréquence</span></div>
+        <div class="readout"><b id="periodOut">2,01 s</b><span data-ar="الدورة (ذهاب وإياب واحد)">Période (1 aller-retour)</span></div>
+        <div class="readout"><b id="countOut">0</b><span data-ar="عدد الذهاب والإياب">Allers-retours comptés</span></div>
+        <div class="readout"><b id="freqOut">0,50 /s</b><span data-ar="التردّد">Fréquence</span></div>
       </div>
       <p class="tip">🎯 Mini-test : mets le fil à 25 cm, compte les allers-retours en 10 secondes. Recommence à 200 cm. Lequel balance le plus vite ?</p>
     </div>
 
     <div class="quiz" data-quiz="3">
-      <h3>🧠 Quiz 3 — Pendule</h3>
-      <p class="tip">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <h3 data-ar="🧠 الاختبار ٣ — البندول">🧠 Quiz 3 — Pendule</h3>
+      <p class="tip" data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
       <div class="q" data-answer="1"><p>1. Si on allonge le fil du pendule, la période…</p><div class="opts">
         <button class="opt" type="button">Diminue : il balance plus vite</button><button class="opt" type="button">Augmente : il balance plus lentement</button><button class="opt" type="button">Ne change pas du tout</button></div></div>
       <div class="q" data-answer="2"><p>2. Si on remplace la boule par une boule deux fois plus lourde (même fil)…</p><div class="opts">
         <button class="opt" type="button">La période double</button><button class="opt" type="button">La période est divisée par deux</button><button class="opt" type="button">La période reste presque la même</button></div></div>
       <div class="q" data-answer="0"><p>3. La période d'un pendule dépend surtout de…</p><div class="opts">
         <button class="opt" type="button">La longueur du fil et la gravité</button><button class="opt" type="button">La couleur de la boule</button><button class="opt" type="button">La force avec laquelle on le pousse au départ (petits angles)</button></div></div>
-      <button class="btn btn-teal check-btn" type="button">✔️ Vérifier mes réponses</button>
+      <button class="btn btn-teal check-btn" type="button" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
       <div class="score" aria-live="polite"></div>
     </div>
   </article>
@@ -279,10 +285,19 @@ footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-si
 
 <script>
 // ---------- Langue arabe (traductions bonus) ----------
-document.getElementById('arBtn').addEventListener('click', function(){
-  document.body.classList.toggle('show-ar');
-  this.textContent = document.body.classList.contains('show-ar') ? '🇫🇷 Français : masquer l\u2019arabe' : '🇲🇦 العربية : afficher les traductions';
-});
+(function(){
+  var btn=document.getElementById('arBtn'),items=[].slice.call(document.querySelectorAll('[data-ar]'));
+  items.forEach(function(el){el.setAttribute('data-fr',el.innerHTML);});
+  btn.addEventListener('click',function(){
+    var on=document.body.classList.toggle('show-ar');
+    items.forEach(function(el){
+      if(on){el.textContent=el.getAttribute('data-ar');el.setAttribute('lang','ar');el.setAttribute('dir','rtl');el.setAttribute('data-ar-on','');}
+      else{el.innerHTML=el.getAttribute('data-fr');el.removeAttribute('lang');el.removeAttribute('dir');el.removeAttribute('data-ar-on');}
+    });
+    btn.setAttribute('aria-pressed',on?'true':'false');
+    btn.textContent=on?'🇫🇷 Français : masquer l\u2019arabe':'🇲🇦 العربية : afficher les traductions';
+  });
+})();
 
 // ---------- Défi du jour ----------
 var defis = [

@@ -156,6 +156,8 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 #qTimer{font-variant-numeric:tabular-nums}
 .unlock{background:#eafaf6;border:1px solid #9fe3d3;border-radius:12px;padding:8px 12px;margin-top:10px;font-weight:700;text-align:left}
 @media (max-width:520px){.lvl{flex-wrap:wrap}.lvl .side{flex-direction:row;align-items:center;width:100%;justify-content:space-between}}
+/* un seul « Retour au Labo » visible à la fois : celui de la carte quand un écran est ouvert, celui du bandeau pendant la partie */
+body:has(.overlay:not(.hidden)) #backLab{display:none}
 #joyHelp{white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8);font-weight:600}
 </style>
 </head>
@@ -204,7 +206,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
    <a class="btn ghost" href="../index.html">← Retour au Labo</a>
   </div>
   <p class="ctrls">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner, puis marche arrière à l’arrêt · <kbd>←</kbd> <kbd>→</kbd> tourner. Sur écran tactile : joystick, <b>Frein</b> (freiner seulement) et <b>R</b> (maintenir pour la marche arrière).</p>
-  <p class="credit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.<br><a href="../index.html">← Retour au Labo</a></p>
+  <p class="credit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.</p>
  </div>
 </div>
 
@@ -306,7 +308,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
   <p id="fText" style="text-align:center;font-weight:700"></p>
   <ul class="mlist" id="fList"></ul>
   <div class="row"><button class="btn yellow" data-close>Continuer à rouler</button><button class="btn ghost" id="fReset">Nouvelle partie (progression effacée)</button></div>
-  <p class="credit">Jeu créé spécialement pour Le Labo. <a href="../index.html">← Retour au Labo</a></p>
+  <p class="credit">Jeu créé spécialement pour Le Labo.</p>
  </div>
 </div>
 <script>
