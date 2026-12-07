@@ -6,9 +6,13 @@ var SKEY='laboMotsFleches.v1';
 var BASE='grilles/';
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- sauvegarde ---------- */
-var save={stars:{},best:{},sound:true};
-try{var s0=JSON.parse(localStorage.getItem(SKEY)||'null');if(s0&&typeof s0==='object'){save.stars=s0.stars||{};save.best=s0.best||{};save.sound=s0.sound!==false}}catch(e){}
+var save={stars:{},best:{},sound:true,native:false};
+try{var s0=JSON.parse(localStorage.getItem(SKEY)||'null');if(s0&&typeof s0==='object'){save.stars=s0.stars||{};save.best=s0.best||{};save.sound=s0.sound!==false;save.native=s0.native===true}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
+/* ---------- appareil tactile ---------- */
+// TOUCH : téléphone / tablette (pointeur principal grossier). Sur ces appareils on affiche un clavier intégré au jeu (sauf si le joueur préfère celui du système).
+var TOUCH=false;try{TOUCH=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(hover:hover)').matches)}catch(e){}
+function padMode(){return TOUCH&&!save.native}
 /* ---------- outils ---------- */
 function strip(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()}
 function fmtTime(ms){var t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
@@ -33,7 +37,8 @@ function elapsed(){return timer.acc+(timer.run?now()-timer.t0:0)}
 function startTimer(){if(timer.run||G.done)return;timer.run=true;timer.t0=now();clearInterval(timer.iv);timer.iv=setInterval(tick,250);tick()}
 function stopTimer(){if(timer.run){timer.acc+=now()-timer.t0;timer.run=false}clearInterval(timer.iv);tick()}
 function resetTimer(){clearInterval(timer.iv);timer.run=false;timer.acc=0;tick()}
-function tick(){$('#mfTimer').textContent=fmtTime(elapsed())}
+var tmEl=null,tmLast='';
+function tick(){var s=fmtTime(elapsed());if(s===tmLast)return;tmLast=s;(tmEl||(tmEl=$('#mfTimer'))).textContent=s}
 document.addEventListener('visibilitychange',function(){if(!timer.run)return;if(document.hidden){timer.acc+=now()-timer.t0;timer.t0=now();clearInterval(timer.iv)}else{timer.t0=now();clearInterval(timer.iv);timer.iv=setInterval(tick,250)}});
 
 function buildState(def){
@@ -58,24 +63,33 @@ function renderBoard(){
  for(var r=0;r<G.rows;r++){
   if(edges){var hl=el('span','lbl','H'+(r+1));hl.dataset.h=r;hl.style.minWidth='26px';board.appendChild(hl)}
   for(var c2=0;c2<G.cols;c2++){var cell=G.cells[r][c2];var d=el('div','mf-cell'+(cell.blk?' blk':''));d.setAttribute('role','gridcell');
-   if(!cell.blk){d.dataset.r=r;d.dataset.c=c2;if(cell.num)d.appendChild(el('span','n',String(cell.num)));d.appendChild(el('span','ch'))}
+   if(!cell.blk){d.dataset.r=r;d.dataset.c=c2;if(cell.num)d.appendChild(el('span','n',String(cell.num)));cell.ch=el('span','ch');d.appendChild(cell.ch)}
    else d.setAttribute('aria-hidden','true');
    cell.el=d;board.appendChild(d)}}
+ if(kbd&&kbd.parentNode)kbd.parentNode.removeChild(kbd);
  kbd=el('input','mf-kbd');kbd.type='text';kbd.id='mfKbd';kbd.autocomplete='off';kbd.setAttribute('autocorrect','off');kbd.setAttribute('autocapitalize',G.type==='letters'?'characters':'off');kbd.setAttribute('spellcheck','false');
  kbd.setAttribute('enterkeyhint','next');kbd.setAttribute('aria-label','Saisie de la case sélectionnée');
- if(G.type==='numbers'){kbd.setAttribute('inputmode','numeric');kbd.setAttribute('pattern','[0-9]*')}else{kbd.setAttribute('inputmode','text')}
- board.appendChild(kbd);wrap.appendChild(board);
+ applyKbdMode();resetKbd();
+ // sur téléphone le champ vit dans la barre du bas (fixe) : il ne bouge jamais, donc aucun saut de page quand il prend le focus
+ if(dock)dock.appendChild(kbd);else board.appendChild(kbd);
+ wrap.appendChild(board);
  board.addEventListener('pointerdown',function(){wasFocused=document.activeElement===kbd},true);
  board.addEventListener('mousedown',function(e){if(e.target.closest('.mf-cell'))e.preventDefault()});
  board.addEventListener('click',onBoardClick);
  kbd.addEventListener('input',onInput);kbd.addEventListener('keydown',onKey);
  kbd.addEventListener('focus',function(){board.classList.add('focus')});kbd.addEventListener('blur',function(){board.classList.remove('focus')});
+ buildPad();
  sizeBoard()}
-function sizeBoard(){if(!G)return;var box=$('#mf').clientWidth||360;var avail=box>860?Math.min(Math.floor(box*0.5),600):box;var edges=G.def.labels==='edges';
+function applyKbdMode(){if(!kbd||!G)return;
+ if(padMode())kbd.setAttribute('inputmode','none');
+ else if(G.type==='numbers'){kbd.setAttribute('inputmode','numeric');kbd.setAttribute('pattern','[0-9]*')}else{kbd.setAttribute('inputmode','text');kbd.removeAttribute('pattern')}}
+var lastW=0;
+function sizeBoard(){if(!G)return;var box=$('#mf').clientWidth||360;lastW=box;var avail=box>860?Math.min(Math.floor(box*0.5),600):box;var edges=G.def.labels==='edges';
  var extra=edges?30:0,gap=4*(G.cols-1)+(edges?4:0);var cs=Math.floor((avail-extra-gap)/G.cols);var max=G.cols<=5?72:G.cols<=7?60:54;cs=Math.max(28,Math.min(max,cs));
  $('#mf').style.setProperty('--cs',cs+'px');placeKbd()}
-window.addEventListener('resize',function(){if(G)sizeBoard()});
-function placeKbd(){if(!G||!G.active||!kbd)return;var c=G.active.el;kbd.style.left=c.offsetLeft+'px';kbd.style.top=c.offsetTop+'px'}
+// le clavier du système et la barre d'adresse déclenchent « resize » sans changer la largeur : on ne redimensionne la grille que si elle change
+window.addEventListener('resize',function(){if(G&&$('#mf').clientWidth!==lastW)sizeBoard()});
+function placeKbd(){if(!G||!G.active||!kbd||kbd.parentNode!==board)return;var c=G.active.el;kbd.style.left=c.offsetLeft+'px';kbd.style.top=c.offsetTop+'px'}
 /* ---------- rendu des définitions ---------- */
 function renderClues(){
  var lh=$('#mfClH'),lv=$('#mfClV');lh.innerHTML='';lv.innerHTML='';
@@ -89,53 +103,143 @@ function renderClues(){
  $('#mfClues').onclick=function(e){var b=e.target.closest('.cl');if(!b||!G)return;selectClue(G.clues[+b.dataset.i],true)}}
 /* ---------- sélection & navigation ---------- */
 function activeClue(){if(!G.active)return null;var i=G.active[G.dir];return i>=0?G.clues[i]:null}
-function setActive(cell,dir){if(cell.blk)return;if(dir&&cell[dir]>=0)G.dir=dir;else if(cell[G.dir]<0)G.dir=G.dir==='H'?'V':'H';G.active=cell;refresh();placeKbd()}
+function setActive(cell,dir){if(cell.blk)return;if(dir&&cell[dir]>=0)G.dir=dir;else if(cell[G.dir]<0)G.dir=G.dir==='H'?'V':'H';G.active=cell;G.userSel=true;paintSel();placeKbd();ensureVisible()}
 function selectClue(k,focus){var target=k.cells.filter(function(c){return c.val!==c.sol})[0]||k.cells[0];G.dir=k.dir;setActive(target,k.dir);if(focus)focusKbd()}
-function focusKbd(){if(!kbd||G.done)return;try{kbd.focus({preventScroll:true})}catch(e){kbd.focus()}ensureAudio()}
+// Le champ de saisie garde le focus : on ne le refocalise que s'il l'a perdu (pas de clignotement du clavier).
+function focusKbd(){if(!G||G.done)return;ensureAudio();if(!kbd||padMode()||document.activeElement===kbd)return;try{kbd.focus({preventScroll:true})}catch(e){kbd.focus()}}
 var wasFocused=false;
 function onBoardClick(e){var d=e.target.closest('.mf-cell');if(!d||d.classList.contains('blk')||G.done)return;var cell=G.cells[+d.dataset.r][+d.dataset.c];
- if(G.active===cell&&wasFocused&&cell.H>=0&&cell.V>=0)G.dir=G.dir==='H'?'V':'H';
+ // re-toucher la case active change le sens (clavier du jeu : toujours ; clavier du système : si le champ avait le focus)
+ if(G.active===cell&&(padMode()?G.userSel:wasFocused)&&cell.H>=0&&cell.V>=0)G.dir=G.dir==='H'?'V':'H';
  setActive(cell,G.active===cell?G.dir:(cell[G.dir]>=0?G.dir:null));focusKbd()}
 function step(cell,dir,delta){var r=cell.r,c=cell.c;do{if(dir==='H')c+=delta;else r+=delta;if(r<0||c<0||r>=G.rows||c>=G.cols)return null}while(G.cells[r][c].blk);return G.cells[r][c]}
 function nextInWord(cell,delta){var k=activeClue();if(!k)return null;var i=k.cells.indexOf(cell)+delta;return i>=0&&i<k.cells.length?k.cells[i]:null}
 function moveClue(delta){var k=activeClue();var list=G.clues;var i=k?k.i:0;var j=(i+delta+list.length)%list.length;selectClue(list[j],false)}
+function toggleDir(){var a=G.active;if(a&&a.H>=0&&a.V>=0){G.dir=G.dir==='H'?'V':'H';paintSel();ensureVisible()}}
+function firstGap(k){for(var i=0;i<k.cells.length;i++){var c=k.cells[i];if(!c.hint&&c.val==='')return c}return null}
+// fin de mot : on passe à la définition suivante qui a encore une case vide
+function goNextClue(){var k=activeClue(),n=G.clues.length,i=k?k.i:-1;
+ for(var j=1;j<=n;j++){var q=G.clues[(i+j+n)%n],g=firstGap(q);if(g){G.dir=q.dir;setActive(g,q.dir);return true}}return false}
 /* ---------- saisie ---------- */
 function allowed(ch){return G.type==='numbers'?/^[0-9]$/.test(ch):/^[A-Z]$/.test(ch)}
-function onInput(e){var v=kbd.value;kbd.value='';if(!v||G.done)return;var s=strip(v);for(var i=0;i<s.length;i++)typeChar(s.charAt(i))}
+// Sur téléphone, le champ contient toujours un caractère invisible : ainsi « effacer » produit un événement même quand il est vide (Android, iOS).
+var SENT='\u200b';
+function resetKbd(){if(kbd)kbd.value=TOUCH?SENT:''}
+function onInput(){var v=kbd.value;resetKbd();if(!G||G.done)return;
+ if(TOUCH){var t=v.split(SENT).join('');if(!t){if(v.indexOf(SENT)<0)doBackspace(false);return}v=t}
+ if(!v)return;var s=strip(v);for(var i=0;i<s.length;i++)typeChar(s.charAt(i))}
 function typeChar(ch){if(!allowed(ch)||!G.active)return;var cell=G.active;
- if(cell.hint){var nx=nextInWord(cell,1);if(nx)setActive(nx);return}
+ if(cell.hint){var nx=nextInWord(cell,1);while(nx&&nx.hint)nx=nextInWord(nx,1);if(nx)setActive(nx);else goNextClue();return}
  startTimer();G.started=true;cell.val=ch;cell.bad=false;
+ afterChange(cell);
+ if(G.done)return;
  var nx2=nextInWord(cell,1);
  // saute les cases révélées par un indice
  while(nx2&&nx2.hint)nx2=nextInWord(nx2,1);
- afterChange();
- if(G.done)return;
- if(nx2){G.active=nx2;refresh();placeKbd()}}
+ if(nx2){setActive(nx2);return}
+ // fin du mot : d'abord une éventuelle case vide restante, sinon la définition suivante
+ var k=activeClue(),gap=k?firstGap(k):null;
+ if(gap)setActive(gap);else goNextClue()}
+function doBackspace(del){var cell=G.active;if(!cell)return;
+ if(cell.val&&!cell.hint){cell.val='';cell.bad=false;afterChange(cell)}
+ else if(!del){var p=nextInWord(cell,-1);while(p&&p.hint)p=nextInWord(p,-1);if(p){if(!p.hint){p.val='';p.bad=false}setActive(p);afterChange(p)}}}
 function onKey(e){if(G.done)return;var k=e.key;
- if(k==='Backspace'||k==='Delete'){e.preventDefault();var cell=G.active;if(!cell)return;
-  if(cell.val&&!cell.hint){cell.val='';cell.bad=false;afterChange()}
-  else if(k==='Backspace'){var p=nextInWord(cell,-1);while(p&&p.hint)p=nextInWord(p,-1);if(p){G.active=p;if(!p.hint){p.val='';p.bad=false}afterChange();refresh();placeKbd()}}
-  return}
+ if(k==='Backspace'||k==='Delete'){e.preventDefault();doBackspace(k==='Delete');return}
  if(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();var dir=(k==='ArrowRight'||k==='ArrowLeft')?'H':'V',delta=(k==='ArrowRight'||k==='ArrowDown')?1:-1;
-  var t=step(G.active,dir,delta);if(t){G.dir=dir;if(t[dir]<0)G.dir=dir==='H'?'V':'H';G.active=t;refresh();placeKbd()}else if(G.active[dir]>=0){G.dir=dir;refresh()}return}
- if(k===' '||k==='Enter'){e.preventDefault();if(G.active.H>=0&&G.active.V>=0){G.dir=G.dir==='H'?'V':'H';refresh()}return}
+  var t=step(G.active,dir,delta);if(t){G.dir=dir;if(t[dir]<0)G.dir=dir==='H'?'V':'H';G.active=t;paintSel();placeKbd();ensureVisible()}else if(G.active[dir]>=0){G.dir=dir;paintSel()}return}
+ if(k===' '||k==='Enter'){e.preventDefault();toggleDir();return}
  if(k==='Tab'){e.preventDefault();moveClue(e.shiftKey?-1:1);return}
  if(k==='Escape'){kbd.blur();return}}
-function afterChange(){updateClueStates();refresh();checkWin()}
-/* ---------- affichage ---------- */
+/* ---------- affichage : mises à jour ciblées (pas de rendu complet de la grille à chaque frappe) ---------- */
 function clueDone(k){return k.cells.every(function(c){return c.val===c.sol})}
-function updateClueStates(){G.clues.forEach(function(k){var d=clueDone(k);k.li.classList.toggle('done',d)})}
-function refresh(){if(!G)return;var ac=activeClue();var inW=ac?ac.cells:[];
- for(var r=0;r<G.rows;r++)for(var c=0;c<G.cols;c++){var cell=G.cells[r][c];if(cell.blk)continue;var e=cell.el;
-  var ch=e.querySelector('.ch');if(ch.textContent!==cell.val)ch.textContent=cell.val;
-  e.classList.toggle('act',G.active===cell&&!G.done);e.classList.toggle('inw',inW.indexOf(cell)>=0&&G.active!==cell&&!G.done);
-  e.classList.toggle('hint',cell.hint&&!G.done);e.classList.toggle('bad',cell.bad&&!G.done);
-  e.setAttribute('aria-label','Ligne '+(r+1)+', colonne '+(c+1)+(cell.val?' : '+cell.val:' : vide'));
-  e.setAttribute('aria-selected',G.active===cell?'true':'false')}
- G.clues.forEach(function(k){k.li.classList.toggle('cur',k===ac&&!G.done)});
- board.querySelectorAll('.lbl').forEach(function(l){var on=ac&&((l.dataset.h!==undefined&&ac.dir==='H'&&ac.row===+l.dataset.h)||(l.dataset.v!==undefined&&ac.dir==='V'&&ac.col===+l.dataset.v));l.classList.toggle('act',!!on&&!G.done)});
- var cur=$('#mfCur');if(ac){$('.lab',cur).textContent=(G.def.labels==='edges'?ac.label:ac.label+(ac.dir==='H'?' →':' ↓'));$('.tx',cur).textContent=ac.text+(G.type==='letters'?'  ('+ac.len+' lettres)':'')}
- $('#mfHints').textContent=G.hints}
+function setClueDone(k){var d=clueDone(k);if(k._d!==d){k._d=d;k.li.classList.toggle('done',d)}}
+function updateClueStates(){G.clues.forEach(setClueDone)}
+function clueFor(cell){if(cell.H>=0)setClueDone(G.clues[cell.H]);if(cell.V>=0)setClueDone(G.clues[cell.V])}
+function paintCell(cell){if(cell.blk)return;var e=cell.el;if(cell.ch.textContent!==cell.val)cell.ch.textContent=cell.val;
+ var h=!!cell.hint&&!G.done,b=!!cell.bad&&!G.done;
+ if(cell._h!==h){cell._h=h;e.classList.toggle('hint',h)}
+ if(cell._b!==b){cell._b=b;e.classList.toggle('bad',b)}
+ var al='Ligne '+(cell.r+1)+', colonne '+(cell.c+1)+(cell.val?' : '+cell.val:' : vide');if(cell._al!==al){cell._al=al;e.setAttribute('aria-label',al)}}
+var curEl=null;
+function paintSel(){var ac=activeClue(),act=G.active,done=G.done,i;
+ if(G.sel)for(i=0;i<G.sel.length;i++)G.sel[i].el.classList.remove('act','inw');
+ G.sel=[];
+ if(!done&&ac)ac.cells.forEach(function(c){if(c!==act){c.el.classList.add('inw');G.sel.push(c)}});
+ if(!done&&act){act.el.classList.add('act');G.sel.push(act)}
+ if(G.selA&&G.selA!==act)G.selA.el.setAttribute('aria-selected','false');
+ if(act&&G.selA!==act){act.el.setAttribute('aria-selected','true');G.selA=act}
+ var nk=(!done&&ac)?ac:null;if(G.curK!==nk){if(G.curK)G.curK.li.classList.remove('cur');if(nk)nk.li.classList.add('cur');G.curK=nk}
+ var lw=nk?(nk.dir==='H'?'h'+nk.row:'v'+nk.col):null;
+ if(G.lblKey!==lw){if(G.lblEl)G.lblEl.classList.remove('act');G.lblEl=lw?board.querySelector('.lbl[data-'+lw.charAt(0)+'="'+lw.slice(1)+'"]'):null;if(G.lblEl)G.lblEl.classList.add('act');G.lblKey=lw}
+ if(ac){var a=G.def.labels==='edges'?ac.label:ac.label+(ac.dir==='H'?' →':' ↓'),b=ac.text+(G.type==='letters'?'  ('+ac.len+' lettres)':'');
+  curEl=curEl||$('#mfCur');
+  if(G._a!==a){G._a=a;$('.lab',curEl).textContent=a}if(G._b!==b){G._b=b;$('.tx',curEl).textContent=b}}}
+// rendu complet : uniquement pour l'ouverture, Vérifier, Indice, Réinitialiser et la victoire
+function refresh(){if(!G)return;
+ for(var r=0;r<G.rows;r++)for(var c=0;c<G.cols;c++){var cell=G.cells[r][c];if(cell.blk)continue;cell._h=cell._b=cell._al=undefined;
+  cell.el.classList.remove('act','inw');cell.el.setAttribute('aria-selected','false');paintCell(cell)}
+ G.clues.forEach(function(k){k.li.classList.remove('cur')});
+ board.querySelectorAll('.lbl.act').forEach(function(l){l.classList.remove('act')});
+ G.sel=null;G.selA=null;G.curK=null;G.lblKey=undefined;G.lblEl=null;G._a=G._b=null;
+ paintSel();$('#mfHints').textContent=G.hints}
+function afterChange(cell){if(cell){paintCell(cell);clueFor(cell)}else{updateClueStates();refresh()}checkWin()}
+/* ---------- défilement : la case active reste visible au-dessus du clavier / de la barre du bas ---------- */
+function ensureVisible(){if(!TOUCH||!G||!G.active||!G.active.el)return;
+ var r=G.active.el.getBoundingClientRect();
+ var top=(vv?vv.offsetTop:0)+8,bottom=(vv?vv.offsetTop+vv.height:window.innerHeight)-8;
+ if(dock&&!dock.hidden)bottom=Math.min(bottom,dock.getBoundingClientRect().top-8);
+ var dy=0;if(r.bottom>bottom)dy=r.bottom-bottom;else if(r.top<top)dy=r.top-top;
+ if(dy)window.scrollBy(0,dy)}
+/* ---------- barre du bas (téléphone) : définition active + clavier du jeu ---------- */
+var dock=null,padEl=null,natBtn=null,vv=window.visualViewport||null,dockKb=-1,dockPad=-1,dockRaf=0;
+function initDock(){if(!TOUCH||dock)return;
+ dock=el('div','mf-dock');dock.id='mfDock';dock.hidden=true;
+ var cur=$('#mfCur');natBtn=el('button','nat','⌨');natBtn.type='button';cur.appendChild(natBtn);
+ var inner=el('div','mf-dock-in');inner.appendChild(cur);
+ padEl=el('div','mf-pad');padEl.setAttribute('role','group');padEl.setAttribute('aria-label','Clavier de saisie');inner.appendChild(padEl);
+ dock.appendChild(inner);$('#mf').appendChild(dock);
+ padEl.addEventListener('pointerdown',padDown);
+ padEl.addEventListener('click',function(e){if(e.detail!==0)return;var b=e.target.closest('.k');if(b)press(b.dataset.k)}); // activation au clavier (Entrée/Espace sur une touche)
+ natBtn.addEventListener('click',toggleNative);
+ dock.addEventListener('mousedown',function(e){e.preventDefault()}); // jamais de perte de focus
+ if(vv){vv.addEventListener('resize',dockSoon);vv.addEventListener('scroll',dockSoon)}
+ window.addEventListener('resize',dockSoon);window.addEventListener('orientationchange',dockSoon);
+ if(window.ResizeObserver)new ResizeObserver(dockSoon).observe(dock);
+ updNative()}
+function dockSoon(){if(!dockRaf)dockRaf=requestAnimationFrame(dockLayout)}
+function dockLayout(){dockRaf=0;if(!dock||dock.hidden)return;
+ // clavier du système ouvert : la barre se pose juste au-dessus (visualViewport)
+ var kb=0;if(!padMode()&&vv)kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
+ if(kb!==dockKb){dockKb=kb;dock.style.transform=kb?'translate3d(0,'+(-kb)+'px,0)':''}
+ var h=dock.offsetHeight+kb;if(h!==dockPad){dockPad=h;$('#mf').style.paddingBottom=(h+8)+'px'}
+ if(G&&!G.done&&(kb||padMode()))ensureVisible()}
+function dockShow(on){if(!dock)return;dock.hidden=!on;dockKb=-1;dockPad=-1;if(on)dockLayout();else{dock.style.transform='';$('#mf').style.paddingBottom=''}}
+function updNative(){if(!dock)return;dock.classList.toggle('native',!padMode());natBtn.setAttribute('aria-pressed',save.native?'true':'false');
+ var l=save.native?'Revenir au clavier du jeu':'Utiliser le clavier du téléphone';natBtn.setAttribute('aria-label',l);natBtn.title=l}
+function toggleNative(){save.native=!save.native;persist();updNative();
+ if(kbd){applyKbdMode();if(padMode())kbd.blur();else focusKbd()}
+ dockLayout();if(G)ensureVisible()}
+var PADROWS={numbers:[['1','2','3','4','5'],['6','7','8','9','0'],['DIR','HINT','BS']],
+ letters:[['A','Z','E','R','T','Y','U','I','O','P'],['Q','S','D','F','G','H','J','K','L','M'],['DIR','HINT','W','X','C','V','B','N','BS']]};
+var PADLAB={DIR:['⇄','Changer de sens'],HINT:['💡','Indice'],BS:['⌫','Effacer']};
+function buildPad(){if(!padEl||!G)return;padEl.innerHTML='';padEl.className='mf-pad '+(G.type==='numbers'?'num':'let');
+ PADROWS[G.type==='numbers'?'numbers':'letters'].forEach(function(row){var d=el('div','r');
+  row.forEach(function(k){var b=el('button','k'+(PADLAB[k]?' fn fn-'+k.toLowerCase():''));b.type='button';b.dataset.k=k;
+   if(PADLAB[k]){b.textContent=PADLAB[k][0];b.setAttribute('aria-label',PADLAB[k][1])}else b.textContent=k;d.appendChild(b)});
+  padEl.appendChild(d)})}
+function padDown(e){var b=e.target.closest('.k');if(!b||!G||G.done)return;e.preventDefault();var k=b.dataset.k,t=0,iv=0;
+ b.classList.add('on');press(k);
+ function end(){b.classList.remove('on');clearTimeout(t);clearInterval(iv);b.removeEventListener('pointerup',end);b.removeEventListener('pointercancel',end);b.removeEventListener('pointerleave',end)}
+ b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('pointerleave',end);
+ if(k==='BS')t=setTimeout(function(){iv=setInterval(function(){if(!G||G.done)end();else press('BS')},90)},450)}
+function press(k){if(!G||G.done)return;ensureAudio();
+ if(k==='BS')doBackspace(false);else if(k==='DIR')toggleDir();else if(k==='HINT')hint();else typeChar(k)}
+// clavier physique (iPad + clavier, etc.) quand le clavier du jeu est actif : pas de champ focalisé
+document.addEventListener('keydown',function(e){if(!G||!padMode()||G.done||$('#mfGame').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+ var t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;var k=e.key;
+ if(k==='Backspace'||k==='Delete'){e.preventDefault();doBackspace(k==='Delete')}
+ else if(k&&k.length===1&&/[0-9A-Za-zÀ-ÿ]/.test(k)){e.preventDefault();var s=strip(k);for(var i=0;i<s.length;i++)typeChar(s.charAt(i))}
+ else if(tag!=='BUTTON'&&tag!=='A'&&(k==='ArrowRight'||k==='ArrowLeft'||k==='ArrowDown'||k==='ArrowUp'||k===' '||k==='Enter'))onKey(e)});
 /* ---------- boutons ---------- */
 function setMsg(t,cls){var m=$('#mfMsg');m.textContent=t||'';m.className='mf-msg'+(cls?' '+cls:'')}
 function verify(){if(G.done)return;var bad=0,empty=0;G.cells.forEach(function(row){row.forEach(function(c){if(c.blk)return;c.bad=false;if(!c.val)empty++;else if(c.val!==c.sol){c.bad=true;bad++}})});
@@ -147,11 +251,11 @@ function hint(){if(G.done)return;var ac=activeClue(),t=null;
  if(ac)t=ac.cells.filter(function(c){return c.val!==c.sol})[0]||null;
  if(!t){outer:for(var r=0;r<G.rows;r++)for(var c=0;c<G.cols;c++){var x=G.cells[r][c];if(!x.blk&&x.val!==x.sol){t=x;break outer}}}
  if(!t){setMsg('Tout est déjà juste : rien à révéler.');return}
- startTimer();G.hints++;t.val=t.sol;t.hint=true;t.bad=false;G.active=t;setMsg('Indice utilisé : une case a été révélée.');afterChange();placeKbd();focusKbd()}
+ startTimer();G.hints++;t.val=t.sol;t.hint=true;t.bad=false;G.active=t;setMsg('Indice utilisé : une case a été révélée.');afterChange();placeKbd();ensureVisible();focusKbd()}
 function reset(){hideWin();G.cells.forEach(function(row){row.forEach(function(c){c.val='';c.hint=false;c.bad=false;c.el.classList.remove('win','ok-instant');c.el.style.removeProperty('--d')})});
- G.hints=0;G.done=false;G.started=false;resetTimer();setMsg('');G.dir='H';var f=firstCell();G.active=f;if(f[G.dir]<0)G.dir='V';
+ G.hints=0;G.done=false;G.started=false;resetTimer();setMsg('');G.dir='H';var f=firstCell();G.active=f;G.userSel=false;if(f[G.dir]<0)G.dir='V';
  board.classList.remove('won');$('#mfCheck').disabled=false;$('#mfHint').disabled=false;
- updateClueStates();refresh();placeKbd()}
+ updateClueStates();refresh();placeKbd();dockShow(true);ensureVisible()}
 /* ---------- victoire ---------- */
 var AC=null;
 function ensureAudio(){if(AC||!save.sound)return;try{var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();if(AC&&AC.state==='suspended')AC.resume()}catch(e){AC=null}}
@@ -164,7 +268,7 @@ function confettiBurst(){if(RM||!window.confetti)return;try{
  confettiFn({particleCount:40,spread:80,origin:{y:.45},colors:colors,scalar:.9,ticks:150})}catch(e){}}
 function checkWin(){if(G.done)return;var ok=G.cells.every(function(row){return row.every(function(c){return c.blk||c.val===c.sol})});if(ok)win()}
 function starsFor(h){return h===0?3:h===1?2:1}
-function win(){G.done=true;stopTimer();if(kbd)kbd.blur();setMsg('');
+function win(){G.done=true;stopTimer();if(kbd)kbd.blur();dockShow(false);setMsg('');
  var ms=elapsed(),stars=starsFor(G.hints),id=G.def.id;
  var prevBest=save.best[id],rec=prevBest===undefined||ms<prevBest;
  var before=MAN.levels.map(function(l){return lvUnlocked(l.n)});
@@ -200,7 +304,7 @@ function share(ms){var text=shareText(ms,starsFor(G.hints),G.hints);var b=$('#mf
  var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
  if(navigator.share&&coarse){navigator.share({text:text}).catch(function(e){if(e&&e.name==='AbortError')return;clip()})}else clip()}
 /* ---------- écrans ---------- */
-function showView(v){$('#mfLevels').hidden=v!=='levels';$('#mfGame').hidden=v!=='game'}
+function showView(v){$('#mfLevels').hidden=v!=='levels';$('#mfGame').hidden=v!=='game';dockShow(v==='game'&&!!G&&!G.done)}
 function renderLevels(){
  var host=$('#mfLevelList');host.innerHTML='';var total=0,tmax=0;
  MAN.levels.forEach(function(l){var un=lvUnlocked(l.n),prev=l.n>1?lvStars(l.n-1):0;total+=lvStars(l.n);tmax+=lvMax(l.n);
@@ -229,13 +333,16 @@ window.addEventListener('hashchange',route);
 /* ---------- init ---------- */
 function updSound(){var b=$('#mfSnd');b.textContent=save.sound?'🔊':'🔇';b.setAttribute('aria-pressed',save.sound?'true':'false');b.setAttribute('aria-label',save.sound?'Son activé : couper le son':'Son coupé : activer le son');b.title=b.getAttribute('aria-label')}
 function init(){
+ initDock();
  $('#mfSnd').addEventListener('click',function(){save.sound=!save.sound;persist();updSound();if(save.sound){ensureAudio();playTone()}});updSound();
- $('#mfCheck').onclick=function(){verify();focusKbdSoft()};$('#mfHint').onclick=hint;$('#mfReset').onclick=reset;
+ $('#mfCheck').onclick=function(){verify()};
+ // le clavier ne se ferme pas en touchant un bouton
+ if(TOUCH)$('#mfGame').addEventListener('mousedown',function(e){if(kbd&&document.activeElement===kbd&&e.target.closest('button,.cl'))e.preventDefault()});
+ $('#mfHint').onclick=hint;$('#mfReset').onclick=reset;
  $('#mfCur .prev').onclick=function(){if(G){moveClue(-1);focusKbd()}};$('#mfCur .next').onclick=function(){if(G){moveClue(1);focusKbd()}};
  $('#mfResetAll').onclick=function(){if(confirm('Effacer toutes les étoiles et tous les records de ce jeu ?')){save.stars={};save.best={};persist();renderLevels()}};
  fetchJSON('index.json').then(function(m){MAN=m;$('#mfLoading').hidden=true;route()}).catch(function(){$('#mfLoading').hidden=true;$('#mfErr').hidden=false;showView('levels')})}
-function focusKbdSoft(){}
 // pour les tests automatiques
-window.__mf={get G(){return G},get save(){return save},shareText:function(){return G&&G.done?window.__mfLastShare:null},lvUnlocked:function(n){return lvUnlocked(n)}};
+window.__mf={get G(){return G},get save(){return save},shareText:function(){return G&&G.done?window.__mfLastShare:null},lvUnlocked:function(n){return lvUnlocked(n)},get TOUCH(){return TOUCH},get padMode(){return padMode()},get kbd(){return kbd}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

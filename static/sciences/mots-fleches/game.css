@@ -91,6 +91,28 @@
 .mf-tile.off{opacity:.55;pointer-events:none}
 .mf-reset-all{margin-top:6px;font-size:13px}
 .mf-confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+/* ---------- mobile : pas de zoom au double-toucher, pas de délai de 300 ms, pas de sélection / loupe ---------- */
+.mf,.mf button,.mf a,.mf-cell,.mf-pad .k{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mf-board,.mf-cell,.mf-pad,.mf-cur,.mf-actions,.mf-timer{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mf-timer{contain:layout style}
+/* ---------- barre du bas (téléphone / tablette) : définition active + clavier du jeu ---------- */
+.mf-dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:2px solid var(--ink);box-shadow:0 -6px 18px #0002;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));will-change:transform;overscroll-behavior:contain}
+.mf-dock-in{max-width:560px;margin:0 auto}
+.mf-dock .mf-cur{margin:0 0 6px;min-height:46px;padding:4px 6px;gap:6px;border-width:1.5px}
+.mf-dock .mf-cur .tx{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+.mf-dock .mf-cur button{width:38px;height:38px}
+.mf-dock .mf-cur .nat{font-size:17px}.mf-dock .mf-cur .nat[aria-pressed="true"]{background:var(--act)}
+.mf-dock .mf-kbd{left:0;top:0;width:1px;height:1px;font-size:16px}
+.mf-pad{display:grid;gap:6px}.mf-dock.native .mf-pad{display:none}
+.mf-pad .r{display:flex;gap:5px}
+.mf-pad .k{flex:1 1 0;min-width:0;height:46px;padding:0;border:1.5px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:700 20px/1 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 2px 0 var(--ink);cursor:pointer}
+.mf-pad.num .k{height:50px;font-size:24px}
+.mf-pad .k.fn{background:#e4e2dc;font:700 20px/1 system-ui,-apple-system,sans-serif}
+.mf-pad .k.fn-bs{flex:1.5 1 0}
+.mf-pad .k.on{background:var(--act);transform:translateY(2px);box-shadow:none}
+.mf-pad.let .k{font-size:19px}
+@media (max-width:360px){.mf-pad .r{gap:3px}.mf-pad .k{font-size:17px;height:44px}}
+@media (max-height:480px){.mf-pad .k{height:38px}.mf-dock .mf-cur{min-height:40px}}
 @media (max-width:860px){.mf-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){
  .mf{padding-top:18px}

@@ -40,8 +40,14 @@ Règles vérifiées : tout mot de 2 cases ou plus de la grille a exactement une 
 `need` = nombre d'étoiles à gagner au niveau précédent pour débloquer ce niveau (6 pour le niveau 2, 8 pour le niveau 3 ; 12 étoiles maximum par niveau).
 
 ## Sauvegarde (localStorage `laboMotsFleches.v1`)
-`{ "stars": {"n01": 3}, "best": {"n01": 102000}, "sound": true }` — étoiles max par grille, meilleur temps en ms, son activé.
+`{ "stars": {"n01": 3}, "best": {"n01": 102000}, "sound": true, "native": false }` — étoiles max par grille, meilleur temps en ms, son activé, `native` = le joueur préfère le clavier du système au clavier du jeu (téléphone/tablette uniquement).
 Étoiles : 3 = aucun indice, 2 = un indice, 1 = deux indices ou plus.
+
+## Saisie (ordinateur / téléphone)
+- **Ordinateur** : un seul champ invisible `#mfKbd` placé sur la case active ; flèches, Tab, Espace/Entrée (changer de sens), Retour arrière, Échap.
+- **Téléphone / tablette** (`pointer:coarse`) : barre fixe en bas = définition active (‹ ›) + clavier intégré au jeu (chiffres 0-9 ou lettres AZERTY, ⇄ sens, 💡 indice, ⌫ effacer ; maintenir ⌫ répète). Le champ invisible est `inputmode="none"` : le clavier du système ne s'ouvre jamais, donc pas de zoom iOS, pas de saut de page, pas de grille masquée. Le bouton ⌨ de la barre bascule vers le clavier du système (`inputmode` numeric / text, `font-size:16px`, champ fixe dans la barre, barre posée au-dessus du clavier via `visualViewport`).
+- Re-toucher la case active change le sens. Fin de mot : on passe à la prochaine définition qui a encore une case vide. Retour arrière sur une case vide : recule et efface. Les cases révélées par un indice sont sautées.
+- La grille n'est jamais rendue en entier à chaque frappe : seules la case modifiée, la sélection et les définitions concernées sont mises à jour (`paintCell`, `paintSel`) ; `refresh()` (rendu complet) sert à l'ouverture, Vérifier, Indice, Réinitialiser et la victoire.
 
 ## Partage (spoiler-free)
 ```
