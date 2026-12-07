@@ -26,7 +26,7 @@ a{color:inherit}
 .hero h1{margin:0;font-size:clamp(32px,7vw,56px);line-height:1.05;letter-spacing:-.5px;font-weight:900}
 .hero h1 span{color:#E6392E;text-shadow:2px 2px 0 #fff}
 .hero p{max-width:640px;margin:12px auto 0;font-size:18px;font-weight:700}
-.hero .ar{font-size:20px;margin-top:6px}
+.hero .ar{font-size:20px;margin-top:6px;direction:rtl;unicode-bidi:isolate}
 .burst{display:inline-block;background:#fff;border:2.5px solid #1A233A;border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-2deg)}
 .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
 .nav a,.btn{border:3px solid var(--border);border-radius:999px;padding:12px 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--border);transition:transform .12s, box-shadow .12s;background:var(--card);color:var(--ink);font-family:inherit}
@@ -47,12 +47,12 @@ a{color:inherit}
 .card-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .num{flex:0 0 auto;width:56px;height:56px;border-radius:16px;border:3px solid var(--border);display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff}
 .n1{background:var(--coral)}.n2{background:var(--blue)}.n3{background:var(--teal)}
-.card h2{margin:0;font-size:clamp(24px,4.5vw,34px);line-height:1.1}
-.card h2 .ar-sub{display:block;font-size:18px;color:var(--muted);margin-top:4px}
-.explain{background:var(--soft);border:2.5px dashed var(--border);border-radius:16px;padding:14px 16px;margin:16px 0;font-size:16.5px}
+.card h2{margin:0;font-size:clamp(24px,4.5vw,34px);line-height:1.1;direction:ltr;unicode-bidi:isolate}
+.card h2 .ar-sub{display:block;font-size:18px;color:var(--muted);margin-top:4px;direction:rtl;unicode-bidi:isolate}
+.explain{background:var(--soft);border:2.5px dashed var(--border);border-radius:16px;padding:14px 16px;margin:16px 0;font-size:16.5px;direction:ltr;unicode-bidi:isolate}
 .explain b{background:var(--yellow);color:#1A233A;padding:0 5px;border-radius:5px}
 .tip{font-size:14.5px;color:var(--muted)}
-.ar-trans{display:none;font-size:16px;color:var(--muted);border-top:1.5px dashed var(--muted);margin-top:10px;padding-top:8px;direction:rtl;text-align:right}
+.ar-trans{display:none;font-size:16px;color:var(--muted);border-top:1.5px dashed var(--muted);margin-top:10px;padding-top:8px;direction:rtl;text-align:right;unicode-bidi:isolate}
 body.show-ar .ar-trans{display:block}
 .sim{border:3px solid var(--border);border-radius:18px;padding:16px;background:var(--bg)}
 .controls{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}
@@ -117,6 +117,8 @@ footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-si
 .lang-toggle{text-align:right}
 [data-ar-on]{direction:rtl;font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,system-ui,sans-serif}
 body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
+#defiDate,#defiText,#defiDone,#colorName,#raceResult,.stats,#progText,.score,#pendToggle{unicode-bidi:isolate;direction:ltr}
+body.show-ar #defiDate,body.show-ar #defiText,body.show-ar #defiDone,body.show-ar #colorName,body.show-ar #raceResult,body.show-ar .stats,body.show-ar #progText,body.show-ar .score,body.show-ar #pendToggle{direction:rtl}
 :focus-visible{outline:4px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -129,7 +131,7 @@ body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
     <span class="burst" data-ar="🎬 لعشّاق المونتاج والرسم ✏️">🎬 Pour les fans de montage vidéo &amp; de dessin ✏️</span>
     <h1 data-ar="الفيزياء باللعب !">Physique en <span>s'amusant&nbsp;!</span></h1>
     <p data-ar="ثلاث تجارب صغيرة تلمسها وتجرّبها وتتخيّلها بالتصوير البطيء: أسقِط، امزج الألوان، حرّك بندولاً… ثم أجب عن الاختبارات!">3 mini-expériences à toucher, tester et filmer dans ta tête comme au ralenti : fais tomber, mélange les couleurs, balance un pendule… puis relève les quiz !</p>
-    <p class="ar" lang="ar">الفيزياء باللعب — ثلاث تجارب ممتعة</p>
+    <p class="ar" lang="ar" dir="rtl">الفيزياء باللعب — ثلاث تجارب ممتعة</p>
     <nav class="nav" aria-label="Expériences">
       <a href="#gravite" style="background:var(--coral);color:#fff" data-ar="🪂 ١. الجاذبية">🪂 1. Gravité</a>
       <a href="#lumiere" style="background:var(--blue);color:#fff" data-ar="🌈 ٢. الضوء والألوان">🌈 2. Lumière &amp; couleurs</a>
@@ -160,10 +162,10 @@ body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
 
   <!-- 1 GRAVITE -->
   <article class="card" id="gravite">
-    <div class="card-head"><div class="num n1">1</div><div><h2>Gravité : la grande course des chutes <span class="ar-sub" lang="ar">الجاذبية — سباق السقوط</span></h2></div></div>
-    <div class="explain">
+    <div class="card-head"><div class="num n1">1</div><div><h2 dir="ltr" lang="fr">Gravité : la grande course des chutes <span class="ar-sub" lang="ar" dir="rtl">الجاذبية — سباق السقوط</span></h2></div></div>
+    <div class="explain" dir="ltr" lang="fr">
       La <b>gravité</b>, c'est une force invisible qui attire les objets vers le sol. Sur la <b>Terre</b>, elle est forte (g = 9,81). Sur la <b>Lune</b>, elle est environ 6 fois plus faible (g = 1,62) : tout tombe au ralenti, comme une vidéo en <i>slow-motion</i> ! Sur <b>Mars</b>, c'est entre les deux (g = 3,71). À hauteur égale, la balle arrive donc toujours dans le même ordre… à toi de vérifier lequel !
-      <div class="ar-trans" lang="ar">الجاذبية قوة تجذب الأجسام نحو الأرض. على القمر هي أضعف بحوالي ٦ مرات، فيسقط كل شيء ببطء. على المريخ هي بين الأرض والقمر.</div>
+      <div class="ar-trans" lang="ar" dir="rtl">الجاذبية قوة تجذب الأجسام نحو الأرض. على القمر هي أضعف بحوالي ٦ مرات، فيسقط كل شيء ببطء. على المريخ هي بين الأرض والقمر.</div>
     </div>
     <div class="sim">
       <div class="controls">
@@ -197,10 +199,10 @@ body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
 
   <!-- 2 LUMIERE -->
   <article class="card" id="lumiere">
-    <div class="card-head"><div class="num n2">2</div><div><h2>Lumière &amp; couleurs : le mélangeur RVB <span class="ar-sub" lang="ar">الضوء والألوان — خلط الأحمر والأخضر والأزرق</span></h2></div></div>
-    <div class="explain">
+    <div class="card-head"><div class="num n2">2</div><div><h2 dir="ltr" lang="fr">Lumière &amp; couleurs : le mélangeur RVB <span class="ar-sub" lang="ar" dir="rtl">الضوء والألوان — خلط الأحمر والأخضر والأزرق</span></h2></div></div>
+    <div class="explain" dir="ltr" lang="fr">
       L'écran de ton téléphone ou de ton logiciel de montage mélange seulement <b>3 lumières</b> : <b style="background:#FF5A4E;color:#fff">Rouge</b>, <b style="background:#2FBF71;color:#fff">Vert</b> et <b style="background:#2D9CDB;color:#fff">Bleu</b> — c'est le système <b>RVB</b>. Rouge + Vert = <b>Jaune</b> (surprenant, non ?). Les trois à fond = <b>Blanc</b>. C'est le mélange <i>additif</i> : on ajoute de la lumière, contrairement à la peinture où l'on en enlève. Bouge les curseurs et trouve tes propres couleurs à dessiner ensuite !
-      <div class="ar-trans" lang="ar">شاشة هاتفك تخلط ثلاث أضواء فقط: الأحمر والأخضر والأزرق. الأحمر + الأخضر = أصفر، والثلاثة معاً = أبيض.</div>
+      <div class="ar-trans" lang="ar" dir="rtl">شاشة هاتفك تخلط ثلاث أضواء فقط: الأحمر والأخضر والأزرق. الأحمر + الأخضر = أصفر، والثلاثة معاً = أبيض.</div>
     </div>
     <div class="sim">
       <div class="light-grid">
@@ -235,7 +237,7 @@ body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
       <div class="q" data-answer="2"><p data-ar="2. الأحمر + الأخضر + الأزرق بأقصى شدة يعطي…">2. Rouge + Vert + Bleu au maximum, ça donne…</p><div class="opts">
         <button class="opt" type="button" data-ar="الأسود">Du noir</button><button class="opt" type="button" data-ar="قوس قزح">De l'arc-en-ciel</button><button class="opt" type="button" data-ar="الأبيض">Du blanc</button></div></div>
       <div class="q" data-answer="0"><p data-ar="3. الشاشات (الهاتف، اللوح، برنامج المونتاج) تصنع ألوانها بـ…">3. Les écrans (téléphone, tablette, logiciel de montage) fabriquent leurs couleurs avec…</p><div class="opts">
-        <button class="opt" type="button" data-ar="الأحمر والأخضر والأزرق (RVB)">Le RVB : rouge, vert, bleu</button><button class="opt" type="button" data-ar="الأصفر والأسود فقط">Uniquement du jaune et du noir</button><button class="opt" type="button" data-ar="آلاف اللطخات الصغيرة من الطلاء">Des milliers de petites peintures</button></div></div>
+        <button class="opt" type="button" data-ar="الأحمر والأخضر والأزرق (RGB)">Le RVB : rouge, vert, bleu</button><button class="opt" type="button" data-ar="الأصفر والأسود فقط">Uniquement du jaune et du noir</button><button class="opt" type="button" data-ar="آلاف اللطخات الصغيرة من الطلاء">Des milliers de petites peintures</button></div></div>
       <button class="btn btn-blue check-btn" type="button" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
       <div class="score" aria-live="polite"></div>
     </div>
@@ -243,10 +245,10 @@ body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
 
   <!-- 3 PENDULE -->
   <article class="card" id="pendule">
-    <div class="card-head"><div class="num n3">3</div><div><h2>Le pendule : le roi du rythme <span class="ar-sub" lang="ar">البندول — إيقاع التأرجح</span></h2></div></div>
-    <div class="explain">
+    <div class="card-head"><div class="num n3">3</div><div><h2 dir="ltr" lang="fr">Le pendule : le roi du rythme <span class="ar-sub" lang="ar" dir="rtl">البندول — إيقاع التأرجح</span></h2></div></div>
+    <div class="explain" dir="ltr" lang="fr">
       Un pendule, c'est une boule accrochée à un fil qui se balance. Le temps d'un aller-retour complet s'appelle la <b>période</b>. Le secret : elle dépend presque uniquement de la <b>longueur du fil</b> ! Fil court = balancement rapide (comme un métronome pressé). Fil long = balancement lent et majestueux. Le poids de la boule, lui, ne change presque rien. La formule des physiciens : <b>T = 2π × √(L ÷ g)</b>. C'est ce principe qui faisait tic-tac dans les horloges de grand-mère !
-      <div class="ar-trans" lang="ar">زمن التأرجح الكامل يعتمد أساساً على طول الخيط: خيط قصير يعني تأرجحاً سريعاً، وخيط طويل يعني تأرجحاً بطيئاً.</div>
+      <div class="ar-trans" lang="ar" dir="rtl">زمن التأرجح الكامل يعتمد أساساً على طول الخيط: خيط قصير يعني تأرجحاً سريعاً، وخيط طويل يعني تأرجحاً بطيئاً.</div>
     </div>
     <div class="sim">
       <canvas id="pendCanvas" width="520" height="340" aria-label="Animation du pendule"></canvas>
@@ -287,6 +289,17 @@ body.show-ar .hero h1[data-ar-on]{font-size:clamp(30px,6vw,50px)}
 // ---------- Langue arabe ----------
 function isAr(){ return document.body.classList.contains('show-ar'); }
 function t(fr, ar){ return isAr() ? ar : fr; }
+function setTextDir(el){
+  if(!el) return;
+  el.setAttribute('lang', isAr()?'ar':'fr');
+  el.setAttribute('dir', isAr()?'rtl':'ltr');
+}
+function applyDynamicDirs(){
+  ['defiDate','defiText','defiDone','colorName','raceResult','stat-earth','stat-mars','stat-moon','progText','pendToggle'].forEach(function(id){
+    setTextDir(document.getElementById(id));
+  });
+  [].forEach.call(document.querySelectorAll('.score'), setTextDir);
+}
 function refreshPhysiqueLang(){
   if(typeof updateDefi==='function') updateDefi();
   if(typeof refreshRaceText==='function') refreshRaceText();
@@ -295,6 +308,7 @@ function refreshPhysiqueLang(){
   if(typeof syncPendBtn==='function') syncPendBtn();
   if(typeof refreshQuizScores==='function') refreshQuizScores();
   if(typeof refreshProgText==='function') refreshProgText();
+  applyDynamicDirs();
 }
 (function(){
   var btn=document.getElementById('arBtn'),items=[].slice.call(document.querySelectorAll('[data-ar]'));
@@ -337,8 +351,8 @@ function updateDefi(){
   var d=defis[dayIndex % defis.length];
   document.getElementById('defiDate').textContent = now.toLocaleDateString(isAr()?'ar':'fr-FR',{weekday:'long', day:'numeric', month:'long'});
   document.getElementById('defiText').textContent = isAr()?d.ar:d.fr;
-  document.getElementById('defiText').dir = isAr()?'rtl':'ltr';
   document.getElementById('defiDone').textContent = defiDone ? t('🎉 Bravo, défi relevé aujourd\u2019hui !','🎉 أحسنت، لقد أنجزت تحدّي اليوم!') : '';
+  applyDynamicDirs();
 }
 updateDefi();
 document.getElementById('defiBtn').addEventListener('click', function(){
@@ -392,6 +406,7 @@ function refreshRaceText(){
       document.getElementById('stat-'+k).textContent = readyStat(k);
     });
   }
+  applyDynamicDirs();
 }
 function resetRace(){
   cancelAnimationFrame(race.raf); race.running=false; race.finished={};
@@ -400,6 +415,7 @@ function resetRace(){
     document.getElementById('stat-'+k).textContent = readyStat(k);
   });
   document.getElementById('raceResult').textContent = '';
+  applyDynamicDirs();
 }
 function dropAll(){
   resetRace();
@@ -454,6 +470,7 @@ function updateColor(){
   document.getElementById('bigSwatch').style.background='rgb('+r+','+g+','+b+')';
   document.getElementById('hexOut').textContent='#'+hex2(r)+hex2(g)+hex2(b);
   document.getElementById('colorName').textContent=t('Couleur : ','اللون: ')+colorName(r,g,b);
+  applyDynamicDirs();
   document.getElementById('mcR').style.opacity=r/255; document.getElementById('mcG').style.opacity=g/255; document.getElementById('mcB').style.opacity=b/255;
 }
 [rR,gR,bR].forEach(function(el){ el.addEventListener('input', updateColor); });
@@ -481,6 +498,7 @@ lenRange.addEventListener('input', function(){ pend.L = +this.value/100; updateP
 function syncPendBtn(){
   var b=document.getElementById('pendToggle');
   b.textContent = pend.running ? t('⏸️ Pause','⏸️ إيقاف مؤقت') : t('▶️ Reprendre','▶️ استئناف');
+  applyDynamicDirs();
 }
 document.getElementById('pendToggle').addEventListener('click', function(){
   pend.running=!pend.running;
@@ -529,10 +547,12 @@ function refreshQuizScores(){
     box.className='score show '+(last.score===3?'good':'mid');
     box.textContent=scoreText(last.score, last.answered);
   });
+  applyDynamicDirs();
 }
 function refreshProgText(){
   var doneCount=Object.values(completed).filter(Boolean).length;
   document.getElementById('progText').textContent=t(doneCount+' / 3 terminés', doneCount+' / 3 مكتملة');
+  applyDynamicDirs();
 }
 document.querySelectorAll('.quiz').forEach(function(quiz){
   var qnum=+quiz.dataset.quiz;
@@ -557,6 +577,7 @@ document.querySelectorAll('.quiz').forEach(function(quiz){
     var box=quiz.querySelector('.score');
     box.className='score show '+(score===3?'good':'mid');
     box.textContent=scoreText(score, answered);
+    applyDynamicDirs();
     if(answered<3) return;
     if(!completed[qnum]){
       completed[qnum]=true;

@@ -15,7 +15,7 @@ figcaption{font:12px ui-monospace,monospace;color:var(--mut);margin-top:8px}
 .cards li{padding:22px;border-right:1px solid var(--ink)}.cards li:last-child{border:0}.ico{font-size:26px;display:block}.cards small{font:12px ui-monospace,monospace;color:var(--mut)}.cards h3{margin:.3em 0}.cards p{font-size:14px;color:var(--mut)}
 .posts{list-style:none;padding:0;margin-bottom:0}.posts li:last-child a{border-bottom:0}.posts a{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ink);color:var(--ink);text-decoration:none}
 .tag{background:var(--ink);color:#fff;font:12px ui-monospace,monospace;padding:2px 10px;min-width:130px;text-align:center}.t{flex:1;font-weight:600;font-size:18px}time{font:12px ui-monospace,monospace;color:var(--mut)}
-.post{max-width:70ch}.post img{max-width:100%}
+.post{max-width:70ch}.post img{max-width:100%}.post h2{font-size:1.17em;margin:1em 0}
 main>.sec:last-child{border-bottom:0}
 footer{flex-shrink:0;background:var(--ink);color:#fff;display:flex;justify-content:space-between;padding:22px 5vw;font:12px ui-monospace,monospace;margin-top:48px;flex-wrap:wrap;gap:8px}
 a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}

@@ -9,7 +9,7 @@ const BEACON=`<!-- Cloudflare Web Analytics --><script defer src="https://static
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function md(src){let h='',list=false;for(const b of src.split(/\n\s*\n/)){let t=b.trim();if(!t)continue;
  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/!\[(.*?)\]\((.+?)\)/g,'<img alt="$1" src="$2" loading="lazy">').replace(/\[(.+?)\]\((.+?)\)/g,'<a href="$2">$1</a>');
- let m;if(m=t.match(/^(#{1,3}) (.*)/))h+=`<h${m[1].length+1}>${inl(m[2])}</h${m[1].length+1}>`;
+ let m;if(m=t.match(/^(#{1,3}) (.*)/)){const lvl=Math.max(m[1].length,2);h+=`<h${lvl}>${inl(m[2])}</h${lvl}>`;}
  else if(/^[-*] /.test(t))h+='<ul>'+t.split('\n').map(l=>`<li>${inl(l.replace(/^[-*] /,''))}</li>`).join('')+'</ul>';
  else h+=`<p>${inl(t).replace(/\n/g,' ')}</p>`;}return h;}
 const posts=fs.readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{const raw=fs.readFileSync('posts/'+f,'utf8');const m=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);const meta={};m[1].split('\n').forEach(l=>{const i=l.indexOf(':');meta[l.slice(0,i).trim()]=l.slice(i+1).trim()});return{...meta,slug:f.replace(/\.md$/,''),html:md(m[2])}}).sort((a,b)=>b.date.localeCompare(a.date));
