@@ -17,7 +17,8 @@
 .lb-bars{position:relative}.lb-bars::before,.lb-bars::after{content:"";position:absolute;left:0}
 .lb-bars::before{top:-6px}.lb-bars::after{top:6px}
 .lb-top.open .lb-bars{background:transparent}.lb-top.open .lb-bars::before{transform:translateY(6px) rotate(45deg)}.lb-top.open .lb-bars::after{transform:translateY(-6px) rotate(-45deg)}
-.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:100;color:#141414}
+.skip{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;color:#141414}
+.skip:focus,.skip:focus-visible{position:absolute;left:8px;top:8px;z-index:100;width:auto;height:auto;margin:0;padding:8px 12px;overflow:visible;clip:auto;clip-path:none;white-space:normal;background:#fff;color:#141414;font-weight:700;text-decoration:none}
 @media(max-width:800px){
  .lb-top{gap:8px 12px;padding:10px 5vw}
  .lb-js .lb-top .lb-burger{display:inline-flex}

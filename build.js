@@ -63,7 +63,7 @@ for(const sp of STATIC_PAGES){const f='_site/'+sp.file;let h=fs.readFileSync(f,'
  const t=(h.match(/<title>([\s\S]*?)<\/title>/)||[])[1]||'Le Labo';
  h=h.replace(/<link rel="icon"[^>]*>/,'').replace(/<meta name="description"[^>]*>/,'');
  h=h.replace('</head>',META(sp.root,t.replace(/&amp;/g,'&'),sp.desc,sp.path)+(sp.active!==null?`<link rel="stylesheet" href="${sp.root}labo-nav.css">`:'')+'</head>');
- if(sp.active!==null)h=h.replace(/<body>/,'<body>'+NAV(sp.root,sp.active,false));
+ if(sp.active!==null)h=h.replace(/<body>/,'<body>'+NAV(sp.root,sp.active,true));
  fs.writeFileSync(f,h);}
 // --- sitemap.xml et robots.txt : seules les pages publiées y figurent
 const urls=['','echecs.html','sciences.html','art.html','gaming.html','enigmes.html','echecs/marshall-1912.html','sciences/physique.html','sciences/mots-fleches/','ville-maths/',...posts.map(p=>`articles/${p.slug}.html`)];
