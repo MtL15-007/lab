@@ -1,4 +1,4 @@
-/* Mots fléchés mathématiques — Le Labo. Aucune dépendance sauf canvas-confetti (vendor/). Données : grilles/*.json (voir docs/mots-fleches.md) */
+/* Nombres fléchés — Le Labo. Aucune dépendance sauf canvas-confetti (vendor/). Données : grilles/*.json (voir docs/mots-fleches.md) */
 (function(){
 'use strict';
 var $=function(s,r){return(r||document).querySelector(s)};
@@ -315,7 +315,7 @@ function renderLevels(){
    a.innerHTML='<span class="ic" aria-hidden="true">'+(g.type==='numbers'?'🔢':'🔤')+'</span><span><b>'+g.title+'</b><small>'+g.rows+'×'+g.cols+' · '+g.clues+' définitions'+(b?' · '+fmtTime(b):'')+'</small></span><span class="st" aria-label="'+s+' étoile(s) sur 3">'+starStr(s)+'</span>';li.appendChild(a);ul.appendChild(li)});
   sec.appendChild(ul);host.appendChild(sec)});
  $('#mfTotal').textContent='★ '+total+'/'+tmax}
-function openLevels(){G=null;clearInterval(timer.iv);timer.run=false;showView('levels');renderLevels();document.title='Mots fléchés mathématiques · Le Labo'}
+function openLevels(){G=null;clearInterval(timer.iv);timer.run=false;showView('levels');renderLevels();document.title='Nombres fléchés · Le Labo'}
 function openGrid(id){var m=gridMeta(id);if(!m||!lvUnlocked(m.level)){location.hash='#niveaux';return}
  loadGrid(id).then(function(def){
   G=buildState(def);hideWin();resetTimer();setMsg('');$('#mfCheck').disabled=false;$('#mfHint').disabled=false;

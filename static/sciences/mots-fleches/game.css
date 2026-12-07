@@ -1,9 +1,10 @@
-/* Mots fléchés mathématiques — complète /style.css (même identité : papier quadrillé, encre noire, ambre, bleu) */
+/* Nombres fléchés — complète /style.css (même identité : papier quadrillé, encre noire, ambre, bleu) */
 .mf{--g:#14532d;--g2:#166534;--em:#10b981;--em-l:#d1fae5;--info:#dbeafe;--info-b:#93c5fd;--act:#93c5fd;--word:#e3efff;--bad:#fecaca;--bad-b:#dc2626;--hint:#fde9b8;--cs:56px;padding:28px 0 8px}
 .mf[hidden],.mf [hidden]{display:none!important}
 .mf-crumb{font:12px ui-monospace,monospace;letter-spacing:.08em;margin:0 0 6px}
 .mf-crumb a{color:var(--ink)}
 .mf h1{font-size:clamp(26px,5.2vw,44px);letter-spacing:-.02em;margin:.1em 0 .15em}
+.mf-head .ar-name{font-size:clamp(16px,2.4vw,22px);margin:.1em 0 0;font-weight:600;color:var(--mut)}
 .mf .kicker svg{vertical-align:-3px;margin-right:6px}
 .mf-head{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .mf-head .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
