@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
-<meta name="description" content="Ville des Maths : prends le volant, explore la ville et réussis des missions de maths et de physique (niveau 3e année collège).">
+<meta name="description" content="Ville des Maths : prends le volant, explore la ville et réussis des missions de maths et de physique. Trois niveaux, de l’échauffement au défi expert.">
 <link rel="icon" href="data:,">
 <title>Ville des Maths · Le Labo</title>
 <style>
@@ -210,7 +210,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <div class="hero-start">
    <p class="kicker" style="color:#5b2a00">Le Labo · Maths &amp; Physique en 3D</p>
    <h1>Ville des Maths 3D</h1>
-   <p style="margin:0;font-weight:600">Prends le volant en 3D, explore la ville de jour comme de nuit et réussis 13 missions de maths et de physique réparties en 3 niveaux (3<sup>e</sup> année collège). Nouveaux nombres à chaque partie !</p>
+   <p style="margin:0;font-weight:600">Prends le volant en 3D, explore la ville de jour comme de nuit et réussis 13 missions de maths et de physique réparties en 3 niveaux, de l’échauffement au défi expert. Nouveaux nombres à chaque partie !</p>
   </div>
   <p style="margin:0 0 4px;font-weight:700">Choisis ton véhicule <span style="font-weight:600;color:#5a6488;font-size:13px">(les autres se débloquent en montant de niveau)</span> :</p>
   <div class="veh" id="vehPick"></div>
@@ -357,7 +357,7 @@ const PLACES={
  atelier:{i:5,j:0,name:'Atelier mécanique'}, jardin:{i:1,j:1,name:'Jardin des Oliviers'}, marche:{i:4,j:1,name:'Marché'},
  tour:{i:5,j:1,name:'Tour de la radio'}, taxis:{i:0,j:2,name:'Compagnie de taxis'}, mairie:{i:2,j:2,name:'Hôtel de ville'},
  parc:{i:3,j:2,name:'Parc central'}, stade:{i:4,j:2,name:'Stade'}, lac:{i:1,j:3,name:'Lac'},
- college:{i:3,j:3,name:'Collège'}, musee:{i:5,j:3,name:'Musée des sciences'}, galerie:{i:0,j:4,name:'Galerie marchande'},
+ college:{i:3,j:3,name:'Maison des jeunes'}, musee:{i:5,j:3,name:'Musée des sciences'}, galerie:{i:0,j:4,name:'Galerie marchande'},
  parking:{i:1,j:4,name:'Parking'}, cinema:{i:4,j:4,name:'Cinéma'}, centrale:{i:5,j:4,name:'Centrale solaire'}
 };
 for(const k in PLACES){const p=PLACES[k];p.key=k;const r=blockRect(p.i,p.j);p.cx=r.x+r.w/2;p.cy=r.y+r.h/2;p.mx=p.cx;p.my=(p.j+1)*B+LANE;}
@@ -638,7 +638,7 @@ const MISSIONS=[
    {q:`Exprime cette vitesse en m/s (arrondis au dixième).`,fields:[F('v ≈',Math.round(v/3.6*10)/10,'m/s',0.06)],
     hint:['1 km = 1 000 m et 1 h = 3 600 s.','Donc 1 km/h = 1 000 ÷ 3 600 m/s : pour passer des km/h aux m/s, on divise par 3,6.',`Calcule ${v} ÷ 3,6 et arrondis au dixième.`],sol:`${v} ÷ 3,6 ≈ ${fmt(v/3.6,1)} m/s.`}]}}},
 {id:'m2',level:1,place:'atelier',dest:'college',icon:'🔧',title:'Livraison urgente',topic:'Physique · Distance d = v × t',
- intro:'L’atelier doit livrer des pièces au club de technologie du Collège. Fonce !',
+ intro:'L’atelier doit livrer des pièces au club de technologie de la Maison des jeunes. Fonce !',
  gen(){let v,m,d;do{v=pick([36,40,45,48,50,60,72,75,80,90]);m=pick([10,12,15,18,20,24,25,30,36,40,45,48,50]);d=v*m/60}while(!isNice(d,1));
   let m2,d2;do{m2=pick([6,8,9,12,15,16,18,20,21,24,27,30,32,35,40,42,45,54,60,75,90]);d2=v*m2/60}while(!isNice(d2,1)||m2===m);
   const tq=isNice(m/60,2)?`${fmt(m/60)} h`:`${m}/60 h`;
@@ -770,7 +770,7 @@ const MISSIONS=[
     hint:['Le mode est la valeur la plus fréquente.',`Regarde la série rangée : ${sorted.join(' ; ')}. Quelle valeur apparaît deux fois ?`],sol:`La valeur ${dup} apparaît deux fois : le mode est ${dup}.`}]}}}
 
 ,{id:'m10',level:1,place:'marche',dest:'college',icon:'⛽',title:'Le plein du camion',topic:'Maths · Fonction linéaire',
- intro:'Le marchand du Marché te prête son camion de fruits : livre-les au Collège, puis passe à la station-service.',
+ intro:'Le marchand du Marché te prête son camion de fruits : livre-les à la Maison des jeunes, puis passe à la station-service.',
  gen(){const a=pick([8,9,10,11,12,13,14]),x1=pick([2,3,4,5]),y1=a*x1;let d;do{d=pick([6,7,8,9])}while(d===x1);const d3=pick([15,20,25,30,40]),P=a*d3;
   const ymax=Math.ceil(a*10/20)*20,o={xmin:0,xmax:10,ymin:0,ymax,xs:1,ys:20,xl:'x (litres)',yl:'f(x) (DH)',showZeroX:true};
   return{story:`Livraison faite ! À la station-service, le prix à payer est proportionnel au nombre de litres : c’est une fonction linéaire f(x) = ax, où x est le volume en litres et f(x) le prix en dirhams (DH). Voici sa représentation graphique : une droite qui passe par l’origine.`,
@@ -805,7 +805,7 @@ const MISSIONS=[
    {q:`Sachant que 1 unité représente ${u} m, quelle est la distance réelle entre l’arrêt et l’école ?`,fields:[F('',AB*u,'m')],
     hint:[`La distance sur le plan est ${fmt(AB)} unités.`,`Multiplie par ${u} m pour une unité.`],sol:`${fmt(AB)} × ${u} = ${fmt(AB*u)} m.`}]}}}
 ,{id:'m12',level:3,place:'college',dest:'centrale',icon:'🚁',title:'Drone contre camion',topic:'Maths · Pythagore et vitesse (problème en plusieurs étapes)',
- intro:'Le Collège doit envoyer un colis urgent à la Centrale solaire. Conduis le colis jusqu’à la Centrale avant la fin du chrono !',
+ intro:'La Maison des jeunes doit envoyer un colis urgent à la Centrale solaire. Conduis le colis jusqu’à la Centrale avant la fin du chrono !',
  gen(){let k,v,w,a,b,c,t1,t2;do{k=pick([20,30,40,60,80,100]);a=3*k;b=4*k;c=5*k;if(Math.random()<.5)[a,b]=[b,a];v=pick([5,10,15,20,25]);w=pick([4,5,6,8,10,12,14]);t1=c/v;t2=(a+b)/w}while(!(isNice(t1,1)&&isNice(t2,1)&&t2>t1+1));
   const diff=Math.round((t2-t1)*10)/10;
   return{story:`Colis livré ! Un chantier voisin compare deux livraisons sur un terrain rectangulaire ABCD de ${a} m sur ${b} m. Un drone vole en ligne droite de A à C à ${v} m/s. Un camion longe deux côtés (A → B → C) à ${w} m/s.`,
@@ -844,7 +844,7 @@ const MISSIONS=[
 /* ---------------- Niveaux ---------------- */
 const LEVELS=[
  {n:1,ids:['m1','m2','m10','m4'],name:'Échauffement',icon:'🚦',topics:'Vitesse, distance, fonctions linéaire et affine',need:0,hintAt:2,hintFull:2,solAt:3,reward:'Taxi (au départ)'},
- {n:2,ids:['m3','m5','m6','m11'],name:'Programme de 3e année collège',icon:'🏙️',topics:'Systèmes, Pythagore, Thalès, repère du plan',need:6,hintAt:2,hintFull:2,solAt:4,reward:'Bus urbain'},
+ {n:2,ids:['m3','m5','m6','m11'],name:'Pilote confirmé',icon:'🏙️',topics:'Systèmes, Pythagore, Thalès, repère du plan',need:6,hintAt:2,hintFull:2,solAt:4,reward:'Bus urbain'},
  {n:3,ids:['m7','m8','m9','m12','m13'],name:'Défi expert',icon:'🏆',topics:'Trigonométrie, électricité, statistiques, problèmes en plusieurs étapes · chrono serré, indices raccourcis',need:8,hintAt:2,hintFull:4,solAt:6,reward:'Voiture électrique'}
 ];
 /* ---------------- Sauvegarde ---------------- */
