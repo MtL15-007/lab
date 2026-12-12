@@ -81,7 +81,7 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .pill{display:inline-block;background:#eef1fa;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;color:#3a4366;white-space:nowrap}
 .hero-start{background:linear-gradient(135deg,#ffd23f,#ff8a3d 60%,#ff5a4e);color:#1a2140;border-radius:16px;padding:16px;margin:-6px -6px 12px}
-.veh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.veh{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:10px 0}
 .veh button{background:#f3f5fb;border:2px solid transparent;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:13px;color:var(--ink)}
 .veh button[aria-pressed="true"]{border-color:#1a2140;background:#fff7d6}
 .veh canvas{width:96px;height:48px}
@@ -166,20 +166,38 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 #hudL .lv{color:#fff;font-weight:800;background:rgba(255,255,255,.16);border-radius:8px;padding:1px 7px;font-size:13px;white-space:nowrap}
 #qTimer{font-variant-numeric:tabular-nums}
 .unlock{background:#eafaf6;border:1px solid #9fe3d3;border-radius:12px;padding:8px 12px;margin-top:10px;font-weight:700;text-align:left}
-@media (max-width:520px){.lvl{flex-wrap:wrap}.lvl .side{flex-direction:row;align-items:center;width:100%;justify-content:space-between}}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px}
+.tab{border:2px solid #e1e6f2;background:#f5f7fc;color:var(--ink);border-radius:12px;padding:8px 6px;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}
+.tab small{font-size:11px;font-weight:700;color:#5a6488}
+.tab.on{background:#1a2140;color:#fff;border-color:#1a2140}
+.tab.on small{color:#ffd23f}
+.modebox{background:#f5f7fc;border:2px solid #dfe4f2;border-radius:14px;padding:12px;margin:8px 0}
+.modebox.inf{border-color:#7e57c2;background:#f7f3ff}
+.modebox.day{border-color:#19c3a6;background:#eefcf8}
+.modebox h3{margin:0 0 4px;font-size:16px}
+.modebox p{margin:4px 0;font-size:13.5px;color:#3a4366}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fpill{border:1.5px solid #cfd5e6;background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
+.fpill.on{background:#1a2140;color:#fff;border-color:#1a2140}
+.dsteps{display:grid;gap:6px;margin:8px 0}
+.dstep{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d7eee7;border-radius:10px;padding:7px 10px;font-size:13.5px}
+.dstep.ok{background:#e4faf3;border-color:#19c3a6}
+.dstep b{flex:1}
+.rankbar{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.35);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;margin-top:8px}
+@media (max-width:520px){.lvl{flex-wrap:wrap}.lvl .side{flex-direction:row;align-items:center;width:100%;justify-content:space-between}.tabs{grid-template-columns:repeat(2,1fr)}}
 /* un seul « Retour au Labo » visible à la fois : celui de la carte quand un écran est ouvert, celui du bandeau pendant la partie */
 body:has(.overlay:not(.hidden)) #backLab{display:none}
 #joyHelp{white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8);font-weight:600}
 </style>
 </head>
 <body>
-<canvas id="game3d" aria-label="Ville des Maths 3D"></canvas>
-<canvas id="game" aria-label="Ville des Maths : repères et carte"></canvas>
+<canvas id="game3d" aria-label="Ville des Sciences 3D"></canvas>
+<canvas id="game" aria-label="Ville des Sciences : repères et carte"></canvas>
 <noscript><p style="padding:20px">Ce jeu a besoin de JavaScript.</p></noscript>
 
 <div id="topL" class="hud">
  <a id="backLab" class="glass" href="../index.html">← Retour au Labo</a>
- <div id="hudL" class="glass"><b>Ville des Maths 3D</b><span class="lv" id="hLevel">Niv. 1</span><span class="st" id="hStars">★ 0/39</span><span class="sc" id="hScore">0 pts</span></div>
+ <div id="hudL" class="glass"><b>Ville des Maths 3D</b><span class="lv" id="hLevel">📐 Maths · Niv. 1</span><span class="st" id="hStars">★ 0/84</span><span class="sc" id="hScore">0 pts</span></div>
 </div>
 <div id="obj" class="hud glass"></div>
 <div id="hudR" class="hud">
@@ -209,14 +227,16 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <div id="start" class="overlay">
  <div class="card">
   <div class="hero-start">
-   <p class="kicker" style="color:#5b2a00">Le Labo · Maths &amp; Physique en 3D</p>
+   <p class="kicker" style="color:#5b2a00">Le Labo · 📐 Maths · ⚡ Physique · 🧪 Chimie en 3D</p>
    <h1>Ville des Maths 3D</h1>
-   <p style="margin:0;font-weight:600">Prends le volant en 3D, explore la ville de jour comme de nuit et réussis 13 missions de maths et de physique réparties en 3 niveaux, de l’échauffement au défi expert. Nouveaux nombres à chaque partie !</p>
+   <p style="margin:0;font-weight:600">Explore la ville en 3D à travers <b>3 départements</b> (Mathématiques, Physique, Chimie), <b>28 missions</b> à difficulté croissante, un <b>Défi du jour</b> et un <b>Mode Infini</b> d’appels d’urgence !</p>
+   <div class="rankbar" id="startRank">🌱 Apprenti chercheur</div>
   </div>
-  <p style="margin:0 0 4px;font-weight:700">Choisis ton véhicule <span style="font-weight:600;color:#5a6488;font-size:13px">(les autres se débloquent en montant de niveau)</span> :</p>
+  <p style="margin:0 0 4px;font-weight:700">Choisis ton véhicule <span style="font-weight:600;color:#5a6488;font-size:13px">(les autres se débloquent en gagnant des étoiles)</span> :</p>
   <div class="veh" id="vehPick"></div>
   <div class="row">
-   <button class="btn yellow" id="bPlay">▶ Jouer en 3D</button>
+   <button class="btn yellow" id="bPlay">▶ Choisir un département</button>
+   <button class="btn primary" id="bQuickInf">♾️ Mode Infini</button>
    <button class="btn ghost" id="bHow">Comment jouer</button>
    <button class="btn ghost hidden" id="bReset">Nouvelle partie</button>
    <a class="btn ghost" href="../index.html">← Retour au Labo</a>
@@ -226,12 +246,13 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  </div>
 </div>
 
-<!-- Choix du niveau -->
+<!-- Choix du département / niveau / modes -->
 <div id="levels" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
  <div class="card">
-  <p class="kicker">Choisis ton niveau</p>
-  <h2 id="lvTitle">Les niveaux</h2>
+  <p class="kicker">Départements scientifiques &amp; modes</p>
+  <h2 id="lvTitle">Choisis ton parcours</h2>
   <p id="lvInfo" style="color:#5a6488;font-size:14px"></p>
+  <div class="tabs" id="deptTabs" role="tablist"></div>
   <div id="lvList"></div>
   <div class="row">
    <button class="btn ghost" id="lvBack">← Retour</button>
@@ -245,7 +266,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  <div class="card">
   <p class="kicker">Mode d’emploi</p>
   <h2>Comment jouer</h2>
-  <p>Roule en 3D jusqu’à une <b>balise dorée</b> (★ sur la mini-carte) et arrête-toi dessus pour lancer une mission. Suis la <b>route bleue lumineuse du GPS</b> jusqu’à la destination, puis résous les questions.</p>
+  <p>Choisis un département (<b>📐 Maths</b>, <b>⚡ Physique</b> ou <b>🧪 Chimie</b>), roule en 3D jusqu’à une <b>balise lumineuse</b> et arrête-toi dessus pour lancer une mission. Suis la <b>route bleue du GPS</b> jusqu’à la destination, puis résous les questions.</p>
   <div class="keys">
    <span><kbd>↑</kbd> <kbd>Z</kbd>/<kbd>W</kbd></span><span>Accélérer</span>
    <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Freiner, puis marche arrière une fois à l’arrêt</span>
@@ -256,11 +277,11 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <span><kbd>T</kbd> / ☀️</span><span>Basculer Jour / Coucher de soleil / Nuit (avec phares !)</span>
    <span><kbd>H</kbd></span><span>Klaxon</span>
    <span><kbd>Espace</kbd> <kbd>Entrée</kbd></span><span>Démarrer une mission / parler</span>
-   <span><kbd>M</kbd></span><span>Liste des missions et GPS</span>
+   <span><kbd>M</kbd></span><span>Liste des missions, départements et GPS</span>
    <span>Écran tactile</span><span>Joystick à gauche : gauche/droite pour tourner, vers le haut pour accélérer. Tant que ton doigt tourne le volant, la voiture garde son élan. <b>⚡</b> Turbo ; <b>A</b> pour agir ; <b>Frein</b> et <b>R · Marche arrière</b>.</span>
   </div>
-  <p><b>Niveaux :</b> le niveau 1 est ouvert dès le départ. Gagne <b>6 étoiles</b> au niveau 1 pour débloquer le niveau 2 (et le bus), puis <b>8 étoiles</b> au niveau 2 pour débloquer le niveau 3 (et la voiture électrique). Au niveau 3, le chrono est plus serré et les indices apparaissent plus progressivement.</p>
-  <p><b>Étoiles :</b> ★★★ sans erreur, ★★ avec une ou deux erreurs, ★ au-delà. Après deux erreurs sur une question, un <b>indice</b> explique la méthode étape par étape. Tu peux rejouer une mission pour améliorer ton score : les nombres changent à chaque fois.</p>
+  <p><b>3 Départements progressifs :</b> le niveau 1 est ouvert dès le départ dans chacun des trois départements (Maths, Physique, Chimie). Gagne <b>4 ★</b> au niveau 1 pour débloquer le niveau 2, puis <b>5 ★</b> au niveau 2 pour le <b>Défi Expert</b> (niveau 3).</p>
+  <p><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! Enchaîne des appels d’urgence de plus en plus difficiles pour faire grimper ta série 🔥 et ton multiplicateur de points, ou complète les 3 épreuves quotidiennes (1 Maths + 1 Physique + 1 Chimie).</p>
   <div class="row"><button class="btn primary" data-close>J’ai compris</button></div>
  </div>
 </div>
@@ -293,12 +314,16 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <!-- Résultat d'une mission -->
 <div id="result" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rTitle">
  <div class="card" style="text-align:center">
-  <p class="kicker">Mission accomplie</p>
+  <p class="kicker" id="rKicker">Mission accomplie</p>
   <h2 id="rTitle"></h2>
   <div class="bigstars" id="rStars"></div>
   <p id="rText"></p>
   <div id="rUnlock" class="unlock hidden"></div>
-  <div class="row" style="justify-content:center"><button class="btn yellow" id="rOk">Continuer à rouler</button><button class="btn ghost hidden" id="rLevels">Choisir un niveau</button></div>
+  <div class="row" style="justify-content:center">
+   <button class="btn primary hidden" id="rNextInf">🚨 Appel suivant →</button>
+   <button class="btn yellow" id="rOk">Continuer à rouler</button>
+   <button class="btn ghost hidden" id="rLevels">Départements &amp; modes</button>
+  </div>
  </div>
 </div>
 
@@ -312,7 +337,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <div class="row">
    <button class="btn primary" data-close>Reprendre</button>
    <button class="btn ghost hidden" id="mAbort">Abandonner la mission</button>
-   <button class="btn ghost" id="mLevels">Niveaux</button>
+   <button class="btn yellow" id="mLevels">Départements / Infini</button>
    <button class="btn ghost" id="mFinal">Bilan</button>
    <button class="btn ghost" id="mHome">Écran d’accueil</button>
    <a class="btn ghost" href="../index.html">← Retour au Labo</a>
@@ -323,8 +348,8 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <!-- Bilan final -->
 <div id="final" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="fTitle">
  <div class="card">
-  <p class="kicker">Bilan</p>
-  <h2 id="fTitle">Ville des Maths</h2>
+  <p class="kicker">Bilan scientifique</p>
+  <h2 id="fTitle">Ville des Maths 3D</h2>
   <div class="bigstars" id="fStars" style="font-size:34px;letter-spacing:2px"></div>
   <p id="fText" style="text-align:center;font-weight:700"></p>
   <ul class="mlist" id="fList"></ul>
@@ -333,6 +358,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  </div>
 </div>
 <script src="ville-3d.js"></script>
+<script src="sciences-data.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -438,7 +464,8 @@ genCity();
 const VEH={
  taxi:{L:48,Wd:24,col:'#ffcc1a',acc:230,max:290,turn:3.1,rad:46,corner:215,grip:13,name:'Taxi'},
  bus:{L:82,Wd:30,col:'#2f7cf6',acc:170,max:240,turn:2.5,rad:60,corner:175,grip:15,name:'Bus urbain'},
- ev:{L:44,Wd:23,col:'#19c3a6',acc:260,max:300,turn:3.2,rad:44,corner:220,grip:14,name:'Voiture électrique'}
+ ev:{L:44,Wd:23,col:'#19c3a6',acc:260,max:300,turn:3.2,rad:44,corner:220,grip:14,name:'Voiture électrique'},
+ labo:{L:58,Wd:26,col:'#f4f7ff',acc:240,max:300,turn:2.9,rad:50,corner:205,grip:14.5,name:'Fourgon Labo'}
 };
 function drawCar(g,type,x,y,a,col,brake,night){
  const v=VEH[type]||VEH.taxi,L=v.L,Wd=v.Wd;
@@ -450,6 +477,11 @@ function drawCar(g,type,x,y,a,col,brake,night){
   g.fillStyle='rgba(255,255,255,.9)';g.fillRect(-L/2+4,-1.5,L-8,3);
   g.fillStyle='#1d2a44';rrect(g,L/2-12,-Wd/2+3,8,Wd-6,2);g.fill();
   g.fillStyle='rgba(255,255,255,.55)';for(let k=0;k<3;k++)g.fillRect(-L/2+12+k*18,-Wd/2+5,12,Wd-10);
+ }else if(type==='labo'){
+  g.fillStyle='#19c3a6';g.fillRect(-L/2+4,-Wd/2+2,L-10,3);g.fillRect(-L/2+4,Wd/2-5,L-10,3);
+  g.fillStyle='#1d2a44';rrect(g,L/2-12,-Wd/2+3,8,Wd-6,2);g.fill();
+  g.fillStyle='#7e57c2';rrect(g,-L*0.26,-5,10,10,3);g.fill();
+  g.fillStyle='#19c3a6';rrect(g,L*0.02,-6,8,12,3);g.fill();
  }else{
   g.fillStyle='#1d2a44';rrect(g,L*0.08,-Wd/2+3,L*0.2,Wd-6,3);g.fill();
   rrect(g,-L*0.36,-Wd/2+4,L*0.14,Wd-8,3);g.fill();
@@ -843,17 +875,42 @@ const MISSIONS=[
     hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${fA} = ${fmt(P)}.`,`Soustrais ${fmt(b1)} : ${fmt(a1)}x = ${fmt(P-b1)}.`,`Divise par ${fmt(a1)}.`],sol:`${fmt(a1)}x = ${fmt(P)} − ${fmt(b1)} = ${fmt(P-b1)}, donc x = ${fmt(P-b1)} ÷ ${fmt(a1)} = ${d3} km.`}]}}}
 ];
 
-/* ---------------- Niveaux ---------------- */
+/* ---------------- Départements (Maths · Physique · Chimie) & Missions supplémentaires ---------------- */
+const BASE_META={
+ m1:{dept:'physique',level:1},m2:{dept:'physique',level:1},m8:{dept:'physique',level:3},
+ m10:{dept:'maths',level:1},m4:{dept:'maths',level:1},m11:{dept:'maths',level:1},
+ m3:{dept:'maths',level:2},m5:{dept:'maths',level:2},m6:{dept:'maths',level:2},
+ m7:{dept:'maths',level:3},m9:{dept:'maths',level:3},m12:{dept:'maths',level:3},m13:{dept:'maths',level:3}
+};
+for(const m of MISSIONS){const bm=BASE_META[m.id];if(bm){m.dept=bm.dept;m.level=bm.level;}else if(!m.dept)m.dept='maths';}
+if(window.createSciencesMissions){
+ const extra=window.createSciencesMissions({ri,pick,fmt,par,lin,hm,isNice,F,figBase,drawCar,label,arrowLine,pillText,rrect,graph,withInv,visSeg,placeLineLabels,TAU});
+ if(extra&&extra.PHYSICS)MISSIONS.push(...extra.PHYSICS);
+ if(extra&&extra.CHEMISTRY)MISSIONS.push(...extra.CHEMISTRY);
+}
+
+const DEPTS={
+ maths:{key:'maths',name:'Mathématiques',short:'Maths',icon:'📐',col:'#2f7cf6',hex:'#ffd23f',rgb:[1.0,0.82,0.22],desc:'Fonctions, repère, systèmes, Pythagore, Thalès, trigonométrie et statistiques'},
+ physique:{key:'physique',name:'Physique',short:'Physique',icon:'⚡',col:'#ff6b35',hex:'#ff8a3d',rgb:[1.0,0.48,0.22],desc:'Vitesse, loi d’Ohm, poids, masse volumique, ondes, énergie cinétique et rendement'},
+ chimie:{key:'chimie',name:'Chimie',short:'Chimie',icon:'🧪',col:'#19c3a6',hex:'#19c3a6',rgb:[0.14,0.86,0.65],desc:'pH, Lavoisier, concentrations, dilution, équations, ions, moles et stœchiométrie'}
+};
+const DEPT_KEYS=['maths','physique','chimie'];
 const LEVELS=[
- {n:1,ids:['m1','m2','m10','m4'],name:'Échauffement',icon:'🚦',topics:'Vitesse, distance, fonctions linéaire et affine',need:0,hintAt:2,hintFull:2,solAt:3,reward:'Taxi (au départ)'},
- {n:2,ids:['m3','m5','m6','m11'],name:'Pilote confirmé',icon:'🏙️',topics:'Systèmes, Pythagore, Thalès, repère du plan',need:6,hintAt:2,hintFull:2,solAt:4,reward:'Bus urbain'},
- {n:3,ids:['m7','m8','m9','m12','m13'],name:'Défi expert',icon:'🏆',topics:'Trigonométrie, électricité, statistiques, problèmes en plusieurs étapes · chrono serré, indices raccourcis',need:8,hintAt:2,hintFull:4,solAt:6,reward:'Voiture électrique'}
+ {n:1,name:'Fondamentaux',icon:'🚦',need:0,hintAt:2,hintFull:2,solAt:3,desc:'Bases essentielles · ouvert dès le départ'},
+ {n:2,name:'Approfondissement',icon:'🏙️',need:4,hintAt:2,hintFull:3,solAt:4,desc:'Problèmes combinés et raisonnements intermédiaires'},
+ {n:3,name:'Défi Expert',icon:'🏆',need:5,hintAt:2,hintFull:4,solAt:6,desc:'Multi-étapes · chrono serré et indices progressifs'}
 ];
+
 /* ---------------- Sauvegarde ---------------- */
 const SKEY='villeDesMaths.v1';
-let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,drive:'cool'};
+let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,dept:'maths',drive:'cool',mode:'story',infFilter:'all',infStreak:0,infBest:0,infCount:0,infPts:0,daily:{date:'',done:[],totalDays:0}};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')save={...save,...s};}catch(e){}
 if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.pts||typeof save.pts!=='object')save.pts={};
+if(!save.daily||typeof save.daily!=='object')save.daily={date:'',done:[],totalDays:0};
+if(!Array.isArray(save.daily.done))save.daily.done=[];
+if(!DEPTS[save.dept])save.dept='maths';
+if(!['story','infinite','daily'].includes(save.mode))save.mode='story';
+if(!['all',...DEPT_KEYS].includes(save.infFilter))save.infFilter='all';
 const DRIVE_MODES={
  cool:{speedMul:1,accMul:1,turnMul:1,assist:1,btn:'🐢',label:'🐢 Conduite douce (assistée)'},
  sport:{speedMul:1.22,accMul:1.2,turnMul:1.05,assist:0.35,btn:'🏁',label:'🏁 Conduite sport'}
@@ -861,18 +918,49 @@ const DRIVE_MODES={
 if(!DRIVE_MODES[save.drive])save.drive='cool';
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 const totalStars=()=>MISSIONS.reduce((s,m)=>s+(save.stars[m.id]||0),0);
-const totalPts=()=>MISSIONS.reduce((s,m)=>s+(save.pts[m.id]||0),0);
+const totalPts=()=>MISSIONS.reduce((s,m)=>s+(save.pts[m.id]||0),0)+(save.infPts||0);
 const MAXS=MISSIONS.length*3;
 const LV=n=>LEVELS[n-1];
-const missionsOf=n=>LV(n).ids.map(id=>MISSIONS.find(m=>m.id===id));
-const lvStars=n=>missionsOf(n).reduce((s,m)=>s+(save.stars[m.id]||0),0);
-const lvMax=n=>missionsOf(n).length*3;
-const lvUnlocked=n=>n<=1||missionsOf(n).some(m=>save.stars[m.id])||lvStars(n-1)>=LV(n).need;
-const VEHLV={taxi:1,bus:2,ev:3};
-const vehUnlocked=k=>lvUnlocked(VEHLV[k]||1);
-if(![1,2,3].includes(save.level)||!lvUnlocked(save.level))save.level=1;
+const missionsOf=(n,d=save.dept)=>MISSIONS.filter(m=>m.dept===d&&m.level===n);
+const deptMissions=d=>MISSIONS.filter(m=>m.dept===d);
+const deptStars=d=>deptMissions(d).reduce((s,m)=>s+(save.stars[m.id]||0),0);
+const deptMax=d=>deptMissions(d).length*3;
+const lvStars=(n,d=save.dept)=>missionsOf(n,d).reduce((s,m)=>s+(save.stars[m.id]||0),0);
+const lvMax=(n,d=save.dept)=>missionsOf(n,d).length*3;
+const lvUnlocked=(n,d=save.dept)=>n<=1||missionsOf(n,d).some(m=>save.stars[m.id])||lvStars(n-1,d)>=LV(n).need;
+const allDeptsStarted=()=>DEPT_KEYS.every(d=>deptStars(d)>=1);
+const vehUnlocked=k=>k==='taxi'?true:k==='bus'?totalStars()>=4:k==='ev'?totalStars()>=10:k==='labo'?(totalStars()>=15&&allDeptsStarted()):false;
+const vehReqText=k=>k==='bus'?'🔒 4 ★':k==='ev'?'🔒 10 ★':k==='labo'?'🔒 15 ★ + 3 dép.':'';
+const getRank=()=>{const s=totalStars();if(s>=75)return '👑 Maître des Sciences';if(s>=50)return '🔬 Chercheur senior';if(s>=25)return '⚙️ Ingénieur du Labo';if(s>=10)return '🧭 Explorateur scientifique';return '🌱 Apprenti chercheur';};
+if(![1,2,3].includes(save.level)||!lvUnlocked(save.level,save.dept))save.level=1;
 if(!VEH[save.veh]||!vehUnlocked(save.veh))save.veh='taxi';
 if(save.finalSeen&&!MISSIONS.every(m=>save.stars[m.id]))save.finalSeen=false;
+
+/* ---------------- Défi du jour & Mode Infini ---------------- */
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function ensureDaily(){const tk=todayKey();if(save.daily.date!==tk){save.daily.date=tk;save.daily.done=[];persist();}}
+function dailyMissions(){
+ ensureDaily();
+ const tk=save.daily.date;let h=2166136261;
+ for(let i=0;i<tk.length;i++){h^=tk.charCodeAt(i);h=Math.imul(h,16777619);}
+ const rot=(h>>>0)%3;
+ const tiers=[1,2,3].map((_,i)=>((i+rot)%3)+1);
+ return DEPT_KEYS.map((d,i)=>{
+  const list=missionsOf(tiers[i],d);
+  const idx=((h>>>0)+i*7)%list.length;
+  return list[idx];
+ });
+}
+let lastInfId=null,lvTab=save.dept;
+function infMult(st){return st>=7?2.5:st>=4?2:st>=2?1.5:1;}
+function pickInfiniteMission(){
+ const targetLv=save.infStreak>=4?3:save.infStreak>=2?2:1;
+ const pool0=MISSIONS.filter(m=>(save.infFilter==='all'||m.dept===save.infFilter)&&m.level===targetLv);
+ const pool=pool0.filter(m=>m.id!==lastInfId);
+ const chosen=pick(pool.length?pool:pool0.length?pool0:MISSIONS);
+ lastInfId=chosen.id;
+ return chosen;
+}
 
 /* ---------------- État ---------------- */
 const car={x:2*B+W+170,y:3*B+W/2+LANE,a:0,vx:0,vy:0,type:save.veh,col:VEH[save.veh].col,brake:false,shake:0};
@@ -1088,7 +1176,7 @@ function render3DOverlay(tp,mks,night){
   if(dCam>1050)continue;
   const q=v3d.project(wx,wy,wz,cssW,cssH);
   if(!q||q.x<-60||q.x>cssW+60||q.y<55||q.y>cssH-40)continue;
-  const m=MISSIONS.find(m=>m.level===save.level&&m.place===k);
+  const m=save.mode==='story'?MISSIONS.find(m=>m.dept===save.dept&&m.level===save.level&&m.place===k):null;
   labelList.push({q,name:p.name,isM:!!m,dCam});
  }
  labelList.sort((a,b)=>b.dCam-a.dCam);
@@ -1098,7 +1186,7 @@ function render3DOverlay(tp,mks,night){
   const tw=ctx.measureText(it.name).width+16;
   ctx.fillStyle=it.isM?'rgba(26,33,64,.90)':'rgba(255,255,255,.90)';
   rrect(ctx,it.q.x-tw/2,it.q.y-11,tw,22,11);ctx.fill();
-  ctx.fillStyle=it.isM?'#ffd23f':'#1a2140';ctx.textAlign='center';ctx.fillText(it.name,it.q.x,it.q.y+0.5);
+  ctx.fillStyle=it.isM?(DEPTS[save.dept]?.hex||'#ffd23f'):'#1a2140';ctx.textAlign='center';ctx.fillText(it.name,it.q.x,it.q.y+0.5);
   ctx.restore();
  }
  // Balises d'icônes des missions projetées en 3D
@@ -1107,10 +1195,11 @@ function render3DOverlay(tp,mks,night){
   const q=v3d.project(mk.x,64,mk.y,cssW,cssH);
   if(!q||q.x<-30||q.x>cssW+30||q.y<20||q.y>cssH-10)continue;
   const sc=clamp(1.15-q.depth/1600,0.68,1.1);
+  const mc=mk.dest?'#19c3a6':(mk.hex||'#ffd23f');
   ctx.save();ctx.translate(q.x,q.y+bob);ctx.scale(sc,sc);
-  ctx.fillStyle=mk.dest?'#19c3a6':'#ffd23f';ctx.beginPath();ctx.arc(0,-14,19,0,TAU);ctx.fill();
+  ctx.fillStyle=mc;ctx.beginPath();ctx.arc(0,-14,19,0,TAU);ctx.fill();
   ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-7,2);ctx.lineTo(7,2);ctx.lineTo(0,12);ctx.closePath();ctx.fillStyle=mk.dest?'#19c3a6':'#ffd23f';ctx.fill();
+  ctx.beginPath();ctx.moveTo(-7,2);ctx.lineTo(7,2);ctx.lineTo(0,12);ctx.closePath();ctx.fillStyle=mc;ctx.fill();
   ctx.font='18px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.fillStyle='#1a2140';ctx.fillText(mk.dest?'🏁':mk.m.icon,0,-13);
   if(!mk.dest&&save.stars[mk.m.id]){ctx.font='bold 12px system-ui';ctx.fillStyle='#ffd23f';ctx.fillText('★'.repeat(save.stars[mk.m.id]),0,-41);}
   ctx.restore();
@@ -1162,8 +1251,9 @@ function render(dt=0.016){
  // marqueurs
  const pulse=(Math.sin(performance.now()/260)+1)/2;
  for(const mk of mks){if(!inView(mk.x,mk.y))continue;
-  ctx.fillStyle=mk.dest?`rgba(25,195,166,${.25+.2*pulse})`:`rgba(255,210,63,${.25+.2*pulse})`;ctx.beginPath();ctx.arc(mk.x,mk.y,34+6*pulse,0,TAU);ctx.fill();
-  ctx.strokeStyle=mk.dest?'#19c3a6':'#ffd23f';ctx.lineWidth=4;ctx.beginPath();ctx.arc(mk.x,mk.y,26,0,TAU);ctx.stroke();}
+  const mc=mk.dest?'#19c3a6':(mk.hex||'#ffd23f');
+  ctx.save();ctx.globalAlpha=.25+.2*pulse;ctx.fillStyle=mc;ctx.beginPath();ctx.arc(mk.x,mk.y,34+6*pulse,0,TAU);ctx.fill();ctx.restore();
+  ctx.strokeStyle=mc;ctx.lineWidth=4;ctx.beginPath();ctx.arc(mk.x,mk.y,26,0,TAU);ctx.stroke();}
  // piétons
  for(const p of peds){if(!inView(p.x,p.y))continue;ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(p.x+2,p.y+3,5,0,TAU);ctx.fill();
   ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,TAU);ctx.fill();ctx.fillStyle='#f1c27d';ctx.beginPath();ctx.arc(p.x,p.y,2.8,0,TAU);ctx.fill();}
@@ -1187,12 +1277,13 @@ function render(dt=0.016){
  const S=(x,y)=>({x:(x-vx)*z,y:(y-vy)*z});
  ctx.textBaseline='middle';
  for(const k in PLACES){const p=PLACES[k],b=p.b;const wx=b?b.rx:p.cx,wy=b?b.ry:p.cy;if(!inView(wx,wy,200))continue;const q=S(wx,wy);
-  const m=MISSIONS.find(m=>m.level===save.level&&m.place===k);const txt=p.name;ctx.font='bold 13px system-ui,sans-serif';const tw=ctx.measureText(txt).width+18;
+  const m=save.mode==='story'?MISSIONS.find(m=>m.dept===save.dept&&m.level===save.level&&m.place===k):null;const txt=p.name;ctx.font='bold 13px system-ui,sans-serif';const tw=ctx.measureText(txt).width+18;
   ctx.fillStyle=m?'rgba(26,33,64,.88)':'rgba(255,255,255,.88)';rrect(ctx,q.x-tw/2,q.y-12,tw,24,12);ctx.fill();
-  ctx.fillStyle=m?'#ffd23f':'#1a2140';ctx.textAlign='center';ctx.fillText(txt,q.x,q.y+1);}
+  ctx.fillStyle=m?(DEPTS[save.dept]?.hex||'#ffd23f'):'#1a2140';ctx.textAlign='center';ctx.fillText(txt,q.x,q.y+1);}
  for(const mk of mks){if(!inView(mk.x,mk.y,60))continue;const q=S(mk.x,mk.y);const bob=Math.sin(performance.now()/300)*4;
-  ctx.fillStyle=mk.dest?'#19c3a6':'#ffd23f';ctx.beginPath();ctx.arc(q.x,q.y-46+bob,19,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
-  ctx.beginPath();ctx.moveTo(q.x-7,q.y-30+bob);ctx.lineTo(q.x+7,q.y-30+bob);ctx.lineTo(q.x,q.y-20+bob);ctx.closePath();ctx.fillStyle=mk.dest?'#19c3a6':'#ffd23f';ctx.fill();
+  const mc=mk.dest?'#19c3a6':(mk.hex||'#ffd23f');
+  ctx.fillStyle=mc;ctx.beginPath();ctx.arc(q.x,q.y-46+bob,19,0,TAU);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(q.x-7,q.y-30+bob);ctx.lineTo(q.x+7,q.y-30+bob);ctx.lineTo(q.x,q.y-20+bob);ctx.closePath();ctx.fillStyle=mc;ctx.fill();
   ctx.font='18px system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.fillStyle='#1a2140';ctx.fillText(mk.dest?'🏁':mk.m.icon,q.x,q.y-45+bob);
   if(!mk.dest&&save.stars[mk.m.id]){ctx.font='bold 12px system-ui';ctx.fillStyle='#ffd23f';ctx.fillText('★'.repeat(save.stars[mk.m.id]),q.x,q.y-74+bob);}}
  // flèche GPS hors écran
@@ -1205,7 +1296,7 @@ function drawMini(night){const mc=$('#mini'),g=mc.getContext('2d'),w=mc.width,h=
  g.setTransform(1,0,0,1,0,0);g.drawImage(mini,0,0,w,h);if(night>0){g.fillStyle=`rgba(8,12,40,${.35*night})`;g.fillRect(0,0,w,h);}
  const sx=w/WW,sy=h/WH;
  if(curRoute){g.strokeStyle='#4aa8ff';g.lineWidth=3*dpr;g.lineJoin='round';g.beginPath();curRoute.p.forEach((p,k)=>k?g.lineTo(p.x*sx,p.y*sy):g.moveTo(p.x*sx,p.y*sy));g.stroke();}
- for(const mk of markers()){g.fillStyle=mk.dest?'#19c3a6':'#ffd23f';g.strokeStyle='#1a2140';g.lineWidth=1.5*dpr;g.beginPath();g.arc(mk.x*sx,mk.y*sy,(mk.dest?6:5)*dpr,0,TAU);g.fill();g.stroke();}
+ for(const mk of markers()){g.fillStyle=mk.dest?'#19c3a6':(mk.hex||'#ffd23f');g.strokeStyle='#1a2140';g.lineWidth=1.5*dpr;g.beginPath();g.arc(mk.x*sx,mk.y*sy,(mk.dest?6:5)*dpr,0,TAU);g.fill();g.stroke();}
  g.save();g.translate(car.x*sx,car.y*sy);g.rotate(car.a);g.fillStyle='#ff3b6b';g.strokeStyle='#fff';g.lineWidth=1.5*dpr;g.beginPath();g.moveTo(8*dpr,0);g.lineTo(-6*dpr,-5*dpr);g.lineTo(-3*dpr,0);g.lineTo(-6*dpr,5*dpr);g.closePath();g.fill();g.stroke();g.restore();}
 
 // relier les lieux à leur bâtiment principal (pour l'étiquette)
@@ -1226,15 +1317,28 @@ function hide(id){$(id).classList.add('hidden');}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide('#'+b.closest('.overlay').id)));
 let toastT=0;function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms);}
 const starStr=n=>'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`;
-function updHud(){$('#hStars').textContent=`★ ${totalStars()}/${MAXS}`;$('#hScore').textContent=`${totalPts()} pts`;$('#hLevel').textContent=`Niv. ${save.level}`;}
-function markers(){if(active){const d=PLACES[active.m.dest];return[{x:d.mx,y:d.my,dest:true,m:active.m}];}
- return missionsOf(save.level).map(m=>{const p=PLACES[m.place];return{x:p.mx,y:p.my,m}});}
+function updHud(){
+ $('#hStars').textContent=`★ ${totalStars()}/${MAXS}`;
+ $('#hScore').textContent=`${totalPts()} pts`;
+ const D=DEPTS[save.dept]||DEPTS.maths;
+ if(active&&active.mode==='infinite')$('#hLevel').textContent=`♾️ Infini · 🔥 ${save.infStreak}`;
+ else if(active&&active.mode==='daily')$('#hLevel').textContent=`📅 Défi ${save.daily.done.length}/3`;
+ else $('#hLevel').textContent=`${D.icon} ${D.short} · Niv. ${save.level}`;
+}
+function markers(){
+ if(active){const d=PLACES[active.m.dest];return[{x:d.mx,y:d.my,dest:true,m:active.m}];}
+ const D=DEPTS[save.dept]||DEPTS.maths;
+ return missionsOf(save.level,save.dept).map(m=>{const p=PLACES[m.place];return{x:p.mx,y:p.my,m,hex:D.hex,rgb:D.rgb};});
+}
 let near=null;
 function updObjective(){const o=$('#obj');
  if(active){const d=PLACES[active.m.dest];const dist=curRoute?curRoute.l:Math.hypot(d.mx-car.x,d.my-car.y);const left=Math.max(0,Math.ceil(active.limit-active.time));
-  o.innerHTML=`<span class="t">${active.m.icon} ${active.m.title}</span><br>Conduis jusqu’à : <b>${d.name}</b> · ${Math.round(dist/10)*10} m · ${left>0?'⏱ bonus '+left+' s':'bonus de temps épuisé'}`;}
+  const tag=active.mode==='infinite'?`♾️ Urgence (🔥 ${save.infStreak} · ×${fmt(infMult(save.infStreak))}) · `:active.mode==='daily'?`📅 Défi du jour (${active.dailyIdx+1}/3) · `:'';
+  o.innerHTML=`<span class="t">${tag}${active.m.icon} ${active.m.title}</span><br>Conduis jusqu’à : <b>${d.name}</b> · ${Math.round(dist/10)*10} m · ${left>0?'⏱ bonus '+left+' s':'bonus de temps épuisé'}`;}
  else if(gpsTarget){const d=PLACES[gpsTarget];o.innerHTML=`GPS : <b>${d.name}</b> · ${curRoute?Math.round(curRoute.l/10)*10:'…'} m`;}
- else o.innerHTML=totalStars()===0?'Rejoins un <span class="t">marqueur jaune ★</span> et arrête-toi dessus pour lancer une mission.':`<span class="t">Niveau ${save.level} · ★ ${lvStars(save.level)}/${lvMax(save.level)}</span> · ${missionsOf(save.level).filter(m=>save.stars[m.id]).length}/${missionsOf(save.level).length} missions réussies · <b>M</b> : liste`;}
+ else{const D=DEPTS[save.dept]||DEPTS.maths,ms=missionsOf(save.level,save.dept);
+  o.innerHTML=totalStars()===0?`Rejoins une <span class="t">balise lumineuse (${D.icon} ${D.short})</span> et arrête-toi dessus pour lancer une mission.`:`<span class="t">${D.icon} ${D.short} · Niv. ${save.level} · ★ ${lvStars(save.level,save.dept)}/${lvMax(save.level,save.dept)}</span> · ${ms.filter(m=>save.stars[m.id]).length}/${ms.length} missions · <b>M</b> : menu`;}
+}
 const isTouch=()=>document.body.classList.contains('touch');
 function updPrompt(){const pr=$('#prompt'),A=$('#btnA');near=null;
  if(!active&&!overlayOpen()){for(const mk of markers()){if(Math.hypot(mk.x-car.x,mk.y-car.y)<62){near=mk;break;}}}
@@ -1246,17 +1350,44 @@ function action(){if(overlayOpen()||!playing)return;if(near&&speed()<=150)openIn
 let pending=null;
 function openIntro(m){pending=m;const d=PLACES[m.dest];$('#iIcon').textContent=m.icon;$('#iTopic').textContent=m.topic;$('#iTitle').textContent=m.title;$('#iStory').textContent=m.intro;
  $('#iGoal').innerHTML=`Destination : <b>${d.name}</b> (suis la ligne bleue du GPS).${save.stars[m.id]?` Meilleur résultat : <span style="color:#e0a800">${'★'.repeat(save.stars[m.id])}</span> — de nouveaux nombres t’attendent.`:''}`;show('#intro');setTimeout(()=>$('#iGo').focus(),30);}
-$('#iGo').addEventListener('click',()=>{const m=pending;hide('#intro');startMission(m);});
+$('#iGo').addEventListener('click',()=>{const m=pending;hide('#intro');startMission(m,{mode:'story'});});
 $('#iLater').addEventListener('click',()=>hide('#intro'));
-function startMission(m){const d=PLACES[m.dest];gpsTarget=null;curRoute=null;const r=route(d.mx,d.my);active={m,time:0,limit:m.level===3?Math.round(r.l/185)+8:Math.round(r.l/150)+15};sfx('go');toast(`Mission lancée : direction ${d.name} !`);}
-function abortMission(){active=null;curRoute=null;toast('Mission abandonnée.');}
+function startMission(m,opts={}){
+ const mode=opts.mode||'story';
+ const d=PLACES[m.dest];gpsTarget=null;curRoute=null;const r=route(d.mx,d.my);
+ const tight=m.level===3||(mode==='infinite'&&save.infStreak>=4);
+ active={m,mode,dailyIdx:opts.dailyIdx??-1,time:0,limit:tight?Math.round(r.l/145)+10:Math.round(r.l/125)+16};
+ updHud();sfx('go');
+ const prefix=mode==='infinite'?`🚨 Appel d’urgence (${DEPTS[m.dept].short})`:mode==='daily'?`📅 Défi du jour (${opts.dailyIdx+1}/3)`:`Mission lancée`;
+ toast(`${prefix} : direction ${d.name} !`,2600);
+}
+function dispatchInfinite(){
+ save.mode='infinite';persist();
+ let m=pickInfiniteMission();
+ // Éviter une destination déjà sous la voiture
+ if(Math.hypot(PLACES[m.dest].mx-car.x,PLACES[m.dest].my-car.y)<260){
+  const alt=MISSIONS.filter(x=>(save.infFilter==='all'||x.dept===save.infFilter)&&Math.hypot(PLACES[x.dest].mx-car.x,PLACES[x.dest].my-car.y)>=260);
+  if(alt.length)m=pick(alt);
+ }
+ hide('#levels');hide('#start');hide('#result');playing=true;
+ startMission(m,{mode:'infinite'});
+}
+function dispatchDaily(idx){
+ const list=dailyMissions();
+ if(idx<0||idx>=list.length)return;
+ save.mode='daily';persist();
+ hide('#levels');hide('#start');hide('#result');playing=true;
+ startMission(list[idx],{mode:'daily',dailyIdx:idx});
+}
+function abortMission(){active=null;curRoute=null;if(save.mode!=='story'){save.mode='story';persist();}updHud();toast('Mission abandonnée.');}
 
 /* quiz */
 let Q=null,qTick=0;
-function openQuiz(){const g=active.m.gen();Q={m:active.m,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
+function openQuiz(){const g=active.m.gen();Q={m:active.m,mode:active.mode||'story',dailyIdx:active.dailyIdx??-1,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
  $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;
  const L=$('#qLegend');L.innerHTML=(g.legend||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
- const tm=$('#qTimer');tm.classList.toggle('hidden',Q.m.level!==3);clearInterval(qTick);if(Q.m.level===3){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
+ const timed=Q.m.level===3||Q.mode==='infinite';
+ const tm=$('#qTimer');tm.classList.toggle('hidden',!timed);clearInterval(qTick);if(timed){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
  show('#quiz');drawFig();renderStep();}
 function drawFig(){const c=$('#qFig'),wrap=$('#qFigWrap');if(!Q.g.fig||(Q.step>0&&Q.g.figFirstOnly)){wrap.classList.add('hidden');return;}wrap.classList.remove('hidden');
  const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);c._dpr=d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);Q.g.fig(g,r.width,r.height);}
@@ -1283,28 +1414,79 @@ $('#qForm').addEventListener('submit',e=>{e.preventDefault();if(!Q||$('#qOk').di
 $('#qSol').addEventListener('click',()=>{const s=Q.g.steps[Q.step];const b=$('#qSolBox');b.innerHTML=`<b>Solution :</b> ${s.sol}`;b.classList.remove('hidden');$('#qSol').classList.add('hidden');
  $('#qOk').disabled=true;$('#qNext').textContent=Q.step<Q.g.steps.length-1?'Question suivante →':'Terminer la mission →';$('#qNext').classList.remove('hidden');});
 $('#qNext').addEventListener('click',()=>{if(Q.step<Q.g.steps.length-1){Q.step++;renderStep();$('#quiz .card').scrollTop=0;}else finishMission();});
-function finishMission(){clearInterval(qTick);const before=[1,2,3].map(lvUnlocked);const lvl=Q.m.level;
- const secs=Math.round((performance.now()-Q.t0)/1000),speedBonus=lvl===3?Math.max(0,150-secs):0;
- const stars=Q.wrong===0?3:Q.wrong<=2?2:1,pts=stars*100+Q.bonus+speedBonus,id=Q.m.id;const prevS=save.stars[id]||0,prevP=save.pts[id]||0;
- save.stars[id]=Math.max(prevS,stars);save.pts[id]=Math.max(prevP,pts);persist();
- const after=[1,2,3].map(lvUnlocked),newly=[2,3].filter(n=>!before[n-1]&&after[n-1]);
+let nextResAction=null;
+function finishMission(){
+ clearInterval(qTick);
+ const dept=Q.m.dept,lvl=Q.m.level,mode=Q.mode||'story';
+ const beforeLv=[1,2,3].map(n=>lvUnlocked(n,dept));
+ const beforeVeh=['taxi','bus','ev','labo'].map(vehUnlocked);
+ const secs=Math.round((performance.now()-Q.t0)/1000),speedBonus=(lvl===3||mode==='infinite')?Math.max(0,150-secs):0;
+ const stars=Q.wrong===0?3:Q.wrong<=2?2:1,basePts=stars*100+Q.bonus+speedBonus,id=Q.m.id;
+ const prevS=save.stars[id]||0,prevP=save.pts[id]||0;
+ save.stars[id]=Math.max(prevS,stars);save.pts[id]=Math.max(prevP,basePts);
+
+ let modeNote='',kicker='Mission accomplie';
+ nextResAction=null;
+ const nBtn=$('#rNextInf');nBtn.classList.add('hidden');
+ if(mode==='infinite'){
+  kicker='♾️ Mode Infini · Appel résolu';
+  if(stars>=2){save.infStreak++;if(save.infStreak>save.infBest)save.infBest=save.infStreak;}
+  else save.infStreak=0;
+  save.infCount=(save.infCount||0)+1;
+  const mul=infMult(save.infStreak),earned=Math.round(basePts*mul);
+  save.infPts=(save.infPts||0)+earned;
+  modeNote=stars>=2?`🔥 Série en cours : <b>${save.infStreak}</b> (record : ${save.infBest}) · Multiplicateur <b>×${fmt(mul)}</b> (+${earned} pts Infini) !`:`Série réinitialisée (record : ${save.infBest}) · +${earned} pts Infini. Relance un appel !`;
+  nBtn.textContent='🚨 Appel suivant →';nBtn.classList.remove('hidden');
+  nextResAction=()=>dispatchInfinite();
+ }else if(mode==='daily'){
+  ensureDaily();
+  kicker='📅 Défi du jour';
+  if(Q.dailyIdx>=0&&!save.daily.done.includes(Q.dailyIdx)){
+   save.daily.done.push(Q.dailyIdx);
+   if(save.daily.done.length===3)save.daily.totalDays=(save.daily.totalDays||0)+1;
+  }
+  const doneN=save.daily.done.length;
+  if(doneN<3){
+   const nextIdx=[0,1,2].find(i=>!save.daily.done.includes(i));
+   modeNote=`📅 Progression du Défi du jour : <b>${doneN}/3</b> épreuves réussies !`;
+   nBtn.textContent=`📅 Étape suivante (${nextIdx+1}/3) →`;nBtn.classList.remove('hidden');
+   nextResAction=()=>dispatchDaily(nextIdx);
+  }else{
+   modeNote=`🏆 <b>Défi du jour terminé (3/3) !</b> Total de défis complétés : ${save.daily.totalDays}.`;
+  }
+ }
+ persist();
+
+ const afterLv=[1,2,3].map(n=>lvUnlocked(n,dept));
+ const newlyLv=[2,3].filter(n=>!beforeLv[n-1]&&afterLv[n-1]);
+ const afterVeh=['taxi','bus','ev','labo'].map(vehUnlocked);
+ const newlyVeh=['taxi','bus','ev','labo'].filter((k,i)=>!beforeVeh[i]&&afterVeh[i]);
+
  hide('#quiz');active=null;curRoute=null;
+ $('#rKicker').textContent=kicker;
  $('#rTitle').textContent=`${Q.m.icon} ${Q.m.title}`;$('#rStars').innerHTML=starStr(stars);
- $('#rText').innerHTML=`${Q.wrong===0?'Sans aucune erreur, chapeau !':Q.wrong===1?'Une seule erreur : très bien !':`${Q.wrong} erreurs : continue de t’entraîner, tu progresses !`}<br>+${stars*100} points d’étoiles${Q.bonus?` · +${Q.bonus} points de bonus de temps`:''}${speedBonus?` · +${speedBonus} points de bonus de rapidité`:''}.${prevS&&stars<=prevS?`<br><small>Ton meilleur résultat (${'★'.repeat(prevS)}) est conservé.</small>`:''}`;
+ $('#rText').innerHTML=`${Q.wrong===0?'Sans aucune erreur, chapeau !':Q.wrong===1?'Une seule erreur : très bien !':`${Q.wrong} erreurs : continue de t’entraîner, tu progresses !`}<br>+${stars*100} points d’étoiles${Q.bonus?` · +${Q.bonus} points de bonus de temps`:''}${speedBonus?` · +${speedBonus} points de bonus de rapidité`:''}.${modeNote?`<br>${modeNote}`:''}${mode==='story'&&prevS&&stars<=prevS?`<br><small>Ton meilleur résultat (${'★'.repeat(prevS)}) est conservé.</small>`:''}`;
  const ub=$('#rUnlock'),lb=$('#rLevels');let msg='';
- for(const n of newly)msg+=`🔓 <b>Niveau ${n} débloqué : ${LV(n).name}</b> · nouveau véhicule : <b>${LV(n).reward}</b> (à choisir sur l’écran d’accueil) !<br>`;
- if(!newly.length&&missionsOf(lvl).every(m=>save.stars[m.id])&&!Q.lvDone&&lvl<3&&lvUnlocked(lvl+1))msg+=`✅ Niveau ${lvl} terminé ! Le niveau ${lvl+1} t’attend.<br>`;
- else if(!newly.length&&lvl<3&&!lvUnlocked(lvl+1)){const need=LV(lvl+1).need-lvStars(lvl);if(need>0)msg+=`Encore <b>${need} ★</b> au niveau ${lvl} pour débloquer le niveau ${lvl+1}.`;}
- ub.innerHTML=msg;ub.classList.toggle('hidden',!msg);lb.classList.toggle('hidden',!(newly.length||(lvl<3&&lvUnlocked(lvl+1))));
- updHud();if(v3d)v3d.spawnConfetti(car.x,car.y);show('#result');sfx(stars===3?'win':'ok');Q.done=true;}
-$('#rOk').addEventListener('click',()=>{hide('#result');if(MISSIONS.every(m=>save.stars[m.id])&&!save.finalSeen){save.finalSeen=true;persist();openFinal();}});
+ for(const n of newlyLv)msg+=`🔓 <b>${DEPTS[dept].icon} ${DEPTS[dept].short} — Niveau ${n} débloqué (${LV(n).name}) !</b><br>`;
+ for(const vk of newlyVeh)msg+=`🚗 Nouveau véhicule débloqué : <b>${VEH[vk].name}</b> (à choisir sur l’écran d’accueil) !<br>`;
+ if(mode==='story'&&!newlyLv.length&&missionsOf(lvl,dept).every(m=>save.stars[m.id])&&lvl<3&&lvUnlocked(lvl+1,dept))msg+=`✅ Niveau ${lvl} (${DEPTS[dept].short}) terminé ! Le niveau ${lvl+1} t’attend.<br>`;
+ else if(mode==='story'&&!newlyLv.length&&lvl<3&&!lvUnlocked(lvl+1,dept)){const need=LV(lvl+1).need-lvStars(lvl,dept);if(need>0)msg+=`Encore <b>${need} ★</b> en ${DEPTS[dept].short} (Niv. ${lvl}) pour débloquer le niveau ${lvl+1}.`;}
+ ub.innerHTML=msg;ub.classList.toggle('hidden',!msg);lb.classList.toggle('hidden',!(newlyLv.length||mode==='story'&&(lvl<3&&lvUnlocked(lvl+1,dept))||mode==='daily'));
+ updHud();if(v3d)v3d.spawnConfetti(car.x,car.y);show('#result');sfx(stars===3?'win':'ok');Q.done=true;
+}
+$('#rNextInf').addEventListener('click',()=>{if(nextResAction)nextResAction();});
+$('#rOk').addEventListener('click',()=>{hide('#result');if(save.mode!=='story'){save.mode='story';persist();updHud();}if(MISSIONS.every(m=>save.stars[m.id])&&!save.finalSeen){save.finalSeen=true;persist();openFinal();}});
 $('#rLevels').addEventListener('click',()=>{hide('#result');openLevels(false);});
 
 /* menu */
-function openMenu(){const L=$('#mList'),lv=LV(save.level);$('#mInfo').textContent=`Niveau ${lv.n} · ${lv.name} — ★ ${lvStars(lv.n)}/${lvMax(lv.n)} (total ${totalStars()}/${MAXS}) · ${totalPts()} points. Choisis une mission pour activer le GPS.`;
- L.innerHTML=missionsOf(save.level).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic} · ${PLACES[m.place].name}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span><button class="btn" data-gps="${m.id}" ${active?'disabled':''}>GPS</button></li>`).join('');
+function openMenu(){
+ const L=$('#mList'),D=DEPTS[save.dept]||DEPTS.maths,lv=LV(save.level);
+ $('#mTitle').textContent=`${D.icon} ${D.name} · Niv. ${lv.n}`;
+ $('#mInfo').textContent=`${lv.name} — ★ ${lvStars(lv.n,save.dept)}/${lvMax(lv.n,save.dept)} (total ${totalStars()}/${MAXS}) · ${totalPts()} pts · ${getRank()}. Choisis une mission pour activer le GPS.`;
+ L.innerHTML=missionsOf(save.level,save.dept).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic} · ${PLACES[m.place].name}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span><button class="btn" data-gps="${m.id}" ${active?'disabled':''}>GPS</button></li>`).join('');
  L.querySelectorAll('[data-gps]').forEach(b=>b.addEventListener('click',()=>{const m=MISSIONS.find(x=>x.id===b.dataset.gps);gpsTarget=m.place;curRoute=null;hide('#menu');toast(`GPS : ${PLACES[m.place].name}`);}));
- $('#mAbort').classList.toggle('hidden',!active);show('#menu');}
+ $('#mAbort').classList.toggle('hidden',!active);show('#menu');
+}
 $('#bMenu').addEventListener('click',()=>{if(playing)openMenu()});$('#mini').addEventListener('click',()=>{if(playing)openMenu()});
 function updCamBtn(){$('#bCam').textContent={chase:'3D',hood:'🏎️',drone:'🚁','2d':'2D'}[camMode]||'3D';}
 function cycleCam(){
@@ -1340,38 +1522,111 @@ $('#mLevels').addEventListener('click',()=>{hide('#menu');openLevels(false);});
 $('#mFinal').addEventListener('click',()=>{hide('#menu');openFinal();});
 $('#mHome').addEventListener('click',()=>{hide('#menu');openStart();});
 $('#bHelp').addEventListener('click',()=>show('#help'));$('#bHow').addEventListener('click',()=>show('#help'));
-function openFinal(){const t=totalStars(),all=MISSIONS.every(m=>save.stars[m.id]);
- $('#fTitle').textContent=all?'Bravo, tu as terminé la Ville des Maths 3D !':'Ton bilan';
+function openFinal(){
+ const t=totalStars(),all=MISSIONS.every(m=>save.stars[m.id]);
+ $('#fTitle').textContent=all?'Bravo, Maître des Sciences 3D !':`Bilan · ${getRank()}`;
  $('#fStars').innerHTML=`★ ${t} / ${MAXS}`;
- $('#fText').textContent=`${totalPts()} points · ${t===MAXS?'Score parfait : toutes les missions à 3 étoiles !':all?'Rejoue les missions pour décrocher toutes les étoiles.':`${MISSIONS.filter(m=>save.stars[m.id]).length}/${MISSIONS.length} missions réussies.`}`;
- $('#fList').innerHTML=LEVELS.map(L=>`<li class="lh"><span>${L.icon} Niveau ${L.n} · ${L.name}</span><span>★ ${lvStars(L.n)}/${lvMax(L.n)}</span></li>`+missionsOf(L.n).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span></li>`).join('')).join('');show('#final');}
-function resetProgress(){save.stars={};save.pts={};save.finalSeen=false;save.level=1;save.veh='taxi';car.type='taxi';car.col=VEH.taxi.col;persist();active=null;gpsTarget=null;updHud();}
+ $('#fText').textContent=`${totalPts()} points · ${MISSIONS.filter(m=>save.stars[m.id]).length}/${MISSIONS.length} missions réussies · 🔥 Record Infini : ${save.infBest} · 📅 Défis du jour : ${save.daily.totalDays||0}`;
+ $('#fList').innerHTML=DEPT_KEYS.map(dk=>{
+  const D=DEPTS[dk];
+  return `<li class="lh"><span>${D.icon} ${D.name}</span><span>★ ${deptStars(dk)}/${deptMax(dk)}</span></li>`+
+   deptMissions(dk).sort((a,b)=>a.level-b.level).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>Niv. ${m.level} · ${m.title}</b><small>${m.topic}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span></li>`).join('');
+ }).join('');
+ show('#final');
+}
+function resetProgress(){
+ save.stars={};save.pts={};save.finalSeen=false;save.level=1;save.dept='maths';save.mode='story';
+ save.infStreak=0;save.infBest=0;save.infCount=0;save.infPts=0;save.daily={date:todayKey(),done:[],totalDays:0};
+ save.veh='taxi';car.type='taxi';car.col=VEH.taxi.col;persist();active=null;gpsTarget=null;updHud();
+}
 $('#fReset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){resetProgress();hide('#final');toast('Nouvelle partie !');}});
 $('#bReset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){resetProgress();openStart();}});
 
 /* écran d'accueil */
-function openStart(){playing=false;$('#bPlay').textContent=totalStars()?'▶ Continuer en 3D':'▶ Jouer en 3D';$('#bReset').classList.toggle('hidden',!totalStars());
- const vp=$('#vehPick');vp.innerHTML='';for(const k of ['taxi','bus','ev']){const b=document.createElement('button');b.type='button';const ok=vehUnlocked(k);b.setAttribute('aria-pressed',String(save.veh===k));b.disabled=!ok;
+function openStart(){
+ playing=false;
+ $('#bPlay').textContent=totalStars()?'▶ Continuer (Départements)':'▶ Choisir un département';
+ $('#bReset').classList.toggle('hidden',!(totalStars()||save.infCount));
+ $('#startRank').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} · 🔥 Record Infini : ${save.infBest}`;
+ const vp=$('#vehPick');vp.innerHTML='';
+ for(const k of ['taxi','bus','ev','labo']){
+  const b=document.createElement('button');b.type='button';const ok=vehUnlocked(k);b.setAttribute('aria-pressed',String(save.veh===k));b.disabled=!ok;
   const c=document.createElement('canvas');c.width=192;c.height=96;const g=c.getContext('2d');g.scale(2,2);drawCar(g,k,48,24,0,VEH[k].col);b.appendChild(c);b.appendChild(document.createTextNode(VEH[k].name));
-  if(!ok){const lk=document.createElement('span');lk.className='lk';lk.textContent='🔒 Niveau '+VEHLV[k];b.appendChild(lk);}
-  b.addEventListener('click',()=>{if(!vehUnlocked(k))return;save.veh=k;persist();car.type=k;car.col=VEH[k].col;vp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});vp.appendChild(b);}
- show('#start');}
+  if(!ok){const lk=document.createElement('span');lk.className='lk';lk.textContent=vehReqText(k);b.appendChild(lk);}
+  b.addEventListener('click',()=>{if(!vehUnlocked(k))return;save.veh=k;persist();car.type=k;car.col=VEH[k].col;vp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+  vp.appendChild(b);
+ }
+ show('#start');
+}
 $('#bPlay').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}openLevels(true);});
+$('#bQuickInf').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}dispatchInfinite();});
 
-/* choix du niveau */
+/* choix du département, niveau et modes infini/quotidien */
 let lvFromStart=false;
-function openLevels(fromStart){lvFromStart=fromStart;const L=$('#lvList');
- $('#lvInfo').textContent=`★ ${totalStars()}/${MAXS} au total · ${totalPts()} points. Chaque niveau débloque un véhicule.`;
- L.innerHTML=LEVELS.map(Lv=>{const un=lvUnlocked(Lv.n),prev=Lv.n>1?lvStars(Lv.n-1):0,cur=save.level===Lv.n;
-  return `<div class="lvl${un?'':' locked'}${cur&&un?' cur':''}"><div class="num">${un?Lv.n:'🔒'}</div><div class="info"><b>${Lv.icon} Niveau ${Lv.n} · ${Lv.name}</b><small>${Lv.topics}</small>${un?`<small class="rw">Véhicule : ${Lv.reward}</small>`:`<small class="lock">Débloqué avec ${Lv.need} ★ au niveau ${Lv.n-1} (tu en as ${prev}).</small>`}</div><div class="side"><span class="ms">★ ${lvStars(Lv.n)}/${lvMax(Lv.n)}</span><button class="btn ${un?'yellow':''}" data-lv="${Lv.n}" ${un?'':'disabled'}>${un?(cur&&!fromStart?'Rester ici':'Jouer'):'Verrouillé'}</button></div></div>`;}).join('');
- L.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>chooseLevel(+b.dataset.lv)));
+function renderDeptTabs(){
+ const tb=$('#deptTabs');
+ const items=[
+  ...DEPT_KEYS.map(dk=>({k:dk,ico:DEPTS[dk].icon,t:DEPTS[dk].short,sub:`★ ${deptStars(dk)}/${deptMax(dk)}`})),
+  {k:'modes',ico:'♾️',t:'Infini & Défi',sub:`🔥 ${save.infBest}`}
+ ];
+ tb.innerHTML=items.map(it=>`<button type="button" class="tab${lvTab===it.k?' on':''}" role="tab" aria-selected="${lvTab===it.k}" data-tab="${it.k}"><span>${it.ico} ${it.t}</span><small>${it.sub}</small></button>`).join('');
+ tb.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{lvTab=b.dataset.tab;renderLevelsBody();}));
+}
+function renderLevelsBody(){
+ renderDeptTabs();
+ const L=$('#lvList');
+ $('#lvInfo').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} au total · ${totalPts()} points.`;
+ if(lvTab==='modes'){
+  const dm=dailyMissions(),done=save.daily.done;
+  const nextIdx=[0,1,2].find(i=>!done.includes(i));
+  const fItems=[{k:'all',t:'🌐 Tout mélanger'},...DEPT_KEYS.map(dk=>({k:dk,t:`${DEPTS[dk].icon} ${DEPTS[dk].short}`}))];
+  L.innerHTML=`
+   <div class="modebox day">
+    <h3>📅 Défi du jour (${done.length}/3)</h3>
+    <p>Trois missions renouvelées chaque jour : 1 Maths, 1 Physique et 1 Chimie.</p>
+    <div class="dsteps">${dm.map((m,i)=>`<div class="dstep${done.includes(i)?' ok':''}"><span>${done.includes(i)?'✅':'⬜'}</span><b>${DEPTS[m.dept].icon} ${m.title}</b><small>Niv. ${m.level}</small><button type="button" class="btn ${done.includes(i)?'ghost':'yellow'}" style="padding:5px 10px;font-size:12.5px" data-daily="${i}">${done.includes(i)?'Rejouer':'Jouer'}</button></div>`).join('')}</div>
+    ${nextIdx!==undefined?`<button type="button" class="btn primary" id="btnDailyGo" style="margin-top:4px">📅 Lancer l’étape ${nextIdx+1}/3</button>`:`<p style="color:#0f8f7a;font-weight:800;margin:6px 0 0">🏆 Défi du jour réussi ! Reviens demain pour un nouveau trio.</p>`}
+   </div>
+   <div class="modebox inf">
+    <h3>♾️ Mode Infini · Appels d’urgence</h3>
+    <p>Des missions qui ne finissent jamais ! La difficulté monte avec ta série (Niv. 1 → 2 → 3) et ton score est multiplié jusqu’à <b>×2,5</b>.</p>
+    <p><b>Série en cours :</b> 🔥 ${save.infStreak} · <b>Record :</b> 🏆 ${save.infBest} · <b>Appels résolus :</b> ${save.infCount||0}</p>
+    <div class="filters">${fItems.map(f=>`<button type="button" class="fpill${save.infFilter===f.k?' on':''}" data-inf="${f.k}">${f.t}</button>`).join('')}</div>
+    <button type="button" class="btn yellow" id="btnInfGo" style="margin-top:4px">🚨 Lancer un appel d’urgence</button>
+   </div>`;
+  L.querySelectorAll('[data-daily]').forEach(b=>b.addEventListener('click',()=>dispatchDaily(+b.dataset.daily)));
+  const dg=$('#btnDailyGo');if(dg)dg.addEventListener('click',()=>dispatchDaily(nextIdx));
+  L.querySelectorAll('[data-inf]').forEach(b=>b.addEventListener('click',()=>{save.infFilter=b.dataset.inf;persist();renderLevelsBody();}));
+  $('#btnInfGo').addEventListener('click',()=>dispatchInfinite());
+  return;
+ }
+ const D=DEPTS[lvTab]||DEPTS.maths;
+ L.innerHTML=`<p style="margin:0 0 8px;font-size:13.5px;color:#3a4366"><b>${D.icon} ${D.name} :</b> ${D.desc}.</p>`+LEVELS.map(Lv=>{
+  const ms=missionsOf(Lv.n,D.key),un=lvUnlocked(Lv.n,D.key),prev=Lv.n>1?lvStars(Lv.n-1,D.key):0;
+  const cur=save.mode==='story'&&save.dept===D.key&&save.level===Lv.n;
+  const topics=ms.map(m=>m.title).join(' · ');
+  return `<div class="lvl${un?'':' locked'}${cur&&un?' cur':''}"><div class="num" style="${un?`background:${D.hex}`:''}">${un?Lv.n:'🔒'}</div><div class="info"><b>${Lv.icon} Niveau ${Lv.n} · ${Lv.name}</b><small>${topics}</small>${un?`<small class="rw">${Lv.desc}</small>`:`<small class="lock">Débloqué avec ${Lv.need} ★ au niveau ${Lv.n-1} de ${D.short} (tu en as ${prev}).</small>`}</div><div class="side"><span class="ms">★ ${lvStars(Lv.n,D.key)}/${lvMax(Lv.n,D.key)}</span><button class="btn ${un?'yellow':''}" data-lv="${Lv.n}" data-dept="${D.key}" ${un?'':'disabled'}>${un?(cur&&!fromStart?'Rester ici':'Jouer'):'Verrouillé'}</button></div></div>`;
+ }).join('');
+ L.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>chooseLevel(+b.dataset.lv,b.dataset.dept)));
+}
+function openLevels(fromStart,tab){
+ lvFromStart=fromStart;
+ if(tab)lvTab=tab;
+ else if(!['maths','physique','chimie','modes'].includes(lvTab))lvTab=save.dept;
+ renderLevelsBody();
  $('#lvBack').textContent=fromStart?'← Retour à l’accueil':'← Retour au jeu';
- show('#levels');}
-function chooseLevel(n){if(!lvUnlocked(n))return;const changed=save.level!==n;save.level=n;persist();
+ show('#levels');
+}
+function chooseLevel(n,dept=save.dept){
+ if(!DEPTS[dept]||!lvUnlocked(n,dept))return;
+ const changed=save.dept!==dept||save.level!==n||save.mode!=='story';
+ save.dept=dept;save.level=n;save.mode='story';persist();
  if(changed){active=null;gpsTarget=null;curRoute=null;}
  hide('#levels');playing=true;updHud();
- toast(`Niveau ${n} · ${LV(n).name}`,2800);
- if(!totalStars()&&n===1)setTimeout(()=>toast('Roule vers une balise dorée ★ · V = Douce/Sport · C = Caméra 3D',3800),3000);}
+ const D=DEPTS[dept];
+ toast(`${D.icon} ${D.name} · Niveau ${n} (${LV(n).name})`,2800);
+ if(!totalStars()&&n===1)setTimeout(()=>toast('Roule vers une balise lumineuse · V = Douce/Sport · C = Caméra 3D',3800),3000);
+}
 $('#lvBack').addEventListener('click',()=>{hide('#levels');if(lvFromStart)openStart();});
 
 /* ---------------- Entrées ---------------- */
@@ -1425,10 +1680,11 @@ if(!v3d)camMode='2d';
 resize();setSoundBtn();updCamBtn();updDriveBtn();updTimeIcon();updHud();openStart();requestAnimationFrame(loop);
 
 /* Accès de test (lecture et téléportation uniquement, aucune donnée envoyée) */
-window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);return{x:car.x,y:car.y,a:car.a,speed:speed(),vf,rev:!!car.rev,turbo:!!turboActive,boost,steer:steerVal}},setVel(vx,vy){car.vx=vx;car.vy=vy;},get active(){return active&&{id:active.m.id,dest:active.m.dest}},get route(){return curRoute&&curRoute.p.map(p=>({x:p.x,y:p.y}))},
+window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);return{x:car.x,y:car.y,a:car.a,speed:speed(),vf,rev:!!car.rev,turbo:!!turboActive,boost,steer:steerVal}},setVel(vx,vy){car.vx=vx;car.vy=vy;},get active(){return active&&{id:active.m.id,dept:active.m.dept,mode:active.mode,dest:active.m.dest}},get route(){return curRoute&&curRoute.p.map(p=>({x:p.x,y:p.y}))},
  get is3D(){return !!(v3d&&camMode!=='2d')},get camMode(){return camMode},setCam(m){if(CAM_MODES.includes(m)){camMode=m;updCamBtn();if(v3d)v3d.snapCamera(car);}},
  get driveMode(){return save.drive},setDriveMode(m){if(DRIVE_MODES[m]){save.drive=m;persist();updDriveBtn();}},
- get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,level:m.level,place:m.place,dest:m.dest})),levels:LEVELS.map(L=>({n:L.n,ids:L.ids,need:L.need})),
+ get dept(){return save.dept},get depts(){return Object.keys(DEPTS)},dailyMissions,dispatchInfinite,dispatchDaily,
+ get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,dept:m.dept,level:m.level,place:m.place,dest:m.dest})),levels:LEVELS.map(L=>({n:L.n,need:L.need})),
  genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;steerVal=0;thVal=0;lastSteer=0;cam.x=x;cam.y=y;if(v3d)v3d.snapCamera(car);},setTime(t){dayT=t;updTimeIcon();},get save(){return JSON.parse(JSON.stringify(save))},rects};
 })();
 </script>

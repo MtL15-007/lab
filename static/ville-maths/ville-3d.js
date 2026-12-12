@@ -503,6 +503,36 @@
       return;
     }
 
+    if (type === 'labo') {
+      const hL = 29, hW = 13;
+      mb.rotBox(x, z, a, -hL - 2, 0.3, -hW - 2, hL + 2, 0.6, hW + 2, [0.05, 0.07, 0.12], 0, 0.34);
+      // Bas de caisse + carrosserie blanche scientifique
+      mb.rotBox(x, z, a, -hL, 4.5, -hW, hL, 11, hW, col, 3, 1, roll, pitch);
+      mb.rotBox(x, z, a, -hL + 1, 11, -hW + 0.5, hL - 4, 22, hW - 0.5, [0.95, 0.97, 1.0], 3, 1, roll, pitch);
+      // Bande labo émeraude + pare-brise
+      mb.rotBox(x, z, a, -hL + 2, 11.5, -hW - 0.25, hL - 5, 14.2, hW + 0.25, [0.10, 0.78, 0.65], 2, 1, roll, pitch);
+      mb.rotBox(x, z, a, hL - 6, 12, -hW + 1.8, hL - 2.5, 20.5, hW - 1.8, glass, 3, 1, roll, pitch);
+      mb.rotBox(x, z, a, 2, 14.5, -hW - 0.2, hL - 6, 20, hW + 0.2, glass, 3, 1, roll, pitch);
+      // Capteur / gyrophare de toit scientifique
+      mb.rotBox(x, z, a, -6, 22, -7.5, 6, 24.4, 7.5, [0.22, 0.92, 0.85], 2, 1, roll, pitch);
+      mb.rotBox(x, z, a, -20, 22, -5.5, -10, 25.2, 5.5, [0.58, 0.45, 0.96], 2, 1, roll, pitch);
+      // 4 roues
+      for (const wx of [-17, 17]) {
+        for (const wz of [-hW - 0.5, hW - 2.4]) {
+          mb.rotBox(x, z, a, wx - 5, 0.5, wz, wx + 5, 8.2, wz + 2.9, wheel, 0, 1);
+          mb.rotBox(x, z, a, wx - 2.5, 2.6, wz - 0.2, wx + 2.5, 6.0, wz + 3.1, rim, 0, 1);
+        }
+      }
+      for (const wz of [-hW + 2, hW - 5.8]) {
+        mb.rotBox(x, z, a, hL - 0.5, 6.5, wz, hL + 1.1, 10, wz + 3.8, hlCol, hlMat, 1, roll, pitch);
+        mb.rotBox(x, z, a, -hL - 1.1, 6.5, wz, -hL + 0.5, 10, wz + 3.8, blCol, blMat, 1, roll, pitch);
+      }
+      if (rev) {
+        mb.rotBox(x, z, a, -hL - 1.2, 7.2, -3, -hL + 0.2, 9.6, 3, [1, 1, 1], 2, 1, roll, pitch);
+      }
+      return;
+    }
+
     // Taxi ou Voiture électrique
     const isEv = type === 'ev';
     const hL = isEv ? 22 : 24, hW = isEv ? 11.5 : 12;
@@ -883,7 +913,7 @@
 
       if (camMode === 'hood') {
         goalX = car.x - fx * 18;
-        goalY = car.type === 'bus' ? 35 : 25;
+        goalY = car.type === 'bus' ? 35 : car.type === 'labo' ? 29 : 25;
         goalZ = car.y - fy * 18;
         lookX = car.x + fx * 260;
         lookY = 18;
@@ -899,8 +929,8 @@
         fovDeg = 48;
       } else {
         // Chase 3D (par défaut) : vue légèrement surélevée pour bien anticiper les virages
-        const dist = (car.type === 'bus' ? 192 : 158) + Math.min(sp * 0.08, 26) + (turbo ? 20 : 0);
-        const h = (car.type === 'bus' ? 92 : 78) + (turbo ? 4 : 0);
+        const dist = (car.type === 'bus' ? 192 : car.type === 'labo' ? 168 : 158) + Math.min(sp * 0.08, 26) + (turbo ? 20 : 0);
+        const h = (car.type === 'bus' ? 92 : car.type === 'labo' ? 83 : 78) + (turbo ? 4 : 0);
         goalX = car.x - cfx * dist;
         goalY = h;
         goalZ = car.y - cfy * dist;
@@ -1083,10 +1113,10 @@
         }
       }
 
-      // Balises 3D de mission (anneaux dorés/émeraude + cristal tournant + rayon lumineux)
+      // Balises 3D de mission (couleurs par département + cristal tournant + rayon lumineux)
       const pulse = (Math.sin(timeSec * 4) + 1) * 0.5;
       for (const mk of markers) {
-        const col = mk.dest ? [0.10, 0.84, 0.68] : [1.0, 0.82, 0.22];
+        const col = mk.dest ? [0.10, 0.84, 0.68] : (mk.rgb || [1.0, 0.82, 0.22]);
         const rPulse = 28 + pulse * 8;
         dynMB.ring(mk.x, 1.8, mk.y, 20, rPulse, 20, col, 2, 0.72);
         // Pilier de lumière translucide visible de loin
