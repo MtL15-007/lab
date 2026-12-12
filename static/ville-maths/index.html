@@ -197,7 +197,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 
 <div id="topL" class="hud">
  <a id="backLab" class="glass" href="../index.html">← Retour au Labo</a>
- <div id="hudL" class="glass"><b>Ville des Maths 3D</b><span class="lv" id="hLevel">📐 Maths · Niv. 1</span><span class="st" id="hStars">★ 0/84</span><span class="sc" id="hScore">0 pts</span></div>
+ <div id="hudL" class="glass"><b>Ville des Maths 3D</b><span class="lv" id="hLevel">📐 Maths · 2e AC</span><span class="st" id="hStars">★ 0/162</span><span class="sc" id="hScore">0 pts</span></div>
 </div>
 <div id="obj" class="hud glass"></div>
 <div id="hudR" class="hud">
@@ -227,15 +227,15 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <div id="start" class="overlay">
  <div class="card">
   <div class="hero-start">
-   <p class="kicker" style="color:#5b2a00">Le Labo · 📐 Maths · ⚡ Physique · 🧪 Chimie en 3D</p>
+   <p class="kicker" style="color:#5b2a00">Le Labo · 📐 Maths · ⚡ Physique · 🧪 Chimie · 2e AC → 2e Bac</p>
    <h1>Ville des Maths 3D</h1>
-   <p style="margin:0;font-weight:600">Explore la ville en 3D à travers <b>3 départements</b> (Mathématiques, Physique, Chimie), <b>28 missions</b> à difficulté croissante, un <b>Défi du jour</b> et un <b>Mode Infini</b> d’appels d’urgence !</p>
+   <p style="margin:0;font-weight:600">Explore la ville en 3D sur tout le programme scientifique de la <b>2<sup>e</sup> AC jusqu’à la 2<sup>e</sup> Bac</b> : <b>3 départements</b>, <b>54 missions progressives</b>, un <b>Défi du jour</b> et un <b>Mode Infini</b> filtrable par niveau !</p>
    <div class="rankbar" id="startRank">🌱 Apprenti chercheur</div>
   </div>
   <p style="margin:0 0 4px;font-weight:700">Choisis ton véhicule <span style="font-weight:600;color:#5a6488;font-size:13px">(les autres se débloquent en gagnant des étoiles)</span> :</p>
   <div class="veh" id="vehPick"></div>
   <div class="row">
-   <button class="btn yellow" id="bPlay">▶ Choisir un département</button>
+   <button class="btn yellow" id="bPlay">▶ Choisir un niveau</button>
    <button class="btn primary" id="bQuickInf">♾️ Mode Infini</button>
    <button class="btn ghost" id="bHow">Comment jouer</button>
    <button class="btn ghost hidden" id="bReset">Nouvelle partie</button>
@@ -249,7 +249,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <!-- Choix du département / niveau / modes -->
 <div id="levels" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
  <div class="card">
-  <p class="kicker">Départements scientifiques &amp; modes</p>
+  <p class="kicker">Parcours 2e AC → 2e Bac &amp; modes</p>
   <h2 id="lvTitle">Choisis ton parcours</h2>
   <p id="lvInfo" style="color:#5a6488;font-size:14px"></p>
   <div class="tabs" id="deptTabs" role="tablist"></div>
@@ -266,7 +266,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  <div class="card">
   <p class="kicker">Mode d’emploi</p>
   <h2>Comment jouer</h2>
-  <p>Choisis un département (<b>📐 Maths</b>, <b>⚡ Physique</b> ou <b>🧪 Chimie</b>), roule en 3D jusqu’à une <b>balise lumineuse</b> et arrête-toi dessus pour lancer une mission. Suis la <b>route bleue du GPS</b> jusqu’à la destination, puis résous les questions.</p>
+  <p>Choisis un département (<b>📐 Maths</b>, <b>⚡ Physique</b> ou <b>🧪 Chimie</b>) et ta classe (<b>2e AC</b>, <b>3e AC</b>, <b>Tronc Commun</b>, <b>1re Bac</b> ou <b>2e Bac</b>), roule en 3D jusqu’à une <b>balise lumineuse</b> et suis la <b>route bleue du GPS</b>.</p>
   <div class="keys">
    <span><kbd>↑</kbd> <kbd>Z</kbd>/<kbd>W</kbd></span><span>Accélérer</span>
    <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Freiner, puis marche arrière une fois à l’arrêt</span>
@@ -280,8 +280,8 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <span><kbd>M</kbd></span><span>Liste des missions, départements et GPS</span>
    <span>Écran tactile</span><span>Joystick à gauche : gauche/droite pour tourner, vers le haut pour accélérer. Tant que ton doigt tourne le volant, la voiture garde son élan. <b>⚡</b> Turbo ; <b>A</b> pour agir ; <b>Frein</b> et <b>R · Marche arrière</b>.</span>
   </div>
-  <p><b>3 Départements progressifs :</b> le niveau 1 est ouvert dès le départ dans chacun des trois départements (Maths, Physique, Chimie). Gagne <b>4 ★</b> au niveau 1 pour débloquer le niveau 2, puis <b>5 ★</b> au niveau 2 pour le <b>Défi Expert</b> (niveau 3).</p>
-  <p><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! Enchaîne des appels d’urgence de plus en plus difficiles pour faire grimper ta série 🔥 et ton multiplicateur de points, ou complète les 3 épreuves quotidiennes (1 Maths + 1 Physique + 1 Chimie).</p>
+  <p><b>Accès libre de la 2e AC à la 2e Bac :</b> les 5 niveaux scolaires sont tous ouverts dès le départ pour te permettre de réviser directement ton programme ou de relever un niveau supérieur.</p>
+  <p><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! En Mode Infini, choisis ta matière et ta classe (ou le mode progressif 2e AC → 2e Bac) pour faire grimper ta série 🔥 jusqu’à <b>×2,5</b>.</p>
   <div class="row"><button class="btn primary" data-close>J’ai compris</button></div>
  </div>
 </div>
@@ -359,6 +359,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 </div>
 <script src="ville-3d.js"></script>
 <script src="sciences-data.js"></script>
+<script src="lycee-data.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -875,35 +876,53 @@ const MISSIONS=[
     hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${fA} = ${fmt(P)}.`,`Soustrais ${fmt(b1)} : ${fmt(a1)}x = ${fmt(P-b1)}.`,`Divise par ${fmt(a1)}.`],sol:`${fmt(a1)}x = ${fmt(P)} − ${fmt(b1)} = ${fmt(P-b1)}, donc x = ${fmt(P-b1)} ÷ ${fmt(a1)} = ${d3} km.`}]}}}
 ];
 
-/* ---------------- Départements (Maths · Physique · Chimie) & Missions supplémentaires ---------------- */
-const BASE_META={
- m1:{dept:'physique',level:1},m2:{dept:'physique',level:1},m8:{dept:'physique',level:3},
- m10:{dept:'maths',level:1},m4:{dept:'maths',level:1},m11:{dept:'maths',level:1},
- m3:{dept:'maths',level:2},m5:{dept:'maths',level:2},m6:{dept:'maths',level:2},
- m7:{dept:'maths',level:3},m9:{dept:'maths',level:3},m12:{dept:'maths',level:3},m13:{dept:'maths',level:3}
-};
-for(const m of MISSIONS){const bm=BASE_META[m.id];if(bm){m.dept=bm.dept;m.level=bm.level;}else if(!m.dept)m.dept='maths';}
+/* ---------------- Départements (Maths · Physique · Chimie) & Parcours 2e AC -> 2e Bac ---------------- */
+const H_EXT={ri,pick,fmt,par,lin,hm,isNice,F,figBase,drawCar,label,arrowLine,pillText,rrect,graph,withInv,visSeg,placeLineLabels,TAU};
 if(window.createSciencesMissions){
- const extra=window.createSciencesMissions({ri,pick,fmt,par,lin,hm,isNice,F,figBase,drawCar,label,arrowLine,pillText,rrect,graph,withInv,visSeg,placeLineLabels,TAU});
+ const extra=window.createSciencesMissions(H_EXT);
  if(extra&&extra.PHYSICS)MISSIONS.push(...extra.PHYSICS);
  if(extra&&extra.CHEMISTRY)MISSIONS.push(...extra.CHEMISTRY);
 }
+const BASE_META={
+ // Maths : 2e AC (1) & 3e AC (2)
+ m5:{dept:'maths',level:1},
+ m10:{dept:'maths',level:2},m4:{dept:'maths',level:2},m11:{dept:'maths',level:2},
+ m3:{dept:'maths',level:2},m6:{dept:'maths',level:2},m7:{dept:'maths',level:2},
+ m9:{dept:'maths',level:2},m12:{dept:'maths',level:2},m13:{dept:'maths',level:2},
+ // Physique : 2e AC (1), 3e AC (2), Tronc Commun (3), 1re Bac (4)
+ p4:{dept:'physique',level:1},
+ m1:{dept:'physique',level:2},m2:{dept:'physique',level:2},p1:{dept:'physique',level:2,place:'trafic'},p2:{dept:'physique',level:2},m8:{dept:'physique',level:2},
+ p3:{dept:'physique',level:3},
+ p5:{dept:'physique',level:4},p6:{dept:'physique',level:4},
+ // Chimie : 2e AC (1), 3e AC (2), Tronc Commun (3), 1re Bac (4)
+ c2:{dept:'chimie',level:1},c5:{dept:'chimie',level:1},
+ c1:{dept:'chimie',level:2},c6:{dept:'chimie',level:2},c3:{dept:'chimie',level:2},
+ c7:{dept:'chimie',level:3},c4:{dept:'chimie',level:3},c8:{dept:'chimie',level:3},
+ c9:{dept:'chimie',level:4}
+};
+for(const m of MISSIONS){const bm=BASE_META[m.id];if(bm){m.dept=bm.dept;m.level=bm.level;if(bm.place)m.place=bm.place;}else if(!m.dept)m.dept='maths';}
+if(window.createLyceeMissions){
+ const lyc=window.createLyceeMissions(H_EXT);
+ if(lyc&&lyc.EXTRA_MISSIONS)MISSIONS.push(...lyc.EXTRA_MISSIONS);
+}
 
 const DEPTS={
- maths:{key:'maths',name:'Mathématiques',short:'Maths',icon:'📐',col:'#2f7cf6',hex:'#ffd23f',rgb:[1.0,0.82,0.22],desc:'Fonctions, repère, systèmes, Pythagore, Thalès, trigonométrie et statistiques'},
- physique:{key:'physique',name:'Physique',short:'Physique',icon:'⚡',col:'#ff6b35',hex:'#ff8a3d',rgb:[1.0,0.48,0.22],desc:'Vitesse, loi d’Ohm, poids, masse volumique, ondes, énergie cinétique et rendement'},
- chimie:{key:'chimie',name:'Chimie',short:'Chimie',icon:'🧪',col:'#19c3a6',hex:'#19c3a6',rgb:[0.14,0.86,0.65],desc:'pH, Lavoisier, concentrations, dilution, équations, ions, moles et stœchiométrie'}
+ maths:{key:'maths',name:'Mathématiques',short:'Maths',icon:'📐',col:'#2f7cf6',hex:'#ffd23f',rgb:[1.0,0.82,0.22],desc:'De la 2e AC à la 2e Bac : équations, fonctions, Δ, vecteurs, suites, dérivation, ln/exp, intégrales & complexes'},
+ physique:{key:'physique',name:'Physique',short:'Physique',icon:'⚡',col:'#ff6b35',hex:'#ff8a3d',rgb:[1.0,0.48,0.22],desc:'De la 2e AC à la 2e Bac : optique, circuits, vitesse, loi d’Ohm, Hooke, Boyle-Mariotte, énergie, RC, radioactivité & Newton'},
+ chimie:{key:'chimie',name:'Chimie',short:'Chimie',icon:'🧪',col:'#19c3a6',hex:'#19c3a6',rgb:[0.14,0.86,0.65],desc:'De la 2e AC à la 2e Bac : air, Lavoisier, pH, ions, moles, dilution, conductivité, titrage, cinétique, pK_A & piles'}
 };
 const DEPT_KEYS=['maths','physique','chimie'];
 const LEVELS=[
- {n:1,name:'Fondamentaux',icon:'🚦',need:0,hintAt:2,hintFull:2,solAt:3,desc:'Bases essentielles · ouvert dès le départ'},
- {n:2,name:'Approfondissement',icon:'🏙️',need:4,hintAt:2,hintFull:3,solAt:4,desc:'Problèmes combinés et raisonnements intermédiaires'},
- {n:3,name:'Défi Expert',icon:'🏆',need:5,hintAt:2,hintFull:4,solAt:6,desc:'Multi-étapes · chrono serré et indices progressifs'}
+ {n:1,short:'2e AC',name:'2e année collège',icon:'📗',need:0,hintAt:2,hintFull:2,solAt:3,desc:'Bases du collège (2e AC Biof)'},
+ {n:2,short:'3e AC',name:'3e année collège',icon:'📘',need:0,hintAt:2,hintFull:2,solAt:4,desc:'Programme complet du Brevet / 3e AC'},
+ {n:3,short:'Tronc C.',name:'Tronc Commun Sciences',icon:'📙',need:0,hintAt:2,hintFull:3,solAt:4,desc:'Entrée au lycée scientifique'},
+ {n:4,short:'1re Bac',name:'1re Bac Sciences',icon:'📕',need:0,hintAt:2,hintFull:3,solAt:5,desc:'Analyse, énergie, conductivité & titrage · chrono'},
+ {n:5,short:'2e Bac',name:'2e Bac Sciences',icon:'🎓',need:0,hintAt:2,hintFull:4,solAt:6,desc:'Préparation au Baccalauréat · chrono serré'}
 ];
 
 /* ---------------- Sauvegarde ---------------- */
 const SKEY='villeDesMaths.v1';
-let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,dept:'maths',drive:'cool',mode:'story',infFilter:'all',infStreak:0,infBest:0,infCount:0,infPts:0,daily:{date:'',done:[],totalDays:0}};
+let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,dept:'maths',drive:'cool',mode:'story',infFilter:'all',infLevel:0,infStreak:0,infBest:0,infCount:0,infPts:0,daily:{date:'',done:[],totalDays:0}};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')save={...save,...s};}catch(e){}
 if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.pts||typeof save.pts!=='object')save.pts={};
 if(!save.daily||typeof save.daily!=='object')save.daily={date:'',done:[],totalDays:0};
@@ -911,6 +930,7 @@ if(!Array.isArray(save.daily.done))save.daily.done=[];
 if(!DEPTS[save.dept])save.dept='maths';
 if(!['story','infinite','daily'].includes(save.mode))save.mode='story';
 if(!['all',...DEPT_KEYS].includes(save.infFilter))save.infFilter='all';
+if(![0,1,2,3,4,5].includes(save.infLevel))save.infLevel=0;
 const DRIVE_MODES={
  cool:{speedMul:1,accMul:1,turnMul:1,assist:1,btn:'🐢',label:'🐢 Conduite douce (assistée)'},
  sport:{speedMul:1.22,accMul:1.2,turnMul:1.05,assist:0.35,btn:'🏁',label:'🏁 Conduite sport'}
@@ -920,19 +940,20 @@ const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){
 const totalStars=()=>MISSIONS.reduce((s,m)=>s+(save.stars[m.id]||0),0);
 const totalPts=()=>MISSIONS.reduce((s,m)=>s+(save.pts[m.id]||0),0)+(save.infPts||0);
 const MAXS=MISSIONS.length*3;
-const LV=n=>LEVELS[n-1];
+const LV=n=>LEVELS[n-1]||LEVELS[0];
 const missionsOf=(n,d=save.dept)=>MISSIONS.filter(m=>m.dept===d&&m.level===n);
 const deptMissions=d=>MISSIONS.filter(m=>m.dept===d);
 const deptStars=d=>deptMissions(d).reduce((s,m)=>s+(save.stars[m.id]||0),0);
 const deptMax=d=>deptMissions(d).length*3;
 const lvStars=(n,d=save.dept)=>missionsOf(n,d).reduce((s,m)=>s+(save.stars[m.id]||0),0);
 const lvMax=(n,d=save.dept)=>missionsOf(n,d).length*3;
-const lvUnlocked=(n,d=save.dept)=>n<=1||missionsOf(n,d).some(m=>save.stars[m.id])||lvStars(n-1,d)>=LV(n).need;
+// Accès libre aux 5 niveaux scolaires (2e AC -> 2e Bac) pour réviser directement sa classe
+const lvUnlocked=(n,d=save.dept)=>n>=1&&n<=LEVELS.length;
 const allDeptsStarted=()=>DEPT_KEYS.every(d=>deptStars(d)>=1);
 const vehUnlocked=k=>k==='taxi'?true:k==='bus'?totalStars()>=4:k==='ev'?totalStars()>=10:k==='labo'?(totalStars()>=15&&allDeptsStarted()):false;
 const vehReqText=k=>k==='bus'?'🔒 4 ★':k==='ev'?'🔒 10 ★':k==='labo'?'🔒 15 ★ + 3 dép.':'';
-const getRank=()=>{const s=totalStars();if(s>=75)return '👑 Maître des Sciences';if(s>=50)return '🔬 Chercheur senior';if(s>=25)return '⚙️ Ingénieur du Labo';if(s>=10)return '🧭 Explorateur scientifique';return '🌱 Apprenti chercheur';};
-if(![1,2,3].includes(save.level)||!lvUnlocked(save.level,save.dept))save.level=1;
+const getRank=()=>{const s=totalStars();if(s>=120)return '👑 Lauréat des Sciences';if(s>=80)return '🔬 Candidat Bac Sciences';if(s>=40)return '⚙️ Technicien lycée';if(s>=15)return '🧭 Explorateur collège';return '🌱 Apprenti chercheur';};
+if(![1,2,3,4,5].includes(save.level))save.level=1;
 if(!VEH[save.veh]||!vehUnlocked(save.veh))save.veh='taxi';
 if(save.finalSeen&&!MISSIONS.every(m=>save.stars[m.id]))save.finalSeen=false;
 
@@ -943,10 +964,10 @@ function dailyMissions(){
  ensureDaily();
  const tk=save.daily.date;let h=2166136261;
  for(let i=0;i<tk.length;i++){h^=tk.charCodeAt(i);h=Math.imul(h,16777619);}
- const rot=(h>>>0)%3;
- const tiers=[1,2,3].map((_,i)=>((i+rot)%3)+1);
+ const baseLv=(h>>>0)%5;
  return DEPT_KEYS.map((d,i)=>{
-  const list=missionsOf(tiers[i],d);
+  const lv=((baseLv+i*2)%5)+1;
+  const list=missionsOf(lv,d);
   const idx=((h>>>0)+i*7)%list.length;
   return list[idx];
  });
@@ -954,7 +975,7 @@ function dailyMissions(){
 let lastInfId=null,lvTab=save.dept;
 function infMult(st){return st>=7?2.5:st>=4?2:st>=2?1.5:1;}
 function pickInfiniteMission(){
- const targetLv=save.infStreak>=4?3:save.infStreak>=2?2:1;
+ const targetLv=save.infLevel>0?save.infLevel:(save.infStreak>=7?5:save.infStreak>=5?4:save.infStreak>=3?3:save.infStreak>=1?2:1);
  const pool0=MISSIONS.filter(m=>(save.infFilter==='all'||m.dept===save.infFilter)&&m.level===targetLv);
  const pool=pool0.filter(m=>m.id!==lastInfId);
  const chosen=pick(pool.length?pool:pool0.length?pool0:MISSIONS);
@@ -1320,10 +1341,10 @@ const starStr=n=>'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`
 function updHud(){
  $('#hStars').textContent=`★ ${totalStars()}/${MAXS}`;
  $('#hScore').textContent=`${totalPts()} pts`;
- const D=DEPTS[save.dept]||DEPTS.maths;
+ const D=DEPTS[save.dept]||DEPTS.maths,Lv=LV(save.level);
  if(active&&active.mode==='infinite')$('#hLevel').textContent=`♾️ Infini · 🔥 ${save.infStreak}`;
  else if(active&&active.mode==='daily')$('#hLevel').textContent=`📅 Défi ${save.daily.done.length}/3`;
- else $('#hLevel').textContent=`${D.icon} ${D.short} · Niv. ${save.level}`;
+ else $('#hLevel').textContent=`${D.icon} ${D.short} · ${Lv.short}`;
 }
 function markers(){
  if(active){const d=PLACES[active.m.dest];return[{x:d.mx,y:d.my,dest:true,m:active.m}];}
@@ -1333,11 +1354,11 @@ function markers(){
 let near=null;
 function updObjective(){const o=$('#obj');
  if(active){const d=PLACES[active.m.dest];const dist=curRoute?curRoute.l:Math.hypot(d.mx-car.x,d.my-car.y);const left=Math.max(0,Math.ceil(active.limit-active.time));
-  const tag=active.mode==='infinite'?`♾️ Urgence (🔥 ${save.infStreak} · ×${fmt(infMult(save.infStreak))}) · `:active.mode==='daily'?`📅 Défi du jour (${active.dailyIdx+1}/3) · `:'';
+  const tag=active.mode==='infinite'?`♾️ Urgence (${LV(active.m.level).short} · 🔥 ${save.infStreak} · ×${fmt(infMult(save.infStreak))}) · `:active.mode==='daily'?`📅 Défi (${active.dailyIdx+1}/3 · ${LV(active.m.level).short}) · `:'';
   o.innerHTML=`<span class="t">${tag}${active.m.icon} ${active.m.title}</span><br>Conduis jusqu’à : <b>${d.name}</b> · ${Math.round(dist/10)*10} m · ${left>0?'⏱ bonus '+left+' s':'bonus de temps épuisé'}`;}
  else if(gpsTarget){const d=PLACES[gpsTarget];o.innerHTML=`GPS : <b>${d.name}</b> · ${curRoute?Math.round(curRoute.l/10)*10:'…'} m`;}
- else{const D=DEPTS[save.dept]||DEPTS.maths,ms=missionsOf(save.level,save.dept);
-  o.innerHTML=totalStars()===0?`Rejoins une <span class="t">balise lumineuse (${D.icon} ${D.short})</span> et arrête-toi dessus pour lancer une mission.`:`<span class="t">${D.icon} ${D.short} · Niv. ${save.level} · ★ ${lvStars(save.level,save.dept)}/${lvMax(save.level,save.dept)}</span> · ${ms.filter(m=>save.stars[m.id]).length}/${ms.length} missions · <b>M</b> : menu`;}
+ else{const D=DEPTS[save.dept]||DEPTS.maths,Lv=LV(save.level),ms=missionsOf(save.level,save.dept);
+  o.innerHTML=totalStars()===0?`Rejoins une <span class="t">balise lumineuse (${D.icon} ${D.short} · ${Lv.short})</span> et arrête-toi dessus pour lancer une mission.`:`<span class="t">${D.icon} ${D.short} · ${Lv.short} · ★ ${lvStars(save.level,save.dept)}/${lvMax(save.level,save.dept)}</span> · ${ms.filter(m=>save.stars[m.id]).length}/${ms.length} missions · <b>M</b> : menu`;}
 }
 const isTouch=()=>document.body.classList.contains('touch');
 function updPrompt(){const pr=$('#prompt'),A=$('#btnA');near=null;
@@ -1355,10 +1376,10 @@ $('#iLater').addEventListener('click',()=>hide('#intro'));
 function startMission(m,opts={}){
  const mode=opts.mode||'story';
  const d=PLACES[m.dest];gpsTarget=null;curRoute=null;const r=route(d.mx,d.my);
- const tight=m.level===3||(mode==='infinite'&&save.infStreak>=4);
+ const tight=m.level>=4||(mode==='infinite'&&save.infStreak>=4);
  active={m,mode,dailyIdx:opts.dailyIdx??-1,time:0,limit:tight?Math.round(r.l/145)+10:Math.round(r.l/125)+16};
  updHud();sfx('go');
- const prefix=mode==='infinite'?`🚨 Appel d’urgence (${DEPTS[m.dept].short})`:mode==='daily'?`📅 Défi du jour (${opts.dailyIdx+1}/3)`:`Mission lancée`;
+ const prefix=mode==='infinite'?`🚨 Urgence ${DEPTS[m.dept].short} (${LV(m.level).short})`:mode==='daily'?`📅 Défi du jour (${opts.dailyIdx+1}/3 · ${LV(m.level).short})`:`Mission lancée`;
  toast(`${prefix} : direction ${d.name} !`,2600);
 }
 function dispatchInfinite(){
@@ -1386,7 +1407,7 @@ let Q=null,qTick=0;
 function openQuiz(){const g=active.m.gen();Q={m:active.m,mode:active.mode||'story',dailyIdx:active.dailyIdx??-1,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
  $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;
  const L=$('#qLegend');L.innerHTML=(g.legend||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
- const timed=Q.m.level===3||Q.mode==='infinite';
+ const timed=Q.m.level>=4||Q.mode==='infinite';
  const tm=$('#qTimer');tm.classList.toggle('hidden',!timed);clearInterval(qTick);if(timed){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
  show('#quiz');drawFig();renderStep();}
 function drawFig(){const c=$('#qFig'),wrap=$('#qFigWrap');if(!Q.g.fig||(Q.step>0&&Q.g.figFirstOnly)){wrap.classList.add('hidden');return;}wrap.classList.remove('hidden');
@@ -1418,9 +1439,8 @@ let nextResAction=null;
 function finishMission(){
  clearInterval(qTick);
  const dept=Q.m.dept,lvl=Q.m.level,mode=Q.mode||'story';
- const beforeLv=[1,2,3].map(n=>lvUnlocked(n,dept));
  const beforeVeh=['taxi','bus','ev','labo'].map(vehUnlocked);
- const secs=Math.round((performance.now()-Q.t0)/1000),speedBonus=(lvl===3||mode==='infinite')?Math.max(0,150-secs):0;
+ const secs=Math.round((performance.now()-Q.t0)/1000),speedBonus=(lvl>=4||mode==='infinite')?Math.max(0,150-secs):0;
  const stars=Q.wrong===0?3:Q.wrong<=2?2:1,basePts=stars*100+Q.bonus+speedBonus,id=Q.m.id;
  const prevS=save.stars[id]||0,prevP=save.pts[id]||0;
  save.stars[id]=Math.max(prevS,stars);save.pts[id]=Math.max(prevP,basePts);
@@ -1457,8 +1477,6 @@ function finishMission(){
  }
  persist();
 
- const afterLv=[1,2,3].map(n=>lvUnlocked(n,dept));
- const newlyLv=[2,3].filter(n=>!beforeLv[n-1]&&afterLv[n-1]);
  const afterVeh=['taxi','bus','ev','labo'].map(vehUnlocked);
  const newlyVeh=['taxi','bus','ev','labo'].filter((k,i)=>!beforeVeh[i]&&afterVeh[i]);
 
@@ -1467,11 +1485,11 @@ function finishMission(){
  $('#rTitle').textContent=`${Q.m.icon} ${Q.m.title}`;$('#rStars').innerHTML=starStr(stars);
  $('#rText').innerHTML=`${Q.wrong===0?'Sans aucune erreur, chapeau !':Q.wrong===1?'Une seule erreur : très bien !':`${Q.wrong} erreurs : continue de t’entraîner, tu progresses !`}<br>+${stars*100} points d’étoiles${Q.bonus?` · +${Q.bonus} points de bonus de temps`:''}${speedBonus?` · +${speedBonus} points de bonus de rapidité`:''}.${modeNote?`<br>${modeNote}`:''}${mode==='story'&&prevS&&stars<=prevS?`<br><small>Ton meilleur résultat (${'★'.repeat(prevS)}) est conservé.</small>`:''}`;
  const ub=$('#rUnlock'),lb=$('#rLevels');let msg='';
- for(const n of newlyLv)msg+=`🔓 <b>${DEPTS[dept].icon} ${DEPTS[dept].short} — Niveau ${n} débloqué (${LV(n).name}) !</b><br>`;
  for(const vk of newlyVeh)msg+=`🚗 Nouveau véhicule débloqué : <b>${VEH[vk].name}</b> (à choisir sur l’écran d’accueil) !<br>`;
- if(mode==='story'&&!newlyLv.length&&missionsOf(lvl,dept).every(m=>save.stars[m.id])&&lvl<3&&lvUnlocked(lvl+1,dept))msg+=`✅ Niveau ${lvl} (${DEPTS[dept].short}) terminé ! Le niveau ${lvl+1} t’attend.<br>`;
- else if(mode==='story'&&!newlyLv.length&&lvl<3&&!lvUnlocked(lvl+1,dept)){const need=LV(lvl+1).need-lvStars(lvl,dept);if(need>0)msg+=`Encore <b>${need} ★</b> en ${DEPTS[dept].short} (Niv. ${lvl}) pour débloquer le niveau ${lvl+1}.`;}
- ub.innerHTML=msg;ub.classList.toggle('hidden',!msg);lb.classList.toggle('hidden',!(newlyLv.length||mode==='story'&&(lvl<3&&lvUnlocked(lvl+1,dept))||mode==='daily'));
+ if(mode==='story'&&missionsOf(lvl,dept).every(m=>save.stars[m.id])){
+  msg+=lvl<LEVELS.length?`✅ Programme <b>${LV(lvl).short} (${DEPTS[dept].short})</b> terminé ! Tu peux passer au niveau <b>${LV(lvl+1).name}</b>.<br>`:`🎓 Bravo ! Tu as terminé tout le programme <b>2e Bac (${DEPTS[dept].short})</b> !`;
+ }
+ ub.innerHTML=msg;ub.classList.toggle('hidden',!msg);lb.classList.toggle('hidden',!(mode==='story'&&missionsOf(lvl,dept).every(m=>save.stars[m.id])||mode==='daily'));
  updHud();if(v3d)v3d.spawnConfetti(car.x,car.y);show('#result');sfx(stars===3?'win':'ok');Q.done=true;
 }
 $('#rNextInf').addEventListener('click',()=>{if(nextResAction)nextResAction();});
@@ -1481,7 +1499,7 @@ $('#rLevels').addEventListener('click',()=>{hide('#result');openLevels(false);})
 /* menu */
 function openMenu(){
  const L=$('#mList'),D=DEPTS[save.dept]||DEPTS.maths,lv=LV(save.level);
- $('#mTitle').textContent=`${D.icon} ${D.name} · Niv. ${lv.n}`;
+ $('#mTitle').textContent=`${D.icon} ${D.name} · ${lv.short}`;
  $('#mInfo').textContent=`${lv.name} — ★ ${lvStars(lv.n,save.dept)}/${lvMax(lv.n,save.dept)} (total ${totalStars()}/${MAXS}) · ${totalPts()} pts · ${getRank()}. Choisis une mission pour activer le GPS.`;
  L.innerHTML=missionsOf(save.level,save.dept).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic} · ${PLACES[m.place].name}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span><button class="btn" data-gps="${m.id}" ${active?'disabled':''}>GPS</button></li>`).join('');
  L.querySelectorAll('[data-gps]').forEach(b=>b.addEventListener('click',()=>{const m=MISSIONS.find(x=>x.id===b.dataset.gps);gpsTarget=m.place;curRoute=null;hide('#menu');toast(`GPS : ${PLACES[m.place].name}`);}));
@@ -1524,19 +1542,19 @@ $('#mHome').addEventListener('click',()=>{hide('#menu');openStart();});
 $('#bHelp').addEventListener('click',()=>show('#help'));$('#bHow').addEventListener('click',()=>show('#help'));
 function openFinal(){
  const t=totalStars(),all=MISSIONS.every(m=>save.stars[m.id]);
- $('#fTitle').textContent=all?'Bravo, Maître des Sciences 3D !':`Bilan · ${getRank()}`;
+ $('#fTitle').textContent=all?'Bravo, Lauréat des Sciences 3D !':`Bilan · ${getRank()}`;
  $('#fStars').innerHTML=`★ ${t} / ${MAXS}`;
  $('#fText').textContent=`${totalPts()} points · ${MISSIONS.filter(m=>save.stars[m.id]).length}/${MISSIONS.length} missions réussies · 🔥 Record Infini : ${save.infBest} · 📅 Défis du jour : ${save.daily.totalDays||0}`;
  $('#fList').innerHTML=DEPT_KEYS.map(dk=>{
   const D=DEPTS[dk];
   return `<li class="lh"><span>${D.icon} ${D.name}</span><span>★ ${deptStars(dk)}/${deptMax(dk)}</span></li>`+
-   deptMissions(dk).sort((a,b)=>a.level-b.level).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>Niv. ${m.level} · ${m.title}</b><small>${m.topic}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span></li>`).join('');
+   deptMissions(dk).sort((a,b)=>a.level-b.level).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${LV(m.level).short} · ${m.title}</b><small>${m.topic}</small></span><span class="ms">${starStr(save.stars[m.id]||0)}</span></li>`).join('');
  }).join('');
  show('#final');
 }
 function resetProgress(){
  save.stars={};save.pts={};save.finalSeen=false;save.level=1;save.dept='maths';save.mode='story';
- save.infStreak=0;save.infBest=0;save.infCount=0;save.infPts=0;save.daily={date:todayKey(),done:[],totalDays:0};
+ save.infLevel=0;save.infStreak=0;save.infBest=0;save.infCount=0;save.infPts=0;save.daily={date:todayKey(),done:[],totalDays:0};
  save.veh='taxi';car.type='taxi';car.col=VEH.taxi.col;persist();active=null;gpsTarget=null;updHud();
 }
 $('#fReset').addEventListener('click',()=>{if(confirm('Effacer toute la progression ?')){resetProgress();hide('#final');toast('Nouvelle partie !');}});
@@ -1545,7 +1563,7 @@ $('#bReset').addEventListener('click',()=>{if(confirm('Effacer toute la progress
 /* écran d'accueil */
 function openStart(){
  playing=false;
- $('#bPlay').textContent=totalStars()?'▶ Continuer (Départements)':'▶ Choisir un département';
+ $('#bPlay').textContent=totalStars()?'▶ Continuer (2e AC → 2e Bac)':'▶ Choisir un niveau';
  $('#bReset').classList.toggle('hidden',!(totalStars()||save.infCount));
  $('#startRank').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} · 🔥 Record Infini : ${save.infBest}`;
  const vp=$('#vehPick');vp.innerHTML='';
@@ -1561,7 +1579,7 @@ function openStart(){
 $('#bPlay').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}openLevels(true);});
 $('#bQuickInf').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}dispatchInfinite();});
 
-/* choix du département, niveau et modes infini/quotidien */
+/* choix du département, classe (2e AC -> 2e Bac) et modes infini/quotidien */
 let lvFromStart=false;
 function renderDeptTabs(){
  const tb=$('#deptTabs');
@@ -1575,37 +1593,40 @@ function renderDeptTabs(){
 function renderLevelsBody(){
  renderDeptTabs();
  const L=$('#lvList');
- $('#lvInfo').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} au total · ${totalPts()} points.`;
+ $('#lvInfo').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} au total · ${totalPts()} points. Tous les niveaux (2e AC → 2e Bac) sont en accès libre.`;
  if(lvTab==='modes'){
   const dm=dailyMissions(),done=save.daily.done;
   const nextIdx=[0,1,2].find(i=>!done.includes(i));
-  const fItems=[{k:'all',t:'🌐 Tout mélanger'},...DEPT_KEYS.map(dk=>({k:dk,t:`${DEPTS[dk].icon} ${DEPTS[dk].short}`}))];
+  const fItems=[{k:'all',t:'🌐 Toutes matières'},...DEPT_KEYS.map(dk=>({k:dk,t:`${DEPTS[dk].icon} ${DEPTS[dk].short}`}))];
+  const lItems=[{n:0,t:'📈 Auto (2e AC → 2e Bac)'},...LEVELS.map(lv=>({n:lv.n,t:`${lv.icon} ${lv.short}`}))];
   L.innerHTML=`
    <div class="modebox day">
     <h3>📅 Défi du jour (${done.length}/3)</h3>
     <p>Trois missions renouvelées chaque jour : 1 Maths, 1 Physique et 1 Chimie.</p>
-    <div class="dsteps">${dm.map((m,i)=>`<div class="dstep${done.includes(i)?' ok':''}"><span>${done.includes(i)?'✅':'⬜'}</span><b>${DEPTS[m.dept].icon} ${m.title}</b><small>Niv. ${m.level}</small><button type="button" class="btn ${done.includes(i)?'ghost':'yellow'}" style="padding:5px 10px;font-size:12.5px" data-daily="${i}">${done.includes(i)?'Rejouer':'Jouer'}</button></div>`).join('')}</div>
+    <div class="dsteps">${dm.map((m,i)=>`<div class="dstep${done.includes(i)?' ok':''}"><span>${done.includes(i)?'✅':'⬜'}</span><b>${DEPTS[m.dept].icon} ${m.title}</b><small>${LV(m.level).short}</small><button type="button" class="btn ${done.includes(i)?'ghost':'yellow'}" style="padding:5px 10px;font-size:12.5px" data-daily="${i}">${done.includes(i)?'Rejouer':'Jouer'}</button></div>`).join('')}</div>
     ${nextIdx!==undefined?`<button type="button" class="btn primary" id="btnDailyGo" style="margin-top:4px">📅 Lancer l’étape ${nextIdx+1}/3</button>`:`<p style="color:#0f8f7a;font-weight:800;margin:6px 0 0">🏆 Défi du jour réussi ! Reviens demain pour un nouveau trio.</p>`}
    </div>
    <div class="modebox inf">
     <h3>♾️ Mode Infini · Appels d’urgence</h3>
-    <p>Des missions qui ne finissent jamais ! La difficulté monte avec ta série (Niv. 1 → 2 → 3) et ton score est multiplié jusqu’à <b>×2,5</b>.</p>
+    <p>Des missions qui ne finissent jamais ! Choisis ta matière et ta classe (ou laisse en <b>Auto</b> pour grimper de la 2e AC à la 2e Bac) avec un multiplicateur jusqu’à <b>×2,5</b>.</p>
     <p><b>Série en cours :</b> 🔥 ${save.infStreak} · <b>Record :</b> 🏆 ${save.infBest} · <b>Appels résolus :</b> ${save.infCount||0}</p>
     <div class="filters">${fItems.map(f=>`<button type="button" class="fpill${save.infFilter===f.k?' on':''}" data-inf="${f.k}">${f.t}</button>`).join('')}</div>
+    <div class="filters">${lItems.map(lv=>`<button type="button" class="fpill${save.infLevel===lv.n?' on':''}" data-inflv="${lv.n}">${lv.t}</button>`).join('')}</div>
     <button type="button" class="btn yellow" id="btnInfGo" style="margin-top:4px">🚨 Lancer un appel d’urgence</button>
    </div>`;
   L.querySelectorAll('[data-daily]').forEach(b=>b.addEventListener('click',()=>dispatchDaily(+b.dataset.daily)));
   const dg=$('#btnDailyGo');if(dg)dg.addEventListener('click',()=>dispatchDaily(nextIdx));
   L.querySelectorAll('[data-inf]').forEach(b=>b.addEventListener('click',()=>{save.infFilter=b.dataset.inf;persist();renderLevelsBody();}));
+  L.querySelectorAll('[data-inflv]').forEach(b=>b.addEventListener('click',()=>{save.infLevel=+b.dataset.inflv;persist();renderLevelsBody();}));
   $('#btnInfGo').addEventListener('click',()=>dispatchInfinite());
   return;
  }
  const D=DEPTS[lvTab]||DEPTS.maths;
  L.innerHTML=`<p style="margin:0 0 8px;font-size:13.5px;color:#3a4366"><b>${D.icon} ${D.name} :</b> ${D.desc}.</p>`+LEVELS.map(Lv=>{
-  const ms=missionsOf(Lv.n,D.key),un=lvUnlocked(Lv.n,D.key),prev=Lv.n>1?lvStars(Lv.n-1,D.key):0;
+  const ms=missionsOf(Lv.n,D.key);
   const cur=save.mode==='story'&&save.dept===D.key&&save.level===Lv.n;
   const topics=ms.map(m=>m.title).join(' · ');
-  return `<div class="lvl${un?'':' locked'}${cur&&un?' cur':''}"><div class="num" style="${un?`background:${D.hex}`:''}">${un?Lv.n:'🔒'}</div><div class="info"><b>${Lv.icon} Niveau ${Lv.n} · ${Lv.name}</b><small>${topics}</small>${un?`<small class="rw">${Lv.desc}</small>`:`<small class="lock">Débloqué avec ${Lv.need} ★ au niveau ${Lv.n-1} de ${D.short} (tu en as ${prev}).</small>`}</div><div class="side"><span class="ms">★ ${lvStars(Lv.n,D.key)}/${lvMax(Lv.n,D.key)}</span><button class="btn ${un?'yellow':''}" data-lv="${Lv.n}" data-dept="${D.key}" ${un?'':'disabled'}>${un?(cur&&!fromStart?'Rester ici':'Jouer'):'Verrouillé'}</button></div></div>`;
+  return `<div class="lvl${cur?' cur':''}"><div class="num" style="background:${D.hex};font-size:16px">${Lv.icon}</div><div class="info"><b>${Lv.name} <span style="font-weight:700;color:#5a6488;font-size:13px">(${ms.length} missions)</span></b><small>${topics}</small><small class="rw">${Lv.desc}</small></div><div class="side"><span class="ms">★ ${lvStars(Lv.n,D.key)}/${lvMax(Lv.n,D.key)}</span><button class="btn yellow" data-lv="${Lv.n}" data-dept="${D.key}">${cur&&!lvFromStart?'Rester ici':'Jouer'}</button></div></div>`;
  }).join('');
  L.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>chooseLevel(+b.dataset.lv,b.dataset.dept)));
 }
@@ -1624,8 +1645,8 @@ function chooseLevel(n,dept=save.dept){
  if(changed){active=null;gpsTarget=null;curRoute=null;}
  hide('#levels');playing=true;updHud();
  const D=DEPTS[dept];
- toast(`${D.icon} ${D.name} · Niveau ${n} (${LV(n).name})`,2800);
- if(!totalStars()&&n===1)setTimeout(()=>toast('Roule vers une balise lumineuse · V = Douce/Sport · C = Caméra 3D',3800),3000);
+ toast(`${D.icon} ${D.name} · ${LV(n).name}`,2800);
+ if(!totalStars())setTimeout(()=>toast('Roule vers une balise lumineuse · V = Douce/Sport · C = Caméra 3D',3800),3000);
 }
 $('#lvBack').addEventListener('click',()=>{hide('#levels');if(lvFromStart)openStart();});
 
