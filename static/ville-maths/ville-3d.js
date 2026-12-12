@@ -1,0 +1,1137 @@
+// Moteur 3D WebGL autonome (zéro dépendance externe) pour « Ville des Maths 3D » · Le Labo
+(function () {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const STRIDE = 13; // px,py,pz, nx,ny,nz, r,g,b,a, u,v, mat
+
+  function hexRGB(hex, mul = 1) {
+    if (!hex || hex[0] !== '#') return [0.75 * mul, 0.78 * mul, 0.84 * mul];
+    const n = parseInt(hex.slice(1), 16);
+    return [
+      Math.min(1, ((n >> 16) & 255) / 255 * mul),
+      Math.min(1, ((n >> 8) & 255) / 255 * mul),
+      Math.min(1, (n & 255) / 255 * mul)
+    ];
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+  /* ---- Maths 4x4 (column-major) ---- */
+  function perspective(fov, aspect, near, far) {
+    const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0
+    ]);
+  }
+  function lookAt(ex, ey, ez, tx, ty, tz, ux, uy, uz) {
+    let fx = tx - ex, fy = ty - ey, fz = tz - ez;
+    let fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+    let sx = fy * uz - fz * uy, sy = fz * ux - fx * uz, sz = fx * uy - fy * ux;
+    let sl = Math.hypot(sx, sy, sz) || 1;
+    sx /= sl; sy /= sl; sz /= sl;
+    const u2x = sy * fz - sz * fy, u2y = sz * fx - sx * fz, u2z = sx * fy - sy * fx;
+    return new Float32Array([
+      sx, u2x, -fx, 0,
+      sy, u2y, -fy, 0,
+      sz, u2z, -fz, 0,
+      -(sx * ex + sy * ey + sz * ez),
+      -(u2x * ex + u2y * ey + u2z * ez),
+      fx * ex + fy * ey + fz * ez,
+      1
+    ]);
+  }
+  function mul4(a, b) {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        out[c * 4 + r] =
+          a[r] * b[c * 4] +
+          a[4 + r] * b[c * 4 + 1] +
+          a[8 + r] * b[c * 4 + 2] +
+          a[12 + r] * b[c * 4 + 3];
+      }
+    }
+    return out;
+  }
+
+  /* ---- Constructeur de géométrie dynamique ---- */
+  class MeshBuilder {
+    constructor(capVerts = 4096) {
+      this.data = new Float32Array(capVerts * STRIDE);
+      this.count = 0;
+    }
+    reset() { this.count = 0; }
+    ensure(addVerts) {
+      const need = (this.count + addVerts) * STRIDE;
+      if (need <= this.data.length) return;
+      let sz = this.data.length || 4096 * STRIDE;
+      while (sz < need) sz *= 2;
+      const next = new Float32Array(sz);
+      next.set(this.data.subarray(0, this.count * STRIDE));
+      this.data = next;
+    }
+    v(x, y, z, nx, ny, nz, r, g, b, a, u, v, mat) {
+      const o = this.count * STRIDE;
+      const d = this.data;
+      d[o] = x; d[o + 1] = y; d[o + 2] = z;
+      d[o + 3] = nx; d[o + 4] = ny; d[o + 5] = nz;
+      d[o + 6] = r; d[o + 7] = g; d[o + 8] = b; d[o + 9] = a;
+      d[o + 10] = u; d[o + 11] = v; d[o + 12] = mat;
+      this.count++;
+    }
+    tri(ax, ay, az, bx, by, bz, cx, cy, cz, col, a = 1, mat = 0) {
+      this.ensure(3);
+      const ux = bx - ax, uy = by - ay, uz = bz - az;
+      const vx = cx - ax, vy = cy - ay, vz = cz - az;
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      this.v(ax, ay, az, nx, ny, nz, col[0], col[1], col[2], a, 0, 0, mat);
+      this.v(bx, by, bz, nx, ny, nz, col[0], col[1], col[2], a, 1, 0, mat);
+      this.v(cx, cy, cz, nx, ny, nz, col[0], col[1], col[2], a, 0.5, 1, mat);
+    }
+    quad(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, nx, ny, nz, col, a = 1, mat = 0, u1 = 1, v1 = 1) {
+      this.ensure(6);
+      this.v(ax, ay, az, nx, ny, nz, col[0], col[1], col[2], a, 0, 0, mat);
+      this.v(bx, by, bz, nx, ny, nz, col[0], col[1], col[2], a, u1, 0, mat);
+      this.v(cx, cy, cz, nx, ny, nz, col[0], col[1], col[2], a, u1, v1, mat);
+      this.v(ax, ay, az, nx, ny, nz, col[0], col[1], col[2], a, 0, 0, mat);
+      this.v(cx, cy, cz, nx, ny, nz, col[0], col[1], col[2], a, u1, v1, mat);
+      this.v(dx, dy, dz, nx, ny, nz, col[0], col[1], col[2], a, 0, v1, mat);
+    }
+    // Boîte alignée sur les axes (x0..x1, y0..y1, z0..z1)
+    box(x0, y0, z0, x1, y1, z1, wallCol, roofCol, wallMat = 0, roofMat = 0, a = 1, skipBottom = true) {
+      const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0);
+      const rc = roofCol || wallCol;
+      // Top (+Y)
+      this.quad(x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, 0, 1, 0, rc, a, roofMat, w, d);
+      // South (+Z)
+      this.quad(x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, 0, 0, 1, wallCol, a, wallMat, w, h);
+      // North (-Z)
+      this.quad(x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, 0, 0, -1, wallCol, a, wallMat, w, h);
+      // East (+X)
+      this.quad(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, 1, 0, 0, wallCol, a, wallMat, d, h);
+      // West (-X)
+      this.quad(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, -1, 0, 0, wallCol, a, wallMat, d, h);
+      if (!skipBottom) {
+        this.quad(x0, y0, z1, x1, y0, z1, x1, y0, z0, x0, y0, z0, 0, -1, 0, wallCol, a, 0, w, d);
+      }
+    }
+    // Boîte orientée autour d'un centre (cx, cz), angle yaw (a), roll & pitch légers
+    rotBox(cx, cz, yaw, lx0, ly0, lz0, lx1, ly1, lz1, col, mat = 0, alpha = 1, roll = 0, pitch = 0, pivotY = 0) {
+      const ca = Math.cos(yaw), sa = Math.sin(yaw);
+      const cr = Math.cos(roll), sr = Math.sin(roll);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const pt = (lx, ly, lz) => {
+        const y0 = ly - pivotY;
+        const py = y0 * cp - lx * sp, px = lx * cp + y0 * sp;
+        const ry = py * cr - lz * sr, rz = lz * cr + py * sr;
+        return [cx + px * ca - rz * sa, ry + pivotY, cz + px * sa + rz * ca];
+      };
+      const nr = (nx, ny, nz) => {
+        const py = ny * cp - nx * sp, px = nx * cp + ny * sp;
+        const ry = py * cr - nz * sr, rz = nz * cr + py * sr;
+        return [px * ca - rz * sa, ry, px * sa + rz * ca];
+      };
+      const p000 = pt(lx0, ly0, lz0), p100 = pt(lx1, ly0, lz0), p110 = pt(lx1, ly1, lz0), p010 = pt(lx0, ly1, lz0);
+      const p001 = pt(lx0, ly0, lz1), p101 = pt(lx1, ly0, lz1), p111 = pt(lx1, ly1, lz1), p011 = pt(lx0, ly1, lz1);
+      const nTop = nr(0, 1, 0), nFront = nr(1, 0, 0), nBack = nr(-1, 0, 0), nRight = nr(0, 0, 1), nLeft = nr(0, 0, -1);
+      const topC = [Math.min(1, col[0] * 1.07), Math.min(1, col[1] * 1.07), Math.min(1, col[2] * 1.07)];
+      this.quad(...p010, ...p110, ...p111, ...p011, ...nTop, topC, alpha, mat);
+      this.quad(...p100, ...p101, ...p111, ...p110, ...nFront, col, alpha, mat);
+      this.quad(...p001, ...p000, ...p010, ...p011, ...nBack, col, alpha, mat);
+      this.quad(...p001, ...p101, ...p111, ...p011, ...nRight, col, alpha, mat);
+      this.quad(...p100, ...p000, ...p010, ...p110, ...nLeft, col, alpha, mat);
+    }
+    cylinder(cx, y0, y1, cz, rBot, rTop, segs, col, mat = 0, alpha = 1, capTop = true) {
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * TAU, a1 = ((i + 1) / segs) * TAU;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const mx = Math.cos((a0 + a1) / 2), mz = Math.sin((a0 + a1) / 2);
+        this.quad(
+          cx + c0 * rBot, y0, cz + s0 * rBot,
+          cx + c1 * rBot, y0, cz + s1 * rBot,
+          cx + c1 * rTop, y1, cz + s1 * rTop,
+          cx + c0 * rTop, y1, cz + s0 * rTop,
+          mx, 0.15, mz, col, alpha, mat
+        );
+        if (capTop && rTop > 0.01) {
+          this.ensure(3);
+          const tc = [Math.min(1, col[0] * 1.08), Math.min(1, col[1] * 1.08), Math.min(1, col[2] * 1.08)];
+          this.v(cx, y1, cz, 0, 1, 0, tc[0], tc[1], tc[2], alpha, 0.5, 0.5, mat);
+          this.v(cx + c0 * rTop, y1, cz + s0 * rTop, 0, 1, 0, tc[0], tc[1], tc[2], alpha, 0, 0, mat);
+          this.v(cx + c1 * rTop, y1, cz + s1 * rTop, 0, 1, 0, tc[0], tc[1], tc[2], alpha, 1, 0, mat);
+        }
+      }
+    }
+    cone(cx, y0, y1, cz, r, segs, col, mat = 0, alpha = 1) {
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * TAU, a1 = ((i + 1) / segs) * TAU;
+        this.tri(
+          cx + Math.cos(a0) * r, y0, cz + Math.sin(a0) * r,
+          cx + Math.cos(a1) * r, y0, cz + Math.sin(a1) * r,
+          cx, y1, cz, col, alpha, mat
+        );
+      }
+    }
+    dome(cx, y0, cz, rx, ry, rz, segs, rings, col, mat = 3) {
+      for (let r = 0; r < rings; r++) {
+        const p0 = (r / rings) * (Math.PI / 2), p1 = ((r + 1) / rings) * (Math.PI / 2);
+        const yA = y0 + Math.sin(p0) * ry, yB = y0 + Math.sin(p1) * ry;
+        const cA = Math.cos(p0), cB = Math.cos(p1);
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * TAU, a1 = ((i + 1) / segs) * TAU;
+          const x00 = cx + Math.cos(a0) * rx * cA, z00 = cz + Math.sin(a0) * rz * cA;
+          const x10 = cx + Math.cos(a1) * rx * cA, z10 = cz + Math.sin(a1) * rz * cA;
+          const x11 = cx + Math.cos(a1) * rx * cB, z11 = cz + Math.sin(a1) * rz * cB;
+          const x01 = cx + Math.cos(a0) * rx * cB, z01 = cz + Math.sin(a0) * rz * cB;
+          const nx = Math.cos((a0 + a1) / 2) * (cA + cB) * 0.5;
+          const ny = Math.sin((p0 + p1) / 2);
+          const nz = Math.sin((a0 + a1) / 2) * (cA + cB) * 0.5;
+          this.quad(x00, yA, z00, x10, yA, z10, x11, yB, z11, x01, yB, z01, nx, ny, nz, col, 1, mat);
+        }
+      }
+    }
+    ring(cx, y, cz, rIn, rOut, segs, col, mat = 2, alpha = 0.85) {
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * TAU, a1 = ((i + 1) / segs) * TAU;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        this.quad(
+          cx + c0 * rIn, y, cz + s0 * rIn,
+          cx + c0 * rOut, y, cz + s0 * rOut,
+          cx + c1 * rOut, y, cz + s1 * rOut,
+          cx + c1 * rIn, y, cz + s1 * rIn,
+          0, 1, 0, col, alpha, mat
+        );
+      }
+    }
+    disc(cx, y, cz, r, segs, col, alpha = 0.25, mat = 0) {
+      this.ensure(segs * 3);
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * TAU, a1 = ((i + 1) / segs) * TAU;
+        this.v(cx, y, cz, 0, 1, 0, col[0], col[1], col[2], alpha, 0.5, 0.5, mat);
+        this.v(cx + Math.cos(a0) * r, y, cz + Math.sin(a0) * r, 0, 1, 0, col[0], col[1], col[2], alpha, 0, 0, mat);
+        this.v(cx + Math.cos(a1) * r, y, cz + Math.sin(a1) * r, 0, 1, 0, col[0], col[1], col[2], alpha, 1, 0, mat);
+      }
+    }
+  }
+
+  /* ---- Shaders WebGL 1 ---- */
+  const SKY_VS = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main(){
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.999, 1.0);
+    }`;
+  const SKY_FS = `
+    precision mediump float;
+    varying vec2 vUv;
+    uniform vec3 uZenith;
+    uniform vec3 uHorizon;
+    uniform float uNight;
+    uniform float uDusk;
+    uniform float uTime;
+    uniform float uYaw;
+    uniform float uAspect;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    void main(){
+      float h = clamp((vUv.y - 0.35) / 0.65, 0.0, 1.0);
+      vec3 col = mix(uHorizon, uZenith, pow(h, 0.72));
+      // Nuages doux de jour / coucher de soleil
+      float skyX = vUv.x + uYaw * 0.16;
+      vec2 cu = vec2(skyX * 5.0 + uTime * 0.008, vUv.y * 9.0);
+      float c1 = sin(cu.x * 2.1 + sin(cu.y * 1.4)) * cos(cu.y * 2.0 - cu.x * 0.7);
+      float cloud = smoothstep(0.45, 0.85, c1) * smoothstep(0.48, 0.78, vUv.y) * (1.0 - smoothstep(0.82, 0.98, vUv.y));
+      vec3 cloudCol = mix(vec3(1.0, 1.0, 1.0), vec3(1.0, 0.78, 0.58), uDusk);
+      col = mix(col, cloudCol, cloud * (1.0 - uNight * 0.85) * 0.38);
+      // Étoiles la nuit (points circulaires nets)
+      if (uNight > 0.08 && vUv.y > 0.50) {
+        vec2 sg = vec2(skyX * 120.0, vUv.y * 80.0);
+        vec2 sc = floor(sg);
+        vec2 sf = fract(sg) - 0.5;
+        float st = hash(sc);
+        if (st > 0.976) {
+          vec2 jitter = vec2(hash(sc + 19.3), hash(sc + 47.1)) * 0.45 - 0.225;
+          float dStar = length(sf - jitter);
+          float dotStar = smoothstep(0.24, 0.04, dStar);
+          float tw = 0.55 + 0.45 * sin(uTime * 3.0 + st * 90.0);
+          col += vec3(0.95, 0.97, 1.0) * dotStar * tw * uNight * smoothstep(0.50, 0.70, vUv.y);
+        }
+      }
+      // Soleil / Lune
+      vec2 sunPos = vec2(fract(0.72 - uYaw * 0.16), mix(0.80, 0.58, uDusk));
+      float dSun = length((vUv - sunPos) * vec2(uAspect, 1.0));
+      vec3 orbCol = mix(vec3(1.0, 0.96, 0.78), vec3(1.0, 0.58, 0.25), uDusk);
+      orbCol = mix(orbCol, vec3(0.88, 0.93, 1.0), uNight);
+      col += orbCol * smoothstep(0.11, 0.018, dSun) * (0.65 - 0.25 * uNight);
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+
+  const GROUND_VS = `
+    attribute vec3 aPos;
+    attribute vec2 aUv;
+    uniform mat4 uVP;
+    varying vec2 vUv;
+    varying vec3 vWorld;
+    void main(){
+      vUv = aUv;
+      vWorld = aPos;
+      gl_Position = uVP * vec4(aPos, 1.0);
+    }`;
+  const GROUND_FS = `
+    precision mediump float;
+    varying vec2 vUv;
+    varying vec3 vWorld;
+    uniform sampler2D uTex;
+    uniform vec3 uCamPos;
+    uniform vec3 uFogCol;
+    uniform vec3 uSunCol;
+    uniform vec3 uAmbCol;
+    uniform float uNight;
+    uniform vec3 uCarPos;
+    uniform vec2 uCarDir;
+    uniform float uFogStart;
+    uniform float uFogEnd;
+    void main(){
+      vec3 tex;
+      if (vUv.x >= 0.0 && vUv.x <= 1.0 && vUv.y >= 0.0 && vUv.y <= 1.0) {
+        tex = texture2D(uTex, vUv).rgb;
+      } else {
+        // Campagne verte autour de la ville
+        float wave = 0.03 * sin(vWorld.x * 0.015) * cos(vWorld.z * 0.015);
+        tex = vec3(0.35 + wave, 0.62 + wave, 0.30);
+      }
+      vec3 light = uAmbCol + uSunCol * 0.78;
+      // Phares de la voiture sur l'asphalte la nuit
+      if (uNight > 0.05) {
+        vec2 toP = vWorld.xz - uCarPos.xz;
+        float fwd = dot(toP, uCarDir);
+        float lat = abs(toP.x * (-uCarDir.y) + toP.y * uCarDir.x);
+        if (fwd > 10.0 && fwd < 280.0) {
+          float coneW = 14.0 + fwd * 0.30;
+          float nearFade = smoothstep(10.0, 34.0, fwd);
+          float beam = smoothstep(coneW, coneW * 0.18, lat) * smoothstep(280.0, 42.0, fwd) * nearFade;
+          light += vec3(1.0, 0.94, 0.72) * beam * uNight * 0.52;
+        }
+      }
+      vec3 col = tex * light;
+      float dist = length(vWorld - uCamPos);
+      float fog = clamp((dist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);
+      col = mix(col, uFogCol, fog * fog);
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+
+  const WORLD_VS = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec4 aCol;
+    attribute vec2 aUv;
+    attribute float aMat;
+    uniform mat4 uVP;
+    varying vec3 vWorld;
+    varying vec3 vNorm;
+    varying vec4 vCol;
+    varying vec2 vUv;
+    varying float vMat;
+    void main(){
+      vWorld = aPos;
+      vNorm = aNorm;
+      vCol = aCol;
+      vUv = aUv;
+      vMat = aMat;
+      gl_Position = uVP * vec4(aPos, 1.0);
+    }`;
+  const WORLD_FS = `
+    precision mediump float;
+    varying vec3 vWorld;
+    varying vec3 vNorm;
+    varying vec4 vCol;
+    varying vec2 vUv;
+    varying float vMat;
+    uniform vec3 uCamPos;
+    uniform vec3 uSunDir;
+    uniform vec3 uSunCol;
+    uniform vec3 uAmbCol;
+    uniform vec3 uFogCol;
+    uniform float uNight;
+    uniform vec3 uCarPos;
+    uniform vec2 uCarDir;
+    uniform float uFogStart;
+    uniform float uFogEnd;
+
+    float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+    void main(){
+      vec3 N = normalize(vNorm);
+      vec3 base = vCol.rgb;
+      float alpha = vCol.a;
+      vec3 col;
+
+      if (vMat > 1.5 && vMat < 2.5) {
+        // Matériau émissif (phares, feux stop, balises GPS, lampadaires)
+        col = base * (1.05 + 0.35 * uNight);
+      } else {
+        float ndl = max(dot(N, uSunDir), 0.0);
+        float hemi = N.y * 0.5 + 0.5;
+        vec3 amb = mix(uAmbCol * 0.72, uAmbCol * 1.12, hemi);
+        vec3 lit = amb + uSunCol * ndl;
+
+        // Fenêtres procédurales sur les façades d'immeubles (mat == 1)
+        float winGlow = 0.0;
+        if (vMat > 0.5 && vMat < 1.5 && vUv.y > 7.0) {
+          vec2 cell = vec2(vUv.x / 18.0, (vUv.y - 6.0) / 16.0);
+          vec2 f = fract(cell);
+          vec2 id = floor(cell);
+          float inWin = step(0.22, f.x) * step(f.x, 0.78) * step(0.24, f.y) * step(f.y, 0.78);
+          if (inWin > 0.5) {
+            float seed = hash2(id + floor(vWorld.xz * 0.03));
+            vec3 dayGlass = mix(vec3(0.32, 0.48, 0.66), vec3(0.55, 0.74, 0.90), f.y);
+            base = mix(base, dayGlass, 0.78);
+            if (uNight > 0.1 && seed > 0.36) {
+              winGlow = uNight * (0.75 + 0.25 * seed);
+            }
+          }
+        }
+
+        // Phares sur façades proches la nuit
+        if (uNight > 0.05 && vWorld.y < 65.0) {
+          vec2 toP = vWorld.xz - uCarPos.xz;
+          float fwd = dot(toP, uCarDir);
+          float lat = abs(toP.x * (-uCarDir.y) + toP.y * uCarDir.x);
+          if (fwd > 6.0 && fwd < 240.0) {
+            float coneW = 18.0 + fwd * 0.35;
+            float beam = smoothstep(coneW, coneW * 0.2, lat) * smoothstep(240.0, 25.0, fwd);
+            lit += vec3(0.95, 0.88, 0.68) * beam * uNight * 0.65;
+          }
+        }
+
+        col = base * lit;
+
+        // Reflet spéculaire sur carrosserie / verre / panneaux solaires (mat == 3)
+        if (vMat > 2.5) {
+          vec3 V = normalize(uCamPos - vWorld);
+          vec3 H = normalize(uSunDir + V);
+          float spec = pow(max(dot(N, H), 0.0), 28.0);
+          col += uSunCol * spec * 0.48;
+        }
+        if (winGlow > 0.0) {
+          col = mix(col, vec3(1.0, 0.86, 0.48), winGlow * 0.88);
+        }
+      }
+
+      float dist = length(vWorld - uCamPos);
+      float fog = clamp((dist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);
+      col = mix(col, uFogCol, fog * fog);
+      gl_FragColor = vec4(col, alpha);
+    }`;
+
+  function compile(gl, type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Shader error:', gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+  function linkProg(gl, vsSrc, fsSrc) {
+    const vs = compile(gl, gl.VERTEX_SHADER, vsSrc);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+    const p = gl.createProgram();
+    gl.attachShader(p, vs);
+    gl.attachShader(p, fs);
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+      console.error('Program error:', gl.getProgramInfoLog(p));
+      return null;
+    }
+    return p;
+  }
+
+  /* ---- Construction d'un véhicule 3D ---- */
+  function addVehicle3D(mb, type, x, z, a, colHex, opts = {}) {
+    const col = hexRGB(colHex, 1);
+    const dark = [0.11, 0.14, 0.22];
+    const glass = [0.16, 0.25, 0.39];
+    const wheel = [0.09, 0.10, 0.13];
+    const rim = [0.76, 0.80, 0.86];
+    const roll = opts.roll || 0;
+    const pitch = opts.pitch || 0;
+    const brake = !!opts.brake;
+    const rev = !!opts.rev;
+    const night = !!opts.night;
+    const hlCol = night ? [1.0, 0.98, 0.82] : [0.98, 0.95, 0.78];
+    const blCol = brake ? [1.0, 0.14, 0.14] : [0.58, 0.08, 0.12];
+    const hlMat = night ? 2 : 0;
+    const blMat = brake ? 2 : 0;
+
+    if (type === 'bus') {
+      const hL = 41, hW = 15;
+      // Ombre au sol
+      mb.rotBox(x, z, a, -hL - 2, 0.3, -hW - 2, hL + 2, 0.6, hW + 2, [0.05, 0.07, 0.12], 0, 0.34);
+      // Bas de caisse + carrosserie
+      mb.rotBox(x, z, a, -hL, 5, -hW, hL, 14, hW, col, 3, 1, roll, pitch);
+      mb.rotBox(x, z, a, -hL + 1, 14, -hW + 0.5, hL - 1, 27, hW - 0.5, [0.95, 0.97, 1.0], 3, 1, roll, pitch);
+      // Bande vitrée continue
+      mb.rotBox(x, z, a, -hL + 4, 15, -hW - 0.3, hL - 3, 24, hW + 0.3, glass, 3, 1, roll, pitch);
+      // Pare-brise avant
+      mb.rotBox(x, z, a, hL - 2, 13, -hW + 2, hL + 0.5, 25, hW - 2, glass, 3, 1, roll, pitch);
+      // Toit + clims
+      mb.rotBox(x, z, a, -hL + 2, 27, -hW + 1, hL - 2, 29, hW - 1, col, 0, 1, roll, pitch);
+      mb.rotBox(x, z, a, -16, 29, -8, 6, 31.5, 8, [0.85, 0.88, 0.92], 0, 1, roll, pitch);
+      // 4 roues
+      for (const wx of [-24, 24]) {
+        for (const wz of [-hW - 0.5, hW - 2.5]) {
+          mb.rotBox(x, z, a, wx - 6, 0.5, wz, wx + 6, 9, wz + 3, wheel, 0, 1);
+          mb.rotBox(x, z, a, wx - 3, 3, wz - 0.2, wx + 3, 6.5, wz + 3.2, rim, 0, 1);
+        }
+      }
+      // Phares & feux
+      for (const wz of [-hW + 3, hW - 7]) {
+        mb.rotBox(x, z, a, hL - 0.5, 7, wz, hL + 1.2, 11, wz + 4, hlCol, hlMat, 1, roll, pitch);
+        mb.rotBox(x, z, a, -hL - 1.2, 7, wz, -hL + 0.5, 11, wz + 4, blCol, blMat, 1, roll, pitch);
+      }
+      return;
+    }
+
+    // Taxi ou Voiture électrique
+    const isEv = type === 'ev';
+    const hL = isEv ? 22 : 24, hW = isEv ? 11.5 : 12;
+    // Ombre douce au sol
+    mb.rotBox(x, z, a, -hL - 2, 0.3, -hW - 2, hL + 2, 0.6, hW + 2, [0.05, 0.07, 0.12], 0, 0.34);
+    // Pare-chocs / châssis sombre
+    mb.rotBox(x, z, a, -hL - 0.5, 3.5, -hW, hL + 0.5, 6.5, hW, dark, 0, 1, roll, pitch);
+    // Carrosserie principale
+    mb.rotBox(x, z, a, -hL, 6.5, -hW, hL, 12.5, hW, col, 3, 1, roll, pitch);
+    // Habitacle / toit
+    const cabCol = isEv ? [0.14, 0.19, 0.28] : hexRGB(colHex, 1.12);
+    mb.rotBox(x, z, a, -hL * 0.55, 12.5, -hW + 1.8, hL * 0.35, 19.5, hW - 1.8, cabCol, 3, 1, roll, pitch);
+    // Pare-brise & vitres
+    mb.rotBox(x, z, a, -hL * 0.45, 13.2, -hW + 1.3, hL * 0.30, 18.6, hW - 1.3, glass, 3, 1, roll, pitch);
+    mb.rotBox(x, z, a, -hL * 0.58, 13.2, -hW + 2.5, hL * 0.39, 18.4, hW - 2.5, glass, 3, 1, roll, pitch);
+    // Détails distinctifs
+    if (type === 'taxi') {
+      mb.rotBox(x, z, a, -4, 19.5, -4.5, 4, 22.8, 4.5, [1.0, 0.96, 0.65], 2, 1, roll, pitch);
+    } else if (isEv) {
+      mb.rotBox(x, z, a, -hL * 0.4, 19.5, -2.5, hL * 0.25, 20.8, 2.5, [0.22, 0.95, 0.85], 2, 1, roll, pitch);
+    }
+    // 4 roues
+    for (const wx of [-hL * 0.58, hL * 0.56]) {
+      for (const wz of [-hW - 0.6, hW - 2.2]) {
+        mb.rotBox(x, z, a, wx - 4.5, 0.5, wz, wx + 4.5, 7.5, wz + 2.8, wheel, 0, 1);
+        mb.rotBox(x, z, a, wx - 2.2, 2.3, wz - 0.2, wx + 2.2, 5.5, wz + 3.0, rim, 0, 1);
+      }
+    }
+    // Phares avant & feux stop / recul
+    for (const wz of [-hW + 1.6, hW - 5.2]) {
+      mb.rotBox(x, z, a, hL - 0.4, 7.5, wz, hL + 1.0, 10.6, wz + 3.6, hlCol, hlMat, 1, roll, pitch);
+      mb.rotBox(x, z, a, -hL - 1.0, 7.5, wz, -hL + 0.4, 10.6, wz + 3.6, blCol, blMat, 1, roll, pitch);
+    }
+    if (rev) {
+      mb.rotBox(x, z, a, -hL - 1.1, 7.8, -3, -hL + 0.2, 10.2, 3, [1, 1, 1], 2, 1, roll, pitch);
+    }
+  }
+
+  /* ---- Construction de la ville 3D statique ---- */
+  function buildStaticCity(mb, world) {
+    const { buildings, trees, lamps, statics } = world;
+    const shadowCol = [0.06, 0.08, 0.14];
+
+    // 1. Bâtiments + monuments emblématiques
+    for (const b of buildings) {
+      const H = Math.max(16, b.ht * 1.15);
+      const baseCol = hexRGB(b.col, 0.92);
+      const roofCol = hexRGB(b.col, 1.04);
+      const trimCol = hexRGB(b.col, 0.72);
+      const isWindowed = b.ht > 26 && b.roof !== 'tower' && b.roof !== 'stadium' && b.roof !== 'awning';
+
+      // Ombre au pied du bâtiment
+      mb.quad(b.x - 4, 0.22, b.y - 4, b.x + b.w + 8, 0.22, b.y - 4, b.x + b.w + 8, 0.22, b.y + b.h + 8, b.x - 4, 0.22, b.y + b.h + 8, 0, 1, 0, shadowCol, 0.26, 0);
+
+      if (b.roof === 'tower') {
+        // Tour de la radio : base + flèche rayée rouge et blanc + balise clignotante
+        const cx = b.x + b.w / 2, cz = b.y + b.h / 2;
+        mb.box(b.x, 0, b.y, b.x + b.w, 34, b.y + b.h, [0.88, 0.90, 0.93], [0.76, 0.80, 0.85], 0, 0);
+        const segs = 7, segH = (H - 34) / segs;
+        for (let s = 0; s < segs; s++) {
+          const r0 = 20 * (1 - s * 0.11), r1 = 20 * (1 - (s + 1) * 0.11);
+          const c = s % 2 === 0 ? [0.90, 0.25, 0.22] : [0.97, 0.97, 0.99];
+          mb.cylinder(cx, 34 + s * segH, 34 + (s + 1) * segH, cz, r0, r1, 8, c, 0);
+        }
+        mb.cylinder(cx, H, H + 34, cz, 3, 1, 6, [0.85, 0.88, 0.92], 0);
+        mb.cylinder(cx, H + 34, H + 42, cz, 4.5, 4.5, 8, [1.0, 0.22, 0.20], 2);
+        continue;
+      }
+
+      if (b.roof === 'stadium') {
+        // Stade 3D avec gradins et projecteurs
+        const cx = b.x + b.w / 2, cz = b.y + b.h / 2, T = 26;
+        mb.box(b.x, 0, b.y, b.x + b.w, H + 12, b.y + T, [0.76, 0.79, 0.85], [0.84, 0.87, 0.92]);
+        mb.box(b.x, 0, b.y + b.h - T, b.x + b.w, H + 12, b.y + b.h, [0.76, 0.79, 0.85], [0.84, 0.87, 0.92]);
+        mb.box(b.x, 0, b.y + T, b.x + T, H + 12, b.y + b.h - T, [0.72, 0.76, 0.82], [0.84, 0.87, 0.92]);
+        mb.box(b.x + b.w - T, 0, b.y + T, b.x + b.w, H + 12, b.y + b.h - T, [0.72, 0.76, 0.82], [0.84, 0.87, 0.92]);
+        // Pelouse verte lumineuse au centre
+        mb.quad(b.x + T, 2, b.y + T, b.x + b.w - T, 2, b.y + T, b.x + b.w - T, 2, b.y + b.h - T, b.x + T, 2, b.y + b.h - T, 0, 1, 0, [0.24, 0.68, 0.32], 1, 0);
+        // 4 pylônes de projecteurs
+        for (const [px, pz] of [[b.x + 12, b.y + 12], [b.x + b.w - 12, b.y + 12], [b.x + 12, b.y + b.h - 12], [b.x + b.w - 12, b.y + b.h - 12]]) {
+          mb.cylinder(px, H + 12, H + 54, pz, 3, 2, 6, [0.35, 0.38, 0.45], 0);
+          mb.box(px - 8, H + 52, pz - 4, px + 8, H + 60, pz + 4, [1.0, 0.97, 0.86], [1.0, 0.97, 0.86], 2, 2);
+        }
+        continue;
+      }
+
+      // Volume principal
+      mb.box(b.x, 0, b.y, b.x + b.w, H, b.y + b.h, baseCol, roofCol, isWindowed ? 1 : 0, 0);
+      // Corniche / parapet sur le toit
+      mb.box(b.x - 1.5, H, b.y - 1.5, b.x + b.w + 1.5, H + 3.5, b.y + 3, trimCol, trimCol);
+      mb.box(b.x - 1.5, H, b.y + b.h - 3, b.x + b.w + 1.5, H + 3.5, b.y + b.h + 1.5, trimCol, trimCol);
+      mb.box(b.x - 1.5, H, b.y + 3, b.x + 3, H + 3.5, b.y + b.h - 3, trimCol, trimCol);
+      mb.box(b.x + b.w - 3, H, b.y + 3, b.x + b.w + 1.5, H + 3.5, b.y + b.h - 3, trimCol, trimCol);
+
+      const cx = b.x + b.w / 2, cz = b.y + b.h / 2;
+      switch (b.roof) {
+        case 'dome': {
+          // Hôtel de ville : coupole turquoise + drapeau
+          const dr = Math.min(b.w, b.h) * 0.28;
+          mb.cylinder(cx, H, H + 12, cz, dr * 1.06, dr * 1.02, 14, [0.93, 0.90, 0.82], 0);
+          mb.dome(cx, H + 12, cz, dr, dr * 0.72, dr, 14, 5, [0.46, 0.76, 0.66], 3);
+          mb.cylinder(cx, H + 12 + dr * 0.7, H + 12 + dr * 0.7 + 28, cz, 1.4, 1.0, 6, [0.85, 0.72, 0.24], 3);
+          mb.box(cx + 1, H + 12 + dr * 0.7 + 16, cz - 1, cx + 22, H + 12 + dr * 0.7 + 28, cz + 1, [0.78, 0.14, 0.16], [0.78, 0.14, 0.16], 0, 0);
+          break;
+        }
+        case 'glass': {
+          // Musée des sciences : pyramide de verre turquoise
+          const pr = Math.min(b.w, b.h) * 0.34;
+          const gy = H + 2, peak = H + 48;
+          const gc = [0.42, 0.80, 0.94];
+          mb.tri(cx - pr, gy, cz - pr, cx + pr, gy, cz - pr, cx, peak, cz, gc, 1, 3);
+          mb.tri(cx + pr, gy, cz - pr, cx + pr, gy, cz + pr, cx, peak, cz, gc, 1, 3);
+          mb.tri(cx + pr, gy, cz + pr, cx - pr, gy, cz + pr, cx, peak, cz, gc, 1, 3);
+          mb.tri(cx - pr, gy, cz + pr, cx - pr, gy, cz - pr, cx, peak, cz, gc, 1, 3);
+          break;
+        }
+        case 'cols': {
+          // Bibliothèque : colonnade blanche devant la façade sud
+          for (let k = 0; k < 5; k++) {
+            const lx = b.x + 18 + k * ((b.w - 36) / 4);
+            mb.cylinder(lx, 0, H, b.y + b.h + 5, 4.5, 4.0, 8, [0.96, 0.95, 0.92], 0);
+          }
+          mb.box(b.x + 6, H - 5, b.y + b.h, b.x + b.w - 6, H + 4, b.y + b.h + 12, [0.94, 0.92, 0.86], [0.94, 0.92, 0.86]);
+          break;
+        }
+        case 'cinema': {
+          // Cinéma : marquise dorée lumineuse
+          mb.box(b.x + 12, 18, b.y + b.h, b.x + b.w - 12, 27, b.y + b.h + 14, [0.98, 0.80, 0.22], [0.98, 0.80, 0.22], 2, 2);
+          break;
+        }
+        case 'antenna': {
+          // Bureau du trafic : antenne radar sur le toit
+          mb.cylinder(cx, H, H + 44, cz, 3, 1.5, 6, [0.65, 0.70, 0.78], 0);
+          mb.cylinder(cx - 22, H, H + 18, cz - 14, 16, 16, 10, [0.92, 0.94, 0.98], 3);
+          mb.cylinder(cx, H + 44, H + 50, cz, 4, 4, 8, [0.25, 0.82, 1.0], 2);
+          break;
+        }
+        case 'skylight': {
+          for (let sx = b.x + 24; sx < b.x + b.w - 36; sx += 64) {
+            mb.box(sx, H, b.y + 34, sx + 34, H + 10, b.y + b.h - 34, [0.58, 0.84, 0.98], [0.68, 0.90, 1.0], 3, 3);
+          }
+          break;
+        }
+        case 'parking': {
+          mb.box(cx - 22, H + 2, cz - 22, cx + 22, H + 10, cz + 22, [0.18, 0.48, 0.96], [0.18, 0.48, 0.96], 0, 2);
+          break;
+        }
+        default: {
+          // Blocs techniques / clims sur les toits
+          if (b.ac) {
+            for (const a of b.ac) {
+              mb.box(b.x + a.x, H, b.y + a.y, b.x + a.x + a.w, H + 7, b.y + a.y + a.h, [0.82, 0.85, 0.89], [0.90, 0.92, 0.95]);
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Arbres 3D (tronc + feuillage étagé + ombre)
+    for (const t of trees) {
+      const r = t.r;
+      mb.disc(t.x, 0.25, t.y, r * 1.15, 8, shadowCol, 0.24);
+      mb.cylinder(t.x, 0, r * 1.1, t.y, r * 0.22, r * 0.16, 6, [0.46, 0.30, 0.18], 0);
+      mb.cone(t.x, r * 0.85, r * 2.55, t.y, r * 1.05, 7, [0.18, 0.56, 0.29], 0);
+      mb.cone(t.x, r * 1.65, r * 3.25, t.y, r * 0.78, 7, [0.27, 0.70, 0.38], 0);
+    }
+
+    // 3. Lampadaires 3D
+    for (const l of lamps) {
+      mb.cylinder(l.x, 0, 32, l.y, 1.6, 1.1, 6, [0.20, 0.24, 0.30], 0);
+      mb.box(l.x - 3.2, 31, l.y - 3.2, l.x + 3.2, 35, l.y + 3.2, [1.0, 0.90, 0.62], [1.0, 0.92, 0.68], 2, 2);
+    }
+
+    // 4. Éléments spéciaux : fontaine, panneaux solaires 3D, bornes EV, véhicules garés
+    for (const s of statics) {
+      if (s.t === 'fountain') {
+        mb.cylinder(s.x, 0, 7, s.y, 38, 36, 16, [0.74, 0.78, 0.84], 0);
+        mb.cylinder(s.x, 0, 8, s.y, 32, 32, 16, [0.32, 0.72, 0.92], 3);
+        mb.cylinder(s.x, 8, 22, s.y, 6, 4, 10, [0.84, 0.87, 0.91], 0);
+        mb.cylinder(s.x, 20, 24, s.y, 14, 15, 12, [0.84, 0.87, 0.91], 0);
+      } else if (s.t === 'solar') {
+        for (let py = s.y + 16; py < s.y + s.h - 24; py += 42) {
+          for (let px = s.x + 12; px < s.x + s.w - 44; px += 58) {
+            mb.box(px + 20, 0, py + 10, px + 26, 8, py + 16, [0.55, 0.58, 0.64], [0.55, 0.58, 0.64]);
+            mb.quad(px, 6, py + 28, px + 48, 6, py + 28, px + 48, 17, py, px, 17, py, 0, 0.92, 0.39, [0.14, 0.30, 0.58], 1, 3);
+          }
+        }
+      } else if (s.t === 'chargers') {
+        for (let k = 0; k < 4; k++) {
+          const cx = s.x + k * 36;
+          mb.box(cx, 0, s.y, cx + 16, 16, s.y + 10, [0.10, 0.72, 0.62], [0.16, 0.84, 0.72], 0, 2);
+        }
+      } else if (s.t === 'car') {
+        addVehicle3D(mb, s.type, s.x, s.y, s.a, s.col, { night: false });
+      }
+    }
+  }
+
+  /* ---- API principale Ville3D ---- */
+  window.createVille3D = function createVille3D(canvas, world) {
+    const gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' })
+      || canvas.getContext('experimental-webgl', { antialias: true, alpha: false });
+    if (!gl) return null;
+
+    const skyProg = linkProg(gl, SKY_VS, SKY_FS);
+    const groundProg = linkProg(gl, GROUND_VS, GROUND_FS);
+    const worldProg = linkProg(gl, WORLD_VS, WORLD_FS);
+    if (!skyProg || !groundProg || !worldProg) return null;
+
+    // 1. Sky quad buffer
+    const skyBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+
+    // 2. Ground plane mesh (avec campagne autour de la ville)
+    const { WW, WH } = world;
+    const M = 2200;
+    const u0 = -M / WW, u1 = (WW + M) / WW, v0 = -M / WH, v1 = (WH + M) / WH;
+    const groundBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, groundBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      -M, 0, -M, u0, v0,
+      WW + M, 0, -M, u1, v0,
+      WW + M, 0, WH + M, u1, v1,
+      -M, 0, -M, u0, v0,
+      WW + M, 0, WH + M, u1, v1,
+      -M, 0, WH + M, u0, v1
+    ]), gl.STATIC_DRAW);
+
+    // 3. Texture sol POT 2048x2048 avec mipmaps + filtrage anisotrope
+    const pot = document.createElement('canvas');
+    pot.width = 2048; pot.height = 2048;
+    const pg = pot.getContext('2d');
+    pg.drawImage(world.groundCanvas, 0, 0, 2048, 2048);
+
+    const groundTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, groundTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pot);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    if (aniso) {
+      const maxA = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+      gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, maxA));
+    }
+
+    // 4. Géométrie statique de toute la ville (1 seul VBO !)
+    const staticMB = new MeshBuilder(65536);
+    buildStaticCity(staticMB, world);
+    const staticBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, staticBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, staticMB.data.subarray(0, staticMB.count * STRIDE), gl.STATIC_DRAW);
+    const staticCount = staticMB.count;
+
+    // 5. Buffer dynamique par frame (véhicules, piétons, GPS, balises, particules)
+    const dynMB = new MeshBuilder(16384);
+    const dynBuf = gl.createBuffer();
+
+    // Emplacements des attributs & uniforms
+    const skyLoc = {
+      aPos: gl.getAttribLocation(skyProg, 'aPos'),
+      uZenith: gl.getUniformLocation(skyProg, 'uZenith'),
+      uHorizon: gl.getUniformLocation(skyProg, 'uHorizon'),
+      uNight: gl.getUniformLocation(skyProg, 'uNight'),
+      uDusk: gl.getUniformLocation(skyProg, 'uDusk'),
+      uTime: gl.getUniformLocation(skyProg, 'uTime'),
+      uYaw: gl.getUniformLocation(skyProg, 'uYaw'),
+      uAspect: gl.getUniformLocation(skyProg, 'uAspect')
+    };
+    const gndLoc = {
+      aPos: gl.getAttribLocation(groundProg, 'aPos'),
+      aUv: gl.getAttribLocation(groundProg, 'aUv'),
+      uVP: gl.getUniformLocation(groundProg, 'uVP'),
+      uTex: gl.getUniformLocation(groundProg, 'uTex'),
+      uCamPos: gl.getUniformLocation(groundProg, 'uCamPos'),
+      uFogCol: gl.getUniformLocation(groundProg, 'uFogCol'),
+      uSunCol: gl.getUniformLocation(groundProg, 'uSunCol'),
+      uAmbCol: gl.getUniformLocation(groundProg, 'uAmbCol'),
+      uNight: gl.getUniformLocation(groundProg, 'uNight'),
+      uCarPos: gl.getUniformLocation(groundProg, 'uCarPos'),
+      uCarDir: gl.getUniformLocation(groundProg, 'uCarDir'),
+      uFogStart: gl.getUniformLocation(groundProg, 'uFogStart'),
+      uFogEnd: gl.getUniformLocation(groundProg, 'uFogEnd')
+    };
+    const wLoc = {
+      aPos: gl.getAttribLocation(worldProg, 'aPos'),
+      aNorm: gl.getAttribLocation(worldProg, 'aNorm'),
+      aCol: gl.getAttribLocation(worldProg, 'aCol'),
+      aUv: gl.getAttribLocation(worldProg, 'aUv'),
+      aMat: gl.getAttribLocation(worldProg, 'aMat'),
+      uVP: gl.getUniformLocation(worldProg, 'uVP'),
+      uCamPos: gl.getUniformLocation(worldProg, 'uCamPos'),
+      uSunDir: gl.getUniformLocation(worldProg, 'uSunDir'),
+      uSunCol: gl.getUniformLocation(worldProg, 'uSunCol'),
+      uAmbCol: gl.getUniformLocation(worldProg, 'uAmbCol'),
+      uFogCol: gl.getUniformLocation(worldProg, 'uFogCol'),
+      uNight: gl.getUniformLocation(worldProg, 'uNight'),
+      uCarPos: gl.getUniformLocation(worldProg, 'uCarPos'),
+      uCarDir: gl.getUniformLocation(worldProg, 'uCarDir'),
+      uFogStart: gl.getUniformLocation(worldProg, 'uFogStart'),
+      uFogEnd: gl.getUniformLocation(worldProg, 'uFogEnd')
+    };
+
+    function bindWorldAttribs(buf) {
+      const B = STRIDE * 4;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(wLoc.aPos); gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, B, 0);
+      gl.enableVertexAttribArray(wLoc.aNorm); gl.vertexAttribPointer(wLoc.aNorm, 3, gl.FLOAT, false, B, 12);
+      gl.enableVertexAttribArray(wLoc.aCol); gl.vertexAttribPointer(wLoc.aCol, 4, gl.FLOAT, false, B, 24);
+      gl.enableVertexAttribArray(wLoc.aUv); gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, B, 40);
+      gl.enableVertexAttribArray(wLoc.aMat); gl.vertexAttribPointer(wLoc.aMat, 1, gl.FLOAT, false, B, 48);
+    }
+
+    // État de la caméra 3D + particules
+    const camState = { x: world.car.x - 140, y: 78, z: world.car.y, tx: world.car.x, ty: 20, tz: world.car.y, yaw: world.car.a, roll: 0, pitch: 0 };
+    let lastVP = new Float32Array(16);
+    const particles = [];
+
+    function spawnConfetti(x, z) {
+      const cols = [[1, 0.82, 0.25], [0.10, 0.78, 0.65], [1, 0.35, 0.38], [0.30, 0.65, 1.0], [0.82, 0.40, 1.0]];
+      for (let i = 0; i < 48; i++) {
+        const a = Math.random() * TAU, sp = 35 + Math.random() * 110;
+        particles.push({
+          x: x + (Math.random() - 0.5) * 20,
+          y: 20 + Math.random() * 15,
+          z: z + (Math.random() - 0.5) * 20,
+          vx: Math.cos(a) * sp,
+          vy: 90 + Math.random() * 120,
+          vz: Math.sin(a) * sp,
+          life: 1.5 + Math.random() * 1.0,
+          maxLife: 2.5,
+          size: 3.5 + Math.random() * 2.5,
+          col: cols[i % cols.length],
+          grav: 180
+        });
+      }
+    }
+
+    function spawnTrail(x, y, z, vx, vz, col, size = 3.2, life = 0.45) {
+      if (particles.length > 160) return;
+      particles.push({ x, y, z, vx, vy: 12 + Math.random() * 14, vz, life, maxLife: life, size, col, grav: 10 });
+    }
+
+    function snapCamera(car) {
+      camState.yaw = car.a;
+      const fx = Math.cos(car.a), fy = Math.sin(car.a);
+      camState.x = car.x - fx * 155;
+      camState.y = 78;
+      camState.z = car.y - fy * 155;
+      camState.tx = car.x + fx * 110;
+      camState.ty = 20;
+      camState.tz = car.y + fy * 110;
+    }
+
+    function renderFrame(state) {
+      const { car, ai, peds, route, markers, night, dusk, camMode, turbo, dt, timeSec, cssW, cssH, dpr, steerInput } = state;
+      const pw = Math.max(1, Math.round(cssW * dpr));
+      const ph = Math.max(1, Math.round(cssH * dpr));
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw; canvas.height = ph;
+      }
+      gl.viewport(0, 0, pw, ph);
+
+      // Mise à jour souple de la caméra 3D
+      const fx = Math.cos(car.a), fy = Math.sin(car.a);
+      const sp = Math.hypot(car.vx, car.vy);
+      if (!car.rev) {
+        let da = (car.a - camState.yaw) % TAU;
+        if (da > Math.PI) da -= TAU;
+        if (da < -Math.PI) da += TAU;
+        camState.yaw += da * Math.min(1, dt * (camMode === 'hood' ? 10 : 5.5));
+      }
+      const cfx = Math.cos(camState.yaw), cfy = Math.sin(camState.yaw);
+      let goalX, goalY, goalZ, lookX, lookY, lookZ, fovDeg = 58;
+
+      if (camMode === 'hood') {
+        goalX = car.x - fx * 18;
+        goalY = car.type === 'bus' ? 35 : 25;
+        goalZ = car.y - fy * 18;
+        lookX = car.x + fx * 260;
+        lookY = 18;
+        lookZ = car.y + fy * 260;
+        fovDeg = 67 + (turbo ? 7 : 0);
+      } else if (camMode === 'drone') {
+        goalX = car.x + car.vx * 0.25;
+        goalY = 390 + Math.min(sp * 0.18, 65);
+        goalZ = car.y + car.vy * 0.25 + 265;
+        lookX = car.x + car.vx * 0.25;
+        lookY = 12;
+        lookZ = car.y + car.vy * 0.25;
+        fovDeg = 48;
+      } else {
+        // Chase 3D (par défaut)
+        const dist = (car.type === 'bus' ? 185 : 148) + Math.min(sp * 0.08, 32) + (turbo ? 24 : 0);
+        const h = (car.type === 'bus' ? 88 : 72) + (turbo ? 4 : 0);
+        goalX = car.x - cfx * dist;
+        goalY = h;
+        goalZ = car.y - cfy * dist;
+        lookX = car.x + fx * 115;
+        lookY = 22;
+        lookZ = car.y + fy * 115;
+        fovDeg = 58 + Math.min(sp / 480, 1) * 5 + (turbo ? 7 : 0);
+      }
+
+      const smooth = camMode === 'hood' ? 1 : Math.min(1, dt * 8.5);
+      camState.x = lerp(camState.x, goalX, smooth);
+      camState.y = lerp(camState.y, goalY, smooth);
+      camState.z = lerp(camState.z, goalZ, smooth);
+      camState.tx = lerp(camState.tx, lookX, Math.min(1, dt * 11));
+      camState.ty = lerp(camState.ty, lookY, Math.min(1, dt * 11));
+      camState.tz = lerp(camState.tz, lookZ, Math.min(1, dt * 11));
+
+      // Effet de secousse léger lors d'un choc
+      let shx = 0, shy = 0;
+      if (car.shake > 0) {
+        shx = (Math.random() - 0.5) * car.shake * 1.2;
+        shy = (Math.random() - 0.5) * car.shake * 0.9;
+      }
+
+      // Inclinaison dynamique de la carrosserie
+      const targetRoll = clamp(-(steerInput || 0) * (sp / 380) * 0.09, -0.09, 0.09);
+      const targetPitch = car.brake ? 0.045 : (turbo ? -0.04 : 0);
+      camState.roll = lerp(camState.roll, targetRoll, Math.min(1, dt * 9));
+      camState.pitch = lerp(camState.pitch, targetPitch, Math.min(1, dt * 9));
+
+      const proj = perspective((fovDeg * Math.PI) / 180, cssW / Math.max(1, cssH), 4, 2800);
+      const view = lookAt(camState.x + shx, camState.y + shy, camState.z, camState.tx, camState.ty, camState.tz, 0, 1, 0);
+      lastVP = mul4(proj, view);
+
+      // Ambiance Jour / Coucher de soleil / Nuit
+      let zenith = [0.24, 0.59, 0.94], horizon = [0.80, 0.91, 0.99];
+      let sunCol = [1.0, 0.97, 0.88], ambCol = [0.44, 0.50, 0.58];
+      if (dusk > 0) {
+        zenith = mix3(zenith, [0.22, 0.25, 0.52], dusk);
+        horizon = mix3(horizon, [0.99, 0.56, 0.34], dusk);
+        sunCol = mix3(sunCol, [1.0, 0.58, 0.32], dusk);
+        ambCol = mix3(ambCol, [0.46, 0.34, 0.42], dusk);
+      }
+      if (night > 0) {
+        zenith = mix3(zenith, [0.04, 0.06, 0.16], night);
+        horizon = mix3(horizon, [0.11, 0.16, 0.30], night);
+        sunCol = mix3(sunCol, [0.22, 0.28, 0.46], night);
+        ambCol = mix3(ambCol, [0.19, 0.23, 0.36], night);
+      }
+      const sunDir = [0.46, 0.78 - 0.35 * dusk, 0.42];
+      const sl = Math.hypot(...sunDir);
+      sunDir[0] /= sl; sunDir[1] /= sl; sunDir[2] /= sl;
+      const fogStart = camMode === 'drone' ? 950 : 650;
+      const fogEnd = camMode === 'drone' ? 2450 : 1850;
+
+      // ---- Passe 1 : Ciel ----
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.useProgram(skyProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+      gl.enableVertexAttribArray(skyLoc.aPos);
+      gl.vertexAttribPointer(skyLoc.aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform3fv(skyLoc.uZenith, zenith);
+      gl.uniform3fv(skyLoc.uHorizon, horizon);
+      gl.uniform1f(skyLoc.uNight, night);
+      gl.uniform1f(skyLoc.uDusk, dusk);
+      gl.uniform1f(skyLoc.uTime, timeSec);
+      gl.uniform1f(skyLoc.uYaw, camState.yaw);
+      gl.uniform1f(skyLoc.uAspect, cssW / Math.max(1, cssH));
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // ---- Passe 2 : Sol texturé ----
+      gl.enable(gl.DEPTH_TEST);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(groundProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, groundBuf);
+      gl.enableVertexAttribArray(gndLoc.aPos); gl.vertexAttribPointer(gndLoc.aPos, 3, gl.FLOAT, false, 20, 0);
+      gl.enableVertexAttribArray(gndLoc.aUv); gl.vertexAttribPointer(gndLoc.aUv, 2, gl.FLOAT, false, 20, 12);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, groundTex);
+      gl.uniform1i(gndLoc.uTex, 0);
+      gl.uniformMatrix4fv(gndLoc.uVP, false, lastVP);
+      gl.uniform3f(gndLoc.uCamPos, camState.x, camState.y, camState.z);
+      gl.uniform3fv(gndLoc.uFogCol, horizon);
+      gl.uniform3fv(gndLoc.uSunCol, sunCol);
+      gl.uniform3fv(gndLoc.uAmbCol, ambCol);
+      gl.uniform1f(gndLoc.uNight, night);
+      gl.uniform3f(gndLoc.uCarPos, car.x, 8, car.y);
+      gl.uniform2f(gndLoc.uCarDir, fx, fy);
+      gl.uniform1f(gndLoc.uFogStart, fogStart);
+      gl.uniform1f(gndLoc.uFogEnd, fogEnd);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // ---- Passe 3 : Ville 3D statique ----
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(worldProg);
+      gl.uniformMatrix4fv(wLoc.uVP, false, lastVP);
+      gl.uniform3f(wLoc.uCamPos, camState.x, camState.y, camState.z);
+      gl.uniform3fv(wLoc.uSunDir, sunDir);
+      gl.uniform3fv(wLoc.uSunCol, sunCol);
+      gl.uniform3fv(wLoc.uAmbCol, ambCol);
+      gl.uniform3fv(wLoc.uFogCol, horizon);
+      gl.uniform1f(wLoc.uNight, night);
+      gl.uniform3f(wLoc.uCarPos, car.x, 8, car.y);
+      gl.uniform2f(wLoc.uCarDir, fx, fy);
+      gl.uniform1f(wLoc.uFogStart, fogStart);
+      gl.uniform1f(wLoc.uFogEnd, fogEnd);
+      bindWorldAttribs(staticBuf);
+      gl.drawArrays(gl.TRIANGLES, 0, staticCount);
+
+      // ---- Passe 4 : Objets dynamiques (voitures, piétons, GPS 3D, balises, particules) ----
+      dynMB.reset();
+
+      // Particules de turbo / freinage
+      if (turbo && sp > 60) {
+        const bx = car.x - fx * 26 + (Math.random() - 0.5) * 10;
+        const bz = car.y - fy * 26 + (Math.random() - 0.5) * 10;
+        spawnTrail(bx, 7, bz, -fx * 50, -fy * 50, [0.20, 0.92, 1.0], 3.8, 0.35);
+      } else if (car.brake && sp > 130 && Math.random() < 0.45) {
+        const bx = car.x - fx * 20 + (Math.random() - 0.5) * 14;
+        const bz = car.y - fy * 20 + (Math.random() - 0.5) * 14;
+        spawnTrail(bx, 3, bz, -fx * 15, -fy * 15, [0.85, 0.85, 0.88], 3.0, 0.4);
+      }
+
+      // Véhicules IA dans le champ proche
+      const maxD = camMode === 'drone' ? 1900 : 1550;
+      for (const c of ai) {
+        if (Math.hypot(c.x - camState.x, c.y - camState.z) > maxD) continue;
+        addVehicle3D(dynMB, c.type, c.x, c.y, c.a, c.col, { brake: c.brake, night: night > 0.25 });
+      }
+      // Véhicule du joueur (masqué en vue capot très proche si nécessaire — on garde le capot visible !)
+      if (camMode !== 'hood') {
+        addVehicle3D(dynMB, car.type, car.x, car.y, car.a, car.col, {
+          brake: car.brake, rev: car.rev, night: night > 0.25, roll: camState.roll, pitch: camState.pitch
+        });
+      }
+
+      // Piétons 3D animés
+      for (const p of peds) {
+        if (Math.hypot(p.x - camState.x, p.y - camState.z) > 950) continue;
+        const c = hexRGB(p.col, 1);
+        const bob = Math.abs(Math.sin(timeSec * 7 + p.s * 30)) * 2.2;
+        dynMB.disc(p.x, 0.3, p.y, 4.5, 6, [0.05, 0.07, 0.12], 0.24);
+        dynMB.cylinder(p.x, 1 + bob, 9 + bob, p.y, 3.2, 2.8, 6, c, 0);
+        dynMB.cylinder(p.x, 9 + bob, 14 + bob, p.y, 2.6, 2.4, 6, [0.95, 0.78, 0.56], 0);
+      }
+
+      // Route GPS 3D lumineuse + chevrons animés
+      if (route && route.p && route.p.length > 1) {
+        const gpsCol = [0.22, 0.72, 1.0];
+        const chevCol = [0.95, 0.99, 1.0];
+        for (let k = 0; k < route.p.length - 1; k++) {
+          const p0 = route.p[k], p1 = route.p[k + 1];
+          const dx = p1.x - p0.x, dz = p1.y - p0.y, len = Math.hypot(dx, dz);
+          if (len < 2) continue;
+          const ux = dx / len, uz = dz / len, rx = -uz * 8, rz = ux * 8;
+          dynMB.quad(
+            p0.x - rx, 1.6, p0.y - rz,
+            p0.x + rx, 1.6, p0.y + rz,
+            p1.x + rx, 1.6, p1.y + rz,
+            p1.x - rx, 1.6, p1.y - rz,
+            0, 1, 0, gpsCol, 0.62, 2
+          );
+          // Chevrons lumineux glissants
+          const step = 75, off = (timeSec * 90) % step;
+          for (let d = off; d < len - 14; d += step) {
+            const cx = p0.x + ux * d, cz = p0.y + uz * d;
+            dynMB.tri(
+              cx + ux * 14, 2.6, cz + uz * 14,
+              cx - ux * 6 + rx * 1.1, 2.6, cz - uz * 6 + rz * 1.1,
+              cx - ux * 6 - rx * 1.1, 2.6, cz - uz * 6 - rz * 1.1,
+              chevCol, 0.92, 2
+            );
+          }
+        }
+      }
+
+      // Balises 3D de mission (anneaux dorés/émeraude + cristal tournant + rayon lumineux)
+      const pulse = (Math.sin(timeSec * 4) + 1) * 0.5;
+      for (const mk of markers) {
+        const col = mk.dest ? [0.10, 0.84, 0.68] : [1.0, 0.82, 0.22];
+        const rPulse = 28 + pulse * 8;
+        dynMB.ring(mk.x, 1.8, mk.y, 20, rPulse, 20, col, 2, 0.72);
+        // Pilier de lumière translucide visible de loin
+        dynMB.cylinder(mk.x, 2, mk.dest ? 140 : 105, mk.y, 16, 4, 10, col, 2, 0.16, false);
+        // Cristal 3D flottant qui tourne
+        const cy = 34 + Math.sin(timeSec * 3.5) * 6;
+        const rot = timeSec * 2.2;
+        dynMB.rotBox(mk.x, mk.y, rot, -9, cy - 9, -9, 9, cy + 9, 9, col, 2, 0.95, 0.65, 0.65, cy);
+      }
+
+      // Particules (turbo / freinage / confettis)
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        pt.vy -= pt.grav * dt;
+        pt.x += pt.vx * dt; pt.y = Math.max(1, pt.y + pt.vy * dt); pt.z += pt.vz * dt;
+        const al = clamp(pt.life / pt.maxLife, 0, 1);
+        const s = pt.size * (0.5 + 0.5 * al);
+        dynMB.box(pt.x - s, pt.y - s, pt.z - s, pt.x + s, pt.y + s, pt.z + s, pt.col, pt.col, 2, 2, al);
+      }
+
+      if (dynMB.count > 0) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, dynMB.data.subarray(0, dynMB.count * STRIDE), gl.DYNAMIC_DRAW);
+        bindWorldAttribs(dynBuf);
+        gl.drawArrays(gl.TRIANGLES, 0, dynMB.count);
+      }
+    }
+
+    function project(wx, wy, wz, cssW, cssH) {
+      const m = lastVP;
+      const cx = m[0] * wx + m[4] * wy + m[8] * wz + m[12];
+      const cy = m[1] * wx + m[5] * wy + m[9] * wz + m[13];
+      const cw = m[3] * wx + m[7] * wy + m[11] * wz + m[15];
+      if (cw <= 6) return null;
+      return {
+        x: (cx / cw * 0.5 + 0.5) * cssW,
+        y: (0.5 - cy / cw * 0.5) * cssH,
+        depth: cw
+      };
+    }
+
+    return {
+      renderFrame,
+      project,
+      snapCamera,
+      spawnConfetti,
+      getCamPos: () => ({ x: camState.x, y: camState.y, z: camState.z })
+    };
+  };
+})();
