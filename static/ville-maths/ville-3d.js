@@ -869,15 +869,15 @@
       }
       gl.viewport(0, 0, pw, ph);
 
-      // Mise à jour souple de la caméra 3D
+      // Mise à jour souple de la caméra 3D (indépendante du taux de rafraîchissement)
+      const expK = (k) => 1 - Math.exp(-k * dt);
       const fx = Math.cos(car.a), fy = Math.sin(car.a);
       const sp = Math.hypot(car.vx, car.vy);
-      if (!car.rev) {
-        let da = (car.a - camState.yaw) % TAU;
-        if (da > Math.PI) da -= TAU;
-        if (da < -Math.PI) da += TAU;
-        camState.yaw += da * Math.min(1, dt * (camMode === 'hood' ? 10 : 5.5));
-      }
+      let da = (car.a - camState.yaw) % TAU;
+      if (da > Math.PI) da -= TAU;
+      if (da < -Math.PI) da += TAU;
+      const yawRate = car.rev ? 1.8 : (camMode === 'hood' ? 12 : 7.5);
+      camState.yaw += da * expK(yawRate);
       const cfx = Math.cos(camState.yaw), cfy = Math.sin(camState.yaw);
       let goalX, goalY, goalZ, lookX, lookY, lookZ, fovDeg = 58;
 
@@ -888,48 +888,52 @@
         lookX = car.x + fx * 260;
         lookY = 18;
         lookZ = car.y + fy * 260;
-        fovDeg = 67 + (turbo ? 7 : 0);
+        fovDeg = 66 + (turbo ? 6 : 0);
       } else if (camMode === 'drone') {
-        goalX = car.x + car.vx * 0.25;
-        goalY = 390 + Math.min(sp * 0.18, 65);
-        goalZ = car.y + car.vy * 0.25 + 265;
-        lookX = car.x + car.vx * 0.25;
+        goalX = car.x + car.vx * 0.22;
+        goalY = 390 + Math.min(sp * 0.16, 55);
+        goalZ = car.y + car.vy * 0.22 + 265;
+        lookX = car.x + car.vx * 0.22;
         lookY = 12;
-        lookZ = car.y + car.vy * 0.25;
+        lookZ = car.y + car.vy * 0.22;
         fovDeg = 48;
       } else {
-        // Chase 3D (par défaut)
-        const dist = (car.type === 'bus' ? 185 : 148) + Math.min(sp * 0.08, 32) + (turbo ? 24 : 0);
-        const h = (car.type === 'bus' ? 88 : 72) + (turbo ? 4 : 0);
+        // Chase 3D (par défaut) : vue légèrement surélevée pour bien anticiper les virages
+        const dist = (car.type === 'bus' ? 192 : 158) + Math.min(sp * 0.08, 26) + (turbo ? 20 : 0);
+        const h = (car.type === 'bus' ? 92 : 78) + (turbo ? 4 : 0);
         goalX = car.x - cfx * dist;
         goalY = h;
         goalZ = car.y - cfy * dist;
-        lookX = car.x + fx * 115;
+        const lfx = fx * 0.65 + cfx * 0.35;
+        const lfy = fy * 0.65 + cfy * 0.35;
+        lookX = car.x + lfx * 120;
         lookY = 22;
-        lookZ = car.y + fy * 115;
-        fovDeg = 58 + Math.min(sp / 480, 1) * 5 + (turbo ? 7 : 0);
+        lookZ = car.y + lfy * 120;
+        fovDeg = 57 + Math.min(sp / 320, 1) * 4 + (turbo ? 6 : 0);
       }
 
-      const smooth = camMode === 'hood' ? 1 : Math.min(1, dt * 8.5);
+      const smooth = camMode === 'hood' ? 1 : expK(9.5);
+      const lookSmooth = expK(12.5);
       camState.x = lerp(camState.x, goalX, smooth);
       camState.y = lerp(camState.y, goalY, smooth);
       camState.z = lerp(camState.z, goalZ, smooth);
-      camState.tx = lerp(camState.tx, lookX, Math.min(1, dt * 11));
-      camState.ty = lerp(camState.ty, lookY, Math.min(1, dt * 11));
-      camState.tz = lerp(camState.tz, lookZ, Math.min(1, dt * 11));
+      camState.tx = lerp(camState.tx, lookX, lookSmooth);
+      camState.ty = lerp(camState.ty, lookY, lookSmooth);
+      camState.tz = lerp(camState.tz, lookZ, lookSmooth);
 
       // Effet de secousse léger lors d'un choc
       let shx = 0, shy = 0;
       if (car.shake > 0) {
-        shx = (Math.random() - 0.5) * car.shake * 1.2;
-        shy = (Math.random() - 0.5) * car.shake * 0.9;
+        shx = (Math.random() - 0.5) * car.shake * 1.0;
+        shy = (Math.random() - 0.5) * car.shake * 0.75;
       }
 
-      // Inclinaison dynamique de la carrosserie
-      const targetRoll = clamp(-(steerInput || 0) * (sp / 380) * 0.09, -0.09, 0.09);
-      const targetPitch = car.brake ? 0.045 : (turbo ? -0.04 : 0);
-      camState.roll = lerp(camState.roll, targetRoll, Math.min(1, dt * 9));
-      camState.pitch = lerp(camState.pitch, targetPitch, Math.min(1, dt * 9));
+      // Inclinaison dynamique mesurée de la carrosserie
+      const targetRoll = clamp(-(steerInput || 0) * (sp / 280) * 0.06, -0.06, 0.06);
+      const targetPitch = car.brake ? 0.035 : (turbo ? -0.032 : 0);
+      const attSmooth = expK(9);
+      camState.roll = lerp(camState.roll, targetRoll, attSmooth);
+      camState.pitch = lerp(camState.pitch, targetPitch, attSmooth);
 
       const proj = perspective((fovDeg * Math.PI) / 180, cssW / Math.max(1, cssH), 4, 2800);
       const view = lookAt(camState.x + shx, camState.y + shy, camState.z, camState.tx, camState.ty, camState.tz, 0, 1, 0);

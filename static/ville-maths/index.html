@@ -185,6 +185,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <div id="hudR" class="hud">
  <div class="btns">
   <button class="ib" id="bCam" aria-label="Changer la caméra (C)" title="Caméra 3D / 2D (C)">3D</button>
+  <button class="ib" id="bDrive" aria-label="Mode de conduite : Douce ou Sport (V)" title="Conduite Douce / Sport (V)">🐢</button>
   <button class="ib" id="bTime" aria-label="Changer l’heure (T)" title="Jour / Coucher / Nuit (T)">☀️</button>
   <button class="ib" id="bMenu" aria-label="Missions et menu (M)" title="Missions (M)">☰</button>
   <button class="ib" id="bSound" aria-label="Activer le son" title="Son">🔇</button>
@@ -220,7 +221,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <button class="btn ghost hidden" id="bReset">Nouvelle partie</button>
    <a class="btn ghost" href="../index.html">← Retour au Labo</a>
   </div>
-  <p class="ctrls">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner / reculer · <kbd>←</kbd> <kbd>→</kbd> tourner · <kbd>Shift</kbd> Turbo ⚡ · <kbd>C</kbd> caméra 3D/2D · <kbd>T</kbd> jour/nuit · <kbd>H</kbd> klaxon. Sur tactile : joystick, <b>⚡</b> Turbo, <b>Frein</b> et <b>R</b>.</p>
+  <p class="ctrls">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner / reculer · <kbd>←</kbd> <kbd>→</kbd> tourner · <kbd>Shift</kbd> Turbo ⚡ · <kbd>V</kbd> conduite Douce/Sport · <kbd>C</kbd> caméra 3D/2D · <kbd>T</kbd> jour/nuit · <kbd>H</kbd> klaxon. Sur tactile : joystick, <b>⚡</b> Turbo, <b>Frein</b> et <b>R</b>.</p>
   <p class="credit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.</p>
  </div>
 </div>
@@ -248,8 +249,9 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <div class="keys">
    <span><kbd>↑</kbd> <kbd>Z</kbd>/<kbd>W</kbd></span><span>Accélérer</span>
    <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Freiner, puis marche arrière une fois à l’arrêt</span>
-   <span><kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd>/<kbd>A</kbd> <kbd>D</kbd></span><span>Tourner</span>
+   <span><kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd>/<kbd>A</kbd> <kbd>D</kbd></span><span>Tourner (direction progressive assistée)</span>
    <span><kbd>Shift</kbd></span><span>Turbo ⚡ (se recharge tout seul)</span>
+   <span><kbd>V</kbd> / 🐢</span><span>Basculer entre <b>Conduite douce</b> (recommandée) et <b>Conduite sport</b></span>
    <span><kbd>C</kbd> / <b>3D</b></span><span>Changer de caméra : 3D Poursuite, 3D Capot, 3D Drone ou 2D</span>
    <span><kbd>T</kbd> / ☀️</span><span>Basculer Jour / Coucher de soleil / Nuit (avec phares !)</span>
    <span><kbd>H</kbd></span><span>Klaxon</span>
@@ -434,9 +436,9 @@ genCity();
 
 /* ---------------- Rendu des véhicules ---------------- */
 const VEH={
- taxi:{L:48,Wd:24,col:'#ffcc1a',acc:330,max:460,turn:3.0,grip:7,name:'Taxi'},
- bus:{L:82,Wd:30,col:'#2f7cf6',acc:230,max:360,turn:2.3,grip:9,name:'Bus urbain'},
- ev:{L:44,Wd:23,col:'#19c3a6',acc:400,max:440,turn:3.2,grip:7.5,name:'Voiture électrique'}
+ taxi:{L:48,Wd:24,col:'#ffcc1a',acc:215,max:280,turn:2.25,grip:13,name:'Taxi'},
+ bus:{L:82,Wd:30,col:'#2f7cf6',acc:165,max:235,turn:1.85,grip:15,name:'Bus urbain'},
+ ev:{L:44,Wd:23,col:'#19c3a6',acc:245,max:295,turn:2.35,grip:14,name:'Voiture électrique'}
 };
 function drawCar(g,type,x,y,a,col,brake,night){
  const v=VEH[type]||VEH.taxi,L=v.L,Wd=v.Wd;
@@ -849,9 +851,14 @@ const LEVELS=[
 ];
 /* ---------------- Sauvegarde ---------------- */
 const SKEY='villeDesMaths.v1';
-let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1};
+let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,drive:'cool'};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')save={...save,...s};}catch(e){}
 if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.pts||typeof save.pts!=='object')save.pts={};
+const DRIVE_MODES={
+ cool:{speedMul:1,accMul:1,turnMul:0.94,assist:1,btn:'🐢',label:'🐢 Conduite douce (assistée)'},
+ sport:{speedMul:1.25,accMul:1.22,turnMul:1.06,assist:0.35,btn:'🏁',label:'🏁 Conduite sport'}
+};
+if(!DRIVE_MODES[save.drive])save.drive='cool';
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 const totalStars=()=>MISSIONS.reduce((s,m)=>s+(save.stars[m.id]||0),0);
 const totalPts=()=>MISSIONS.reduce((s,m)=>s+(save.pts[m.id]||0),0);
@@ -871,7 +878,7 @@ if(save.finalSeen&&!MISSIONS.every(m=>save.stars[m.id]))save.finalSeen=false;
 const car={x:2*B+W+170,y:3*B+W/2+LANE,a:0,vx:0,vy:0,type:save.veh,col:VEH[save.veh].col,brake:false,shake:0};
 const cam={x:car.x,y:car.y,z:1};
 let active=null,gpsTarget=null,playing=false,dayT=12,lastCrash=0,frame=0;
-let v3d=null,camMode='chase',boost=1,turboActive=false,lastSteer=0;
+let v3d=null,camMode='chase',boost=1,turboActive=false,lastSteer=0,steerVal=0,thVal=0;
 const CAM_MODES=['chase','hood','drone','2d'];
 const CAM_LABELS={chase:'🎥 Caméra 3D Poursuite',hood:'🏎️ Caméra 3D Capot',drone:'🚁 Caméra 3D Drone', '2d':'🗺️ Vue 2D Classique'};
 const keys={};
@@ -926,8 +933,8 @@ function updatePed(p,dt){const r=blockRect(p.i,p.j),per=2*(r.w+r.h-36);p.s+=p.di
 const onRoad=(x,y)=>(x%B)<W||(y%B)<W;
 function carCircles(){const v=VEH[car.type],fx=Math.cos(car.a),fy=Math.sin(car.a),r=v.Wd/2+1,n=v.L>60?3:2,out=[];
  for(let k=0;k<n;k++){const t=n===1?0:-1+2*k/(n-1),o=t*(v.L/2-r);out.push({x:car.x+fx*o,y:car.y+fy*o,r});}return out}
-function resolve(nx,ny,pen){car.x+=nx*pen;car.y+=ny*pen;const vn=car.vx*nx+car.vy*ny;if(vn<0){car.vx-=1.3*vn*nx;car.vy-=1.3*vn*ny;car.vx*=.9;car.vy*=.9;
- if(-vn>140&&performance.now()-lastCrash>350){lastCrash=performance.now();car.shake=Math.min(12,-vn/40);sfx('crash');}}}
+function resolve(nx,ny,pen){car.x+=nx*pen;car.y+=ny*pen;const vn=car.vx*nx+car.vy*ny;if(vn<0){car.vx-=1.06*vn*nx;car.vy-=1.06*vn*ny;car.vx*=.94;car.vy*=.94;
+ if(-vn>120&&performance.now()-lastCrash>350){lastCrash=performance.now();car.shake=Math.min(10,-vn/45);sfx('crash');}}}
 function collide(){
  for(let it=0;it<2;it++)for(const c of carCircles()){
   for(const r of rects){if(c.x<r.x-c.r||c.x>r.x+r.w+c.r||c.y<r.y-c.r||c.y>r.y+r.h+c.r)continue;
@@ -948,13 +955,14 @@ function controls(){
  const is3DChase=!!(v3d&&(camMode==='chase'||camMode==='hood'));
  if(joy.on){
   if(is3DChase){
-   // En vue 3D derrière la voiture : gauche/droite tourne, haut accélère, bas freine
-   if(Math.abs(joy.dx)>6)st=clamp(joy.dx/46,-1,1);
-   if(joy.dy<-8&&!revBtn&&!brakeBtn)th=Math.max(th,clamp(-joy.dy/44,0,1));
+   // En vue 3D derrière la voiture : courbe douce sur gauche/droite pour des virages précis
+   const ax=Math.abs(joy.dx);
+   if(ax>8){const raw=clamp((ax-8)/44,0,1);st=Math.sign(joy.dx)*Math.pow(raw,1.45);}
+   if(joy.dy<-10&&!revBtn&&!brakeBtn)th=Math.max(th,clamp((-joy.dy-10)/42,0,1));
    else if(joy.dy>26&&!revBtn&&!brakeBtn)keyRev=true;
   }else{
    const mag=Math.min(1,Math.hypot(joy.dx,joy.dy)/56);if(mag>0.18){const want=Math.atan2(joy.dy,joy.dx),da=angDiff(car.a,want);
-    st=clamp(da*2.2,-1,1);
+    st=clamp(da*1.9,-1,1);
     if(!revBtn&&!keyRev&&!brakeBtn)th=Math.max(th,mag*(Math.abs(da)>1.3?0.45:1));}
   }
  }
@@ -962,29 +970,57 @@ function controls(){
  return{th,st,keyRev,brake:brakeBtn,rev:revBtn,wantTurbo};
 }
 function updateCar(dt){
- const v=VEH[car.type],{th,st,keyRev,brake,rev,wantTurbo}=controls();
- lastSteer=st;
+ const v=VEH[car.type],dm=DRIVE_MODES[save.drive]||DRIVE_MODES.cool;
+ const {th,st,keyRev,brake,rev,wantTurbo}=controls();
  const wantRev=(rev||keyRev)&&!brake;
- turboActive=wantTurbo&&!brake&&!wantRev&&boost>0.04&&(th>0||speed()>40);
- if(turboActive)boost=Math.max(0,boost-dt*0.38);
- else boost=Math.min(1,boost+dt*0.18);
- const boostMul=turboActive?1.28:1;
+ turboActive=wantTurbo&&!brake&&!wantRev&&boost>0.04&&(th>0||speed()>35);
+ if(turboActive)boost=Math.max(0,boost-dt*0.36);
+ else boost=Math.min(1,boost+dt*0.2);
+ // Lissage progressif du volant (retour au centre rapide, braquage progressif)
+ const steerRate=(Math.abs(st)<0.05||Math.sign(st)!==Math.sign(steerVal))?9.0:5.8;
+ steerVal+=(st-steerVal)*(1-Math.exp(-steerRate*dt));
+ if(Math.abs(st)<0.01&&Math.abs(steerVal)<0.01)steerVal=0;
+ lastSteer=steerVal;
+ // Lissage de l'accélérateur pour éviter les à-coups au démarrage
+ const thGoal=(brake||wantRev)?0:(turboActive?1:th);
+ const thRate=thGoal>thVal?4.2:7.5;
+ thVal+=(thGoal-thVal)*(1-Math.exp(-thRate*dt));
+ const boostMul=turboActive?1.26:1;
+ const vmaxBase=v.max*dm.speedMul,accBase=v.acc*dm.accMul;
  let fx=Math.cos(car.a),fy=Math.sin(car.a);let vf=car.vx*fx+car.vy*fy;
- const goingBack=vf<-6||(wantRev&&vf<=18);
- const sf=clamp(Math.max(Math.abs(vf)/150,(th>0||wantRev||turboActive)?0.42:0),0,1)*(goingBack?-1:1);
- car.a+=st*v.turn*sf*dt*(1-0.3*clamp(Math.abs(vf)/v.max,0,1));
+ const goingBack=vf<-6||(wantRev&&vf<=16);
+ const absVf=Math.abs(vf);
+ const lowScale=clamp(Math.max(absVf/95,(th>0||wantRev||turboActive)?0.38:0),0,1);
+ const highTaper=1-0.44*clamp(absVf/Math.max(1,vmaxBase),0,1);
+ car.a+=steerVal*v.turn*dm.turnMul*lowScale*highTaper*(goingBack?-1:1)*dt;
+ // Légère assistance d'alignement sur l'axe de la route quand on relâche le volant
+ const road=onRoad(car.x,car.y);
+ if(road&&vf>30&&Math.abs(st)<0.05&&Math.abs(steerVal)<0.15&&!wantRev&&!brake&&dm.assist>0){
+  const card=Math.round(car.a/(Math.PI/2))*(Math.PI/2),da=angDiff(car.a,card);
+  if(Math.abs(da)<0.28){
+   car.a+=da*(1-Math.exp(-3.0*dm.assist*dt));
+   const xl=((car.x%B)+B)%B,yl=((car.y%B)+B)%B,onH=yl<W,onV=xl<W,pad=24;
+   if(onH&&!onV&&Math.abs(Math.cos(card))>0.5){
+    if(yl<pad)car.y+=Math.min(pad-yl,45*dm.assist*dt);
+    else if(yl>W-pad)car.y-=Math.min(yl-(W-pad),45*dm.assist*dt);
+   }else if(onV&&!onH&&Math.abs(Math.sin(card))>0.5){
+    if(xl<pad)car.x+=Math.min(pad-xl,45*dm.assist*dt);
+    else if(xl>W-pad)car.x-=Math.min(xl-(W-pad),45*dm.assist*dt);
+   }
+  }
+ }
  fx=Math.cos(car.a);fy=Math.sin(car.a);const rx=-fy,ry=fx;
  vf=car.vx*fx+car.vy*fy;let vl=car.vx*rx+car.vy*ry;
  car.brake=false;
- if(brake){if(Math.abs(vf)>8){vf-=Math.sign(vf)*620*dt;car.brake=true}else vf=0;}
- else if(wantRev){if(vf>15){vf-=620*dt;car.brake=true}else vf-=v.acc*0.7*dt;}
- else if(th>0||turboActive)vf+=v.acc*Math.max(th,turboActive?1:0)*boostMul*dt*(vf<0?2:1);
- else vf-=Math.sign(vf)*Math.min(Math.abs(vf),90*dt);
- const road=onRoad(car.x,car.y),vmax=v.max*boostMul,mx=road?vmax:vmax*0.58,rmax=v.max*0.38;
+ if(brake){if(Math.abs(vf)>6){vf-=Math.sign(vf)*520*dt;car.brake=true}else vf=0;}
+ else if(wantRev){if(vf>12){vf-=520*dt;car.brake=true}else vf-=accBase*0.65*dt;}
+ else if(thVal>0.02||turboActive)vf+=accBase*Math.max(thVal,turboActive?1:0)*boostMul*dt*(vf<0?2.1:1);
+ else vf-=Math.sign(vf)*Math.min(Math.abs(vf),115*dt);
+ const vmax=vmaxBase*boostMul,mx=road?vmax:vmax*0.62,rmax=vmaxBase*0.42;
  vf=clamp(vf,-rmax,Math.max(mx,Math.min(vf,vmax)));
- if(!road&&vf>mx)vf-=(vf-mx)*Math.min(1,2.5*dt);
- vf-=vf*0.25*dt;
- vl-=vl*Math.min(1,v.grip*dt);
+ if(!road&&vf>mx)vf-=(vf-mx)*Math.min(1,2.8*dt);
+ vf-=vf*0.32*dt;
+ vl-=vl*(1-Math.exp(-v.grip*dt));
  car.vx=fx*vf+rx*vl;car.vy=fy*vf+ry*vl;
  car.x+=car.vx*dt;car.y+=car.vy*dt;
  collide();
@@ -992,7 +1028,7 @@ function updateCar(dt){
  car.rev=(wantRev&&vf<=8)||vf<-8;
 }
 const speed=()=>Math.hypot(car.vx,car.vy);
-const kmh=()=>Math.round(speed()*0.22);
+const kmh=()=>Math.round(speed()*0.25);
 
 /* ---------------- GPS ---------------- */
 function nearestNode(x,y){return{i:clamp(Math.round((x-W/2)/B),0,NX),j:clamp(Math.round((y-W/2)/B),0,NY)}}
@@ -1173,13 +1209,13 @@ let AC=null,eng=null,engG=null;
 function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;engG=AC.createGain();engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(AC.destination);eng.start();}catch(e){AC=null}}
 function tone(fr,dur,type='sine',vol=.12,when=0){if(!AC||!save.sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=fr;const t=AC.currentTime+when;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur);}
 function sfx(k){if(!save.sound||!AC)return;if(k==='ok'){tone(660,.15,'triangle');tone(880,.25,'triangle',.12,.12);}else if(k==='ko')tone(170,.3,'square',.06);else if(k==='crash')tone(90,.25,'sawtooth',.08);else if(k==='win'){[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.12,i*.12));}else if(k==='go')tone(520,.12,'triangle');else if(k==='horn'){tone(370,.12,'sawtooth',.08);tone(466,.12,'sawtooth',.08);tone(370,.18,'sawtooth',.08,.16);tone(466,.18,'sawtooth',.08,.16);}}
-function updateEngine(){if(!AC||!engG)return;const on=save.sound&&playing&&!overlayOpen();const s=Math.min(speed()/400,1.25);engG.gain.setTargetAtTime(on?0.025+0.035*s:0,AC.currentTime,.08);eng.frequency.setTargetAtTime(48+s*110+(turboActive?36:0),AC.currentTime,.1);}
+function updateEngine(){if(!AC||!engG)return;const on=save.sound&&playing&&!overlayOpen();const s=Math.min(speed()/290,1.25);engG.gain.setTargetAtTime(on?0.025+0.035*s:0,AC.currentTime,.08);eng.frequency.setTargetAtTime(48+s*110+(turboActive?36:0),AC.currentTime,.1);}
 function setSoundBtn(){const b=$('#bSound');b.textContent=save.sound?'🔊':'🔇';b.setAttribute('aria-label',save.sound?'Couper le son':'Activer le son');}
 $('#bSound').addEventListener('click',()=>{save.sound=!save.sound;if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}persist();setSoundBtn();sfx('go');});
 
 /* ---------------- Interface ---------------- */
 const overlayOpen=()=>!!document.querySelector('.overlay:not(.hidden)');
-function show(id){for(const k in keys)keys[k]=false;joy.on=false;brakeBtn=false;revBtn=false;$(id).classList.remove('hidden');const c=$(id).querySelector('.card');if(c)c.scrollTop=0;}
+function show(id){for(const k in keys)keys[k]=false;joy.on=false;brakeBtn=false;revBtn=false;turboBtn=false;steerVal=0;thVal=0;lastSteer=0;$(id).classList.remove('hidden');const c=$(id).querySelector('.card');if(c)c.scrollTop=0;}
 function hide(id){$(id).classList.add('hidden');}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide('#'+b.closest('.overlay').id)));
 let toastT=0;function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms);}
@@ -1271,6 +1307,17 @@ function cycleCam(){
  updCamBtn();
  toast(CAM_LABELS[camMode],1800);
 }
+function updDriveBtn(){
+ const dm=DRIVE_MODES[save.drive]||DRIVE_MODES.cool,b=$('#bDrive');
+ b.textContent=dm.btn;
+ b.title=dm.label+' (V)';
+ b.setAttribute('aria-label',dm.label+' (appuie sur V pour changer)');
+}
+function toggleDrive(){
+ save.drive=save.drive==='cool'?'sport':'cool';
+ persist();updDriveBtn();
+ toast(DRIVE_MODES[save.drive].label,1800);
+}
 function cycleTime(){
  const n=nightness(),d=dusk();
  if(n>0.3){dayT=12;toast('☀️ Jour ensoleillé',1600);}
@@ -1280,6 +1327,7 @@ function cycleTime(){
 }
 function updTimeIcon(){const n=nightness(),d=dusk();$('#bTime').textContent=n>0.3?'🌙':d>0.2?'🌅':'☀️';}
 $('#bCam').addEventListener('click',e=>{e.currentTarget.blur();cycleCam();});
+$('#bDrive').addEventListener('click',e=>{e.currentTarget.blur();toggleDrive();});
 $('#bTime').addEventListener('click',e=>{e.currentTarget.blur();cycleTime();});
 $('#mAbort').addEventListener('click',()=>{abortMission();hide('#menu');});
 $('#mLevels').addEventListener('click',()=>{hide('#menu');openLevels(false);});
@@ -1317,7 +1365,7 @@ function chooseLevel(n){if(!lvUnlocked(n))return;const changed=save.level!==n;sa
  if(changed){active=null;gpsTarget=null;curRoute=null;}
  hide('#levels');playing=true;updHud();
  toast(`Niveau ${n} · ${LV(n).name}`,2800);
- if(!totalStars()&&n===1)setTimeout(()=>toast('Roule vers une balise dorée ★ · Shift = Turbo ⚡ · C = Caméra 3D',3800),3000);}
+ if(!totalStars()&&n===1)setTimeout(()=>toast('Roule vers une balise dorée ★ · V = Douce/Sport · C = Caméra 3D',3800),3000);}
 $('#lvBack').addEventListener('click',()=>{hide('#levels');if(lvFromStart)openStart();});
 
 /* ---------------- Entrées ---------------- */
@@ -1331,11 +1379,12 @@ addEventListener('keydown',e=>{
  if(!e.repeat&&e.code==='KeyM')openMenu();
  if(!e.repeat&&e.code==='Escape')openMenu();
  if(!e.repeat&&e.code==='KeyC')cycleCam();
+ if(!e.repeat&&e.code==='KeyV')toggleDrive();
  if(!e.repeat&&e.code==='KeyT')cycleTime();
  if(!e.repeat&&e.code==='KeyH'){sfx('horn');toast('🎺 Tut-tut !',900);}
 },{passive:false});
 addEventListener('keyup',e=>{keys[e.code]=false;});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;turboBtn=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;turboBtn=false;brakeBtn=false;revBtn=false;steerVal=0;thVal=0;lastSteer=0;});
 function enableTouch(){if(isTouch())return;document.body.classList.add('touch');$('#touch').classList.remove('hidden');}
 if(('ontouchstart' in window)||(window.matchMedia&&matchMedia('(pointer: coarse)').matches))enableTouch();
 addEventListener('touchstart',enableTouch,{passive:true});
@@ -1367,13 +1416,14 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
 buildLayer();
 if(window.createVille3D){try{v3d=window.createVille3D(cv3,{WW,WH,buildings,trees,lamps,statics,car,groundCanvas:groundLayer});}catch(e){console.warn('3D fallback to 2D:',e);v3d=null;}}
 if(!v3d)camMode='2d';
-resize();setSoundBtn();updCamBtn();updTimeIcon();updHud();openStart();requestAnimationFrame(loop);
+resize();setSoundBtn();updCamBtn();updDriveBtn();updTimeIcon();updHud();openStart();requestAnimationFrame(loop);
 
 /* Accès de test (lecture et téléportation uniquement, aucune donnée envoyée) */
-window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);return{x:car.x,y:car.y,a:car.a,speed:speed(),vf,rev:!!car.rev,turbo:!!turboActive,boost}},setVel(vx,vy){car.vx=vx;car.vy=vy;},get active(){return active&&{id:active.m.id,dest:active.m.dest}},get route(){return curRoute&&curRoute.p.map(p=>({x:p.x,y:p.y}))},
+window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);return{x:car.x,y:car.y,a:car.a,speed:speed(),vf,rev:!!car.rev,turbo:!!turboActive,boost,steer:steerVal}},setVel(vx,vy){car.vx=vx;car.vy=vy;},get active(){return active&&{id:active.m.id,dest:active.m.dest}},get route(){return curRoute&&curRoute.p.map(p=>({x:p.x,y:p.y}))},
  get is3D(){return !!(v3d&&camMode!=='2d')},get camMode(){return camMode},setCam(m){if(CAM_MODES.includes(m)){camMode=m;updCamBtn();if(v3d)v3d.snapCamera(car);}},
+ get driveMode(){return save.drive},setDriveMode(m){if(DRIVE_MODES[m]){save.drive=m;persist();updDriveBtn();}},
  get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,level:m.level,place:m.place,dest:m.dest})),levels:LEVELS.map(L=>({n:L.n,ids:L.ids,need:L.need})),
- genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;cam.x=x;cam.y=y;if(v3d)v3d.snapCamera(car);},setTime(t){dayT=t;updTimeIcon();},get save(){return JSON.parse(JSON.stringify(save))},rects};
+ genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;steerVal=0;thVal=0;lastSteer=0;cam.x=x;cam.y=y;if(v3d)v3d.snapCamera(car);},setTime(t){dayT=t;updTimeIcon();},get save(){return JSON.parse(JSON.stringify(save))},rects};
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'></script><!-- End Cloudflare Web Analytics --></body>
