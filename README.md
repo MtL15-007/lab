@@ -21,7 +21,7 @@ Bouton « ▶ Chaîne YouTube » : masqué tant que la constante `YT` de `build.
 
 Barre de navigation commune (menu hamburger sur mobile) : `static/labo-nav.css` + `static/labo-nav.js`, injectée au build (fonction `NAV` dans `build.js`) dans les pages générées **et** dans les pages autonomes (énigmes, échecs, physique). Ville des Maths garde son propre bandeau de jeu.
 
-Outils interactifs : `static/outils/` (carnet de dessin sur la page Art numérique, quiz de vocabulaire du montage vidéo sur la page Gaming & Vidéos). Aucune œuvre n'y est présentée : pas de fausse galerie.
+Outils interactifs : `static/outils/` (carnet de dessin sur la page Art numérique, quiz de vocabulaire du montage vidéo sur la page Gaming & Vidéos). Galerie de la page Art numérique : de vrais dessins seulement, listés dans le tableau `GALERIE` de `build.js` (plus récent en premier), images dans `static/galerie/`.
 
 Favicon (`static/favicon.svg`, `apple-touch-icon.png`), image de partage (`static/og-image.png`, 1200×630), `sitemap.xml` et `robots.txt` sont générés/copiés au build.
 Aperçu local : `node build.js` puis ouvrir `_site/index.html`.
