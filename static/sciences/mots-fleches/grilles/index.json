@@ -16,9 +16,9 @@
   },
   {
    "n": 2,
-   "name": "3e année collège",
+   "name": "Intermédiaire",
    "icon": "🏙️",
-   "topics": "Racines, pourcentages, PGCD, Pythagore et vocabulaire du programme",
+   "topics": "Racines, pourcentages, PGCD, Pythagore et vocabulaire mathématique",
    "need": 6,
    "grids": [
     "n03",

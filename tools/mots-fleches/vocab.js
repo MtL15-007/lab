@@ -57,7 +57,7 @@ module.exports=[
 ['PERIMETRE','Longueur du tour d’une figure',1],
 ['FRACTION','Écriture a/b d’un nombre',1],
 ['DECIMAL','Nombre qui s’écrit avec une virgule et un nombre fini de chiffres après',1],
-// ---- niveau 2 : programme de 3e année collège
+// ---- niveau 2 : intermédiaire
 ['PYTHAGORE','Mathématicien grec dont le théorème concerne le triangle rectangle',2],
 ['THALES','Mathématicien grec : son théorème utilise des droites parallèles et des rapports égaux',2],
 ['HYPOTENUSE','Plus long côté d’un triangle rectangle',2],

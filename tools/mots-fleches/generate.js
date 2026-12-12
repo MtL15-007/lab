@@ -8,7 +8,7 @@ const FAM2=[...FAM1,'sqrt','pct','idrem','sumsq','pgcd','ppcm','poly','perim','d
 const FAM3=[...FAM2,'mixpow','diag','gauss','img','prodnot','mains','fracde','nbdiv','prod3','cubemix'];
 const LEVELS=[
  {n:1,name:'Échauffement',icon:'🚦',topics:'Carrés, cubes, doubles, produits et mots de base',need:0},
- {n:2,name:'3e année collège',icon:'🏙️',topics:'Racines, pourcentages, PGCD, Pythagore et vocabulaire du programme',need:6},
+ {n:2,name:'Intermédiaire',icon:'🏙️',topics:'Racines, pourcentages, PGCD, Pythagore et vocabulaire mathématique',need:6},
  {n:3,name:'Défi',icon:'🏆',topics:'Calculs en plusieurs étapes et vocabulaire expert',need:8}];
 // ordre d'apparition dans chaque niveau
 const PLAN=[
