@@ -95,6 +95,8 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
 .qhead{display:flex;gap:12px;align-items:center}
 .qhead .ico{font-size:30px;width:52px;height:52px;border-radius:14px;background:#fff3c4;display:grid;place-items:center;flex:none}
 .qhead .grow{flex:1;min-width:0}
+.qquit{flex:none;border:1.5px solid #cfd5e6;background:#fff;color:var(--ink);border-radius:10px;min-width:38px;height:38px;font-weight:800;font-size:16px;padding:0 10px}.qquit.armed{background:#ffe3df;border-color:#e2574c;color:#a3261b;font-size:13px}
+.libfromq{background:#fff3c4;border-radius:10px;padding:8px 10px;font-size:14px;margin:6px 0!important}
 .story{background:#f5f7fc;border-left:4px solid var(--y);padding:10px 12px;border-radius:8px;font-size:15px}
 #qFigWrap{margin:10px 0}
 #qFig{width:100%;height:250px;display:block;border-radius:12px;background:#fff;border:1px solid #e3e7f2}
@@ -348,7 +350,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <!-- Questions -->
 <div id="quiz" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="qTitle">
  <div class="card">
-  <div class="qhead"><div class="ico" id="qIcon"></div><div class="grow"><p class="kicker" id="qTopic"></p><h2 id="qTitle"></h2></div><span class="pill hidden" id="qTimer"></span><span class="pill" id="qStep"></span></div>
+  <div class="qhead"><div class="ico" id="qIcon"></div><div class="grow"><p class="kicker" id="qTopic"></p><h2 id="qTitle"></h2></div><span class="pill hidden" id="qTimer"></span><span class="pill" id="qStep"></span><button type="button" class="qquit" id="qQuit" aria-label="Fermer l’exercice">✕</button></div>
   <p id="qLangNote" class="hidden">Exercise text is still in French for now: the English version is coming soon.</p>
   <p class="story" id="qStory"></p>
   <div id="qFigWrap"><canvas id="qFig"></canvas><div id="qLegend"></div></div>
@@ -358,7 +360,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <div id="qLesson" class="lesson hidden"></div>
   <div id="qHint" class="hint hidden"></div>
   <div id="qSolBox" class="sol hidden"></div>
-  <div class="row"><button class="btn ghost hidden" id="qTip" type="button">💡 Indice</button><button class="btn ghost hidden" id="qSol" data-i18n="qSol">Voir la solution</button><button class="btn yellow hidden" id="qNext">Continuer →</button></div>
+  <div class="row"><button class="btn ghost" id="qLib" type="button">📚 Bibliothèque</button><button class="btn ghost hidden" id="qTip" type="button">💡 Indice</button><button class="btn ghost hidden" id="qSol" data-i18n="qSol">Voir la solution</button><button class="btn yellow hidden" id="qNext">Continuer →</button></div>
  </div>
 </div>
 
@@ -394,6 +396,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  <div class="card">
   <p class="kicker" id="libKicker">Bibliothèque</p>
   <h2 id="libTitle">Fiches de cours</h2>
+  <p class="libfromq hidden" id="libFromQ"></p>
   <div id="libBody"></div>
   <div class="row"><button class="btn ghost hidden" id="libBack">← Toutes les fiches</button><button class="btn primary" data-close id="libClose">Fermer</button></div>
  </div>
@@ -1693,7 +1696,7 @@ $('#bSound').addEventListener('click',()=>{save.sound=!save.sound;if(save.sound)
 /* ---------------- Interface ---------------- */
 const overlayOpen=()=>!!document.querySelector('.overlay:not(.hidden)');
 function show(id){for(const k in keys)keys[k]=false;joy.on=false;brakeBtn=false;revBtn=false;turboBtn=false;steerVal=0;thVal=0;lastSteer=0;$(id).classList.remove('hidden');const c=$(id).querySelector('.card');if(c)c.scrollTop=0;}
-function hide(id){$(id).classList.add('hidden');}
+function hide(id){$(id).classList.add('hidden');if(id==='#lib'&&libFromQuiz)backToQuiz();}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide('#'+b.closest('.overlay').id)));
 let toastT=0;function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms);}
 const starStr=n=>'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`;
@@ -1729,7 +1732,7 @@ function lessonHTML(l,full){const T=lessonTxt(l);
   (full?`<p style="margin:8px 0 2px"><b>${tr('Exemple résolu','Worked example')} :</b> ${esc(T.ex.q)}</p><ol>${T.ex.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="tip">✅ ${tr('À retenir','Remember')} : ${esc(T.tip)}</p>`:'');}
 let libFrom=null;
 function openLib(focusId){const body=$('#libBody');$('#libBack').classList.add('hidden');
- $('#libKicker').textContent=tr('Bibliothèque','Library');$('#libBack').textContent=tr('← Toutes les fiches','← All cards');$('#libClose').textContent=tr('Fermer','Close');$('#libTitle').textContent=tr('Fiches de cours','Lesson cards');
+ $('#libKicker').textContent=tr('Bibliothèque','Library');$('#libBack').textContent=tr('← Toutes les fiches','← All cards');$('#libClose').textContent=libFromQuiz?tr('← Revenir à l’exercice','← Back to the exercise'):tr('Fermer','Close');$('#libTitle').textContent=tr('Fiches de cours','Lesson cards');
  const read=LESSONS.filter(l=>save.read[l.id]).length;
  let h=`<p style="color:#5a6488;font-size:14px;margin:0 0 6px">${tr(`Une fiche par notion : l’idée, la formule et un exemple résolu. Lire la fiche d’une mission avancée aide à la débloquer. Fiches lues : ${read}/${LESSONS.length}.`,`One card per idea: the idea, the formula and a worked example. Reading the card for an advanced mission helps unlock it. Cards read: ${read}/${LESSONS.length}.`)}</p>`;
  for(const dk of DEPT_KEYS){const ls=LESSONS.filter(l=>{const m=MISSIONS.find(x=>x.id===l.mission);return m&&m.dept===dk;}).sort((a,b)=>MISSIONS.find(x=>x.id===a.mission).level-MISSIONS.find(x=>x.id===b.mission).level);
@@ -1930,7 +1933,8 @@ function openQuiz(){const g=active.mode==='duel'&&duel?withSeed((duel.seed^Math.
  $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;$('#qLangNote').classList.add('hidden');
  const L=$('#qLegend');L.innerHTML=(g.legend||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
  const timed=Q.m.level>=4||Q.mode==='infinite';
- const tm=$('#qTimer');tm.classList.toggle('hidden',!timed);clearInterval(qTick);if(timed){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
+ const tm=$('#qTimer');tm.classList.toggle('hidden',!timed);clearInterval(qTick);if(timed){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}if(Q.pause)return;const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
+ $('#qLib').textContent=tr('📚 Bibliothèque','📚 Library');$('#qQuit').setAttribute('aria-label',tr('Fermer l’exercice','Close the exercise'));$('#qQuit').title=tr('Abandonner la mission','Give up the mission');
  show('#quiz');drawFig();renderStep();}
 // une figure ne s’affiche qu’avec les questions qu’elle illustre (figSteps), ou seulement la 1re (figFirstOnly)
 const figShown=(G,i)=>!!G.fig&&(G.figSteps?G.figSteps.includes(i):!(i>0&&G.figFirstOnly));
@@ -1956,6 +1960,25 @@ $('#qForm').addEventListener('submit',e=>{e.preventDefault();if(!Q||$('#qOk').di
    h.innerHTML=`<b>💡 ${tr('Indice : la méthode','Hint: the method')}</b><ol>${s.hint.slice(0,cnt).map(x=>`<li>${x}</li>`).join('')}</ol>${cnt<n?`<p style="margin:6px 0 0;font-size:13px;color:#7a6a2a">${tr('La suite de l’indice apparaît si tu te trompes encore.','More of the hint appears if you get it wrong again.')}</p>`:''}`;h.classList.remove('hidden');}
   if(Q.stepWrong>=Lv.solAt)$('#qSol').classList.remove('hidden');}
 });
+/* Exercice ↔ Bibliothèque : on quitte l’exercice pour lire une fiche, puis on y revient tel quel (réponses tapées, question, chrono) */
+let libFromQuiz=false;
+function quizToLib(){if(!Q||libFromQuiz)return;const duelNow=Q.mode==='duel';
+ if(!duelNow)Q.pause={at:performance.now()};
+ libFromQuiz=true;$('#quiz').classList.add('hidden');
+ const l=lessonFor(Q.m);openLib(l?l.id:undefined);
+ const n=$('#libFromQ');n.innerHTML=`📌 ${tr(`Ton exercice « ${esc(Q.m.title)} » t’attend, avec tes réponses.`,`Your exercise “${esc(Q.m.title)}” is waiting, with your answers.`)} ${$('#qTimer').classList.contains('hidden')?'':duelNow?tr('En duel, le chrono continue pendant la lecture.','In a duel, the clock keeps running while you read.'):tr('Le chrono est en pause.','The clock is paused.')}`;n.classList.remove('hidden');
+ $('#libClose').textContent=tr('← Revenir à l’exercice','← Back to the exercise');}
+function backToQuiz(){libFromQuiz=false;$('#libFromQ').classList.add('hidden');$('#libClose').textContent=tr('Fermer','Close');
+ if(!Q||Q.done)return;if(Q.pause){Q.t0+=performance.now()-Q.pause.at;Q.pause=null;}
+ show('#quiz');drawFig();}
+let qQuitArmed=0;
+function quizQuit(){const b=$('#qQuit');
+ if(!qQuitArmed){qQuitArmed=1;b.classList.add('armed');b.textContent=Q&&Q.mode==='duel'?tr('Abandonner ? (0 point)','Give up? (0 points)'):tr('Abandonner la mission ?','Give up the mission?');
+  setTimeout(()=>{qQuitArmed=0;b.classList.remove('armed');b.textContent='✕';},4000);return;}
+ qQuitArmed=0;b.classList.remove('armed');b.textContent='✕';
+ clearInterval(qTick);Q=null;hide('#quiz');abortMission();}
+$('#qLib').addEventListener('click',quizToLib);
+$('#qQuit').addEventListener('click',quizQuit);
 $('#qTip').addEventListener('click',()=>{if(!Q)return;const l=lessonFor(Q.m),s=Q.g.steps[Q.step],b=$('#qLesson');Q.tip=(Q.tip||0)+1;
  if(Q.tip===1&&l){b.innerHTML=`<b>📚 ${tr('Rappel du cours','Lesson reminder')}</b>`+lessonHTML(l,false);save.read[l.id]=1;persist();$('#qTip').textContent=tr('💡 Indice : première étape','💡 Hint: first step');}
  else{b.innerHTML=(l?`<b>📚 ${tr('Rappel du cours','Lesson reminder')}</b>`+lessonHTML(l,false):'')+`<p style="margin:8px 0 0"><b>👣 ${tr('Première étape','First step')} :</b> ${s.hint[0]||''}</p>`;$('#qTip').classList.add('hidden');}
