@@ -19,7 +19,7 @@
 .lb-top.open .lb-bars{background:transparent}.lb-top.open .lb-bars::before{transform:translateY(6px) rotate(45deg)}.lb-top.open .lb-bars::after{transform:translateY(-6px) rotate(-45deg)}
 .skip{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;color:#141414}
 .skip:focus,.skip:focus-visible{position:absolute;left:8px;top:8px;z-index:100;width:auto;height:auto;margin:0;padding:8px 12px;overflow:visible;clip:auto;clip-path:none;white-space:normal;background:#fff;color:#141414;font-weight:700;text-decoration:none}
-@media(max-width:800px){
+@media(max-width:1180px){
  .lb-top{gap:8px 12px;padding:10px 5vw}
  .lb-js .lb-top .lb-burger{display:inline-flex}
  .lb-js .lb-top .lb-nav,.lb-js .lb-top .lb-yt{display:none}
@@ -35,5 +35,5 @@
 /* Bouton de langue (labo-lang.js) : toujours visible, même quand le menu est replié sur mobile */
 .lb-top .lb-lang{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;background:#fff;color:#141414;border:2px solid #141414;border-radius:4px;font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;white-space:nowrap}
 .lb-top .lb-lang:hover{background:#fbe3bd}
-@media(max-width:800px){.lb-top .lb-lang{order:1;margin-left:auto}.lb-js .lb-top .lb-burger{order:2;margin-left:0}}
+@media(max-width:1180px){.lb-top .lb-lang{order:1;margin-left:auto}.lb-js .lb-top .lb-burger{order:2;margin-left:0}}
 .tr-note{color:#6b655b;font-size:.9em;font-style:italic}
