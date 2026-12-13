@@ -1,0 +1,109 @@
+{
+ "id": "m06-en",
+ "lang": "en",
+ "type": "letters",
+ "number": 6,
+ "level": 3,
+ "title": "Word Crosswords #06",
+ "rows": 10,
+ "cols": 10,
+ "labels": "numbers",
+ "solution": [
+  "QUADRATIC#",
+  "####A##N#I",
+  "A#CENTRE#N",
+  "R#O#G##Q#T",
+  "CONJECTURE",
+  "##V####A#R",
+  "A#E##F#L#C",
+  "DERIVATIVE",
+  "D#S##C#T#P",
+  "#METRE#Y#T"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 9,
+   "text": "Describes an expression whose highest power is 2"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 2,
+   "len": 6,
+   "text": "Middle point of a circle"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 10,
+   "text": "Statement believed to be true but not yet proved"
+  },
+  {
+   "dir": "H",
+   "row": 7,
+   "col": 0,
+   "len": 10,
+   "text": "Rate of change of a function; the gradient of its curve"
+  },
+  {
+   "dir": "H",
+   "row": 9,
+   "col": 1,
+   "len": 5,
+   "text": "Basic unit of length in the metric system, equal to 100 cm"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 0,
+   "len": 3,
+   "text": "Part of the edge of a circle"
+  },
+  {
+   "dir": "V",
+   "row": 6,
+   "col": 0,
+   "len": 3,
+   "text": "Put numbers together to find a total"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 2,
+   "len": 8,
+   "text": "Statement made by swapping the “if” and the “then” parts"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 4,
+   "len": 5,
+   "text": "Largest value minus the smallest value"
+  },
+  {
+   "dir": "V",
+   "row": 6,
+   "col": 5,
+   "len": 4,
+   "text": "Flat side of a solid"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 7,
+   "len": 10,
+   "text": "Comparison using <, >, ≤ or ≥"
+  },
+  {
+   "dir": "V",
+   "row": 1,
+   "col": 9,
+   "len": 9,
+   "text": "Point where a graph crosses an axis"
+  }
+ ]
+}

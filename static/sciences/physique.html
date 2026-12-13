@@ -125,82 +125,84 @@ body.show-ar #defiDate,body.show-ar #defiText,body.show-ar #defiDone,body.show-a
 </head>
 <body>
 <main id="main" class="wrap" tabindex="-1">
-  <div class="pbar"><nav class="back" aria-label="Retour"><a href="../index.html" data-ar="← الرئيسية">← Accueil</a><a href="../sciences.html" data-ar="← الرياضيات والفيزياء">← Maths &amp; Physique</a></nav><div class="lang-toggle"><button class="btn btn-yellow" id="arBtn" type="button" aria-pressed="false">🇲🇦 العربية : afficher les traductions</button></div></div>
+  <div class="pbar"><nav class="back" aria-label="Retour" data-en-aria-label="Back"><a href="../index.html" data-en="← Home" data-ar="← الرئيسية">← Accueil</a><a href="../sciences.html" data-en="← Maths &amp; Physics" data-ar="← الرياضيات والفيزياء">← Maths &amp; Physique</a></nav><div class="lang-toggle"><button class="btn btn-yellow" id="arBtn" type="button" aria-pressed="false">🇲🇦 العربية : afficher les traductions</button></div></div>
 
   <header class="hero">
-    <span class="burst" data-ar="🎬 لعشّاق المونتاج والرسم ✏️">🎬 Pour les fans de montage vidéo &amp; de dessin ✏️</span>
-    <h1 data-ar="الفيزياء باللعب !">Physique en <span>s'amusant&nbsp;!</span></h1>
-    <p data-ar="ثلاث تجارب صغيرة تلمسها وتجرّبها وتتخيّلها بالتصوير البطيء: أسقِط، امزج الألوان، حرّك بندولاً… ثم أجب عن الاختبارات!">3 mini-expériences à toucher, tester et filmer dans ta tête comme au ralenti : fais tomber, mélange les couleurs, balance un pendule… puis relève les quiz !</p>
+    <span class="burst" data-en="🎬 For fans of video editing &amp; drawing ✏️" data-ar="🎬 لعشّاق المونتاج والرسم ✏️">🎬 Pour les fans de montage vidéo &amp; de dessin ✏️</span>
+    <h1 data-en="Physics <span>for fun!</span>" data-ar="الفيزياء باللعب !">Physique en <span>s'amusant&nbsp;!</span></h1>
+    <p data-en="3 mini-experiments to touch, test and film in your head in slow motion: drop things, mix colours, swing a pendulum… then take the quizzes!" data-ar="ثلاث تجارب صغيرة تلمسها وتجرّبها وتتخيّلها بالتصوير البطيء: أسقِط، امزج الألوان، حرّك بندولاً… ثم أجب عن الاختبارات!">3 mini-expériences à toucher, tester et filmer dans ta tête comme au ralenti : fais tomber, mélange les couleurs, balance un pendule… puis relève les quiz !</p>
     <p class="ar" lang="ar" dir="rtl">الفيزياء باللعب — ثلاث تجارب ممتعة</p>
-    <nav class="nav" aria-label="Expériences">
-      <a href="#gravite" style="background:var(--coral);color:#fff" data-ar="🪂 ١. الجاذبية">🪂 1. Gravité</a>
-      <a href="#lumiere" style="background:var(--blue);color:#fff" data-ar="🌈 ٢. الضوء والألوان">🌈 2. Lumière &amp; couleurs</a>
-      <a href="#pendule" style="background:var(--teal);color:#fff" data-ar="⏱️ ٣. البندول">⏱️ 3. Pendule</a>
-      <a href="#defi" style="background:var(--yellow)" data-ar="⭐ تحدّي اليوم">⭐ Défi du jour</a>
+    <nav class="nav" aria-label="Expériences" data-en-aria-label="Experiments">
+      <a href="#gravite" style="background:var(--coral);color:#fff" data-en="🪂 1. Gravity" data-ar="🪂 ١. الجاذبية">🪂 1. Gravité</a>
+      <a href="#lumiere" style="background:var(--blue);color:#fff" data-en="🌈 2. Light &amp; colours" data-ar="🌈 ٢. الضوء والألوان">🌈 2. Lumière &amp; couleurs</a>
+      <a href="#pendule" style="background:var(--teal);color:#fff" data-en="⏱️ 3. Pendulum" data-ar="⏱️ ٣. البندول">⏱️ 3. Pendule</a>
+      <a href="#defi" style="background:var(--yellow)" data-en="⭐ Daily challenge" data-ar="⭐ تحدّي اليوم">⭐ Défi du jour</a>
     </nav>
   </header>
 
   <div class="progressbar" role="status" aria-live="polite">
-    <strong><span data-ar="🏅 اختباراتك :">🏅 Tes quiz :</span> <span id="progText">0 / 3 terminés</span></strong>
+    <strong><span data-en="🏅 Your quizzes:" data-ar="🏅 اختباراتك :">🏅 Tes quiz :</span> <span id="progText" data-en="0 / 3 done">0 / 3 terminés</span></strong>
     <div class="dots"><span class="dot" id="dot1">🪂</span><span class="dot" id="dot2">🌈</span><span class="dot" id="dot3">⏱️</span></div>
-    <span class="tip" data-ar="أنهِ الاختبارات الثلاثة لتفتح الشارة السرية !">Termine les 3 quiz pour débloquer le badge secret !</span>
+    <span class="tip" data-en="Finish the 3 quizzes to unlock the secret badge!" data-ar="أنهِ الاختبارات الثلاثة لتفتح الشارة السرية !">Termine les 3 quiz pour débloquer le badge secret !</span>
   </div>
   <div id="badgeBox" role="alert">
     <div class="big">🏆</div>
-    <h3 data-ar="الشارة مفتوحة: بطل الفيزياء!">Badge débloqué : Champion·ne de Physique !</h3>
-    <p style="margin:0;font-weight:700;color:#fff" data-ar="لقد أنهيت الاختبارات الثلاثة. الجاذبية والضوء والبندول لم تعد أسراراً بالنسبة إليك. ارسم هذه الشارة في دفتر رسمك! 🎨">Tu as terminé les 3 quiz. Gravité, lumière et pendule n'ont plus de secret pour toi. Dessine ce badge dans ton carnet ! 🎨</p>
+    <h3 data-en="Badge unlocked: Physics Champion!" data-ar="الشارة مفتوحة: بطل الفيزياء!">Badge débloqué : Champion·ne de Physique !</h3>
+    <p style="margin:0;font-weight:700;color:#fff" data-en="You finished all 3 quizzes. Gravity, light and the pendulum hold no more secrets for you. Draw this badge in your sketchbook! 🎨" data-ar="لقد أنهيت الاختبارات الثلاثة. الجاذبية والضوء والبندول لم تعد أسراراً بالنسبة إليك. ارسم هذه الشارة في دفتر رسمك! 🎨">Tu as terminé les 3 quiz. Gravité, lumière et pendule n'ont plus de secret pour toi. Dessine ce badge dans ton carnet ! 🎨</p>
   </div>
 
   <!-- DEFI -->
   <section class="defi" id="defi">
-    <p class="date"><span data-ar="⭐ تحدّي اليوم —">⭐ Défi du jour —</span> <span id="defiDate"></span></p>
-    <h2 data-ar="تحدّي اليوم">Défi du jour</h2>
+    <p class="date"><span data-en="⭐ Daily challenge —" data-ar="⭐ تحدّي اليوم —">⭐ Défi du jour —</span> <span id="defiDate"></span></p>
+    <h2 data-en="Daily challenge" data-ar="تحدّي اليوم">Défi du jour</h2>
     <p id="defiText">…</p>
-    <button class="btn" style="background:#1A233A;color:#FFC91F" id="defiBtn" type="button" data-ar="✅ لقد أنجزت التحدّي !">✅ J'ai relevé le défi !</button>
+    <button class="btn" style="background:#1A233A;color:#FFC91F" id="defiBtn" type="button" data-en="✅ I did the challenge!" data-ar="✅ لقد أنجزت التحدّي !">✅ J'ai relevé le défi !</button>
     <span id="defiDone" style="font-weight:900;margin-left:10px"></span>
   </section>
 
   <!-- 1 GRAVITE -->
   <article class="card" id="gravite">
-    <div class="card-head"><div class="num n1">1</div><div><h2 dir="ltr" lang="fr">Gravité : la grande course des chutes <span class="ar-sub" lang="ar" dir="rtl">الجاذبية — سباق السقوط</span></h2></div></div>
-    <div class="explain" dir="ltr" lang="fr">
+    <div class="card-head"><div class="num n1">1</div><div><h2 dir="ltr" lang="fr" data-en="Gravity: the great falling race <span class=&quot;ar-sub&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>الجاذبية — سباق السقوط</span>">Gravité : la grande course des chutes <span class="ar-sub" lang="ar" dir="rtl">الجاذبية — سباق السقوط</span></h2></div></div>
+    <div class="explain" dir="ltr" lang="fr" data-en="<b>Gravity</b> is an invisible force that pulls objects towards the ground. On <b>Earth</b> it is strong (g = 9.81). On the <b>Moon</b> it is about 6 times weaker (g = 1.62): everything falls slowly, like a <i>slow-motion</i> video! On <b>Mars</b> it is in between (g = 3.71). From the same height, the balls always land in the same order… your job is to find out which!
+      <div class=&quot;ar-trans&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>الجاذبية قوة تجذب الأجسام نحو الأرض. على القمر هي أضعف بحوالي ٦ مرات، فيسقط كل شيء ببطء. على المريخ هي بين الأرض والقمر.</div>">
       La <b>gravité</b>, c'est une force invisible qui attire les objets vers le sol. Sur la <b>Terre</b>, elle est forte (g = 9,81). Sur la <b>Lune</b>, elle est environ 6 fois plus faible (g = 1,62) : tout tombe au ralenti, comme une vidéo en <i>slow-motion</i> ! Sur <b>Mars</b>, c'est entre les deux (g = 3,71). À hauteur égale, la balle arrive donc toujours dans le même ordre… à toi de vérifier lequel !
       <div class="ar-trans" lang="ar" dir="rtl">الجاذبية قوة تجذب الأجسام نحو الأرض. على القمر هي أضعف بحوالي ٦ مرات، فيسقط كل شيء ببطء. على المريخ هي بين الأرض والقمر.</div>
     </div>
     <div class="sim">
       <div class="controls">
-        <label for="heightRange"><span data-ar="ارتفاع السقوط :">Hauteur de chute :</span> <output id="heightOut">15 m</output></label>
+        <label for="heightRange"><span data-en="Drop height:" data-ar="ارتفاع السقوط :">Hauteur de chute :</span> <output id="heightOut">15 m</output></label>
         <input type="range" id="heightRange" min="5" max="30" step="5" value="15">
-        <button class="btn btn-coral" id="dropAll" type="button" data-ar="🚀 أسقِط الكرات الثلاث !">🚀 LÂCHER LES 3 BALLES !</button>
-        <button class="btn" id="resetDrop" type="button" data-ar="↺ من جديد">↺ Recommencer</button>
+        <button class="btn btn-coral" id="dropAll" type="button" data-en="🚀 DROP ALL 3 BALLS!" data-ar="🚀 أسقِط الكرات الثلاث !">🚀 LÂCHER LES 3 BALLES !</button>
+        <button class="btn" id="resetDrop" type="button" data-en="↺ Start again" data-ar="↺ من جديد">↺ Recommencer</button>
       </div>
       <div class="planets">
-        <div class="planet ph-earth"><h3 data-ar="🌍 الأرض — g = 9,81">🌍 TERRE — g = 9,81</h3><div class="track" id="track-earth"><div class="ball b-earth" id="ball-earth">⚽</div></div><div class="stats" id="stat-earth">Prête…</div></div>
-        <div class="planet ph-mars"><h3 data-ar="🔴 المريخ — g = 3,71">🔴 MARS — g = 3,71</h3><div class="track" id="track-mars"><div class="ball b-mars" id="ball-mars">🏀</div></div><div class="stats" id="stat-mars">Prête…</div></div>
-        <div class="planet ph-moon"><h3 data-ar="🌙 القمر — g = 1,62">🌙 LUNE — g = 1,62</h3><div class="track" id="track-moon"><div class="ball b-moon" id="ball-moon">🎾</div></div><div class="stats" id="stat-moon">Prête…</div></div>
+        <div class="planet ph-earth"><h3 data-en="🌍 EARTH — g = 9.81" data-ar="🌍 الأرض — g = 9,81">🌍 TERRE — g = 9,81</h3><div class="track" id="track-earth"><div class="ball b-earth" id="ball-earth">⚽</div></div><div class="stats" id="stat-earth" data-en="Ready…">Prête…</div></div>
+        <div class="planet ph-mars"><h3 data-en="🔴 MARS — g = 3.71" data-ar="🔴 المريخ — g = 3,71">🔴 MARS — g = 3,71</h3><div class="track" id="track-mars"><div class="ball b-mars" id="ball-mars">🏀</div></div><div class="stats" id="stat-mars" data-en="Ready…">Prête…</div></div>
+        <div class="planet ph-moon"><h3 data-en="🌙 MOON — g = 1.62" data-ar="🌙 القمر — g = 1,62">🌙 LUNE — g = 1,62</h3><div class="track" id="track-moon"><div class="ball b-moon" id="ball-moon">🎾</div></div><div class="stats" id="stat-moon" data-en="Ready…">Prête…</div></div>
       </div>
       <p class="result-line" id="raceResult" aria-live="polite"></p>
-      <p class="tip" data-ar="💡 نصيحة للمونتير: على القمر، يستغرق السقوط نفسه أكثر من ضعف الوقت. لهذا يبدو روّاد الفضاء وكأنهم يقفزون بالحركة البطيئة في الفيديوهات!">💡 Astuce de monteur : sur la Lune, la même chute dure plus de 2 fois plus longtemps. C'est pour ça que les astronautes ont l'air de rebondir au ralenti dans les vidéos !</p>
+      <p class="tip" data-en="💡 Editor’s tip: on the Moon, the same fall takes more than twice as long. That’s why astronauts seem to bounce in slow motion in videos!" data-ar="💡 نصيحة للمونتير: على القمر، يستغرق السقوط نفسه أكثر من ضعف الوقت. لهذا يبدو روّاد الفضاء وكأنهم يقفزون بالحركة البطيئة في الفيديوهات!">💡 Astuce de monteur : sur la Lune, la même chute dure plus de 2 fois plus longtemps. C'est pour ça que les astronautes ont l'air de rebondir au ralenti dans les vidéos !</p>
     </div>
 
     <div class="quiz" data-quiz="1">
-      <h3 data-ar="🧠 الاختبار ١ — الجاذبية">🧠 Quiz 1 — Gravité</h3>
-      <p class="tip" data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
-      <div class="q" data-answer="0"><p data-ar="1. نُسقط ثلاث كرات من الارتفاع نفسه. أيّها تلمس الأرض أولاً؟">1. On lâche 3 balles de la même hauteur. Laquelle touche le sol en premier ?</p><div class="opts">
-        <button class="opt" type="button" data-ar="🌍 كرة الأرض">🌍 Celle de la Terre</button><button class="opt" type="button" data-ar="🔴 كرة المريخ">🔴 Celle de Mars</button><button class="opt" type="button" data-ar="🌙 كرة القمر">🌙 Celle de la Lune</button></div></div>
-      <div class="q" data-answer="1"><p data-ar="2. لماذا نسقط ببطء أكبر على القمر؟">2. Pourquoi tombe-t-on plus lentement sur la Lune ?</p><div class="opts">
-        <button class="opt" type="button" data-ar="لأن البرد هناك أشدّ">Parce qu'il y fait plus froid</button><button class="opt" type="button" data-ar="لأن جاذبيّته أضعف">Parce que sa gravité est plus faible</button><button class="opt" type="button" data-ar="لأن صنع الأشياء هناك أخفّ">Parce que les objets y sont plus légers à fabriquer</button></div></div>
-      <div class="q" data-answer="2"><p data-ar="3. على القمر (بلا هواء)، نُسقط مطرقة وريشة معاً. ماذا يحدث؟">3. Sur la Lune (sans air), on lâche un marteau et une plume ensemble. Que se passe-t-il ?</p><div class="opts">
-        <button class="opt" type="button" data-ar="تصل المطرقة قبل الريشة بفارق كبير">Le marteau arrive largement avant la plume</button><button class="opt" type="button" data-ar="تصل الريشة قبل المطرقة">La plume arrive avant le marteau</button><button class="opt" type="button" data-ar="يلمسان الأرض في الوقت نفسه — وهذا ما حدث فعلاً مع أبولو 15!">Ils touchent le sol en même temps — c'est vraiment arrivé avec Apollo 15 !</button></div></div>
-      <button class="btn btn-coral check-btn" type="button" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
+      <h3 data-en="🧠 Quiz 1 — Gravity" data-ar="🧠 الاختبار ١ — الجاذبية">🧠 Quiz 1 — Gravité</h3>
+      <p class="tip" data-en="Pick one answer per question, then click Check." data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <div class="q" data-answer="0"><p data-en="1. We drop 3 balls from the same height. Which one hits the ground first?" data-ar="1. نُسقط ثلاث كرات من الارتفاع نفسه. أيّها تلمس الأرض أولاً؟">1. On lâche 3 balles de la même hauteur. Laquelle touche le sol en premier ?</p><div class="opts">
+        <button class="opt" type="button" data-en="🌍 The Earth one" data-ar="🌍 كرة الأرض">🌍 Celle de la Terre</button><button class="opt" type="button" data-en="🔴 The Mars one" data-ar="🔴 كرة المريخ">🔴 Celle de Mars</button><button class="opt" type="button" data-en="🌙 The Moon one" data-ar="🌙 كرة القمر">🌙 Celle de la Lune</button></div></div>
+      <div class="q" data-answer="1"><p data-en="2. Why do things fall more slowly on the Moon?" data-ar="2. لماذا نسقط ببطء أكبر على القمر؟">2. Pourquoi tombe-t-on plus lentement sur la Lune ?</p><div class="opts">
+        <button class="opt" type="button" data-en="Because it’s colder there" data-ar="لأن البرد هناك أشدّ">Parce qu'il y fait plus froid</button><button class="opt" type="button" data-en="Because its gravity is weaker" data-ar="لأن جاذبيّته أضعف">Parce que sa gravité est plus faible</button><button class="opt" type="button" data-en="Because objects are lighter to make there" data-ar="لأن صنع الأشياء هناك أخفّ">Parce que les objets y sont plus légers à fabriquer</button></div></div>
+      <div class="q" data-answer="2"><p data-en="3. On the Moon (no air), someone drops a hammer and a feather together. What happens?" data-ar="3. على القمر (بلا هواء)، نُسقط مطرقة وريشة معاً. ماذا يحدث؟">3. Sur la Lune (sans air), on lâche un marteau et une plume ensemble. Que se passe-t-il ?</p><div class="opts">
+        <button class="opt" type="button" data-en="The hammer lands well before the feather" data-ar="تصل المطرقة قبل الريشة بفارق كبير">Le marteau arrive largement avant la plume</button><button class="opt" type="button" data-en="The feather lands before the hammer" data-ar="تصل الريشة قبل المطرقة">La plume arrive avant le marteau</button><button class="opt" type="button" data-en="They hit the ground at the same time — it really happened on Apollo 15!" data-ar="يلمسان الأرض في الوقت نفسه — وهذا ما حدث فعلاً مع أبولو 15!">Ils touchent le sol en même temps — c'est vraiment arrivé avec Apollo 15 !</button></div></div>
+      <button class="btn btn-coral check-btn" type="button" data-en="✔️ Check my answers" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
       <div class="score" aria-live="polite"></div>
     </div>
   </article>
 
   <!-- 2 LUMIERE -->
   <article class="card" id="lumiere">
-    <div class="card-head"><div class="num n2">2</div><div><h2 dir="ltr" lang="fr">Lumière &amp; couleurs : le mélangeur RVB <span class="ar-sub" lang="ar" dir="rtl">الضوء والألوان — خلط الأحمر والأخضر والأزرق</span></h2></div></div>
-    <div class="explain" dir="ltr" lang="fr">
+    <div class="card-head"><div class="num n2">2</div><div><h2 dir="ltr" lang="fr" data-en="Light &amp;amp; colours: the RGB mixer <span class=&quot;ar-sub&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>الضوء والألوان — خلط الأحمر والأخضر والأزرق</span>">Lumière &amp; couleurs : le mélangeur RVB <span class="ar-sub" lang="ar" dir="rtl">الضوء والألوان — خلط الأحمر والأخضر والأزرق</span></h2></div></div>
+    <div class="explain" dir="ltr" lang="fr" data-en="The screen of your phone or your editing software mixes only <b>3 lights</b>: <b style=&quot;background:#FF5A4E;color:#fff&quot;>Red</b>, <b style=&quot;background:#2FBF71;color:#fff&quot;>Green</b> and <b style=&quot;background:#2D9CDB;color:#fff&quot;>Blue</b> — that’s the <b>RGB</b> system. Red + Green = <b>Yellow</b> (surprising, right?). All three at full power = <b>White</b>. This is <i>additive</i> mixing: you add light, unlike paint, where you take light away. Move the sliders and find your own colours to draw with later!
+      <div class=&quot;ar-trans&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>شاشة هاتفك تخلط ثلاث أضواء فقط: الأحمر والأخضر والأزرق. الأحمر + الأخضر = أصفر، والثلاثة معاً = أبيض.</div>">
       L'écran de ton téléphone ou de ton logiciel de montage mélange seulement <b>3 lumières</b> : <b style="background:#FF5A4E;color:#fff">Rouge</b>, <b style="background:#2FBF71;color:#fff">Vert</b> et <b style="background:#2D9CDB;color:#fff">Bleu</b> — c'est le système <b>RVB</b>. Rouge + Vert = <b>Jaune</b> (surprenant, non ?). Les trois à fond = <b>Blanc</b>. C'est le mélange <i>additif</i> : on ajoute de la lumière, contrairement à la peinture où l'on en enlève. Bouge les curseurs et trouve tes propres couleurs à dessiner ensuite !
       <div class="ar-trans" lang="ar" dir="rtl">شاشة هاتفك تخلط ثلاث أضواء فقط: الأحمر والأخضر والأزرق. الأحمر + الأخضر = أصفر، والثلاثة معاً = أبيض.</div>
     </div>
@@ -210,88 +212,95 @@ body.show-ar #defiDate,body.show-ar #defiText,body.show-ar #defiDone,body.show-a
         <div>
           <div id="bigSwatch" style="background:rgb(255,180,0)"></div>
           <p class="hexcode" id="hexOut">#FFB400</p>
-          <p style="text-align:center;font-weight:900" id="colorName">Couleur : Orange doré</p>
+          <p style="text-align:center;font-weight:900" id="colorName" data-en="Colour: Golden orange">Couleur : Orange doré</p>
         </div>
       </div>
       <div style="margin-top:14px">
-        <div class="slider-row"><span data-ar="🔴 أحمر">🔴 Rouge</span><input type="range" id="rRange" min="0" max="255" value="255"><output id="rOut">255</output></div>
-        <div class="slider-row"><span data-ar="🟢 أخضر">🟢 Vert</span><input type="range" id="gRange" min="0" max="255" value="180"><output id="gOut">180</output></div>
-        <div class="slider-row"><span data-ar="🔵 أزرق">🔵 Bleu</span><input type="range" id="bRange" min="0" max="255" value="0"><output id="bOut">0</output></div>
+        <div class="slider-row"><span data-en="🔴 Red" data-ar="🔴 أحمر">🔴 Rouge</span><input type="range" id="rRange" min="0" max="255" value="255"><output id="rOut">255</output></div>
+        <div class="slider-row"><span data-en="🟢 Green" data-ar="🟢 أخضر">🟢 Vert</span><input type="range" id="gRange" min="0" max="255" value="180"><output id="gOut">180</output></div>
+        <div class="slider-row"><span data-en="🔵 Blue" data-ar="🔵 أزرق">🔵 Bleu</span><input type="range" id="bRange" min="0" max="255" value="0"><output id="bOut">0</output></div>
       </div>
       <div class="presets">
-        <span style="font-weight:900;align-self:center" data-ar="جرّب :">Essaie :</span>
-        <button class="preset" type="button" data-r="255" data-g="255" data-b="255" data-ar="⚪ أبيض">⚪ Blanc</button>
-        <button class="preset" type="button" data-r="255" data-g="255" data-b="0" data-ar="🟡 أصفر">🟡 Jaune</button>
-        <button class="preset" type="button" data-r="0" data-g="255" data-b="255" data-ar="🩵 سماوي">🩵 Cyan</button>
-        <button class="preset" type="button" data-r="255" data-g="0" data-b="255" data-ar="🩷 أرجواني">🩷 Magenta</button>
-        <button class="preset" type="button" data-r="0" data-g="0" data-b="0" data-ar="⚫ أسود (مطفأ)">⚫ Noir (éteint)</button>
-        <button class="preset" type="button" id="randomColor" data-ar="🎲 لون مفاجئ !">🎲 Couleur surprise !</button>
+        <span style="font-weight:900;align-self:center" data-en="Try:" data-ar="جرّب :">Essaie :</span>
+        <button class="preset" type="button" data-r="255" data-g="255" data-b="255" data-en="⚪ White" data-ar="⚪ أبيض">⚪ Blanc</button>
+        <button class="preset" type="button" data-r="255" data-g="255" data-b="0" data-en="🟡 Yellow" data-ar="🟡 أصفر">🟡 Jaune</button>
+        <button class="preset" type="button" data-r="0" data-g="255" data-b="255" data-en="🩵 Cyan" data-ar="🩵 سماوي">🩵 Cyan</button>
+        <button class="preset" type="button" data-r="255" data-g="0" data-b="255" data-en="🩷 Magenta" data-ar="🩷 أرجواني">🩷 Magenta</button>
+        <button class="preset" type="button" data-r="0" data-g="0" data-b="0" data-en="⚫ Black (all off)" data-ar="⚫ أسود (مطفأ)">⚫ Noir (éteint)</button>
+        <button class="preset" type="button" id="randomColor" data-en="🎲 Surprise colour!" data-ar="🎲 لون مفاجئ !">🎲 Couleur surprise !</button>
       </div>
     </div>
 
     <div class="quiz" data-quiz="2">
-      <h3 data-ar="🧠 الاختبار ٢ — الضوء والألوان">🧠 Quiz 2 — Lumière &amp; couleurs</h3>
-      <p class="tip" data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
-      <div class="q" data-answer="1"><p data-ar="1. عند خلط الضوء الأحمر والضوء الأخضر نحصل على…">1. En mélangeant de la lumière rouge et de la lumière verte, on obtient…</p><div class="opts">
-        <button class="opt" type="button" data-ar="البنّي، كما في الرسم بالألوان">Du marron, comme en peinture</button><button class="opt" type="button" data-ar="الأصفر">Du jaune</button><button class="opt" type="button" data-ar="البنفسجي">Du violet</button></div></div>
-      <div class="q" data-answer="2"><p data-ar="2. الأحمر + الأخضر + الأزرق بأقصى شدة يعطي…">2. Rouge + Vert + Bleu au maximum, ça donne…</p><div class="opts">
-        <button class="opt" type="button" data-ar="الأسود">Du noir</button><button class="opt" type="button" data-ar="قوس قزح">De l'arc-en-ciel</button><button class="opt" type="button" data-ar="الأبيض">Du blanc</button></div></div>
-      <div class="q" data-answer="0"><p data-ar="3. الشاشات (الهاتف، اللوح، برنامج المونتاج) تصنع ألوانها بـ…">3. Les écrans (téléphone, tablette, logiciel de montage) fabriquent leurs couleurs avec…</p><div class="opts">
-        <button class="opt" type="button" data-ar="الأحمر والأخضر والأزرق (RGB)">Le RVB : rouge, vert, bleu</button><button class="opt" type="button" data-ar="الأصفر والأسود فقط">Uniquement du jaune et du noir</button><button class="opt" type="button" data-ar="آلاف اللطخات الصغيرة من الطلاء">Des milliers de petites peintures</button></div></div>
-      <button class="btn btn-blue check-btn" type="button" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
+      <h3 data-en="🧠 Quiz 2 — Light &amp; colours" data-ar="🧠 الاختبار ٢ — الضوء والألوان">🧠 Quiz 2 — Lumière &amp; couleurs</h3>
+      <p class="tip" data-en="Pick one answer per question, then click Check." data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <div class="q" data-answer="1"><p data-en="1. If you mix red light and green light, you get…" data-ar="1. عند خلط الضوء الأحمر والضوء الأخضر نحصل على…">1. En mélangeant de la lumière rouge et de la lumière verte, on obtient…</p><div class="opts">
+        <button class="opt" type="button" data-en="Brown, like with paint" data-ar="البنّي، كما في الرسم بالألوان">Du marron, comme en peinture</button><button class="opt" type="button" data-en="Yellow" data-ar="الأصفر">Du jaune</button><button class="opt" type="button" data-en="Purple" data-ar="البنفسجي">Du violet</button></div></div>
+      <div class="q" data-answer="2"><p data-en="2. Red + Green + Blue all at maximum gives…" data-ar="2. الأحمر + الأخضر + الأزرق بأقصى شدة يعطي…">2. Rouge + Vert + Bleu au maximum, ça donne…</p><div class="opts">
+        <button class="opt" type="button" data-en="Black" data-ar="الأسود">Du noir</button><button class="opt" type="button" data-en="A rainbow" data-ar="قوس قزح">De l'arc-en-ciel</button><button class="opt" type="button" data-en="White" data-ar="الأبيض">Du blanc</button></div></div>
+      <div class="q" data-answer="0"><p data-en="3. Screens (phone, tablet, editing software) make their colours with…" data-ar="3. الشاشات (الهاتف، اللوح، برنامج المونتاج) تصنع ألوانها بـ…">3. Les écrans (téléphone, tablette, logiciel de montage) fabriquent leurs couleurs avec…</p><div class="opts">
+        <button class="opt" type="button" data-en="RGB: red, green, blue" data-ar="الأحمر والأخضر والأزرق (RGB)">Le RVB : rouge, vert, bleu</button><button class="opt" type="button" data-en="Only yellow and black" data-ar="الأصفر والأسود فقط">Uniquement du jaune et du noir</button><button class="opt" type="button" data-en="Thousands of tiny paint dots" data-ar="آلاف اللطخات الصغيرة من الطلاء">Des milliers de petites peintures</button></div></div>
+      <button class="btn btn-blue check-btn" type="button" data-en="✔️ Check my answers" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
       <div class="score" aria-live="polite"></div>
     </div>
   </article>
 
   <!-- 3 PENDULE -->
   <article class="card" id="pendule">
-    <div class="card-head"><div class="num n3">3</div><div><h2 dir="ltr" lang="fr">Le pendule : le roi du rythme <span class="ar-sub" lang="ar" dir="rtl">البندول — إيقاع التأرجح</span></h2></div></div>
-    <div class="explain" dir="ltr" lang="fr">
+    <div class="card-head"><div class="num n3">3</div><div><h2 dir="ltr" lang="fr" data-en="The pendulum: the king of rhythm <span class=&quot;ar-sub&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>البندول — إيقاع التأرجح</span>">Le pendule : le roi du rythme <span class="ar-sub" lang="ar" dir="rtl">البندول — إيقاع التأرجح</span></h2></div></div>
+    <div class="explain" dir="ltr" lang="fr" data-en="A pendulum is a ball hanging on a string that swings. The time for one full swing there and back is called the <b>period</b>. The secret: it depends almost only on the <b>length of the string</b>! Short string = fast swing (like a metronome in a hurry). Long string = slow, majestic swing. The weight of the ball changes almost nothing. The physicists’ formula: <b>T = 2π × √(L ÷ g)</b>. This is the idea that made grandma’s old clocks go tick-tock!
+      <div class=&quot;ar-trans&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>زمن التأرجح الكامل يعتمد أساساً على طول الخيط: خيط قصير يعني تأرجحاً سريعاً، وخيط طويل يعني تأرجحاً بطيئاً.</div>">
       Un pendule, c'est une boule accrochée à un fil qui se balance. Le temps d'un aller-retour complet s'appelle la <b>période</b>. Le secret : elle dépend presque uniquement de la <b>longueur du fil</b> ! Fil court = balancement rapide (comme un métronome pressé). Fil long = balancement lent et majestueux. Le poids de la boule, lui, ne change presque rien. La formule des physiciens : <b>T = 2π × √(L ÷ g)</b>. C'est ce principe qui faisait tic-tac dans les horloges de grand-mère !
       <div class="ar-trans" lang="ar" dir="rtl">زمن التأرجح الكامل يعتمد أساساً على طول الخيط: خيط قصير يعني تأرجحاً سريعاً، وخيط طويل يعني تأرجحاً بطيئاً.</div>
     </div>
     <div class="sim">
-      <canvas id="pendCanvas" width="520" height="340" aria-label="Animation du pendule"></canvas>
+      <canvas id="pendCanvas" width="520" height="340" aria-label="Animation du pendule" data-en-aria-label="Pendulum animation"></canvas>
       <div class="controls">
-        <label for="lenRange"><span data-ar="طول الخيط :">Longueur du fil :</span> <output id="lenOut">100 cm</output></label>
+        <label for="lenRange"><span data-en="String length:" data-ar="طول الخيط :">Longueur du fil :</span> <output id="lenOut">100 cm</output></label>
         <input type="range" id="lenRange" min="25" max="200" step="5" value="100">
       </div>
       <div class="controls">
         <button class="btn btn-teal" id="pendToggle" type="button">⏸️ Pause</button>
-        <button class="btn" id="pendReset" type="button" data-ar="↺ صفّر العدّاد">↺ Remettre à zéro le compteur</button>
+        <button class="btn" id="pendReset" type="button" data-en="↺ Reset the counter" data-ar="↺ صفّر العدّاد">↺ Remettre à zéro le compteur</button>
       </div>
       <div class="readouts">
-        <div class="readout"><b id="periodOut">2,01 s</b><span data-ar="الدورة (ذهاب وإياب واحد)">Période (1 aller-retour)</span></div>
-        <div class="readout"><b id="countOut">0</b><span data-ar="عدد الذهاب والإياب">Allers-retours comptés</span></div>
-        <div class="readout"><b id="freqOut">0,50 /s</b><span data-ar="التردّد">Fréquence</span></div>
+        <div class="readout"><b id="periodOut" data-en="2.01 s">2,01 s</b><span data-en="Period (1 full swing)" data-ar="الدورة (ذهاب وإياب واحد)">Période (1 aller-retour)</span></div>
+        <div class="readout"><b id="countOut">0</b><span data-en="Swings counted" data-ar="عدد الذهاب والإياب">Allers-retours comptés</span></div>
+        <div class="readout"><b id="freqOut" data-en="0.50 /s">0,50 /s</b><span data-en="Frequency" data-ar="التردّد">Fréquence</span></div>
       </div>
-      <p class="tip" data-ar="🎯 اختبار صغير: ضع الخيط على 25 سم، وعُدّ الذهاب والإياب في 10 ثوانٍ. ثم أعد الكرّة على 200 سم. أيّهما يتأرجح أسرع؟">🎯 Mini-test : mets le fil à 25 cm, compte les allers-retours en 10 secondes. Recommence à 200 cm. Lequel balance le plus vite ?</p>
+      <p class="tip" data-en="🎯 Mini-test: set the string to 25 cm and count the swings in 10 seconds. Do it again at 200 cm. Which one swings faster?" data-ar="🎯 اختبار صغير: ضع الخيط على 25 سم، وعُدّ الذهاب والإياب في 10 ثوانٍ. ثم أعد الكرّة على 200 سم. أيّهما يتأرجح أسرع؟">🎯 Mini-test : mets le fil à 25 cm, compte les allers-retours en 10 secondes. Recommence à 200 cm. Lequel balance le plus vite ?</p>
     </div>
 
     <div class="quiz" data-quiz="3">
-      <h3 data-ar="🧠 الاختبار ٣ — البندول">🧠 Quiz 3 — Pendule</h3>
-      <p class="tip" data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
-      <div class="q" data-answer="1"><p data-ar="1. إذا أطَلنا خيط البندول، فإن الدورة…">1. Si on allonge le fil du pendule, la période…</p><div class="opts">
-        <button class="opt" type="button" data-ar="تنقص: يتأرجح أسرع">Diminue : il balance plus vite</button><button class="opt" type="button" data-ar="تزيد: يتأرجح أبطأ">Augmente : il balance plus lentement</button><button class="opt" type="button" data-ar="لا تتغيّر إطلاقاً">Ne change pas du tout</button></div></div>
-      <div class="q" data-answer="2"><p data-ar="2. إذا استبدلنا الكرة بكرة أثقل بمرّتين (الخيط نفسه)…">2. Si on remplace la boule par une boule deux fois plus lourde (même fil)…</p><div class="opts">
-        <button class="opt" type="button" data-ar="تتضاعف الدورة">La période double</button><button class="opt" type="button" data-ar="تنقسم الدورة على اثنين">La période est divisée par deux</button><button class="opt" type="button" data-ar="تبقى الدورة شبه ثابتة">La période reste presque la même</button></div></div>
-      <div class="q" data-answer="0"><p data-ar="3. تعتمد دورة البندول أساساً على…">3. La période d'un pendule dépend surtout de…</p><div class="opts">
-        <button class="opt" type="button" data-ar="طول الخيط والجاذبيّة">La longueur du fil et la gravité</button><button class="opt" type="button" data-ar="لون الكرة">La couleur de la boule</button><button class="opt" type="button" data-ar="قوّة الدفع في البداية (عند الزوايا الصغيرة)">La force avec laquelle on le pousse au départ (petits angles)</button></div></div>
-      <button class="btn btn-teal check-btn" type="button" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
+      <h3 data-en="🧠 Quiz 3 — Pendulum" data-ar="🧠 الاختبار ٣ — البندول">🧠 Quiz 3 — Pendule</h3>
+      <p class="tip" data-en="Pick one answer per question, then click Check." data-ar="اختر إجابة واحدة لكل سؤال، ثم اضغط على «تحقّق».">Choisis une réponse par question, puis clique sur Vérifier.</p>
+      <div class="q" data-answer="1"><p data-en="1. If you make the pendulum’s string longer, the period…" data-ar="1. إذا أطَلنا خيط البندول، فإن الدورة…">1. Si on allonge le fil du pendule, la période…</p><div class="opts">
+        <button class="opt" type="button" data-en="Gets shorter: it swings faster" data-ar="تنقص: يتأرجح أسرع">Diminue : il balance plus vite</button><button class="opt" type="button" data-en="Gets longer: it swings more slowly" data-ar="تزيد: يتأرجح أبطأ">Augmente : il balance plus lentement</button><button class="opt" type="button" data-en="Doesn’t change at all" data-ar="لا تتغيّر إطلاقاً">Ne change pas du tout</button></div></div>
+      <div class="q" data-answer="2"><p data-en="2. If you swap the ball for one twice as heavy (same string)…" data-ar="2. إذا استبدلنا الكرة بكرة أثقل بمرّتين (الخيط نفسه)…">2. Si on remplace la boule par une boule deux fois plus lourde (même fil)…</p><div class="opts">
+        <button class="opt" type="button" data-en="The period doubles" data-ar="تتضاعف الدورة">La période double</button><button class="opt" type="button" data-en="The period is cut in half" data-ar="تنقسم الدورة على اثنين">La période est divisée par deux</button><button class="opt" type="button" data-en="The period stays almost the same" data-ar="تبقى الدورة شبه ثابتة">La période reste presque la même</button></div></div>
+      <div class="q" data-answer="0"><p data-en="3. A pendulum’s period depends mostly on…" data-ar="3. تعتمد دورة البندول أساساً على…">3. La période d'un pendule dépend surtout de…</p><div class="opts">
+        <button class="opt" type="button" data-en="The length of the string and gravity" data-ar="طول الخيط والجاذبيّة">La longueur du fil et la gravité</button><button class="opt" type="button" data-en="The colour of the ball" data-ar="لون الكرة">La couleur de la boule</button><button class="opt" type="button" data-en="How hard you push it at the start (small angles)" data-ar="قوّة الدفع في البداية (عند الزوايا الصغيرة)">La force avec laquelle on le pousse au départ (petits angles)</button></div></div>
+      <button class="btn btn-teal check-btn" type="button" data-en="✔️ Check my answers" data-ar="✔️ تحقّق من إجاباتي">✔️ Vérifier mes réponses</button>
       <div class="score" aria-live="polite"></div>
     </div>
   </article>
 
-  <footer data-ar="✏️ ارسم تجربتك المفضّلة، وصوّر سقوط جسم حقيقي بالحركة البطيئة بهاتف، ثم قارن مع نتائجك هنا! لا تسجيل ولا بيانات شخصية — فيزياء ومتعة فقط.">✏️ Dessine ton expérience préférée, filme une vraie chute d'objet au ralenti avec un téléphone, et compare avec tes résultats ici !<br>Aucune inscription, aucune donnée personnelle — juste de la physique et du fun.</footer>
+  <footer data-en="✏️ Draw your favourite experiment, film a real object falling in slow motion with a phone, and compare it with your results here!<br>No sign-up, no personal data — just physics and fun." data-ar="✏️ ارسم تجربتك المفضّلة، وصوّر سقوط جسم حقيقي بالحركة البطيئة بهاتف، ثم قارن مع نتائجك هنا! لا تسجيل ولا بيانات شخصية — فيزياء ومتعة فقط.">✏️ Dessine ton expérience préférée, filme une vraie chute d'objet au ralenti avec un téléphone, et compare avec tes résultats ici !<br>Aucune inscription, aucune donnée personnelle — juste de la physique et du fun.</footer>
 </main>
 
 <script>
+// ---------- Langue de base (français ou anglais, via labo-lang.js) ----------
+var LABO_=window.LABO||{en:false,L:function(f){return f},apply:function(){}};
+LABO_.apply();
+var BASE=LABO_.en?'en':'fr';
+if(LABO_.en){[].forEach.call(document.querySelectorAll('[lang="fr"]'),function(el){el.setAttribute('lang','en');});}
+function dec(x){ return LABO_.en ? x : x.replace('.',','); }
 // ---------- Langue arabe ----------
 function isAr(){ return document.body.classList.contains('show-ar'); }
-function t(fr, ar){ return isAr() ? ar : fr; }
+function t(fr, ar, en){ return isAr() ? ar : LABO_.L(fr, en); }
 function setTextDir(el){
   if(!el) return;
-  el.setAttribute('lang', isAr()?'ar':'fr');
+  el.setAttribute('lang', isAr()?'ar':BASE);
   el.setAttribute('dir', isAr()?'rtl':'ltr');
 }
 function applyDynamicDirs(){
@@ -311,37 +320,46 @@ function refreshPhysiqueLang(){
   applyDynamicDirs();
 }
 (function(){
-  var btn=document.getElementById('arBtn'),items=[].slice.call(document.querySelectorAll('[data-ar]'));
+  var btn=document.getElementById('arBtn');
+  if(LABO_.en) btn.textContent='🇲🇦 العربية : show translations';
+  var items=[].slice.call(document.querySelectorAll('[data-ar]'));
   items.forEach(function(el){el.setAttribute('data-fr',el.innerHTML);});
   btn.addEventListener('click',function(){
     var on=document.body.classList.toggle('show-ar');
-    document.documentElement.lang=on?'ar':'fr';
+    document.documentElement.lang=on?'ar':BASE;
     document.documentElement.dir=on?'rtl':'ltr';
     items.forEach(function(el){
       if(on){el.textContent=el.getAttribute('data-ar');el.setAttribute('lang','ar');el.setAttribute('dir','rtl');el.setAttribute('data-ar-on','');}
       else{el.innerHTML=el.getAttribute('data-fr');el.removeAttribute('lang');el.removeAttribute('dir');el.removeAttribute('data-ar-on');}
     });
     btn.setAttribute('aria-pressed',on?'true':'false');
-    btn.textContent=on?'🇫🇷 Français : masquer l\u2019arabe':'🇲🇦 العربية : afficher les traductions';
+    btn.textContent=on?LABO_.L('🇫🇷 Français : masquer l\u2019arabe','🇬🇧 English: hide Arabic'):LABO_.L('🇲🇦 العربية : afficher les traductions','🇲🇦 العربية : show translations');
     refreshPhysiqueLang();
   });
 })();
 
 // ---------- Défi du jour ----------
 var defis = [
-  {fr:"Lâche une balle et une feuille de papier en même temps. Laquelle touche le sol en premier ? Maintenant mets la feuille en boule bien serrée et recommence. Que se passe-t-il ? (Indice : c\u2019est la faute de l\u2019air !)",
+  {en:"Drop a ball and a sheet of paper at the same time. Which one hits the ground first? Now scrunch the sheet into a tight ball and try again. What happens? (Hint: it\u2019s the air\u2019s fault!)",
+   fr:"Lâche une balle et une feuille de papier en même temps. Laquelle touche le sol en premier ? Maintenant mets la feuille en boule bien serrée et recommence. Que se passe-t-il ? (Indice : c\u2019est la faute de l\u2019air !)",
    ar:"أسقِط كرة وورقة في الوقت نفسه. أيّهما يلمس الأرض أولاً؟ ثم اجمع الورقة على شكل كرة مضغوطة جيداً وأعد المحاولة. ماذا يحدث؟ (تلميح: السبب هو الهواء!)"},
-  {fr:"Avec le mélangeur RVB, trouve comment fabriquer du ORANGE, puis du VIOLET. Note les 3 chiffres de chaque couleur dans ton carnet de dessin.",
+  {en:"With the RGB mixer, find out how to make ORANGE, then PURPLE. Write the 3 numbers for each colour in your sketchbook.",
+   fr:"Avec le mélangeur RVB, trouve comment fabriquer du ORANGE, puis du VIOLET. Note les 3 chiffres de chaque couleur dans ton carnet de dessin.",
    ar:"باستخدام مازج الأحمر والأخضر والأزرق، اكتشف كيف تصنع البرتقالي، ثم البنفسجي. سجّل الأرقام الثلاثة لكل لون في دفتر رسمك."},
-  {fr:"Fabrique un pendule avec une ficelle et une gomme. Chronomètre 10 allers-retours, puis raccourcis la ficelle de moitié et recommence. Lequel est le plus rapide ?",
+  {en:"Make a pendulum with a piece of string and an eraser. Time 10 full swings, then make the string half as long and do it again. Which one is faster?",
+   fr:"Fabrique un pendule avec une ficelle et une gomme. Chronomètre 10 allers-retours, puis raccourcis la ficelle de moitié et recommence. Lequel est le plus rapide ?",
    ar:"اصنع بندولاً بخيط وممحاة. قِس مدّة 10 ذهاب وإياب، ثم قصّر الخيط إلى النصف وأعد الكرّة. أيّهما أسرع؟"},
-  {fr:"Filme (ou imagine) une chute au ralenti : lâche les 3 balles de l\u2019expérience 1 avec une hauteur de 30 m. Peux-tu prédire l\u2019ordre d\u2019arrivée AVANT de cliquer ?",
+  {en:"Film (or imagine) a fall in slow motion: drop the 3 balls in experiment 1 from a height of 30 m. Can you predict the order they land in BEFORE you click?",
+   fr:"Filme (ou imagine) une chute au ralenti : lâche les 3 balles de l\u2019expérience 1 avec une hauteur de 30 m. Peux-tu prédire l\u2019ordre d\u2019arrivée AVANT de cliquer ?",
    ar:"صوّر (أو تخيّل) سقوطاً بالحركة البطيئة: أسقِط الكرات الثلاث في التجربة 1 من ارتفاع 30 م. هل تستطيع توقّع ترتيب الوصول قبل أن تضغط؟"},
-  {fr:"Défi dessin : avec seulement du rouge, du vert et du bleu en lumière, quelles couleurs peux-tu obtenir ? Dessine un arc-en-ciel RVB avec les valeurs que tu as trouvées.",
+  {en:"Drawing challenge: using only red, green and blue light, which colours can you make? Draw an RGB rainbow with the values you found.",
+   fr:"Défi dessin : avec seulement du rouge, du vert et du bleu en lumière, quelles couleurs peux-tu obtenir ? Dessine un arc-en-ciel RVB avec les valeurs que tu as trouvées.",
    ar:"تحدّي الرسم: باستخدام الأحمر والأخضر والأزرق فقط كضوء، ما الألوان التي يمكنك الحصول عليها؟ ارسم قوس قزح حسب هذا المزج بالقيم التي وجدتها."},
-  {fr:"Sur la Lune, un astronaute lâche un marteau et une plume. Raconte en 3 phrases (ou en mini-BD !) ce qui se passe et pourquoi.",
+  {en:"On the Moon, an astronaut drops a hammer and a feather. Tell what happens and why in 3 sentences (or in a mini comic!).",
+   fr:"Sur la Lune, un astronaute lâche un marteau et une plume. Raconte en 3 phrases (ou en mini-BD !) ce qui se passe et pourquoi.",
    ar:"على القمر، يُسقط رائد فضاء مطرقة وريشة. اروِ ما يحدث ولماذا في 3 جمل (أو في شريط مصوّر صغير!)."},
-  {fr:"Pendule géant : essaie les longueurs 25 cm, 100 cm et 200 cm. Pour laquelle la période dépasse-t-elle 2 secondes et demie ? Vérifie avec le simulateur !",
+  {en:"Giant pendulum: try the lengths 25 cm, 100 cm and 200 cm. For which one is the period longer than two and a half seconds? Check with the simulator!",
+   fr:"Pendule géant : essaie les longueurs 25 cm, 100 cm et 200 cm. Pour laquelle la période dépasse-t-elle 2 secondes et demie ? Vérifie avec le simulateur !",
    ar:"بندول عملاق: جرّب الأطوال 25 سم و100 سم و200 سم. مع أي طول تتجاوز الدورة ثانيتين ونصفاً؟ تحقّق بالمحاكي!"}
 ];
 var now = new Date();
@@ -349,9 +367,9 @@ var dayIndex = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
 var defiDone = false;
 function updateDefi(){
   var d=defis[dayIndex % defis.length];
-  document.getElementById('defiDate').textContent = now.toLocaleDateString(isAr()?'ar':'fr-FR',{weekday:'long', day:'numeric', month:'long'});
-  document.getElementById('defiText').textContent = isAr()?d.ar:d.fr;
-  document.getElementById('defiDone').textContent = defiDone ? t('🎉 Bravo, défi relevé aujourd\u2019hui !','🎉 أحسنت، لقد أنجزت تحدّي اليوم!') : '';
+  document.getElementById('defiDate').textContent = now.toLocaleDateString(isAr()?'ar':(LABO_.en?'en-GB':'fr-FR'),{weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('defiText').textContent = isAr()?d.ar:LABO_.L(d.fr,d.en);
+  document.getElementById('defiDone').textContent = defiDone ? t('🎉 Bravo, défi relevé aujourd\u2019hui !','🎉 أحسنت، لقد أنجزت تحدّي اليوم!','🎉 Well done, challenge completed today!') : '';
   applyDynamicDirs();
 }
 updateDefi();
@@ -367,33 +385,35 @@ var names = { earth: '🌍 Terre', mars: '🔴 Mars', moon: '🌙 Lune' };
 var race = { running:false, start:0, h:15, finished:{}, raf:0 };
 var heightRange = document.getElementById('heightRange');
 heightRange.addEventListener('input', function(){
-  document.getElementById('heightOut').textContent = this.value + t(' m',' م');
+  document.getElementById('heightOut').textContent = this.value + t(' m',' م',' m');
   resetRace();
 });
 function fallTime(h,g){ return Math.sqrt(2*h/g); }
-function fmtSec(n){ return n.toFixed(2).replace('.',','); }
+function fmtSec(n){ return dec(n.toFixed(2)); }
 function readyStat(k){
   var h=heightRange.value, sec=fmtSec(fallTime(+h, G[k]));
-  return t('Prête… chute de '+h+' m : ~'+sec+' s prévue', 'جاهزة… سقوط من '+h+' م : حوالي '+sec+' ث متوقّعة');
+  return t('Prête… chute de '+h+' m : ~'+sec+' s prévue', 'جاهزة… سقوط من '+h+' م : حوالي '+sec+' ث متوقّعة', 'Ready… a '+h+' m drop: about '+sec+' s expected');
 }
 function fallingStat(elapsed){
   var s=fmtSec(elapsed);
-  return t('⏱️ '+s+' s… ça tombe !', '⏱️ '+s+' ث… تسقط!');
+  return t('⏱️ '+s+' s… ça tombe !', '⏱️ '+s+' ث… تسقط!', '⏱️ '+s+' s… falling!');
 }
 function arrivalStat(place, total){
   var s=fmtSec(total);
   if(isAr()) return '💥 الوصول '+place+' — '+s+' ث';
+  if(LABO_.en) return '💥 Landed '+(['','1st','2nd','3rd'][place]||place+'th')+' — '+s+' s';
   return '💥 Arrivée '+place+(place===1?'ère':'e')+' — '+s+' s';
 }
 function raceResultText(h){
   var te=fmtSec(fallTime(h,G.earth)), tm=fmtSec(fallTime(h,G.mars)), tl=fmtSec(fallTime(h,G.moon));
   return t(
     '🏁 Résultat pour '+h+' m : 1. Terre ('+te+' s) → 2. Mars ('+tm+' s) → 3. Lune ('+tl+' s). La gravité la plus forte gagne toujours !',
-    '🏁 النتيجة لارتفاع '+h+' م: 1. الأرض ('+te+' ث) ← 2. المريخ ('+tm+' ث) ← 3. القمر ('+tl+' ث). الجاذبية الأقوى تفوز دائماً!'
+    '🏁 النتيجة لارتفاع '+h+' م: 1. الأرض ('+te+' ث) ← 2. المريخ ('+tm+' ث) ← 3. القمر ('+tl+' ث). الجاذبية الأقوى تفوز دائماً!',
+    '🏁 Result for '+h+' m: 1. Earth ('+te+' s) → 2. Mars ('+tm+' s) → 3. Moon ('+tl+' s). The strongest gravity always wins!'
   );
 }
 function refreshRaceText(){
-  document.getElementById('heightOut').textContent = heightRange.value + t(' m',' م');
+  document.getElementById('heightOut').textContent = heightRange.value + t(' m',' م',' m');
   if(race.running) return;
   var done=Object.keys(race.finished).length;
   if(done===3){
@@ -451,25 +471,25 @@ resetRace();
 var rR=document.getElementById('rRange'), gR=document.getElementById('gRange'), bR=document.getElementById('bRange');
 function hex2(n){ var s=n.toString(16).toUpperCase(); return s.length===1?'0'+s:s; }
 function colorName(r,g,b){
-  if(r===0&&g===0&&b===0) return t('Noir — tout est éteint','أسود — كل شيء مطفأ');
-  if(r===255&&g===255&&b===255) return t('Blanc pur !','أبيض نقي!');
-  if(r>200&&g>200&&b<80) return t('Jaune soleil','أصفر مشمس');
-  if(r>200&&g<80&&b>200) return t('Magenta','أرجواني');
-  if(r<80&&g>200&&b>200) return t('Cyan','سماوي');
-  if(r>200&&g>120&&g<210&&b<80) return t('Orange doré','برتقالي ذهبي');
-  if(r>200&&g<90&&b<90) return t('Rouge vif','أحمر زاهٍ');
-  if(r<90&&g>200&&b<90) return t('Vert vif','أخضر زاهٍ');
-  if(r<90&&g<90&&b>200) return t('Bleu vif','أزرق زاهٍ');
-  if(r>150&&g>150&&b>150) return t('Gris clair / blanc cassé','رمادي فاتح / أبيض مكسور');
-  if(r>120&&g<120&&b>120) return t('Violet','بنفسجي');
-  return t('Une couleur unique, inventée par toi !','لون فريد من اختراعك!');
+  if(r===0&&g===0&&b===0) return t('Noir — tout est éteint','أسود — كل شيء مطفأ','Black — everything is off');
+  if(r===255&&g===255&&b===255) return t('Blanc pur !','أبيض نقي!','Pure white!');
+  if(r>200&&g>200&&b<80) return t('Jaune soleil','أصفر مشمس','Sunny yellow');
+  if(r>200&&g<80&&b>200) return t('Magenta','أرجواني','Magenta');
+  if(r<80&&g>200&&b>200) return t('Cyan','سماوي','Cyan');
+  if(r>200&&g>120&&g<210&&b<80) return t('Orange doré','برتقالي ذهبي','Golden orange');
+  if(r>200&&g<90&&b<90) return t('Rouge vif','أحمر زاهٍ','Bright red');
+  if(r<90&&g>200&&b<90) return t('Vert vif','أخضر زاهٍ','Bright green');
+  if(r<90&&g<90&&b>200) return t('Bleu vif','أزرق زاهٍ','Bright blue');
+  if(r>150&&g>150&&b>150) return t('Gris clair / blanc cassé','رمادي فاتح / أبيض مكسور','Light grey / off-white');
+  if(r>120&&g<120&&b>120) return t('Violet','بنفسجي','Purple');
+  return t('Une couleur unique, inventée par toi !','لون فريد من اختراعك!','A one-of-a-kind colour, invented by you!');
 }
 function updateColor(){
   var r=+rR.value, g=+gR.value, b=+bR.value;
   document.getElementById('rOut').textContent=r; document.getElementById('gOut').textContent=g; document.getElementById('bOut').textContent=b;
   document.getElementById('bigSwatch').style.background='rgb('+r+','+g+','+b+')';
   document.getElementById('hexOut').textContent='#'+hex2(r)+hex2(g)+hex2(b);
-  document.getElementById('colorName').textContent=t('Couleur : ','اللون: ')+colorName(r,g,b);
+  document.getElementById('colorName').textContent=t('Couleur : ','اللون: ','Colour: ')+colorName(r,g,b);
   applyDynamicDirs();
   document.getElementById('mcR').style.opacity=r/255; document.getElementById('mcG').style.opacity=g/255; document.getElementById('mcB').style.opacity=b/255;
 }
@@ -488,16 +508,16 @@ var pend={ L:1.0, running:true, t0:performance.now(), lastPhase:0, count:0 };
 var lenRange=document.getElementById('lenRange');
 function period(){ return 2*Math.PI*Math.sqrt(pend.L/9.81); }
 function updatePendUI(){
-  document.getElementById('lenOut').textContent = lenRange.value + t(' cm',' سم');
+  document.getElementById('lenOut').textContent = lenRange.value + t(' cm',' سم',' cm');
   var T=period();
-  document.getElementById('periodOut').textContent = T.toFixed(2).replace('.',',')+t(' s',' ث');
-  document.getElementById('freqOut').textContent = (1/T).toFixed(2).replace('.',',')+t(' /s',' /ث');
+  document.getElementById('periodOut').textContent = dec(T.toFixed(2))+t(' s',' ث',' s');
+  document.getElementById('freqOut').textContent = dec((1/T).toFixed(2))+t(' /s',' /ث',' /s');
   document.getElementById('countOut').textContent = pend.count;
 }
 lenRange.addEventListener('input', function(){ pend.L = +this.value/100; updatePendUI(); });
 function syncPendBtn(){
   var b=document.getElementById('pendToggle');
-  b.textContent = pend.running ? t('⏸️ Pause','⏸️ إيقاف مؤقت') : t('▶️ Reprendre','▶️ استئناف');
+  b.textContent = pend.running ? t('⏸️ Pause','⏸️ إيقاف مؤقت','⏸️ Pause') : t('▶️ Reprendre','▶️ استئناف','▶️ Resume');
   applyDynamicDirs();
 }
 document.getElementById('pendToggle').addEventListener('click', function(){
@@ -525,7 +545,7 @@ function drawPend(now){
   ctx.fillStyle='#fff'; ctx.font='bold 22px sans-serif'; ctx.fillText('🎾', bx, by+7);
   ctx.fillStyle='#B8C0D6'; ctx.font='bold 14px sans-serif';
   ctx.direction = 'ltr';
-  ctx.fillText(t('Fil : '+(pend.L*100)+' cm — Période : '+T.toFixed(2).replace('.',',')+' s','الخيط : '+(pend.L*100)+' سم — الدورة : '+T.toFixed(2).replace('.',',')+' ث'), W/2, H-14);
+  ctx.fillText(t('Fil : '+(pend.L*100)+' cm — Période : '+T.toFixed(2).replace('.',',')+' s','الخيط : '+(pend.L*100)+' سم — الدورة : '+T.toFixed(2).replace('.',',')+' ث','String: '+(pend.L*100)+' cm — Period: '+T.toFixed(2)+' s'), W/2, H-14);
   requestAnimationFrame(drawPend);
 }
 updatePendUI(); syncPendBtn(); requestAnimationFrame(drawPend);
@@ -533,12 +553,13 @@ updatePendUI(); syncPendBtn(); requestAnimationFrame(drawPend);
 // ---------- QUIZ ----------
 var completed={1:false,2:false,3:false};
 var feedbackFr=[" Essaie encore : relis l\u2019explication juste au-dessus, tu vas y arriver ! 💪"," Bien joué ! Encore un petit effort sur la question en rouge. 👀"," Presque parfait ! Regarde la réponse en rouge. 🌟"," Score parfait ! Tu es imbattable ! 🎉"];
+var feedbackEn=[" Try again: read the explanation just above, you can do it! 💪"," Well played! A little more effort on the question in red. 👀"," Almost perfect! Look at the answer in red. 🌟"," Perfect score! You’re unbeatable! 🎉"];
 var feedbackAr=[" حاول من جديد: أعد قراءة الشرح فوق الاختبار، ستصل! 💪"," أحسنت! جهد صغير إضافي على السؤال بالأحمر. 👀"," كدت تصل إلى الكمال! انظر إلى الإجابة بالأحمر. 🌟"," نتيجة كاملة! أنت لا تُقهر! 🎉"];
 function scoreText(score, answered){
   if(answered<3){
-    return t('⚠️ Tu as répondu à '+answered+' question(s) sur 3. Complète tout, puis revérifie ! Score actuel : '+score+' / 3.','⚠️ أجبت عن '+answered+' من 3 أسئلة. أكمل الباقي ثم تحقّق من جديد! النتيجة الحالية: '+score+' / 3.');
+    return t('⚠️ Tu as répondu à '+answered+' question(s) sur 3. Complète tout, puis revérifie ! Score actuel : '+score+' / 3.','⚠️ أجبت عن '+answered+' من 3 أسئلة. أكمل الباقي ثم تحقّق من جديد! النتيجة الحالية: '+score+' / 3.','⚠️ You answered '+answered+' of 3 questions. Answer them all, then check again! Current score: '+score+' / 3.');
   }
-  return t('🏅 Ton score : '+score+' / 3.'+feedbackFr[score],'🏅 نتيجتك: '+score+' / 3.'+feedbackAr[score]);
+  return t('🏅 Ton score : '+score+' / 3.'+feedbackFr[score],'🏅 نتيجتك: '+score+' / 3.'+feedbackAr[score],'🏅 Your score: '+score+' / 3.'+feedbackEn[score]);
 }
 function refreshQuizScores(){
   document.querySelectorAll('.quiz').forEach(function(quiz){
@@ -551,7 +572,7 @@ function refreshQuizScores(){
 }
 function refreshProgText(){
   var doneCount=Object.values(completed).filter(Boolean).length;
-  document.getElementById('progText').textContent=t(doneCount+' / 3 terminés', doneCount+' / 3 مكتملة');
+  document.getElementById('progText').textContent=t(doneCount+' / 3 terminés', doneCount+' / 3 مكتملة', doneCount+' / 3 done');
   applyDynamicDirs();
 }
 document.querySelectorAll('.quiz').forEach(function(quiz){

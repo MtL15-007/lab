@@ -1,0 +1,78 @@
+{
+ "id": "m03-en",
+ "lang": "en",
+ "type": "letters",
+ "number": 3,
+ "level": 2,
+ "title": "Word Crosswords #03",
+ "rows": 7,
+ "cols": 7,
+ "labels": "numbers",
+ "solution": [
+  "PYRAMID",
+  "R##R###",
+  "OUTCOME",
+  "D###D#V",
+  "U##EDGE",
+  "C#####N",
+  "TANGENT"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 7,
+   "text": "Solid with a polygon base and triangular faces meeting at a point"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 0,
+   "len": 7,
+   "text": "Possible result of an experiment"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 3,
+   "len": 4,
+   "text": "Line where two faces of a solid meet"
+  },
+  {
+   "dir": "H",
+   "row": 6,
+   "col": 0,
+   "len": 7,
+   "text": "Line that touches a circle at exactly one point"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 7,
+   "text": "Result of a multiplication"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 3,
+   "len": 3,
+   "text": "Part of the edge of a circle"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 4,
+   "len": 3,
+   "text": "Describes a whole number that leaves 1 when divided by 2"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 6,
+   "len": 5,
+   "text": "Set of results of an experiment, in probability"
+  }
+ ]
+}

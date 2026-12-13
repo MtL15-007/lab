@@ -4,6 +4,7 @@
  "number": 1,
  "level": 1,
  "title": "Nombres fléchés #01",
+ "title_en": "Number Crosswords #01",
  "rows": 4,
  "cols": 4,
  "labels": "edges",
@@ -20,6 +21,7 @@
    "col": 0,
    "len": 3,
    "text": "Carré de 12 (12²)",
+   "text_en": "Square of 12 (12²)",
    "calc": "12**2"
   },
   {
@@ -28,6 +30,7 @@
    "col": 0,
    "len": 4,
    "text": "Carré de 45 (45²)",
+   "text_en": "Square of 45 (45²)",
    "calc": "45**2"
   },
   {
@@ -36,6 +39,7 @@
    "col": 0,
    "len": 4,
    "text": "9000 − 99",
+   "text_en": "9000 − 99",
    "calc": "9000-99"
   },
   {
@@ -44,6 +48,7 @@
    "col": 1,
    "len": 3,
    "text": "Le double de 301",
+   "text_en": "Double 301",
    "calc": "2*301"
   },
   {
@@ -52,6 +57,7 @@
    "col": 0,
    "len": 3,
    "text": "2 puissance 7 (2⁷)",
+   "text_en": "2 to the power of 7 (2⁷)",
    "calc": "2**7"
   },
   {
@@ -60,6 +66,7 @@
    "col": 1,
    "len": 4,
    "text": "Carré de 64 (64²)",
+   "text_en": "Square of 64 (64²)",
    "calc": "64**2"
   },
   {
@@ -68,6 +75,7 @@
    "col": 2,
    "len": 4,
    "text": "60 × 70",
+   "text_en": "60 × 70",
    "calc": "60*70"
   },
   {
@@ -76,6 +84,7 @@
    "col": 3,
    "len": 3,
    "text": "Le cube de 8 (8³)",
+   "text_en": "Cube of 8 (8³)",
    "calc": "8**3"
   }
  ]
