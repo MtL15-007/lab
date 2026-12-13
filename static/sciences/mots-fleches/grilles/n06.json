@@ -4,6 +4,7 @@
  "number": 6,
  "level": 3,
  "title": "Nombres fléchés #06",
+ "title_en": "Number Crosswords #06",
  "rows": 6,
  "cols": 6,
  "labels": "numbers",
@@ -22,6 +23,7 @@
    "col": 0,
    "len": 3,
    "text": "Racine carrée de 12 769 (√12769)",
+   "text_en": "Square root of 12,769 (√12769)",
    "calc": "Math.sqrt(12769)"
   },
   {
@@ -30,6 +32,7 @@
    "col": 4,
    "len": 2,
    "text": "Solution de 9x − 4 = 293",
+   "text_en": "Solve 9x − 4 = 293",
    "calc": "33"
   },
   {
@@ -38,6 +41,7 @@
    "col": 2,
    "len": 2,
    "text": "8² − 2³",
+   "text_en": "8² − 2³",
    "calc": "8**2-2**3"
   },
   {
@@ -46,6 +50,7 @@
    "col": 0,
    "len": 4,
    "text": "46 × 63",
+   "text_en": "46 × 63",
    "calc": "46*63"
   },
   {
@@ -54,6 +59,7 @@
    "col": 2,
    "len": 4,
    "text": "Aire d’un triangle de base 98 et de hauteur 80",
+   "text_en": "Area of a triangle with base 98 and height 80",
    "calc": "98*80/2"
   },
   {
@@ -62,6 +68,7 @@
    "col": 0,
    "len": 4,
    "text": "6⁵ − 2²",
+   "text_en": "6⁵ − 2²",
    "calc": "6**5-2**2"
   },
   {
@@ -70,6 +77,7 @@
    "col": 0,
    "len": 2,
    "text": "Nombre de diviseurs positifs de 840",
+   "text_en": "Number of positive divisors of 840",
    "calc": "ndiv(840)"
   },
   {
@@ -78,6 +86,7 @@
    "col": 3,
    "len": 3,
    "text": "5² + 136",
+   "text_en": "5² + 136",
    "calc": "5**2+136"
   },
   {
@@ -86,6 +95,7 @@
    "col": 0,
    "len": 4,
    "text": "8³ × 4 + 5³",
+   "text_en": "8³ × 4 + 5³",
    "calc": "8**3*4+5**3"
   },
   {
@@ -94,6 +104,7 @@
    "col": 1,
    "len": 2,
    "text": "3 × 13 + 33",
+   "text_en": "3 × 13 + 33",
    "calc": "3*13+33"
   },
   {
@@ -102,6 +113,7 @@
    "col": 2,
    "len": 5,
    "text": "Le cube de 33 (33³)",
+   "text_en": "Cube of 33 (33³)",
    "calc": "33**3"
   },
   {
@@ -110,6 +122,7 @@
    "col": 3,
    "len": 5,
    "text": "Le cube de 41 (41³)",
+   "text_en": "Cube of 41 (41³)",
    "calc": "41**3"
   },
   {
@@ -118,6 +131,7 @@
    "col": 5,
    "len": 4,
    "text": "54 × 71 − 54",
+   "text_en": "54 × 71 − 54",
    "calc": "54*71-54"
   }
  ]

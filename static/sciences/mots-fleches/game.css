@@ -106,6 +106,7 @@
 .mf-dock .mf-kbd{left:0;top:0;width:1px;height:1px;font-size:16px}
 .mf-pad{display:grid;gap:6px}.mf-dock.native .mf-pad{display:none}
 .mf-pad .r{display:flex;gap:5px}
+.mf-pad .r.ind{padding:0 4.5%} /* QWERTY (anglais) : rangée du milieu à 9 touches, décalée comme sur un vrai clavier */
 .mf-pad .k{flex:1 1 0;min-width:0;height:46px;padding:0;border:1.5px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);font:700 20px/1 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 2px 0 var(--ink);cursor:pointer}
 .mf-pad.num .k{height:50px;font-size:24px}
 .mf-pad .k.fn{background:#e4e2dc;font:700 20px/1 system-ui,-apple-system,sans-serif}

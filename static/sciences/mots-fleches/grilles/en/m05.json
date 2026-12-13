@@ -1,0 +1,94 @@
+{
+ "id": "m05-en",
+ "lang": "en",
+ "type": "letters",
+ "number": 5,
+ "level": 3,
+ "title": "Word Crosswords #05",
+ "rows": 9,
+ "cols": 9,
+ "labels": "numbers",
+ "solution": [
+  "QUADRATIC",
+  "##X###E#O",
+  "#DIAGONAL",
+  "##O###S#L",
+  "NUMBER##I",
+  "######R#N",
+  "ASYMPTOTE",
+  "R#####O#A",
+  "C#QUARTER"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 9,
+   "text": "Describes an expression whose highest power is 2"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 1,
+   "len": 8,
+   "text": "Segment joining two corners of a polygon that are not next to each other"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 6,
+   "text": "Used to count or measure; it is written with digits"
+  },
+  {
+   "dir": "H",
+   "row": 6,
+   "col": 0,
+   "len": 9,
+   "text": "Line that a curve gets closer and closer to without reaching"
+  },
+  {
+   "dir": "H",
+   "row": 8,
+   "col": 2,
+   "len": 7,
+   "text": "One of four equal parts of a whole"
+  },
+  {
+   "dir": "V",
+   "row": 6,
+   "col": 0,
+   "len": 3,
+   "text": "Part of the edge of a circle"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 5,
+   "text": "Basic statement accepted as true without proof"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 6,
+   "len": 4,
+   "text": "Place value just left of the units"
+  },
+  {
+   "dir": "V",
+   "row": 5,
+   "col": 6,
+   "len": 4,
+   "text": "Number that gives a chosen value when raised to a power"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 8,
+   "len": 9,
+   "text": "Describes points lying on the same straight line"
+  }
+ ]
+}

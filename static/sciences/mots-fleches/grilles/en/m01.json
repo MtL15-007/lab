@@ -1,0 +1,63 @@
+{
+ "id": "m01-en",
+ "lang": "en",
+ "type": "letters",
+ "number": 1,
+ "level": 1,
+ "title": "Word Crosswords #01",
+ "rows": 6,
+ "cols": 5,
+ "labels": "numbers",
+ "solution": [
+  "TOTAL",
+  "####E",
+  "#MEAN",
+  "O#D#G",
+  "DIGIT",
+  "D#E#H"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 5,
+   "text": "Whole amount when everything is added"
+  },
+  {
+   "dir": "H",
+   "row": 2,
+   "col": 1,
+   "len": 4,
+   "text": "Average: the total divided by how many values there are"
+  },
+  {
+   "dir": "H",
+   "row": 4,
+   "col": 0,
+   "len": 5,
+   "text": "Any of the symbols 0 to 9"
+  },
+  {
+   "dir": "V",
+   "row": 3,
+   "col": 0,
+   "len": 3,
+   "text": "Describes a whole number that leaves 1 when divided by 2"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 2,
+   "len": 4,
+   "text": "Line where two faces of a solid meet"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 4,
+   "len": 6,
+   "text": "How long something is, from end to end"
+  }
+ ]
+}

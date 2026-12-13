@@ -1,11 +1,12 @@
 const {rng,shuffle,strip}=require('./common');
 const VOCAB=require('./vocab.js');
 // Construit une grille de mots croisés : place des mots qui se croisent, puis noircit le reste.
-function build(opts,seed){
+// vocab : liste [MOT, définition, niveau] (vocab.js en français par défaut, vocab-en.js pour les grilles anglaises)
+function build(opts,seed,vocab=VOCAB){
  const {rows:R,cols:C,level,minWords,maxWords,must3=0,minLen=3,maxLen}=opts;
  const r=rng(seed);
- const words=VOCAB.filter(([w,c,l])=>l<=level&&w.length>=minLen&&w.length<=Math.min(maxLen||99,Math.max(R,C)));
- const topWords=new Set(VOCAB.filter(([w,c,l])=>l===level).map(x=>x[0]));
+ const words=vocab.filter(([w,c,l])=>l<=level&&w.length>=minLen&&w.length<=Math.min(maxLen||99,Math.max(R,C)));
+ const topWords=new Set(vocab.filter(([w,c,l])=>l===level).map(x=>x[0]));
  let best=null;
  for(let attempt=0;attempt<4000;attempt++){
   const g=Array.from({length:R},()=>Array(C).fill(null));const placed=[];

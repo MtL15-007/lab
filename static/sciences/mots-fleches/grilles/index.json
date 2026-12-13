@@ -4,40 +4,64 @@
   {
    "n": 1,
    "name": "Échauffement",
+   "name_en": "Warm-up",
    "icon": "🚦",
    "topics": "Carrés, cubes, doubles, produits et mots de base",
+   "topics_en": "Squares, cubes, doubles, products and basic words",
    "need": 0,
    "grids": [
     "n01",
     "m01",
     "n02",
     "m02"
+   ],
+   "grids_en": [
+    "n01",
+    "m01-en",
+    "n02",
+    "m02-en"
    ]
   },
   {
    "n": 2,
    "name": "Intermédiaire",
+   "name_en": "Intermediate",
    "icon": "🏙️",
    "topics": "Racines, pourcentages, PGCD, Pythagore et vocabulaire mathématique",
+   "topics_en": "Roots, percentages, GCD, Pythagoras and maths vocabulary",
    "need": 6,
    "grids": [
     "n03",
     "m03",
     "n04",
     "m04"
+   ],
+   "grids_en": [
+    "n03",
+    "m03-en",
+    "n04",
+    "m04-en"
    ]
   },
   {
    "n": 3,
    "name": "Défi",
+   "name_en": "Challenge",
    "icon": "🏆",
    "topics": "Calculs en plusieurs étapes et vocabulaire expert",
+   "topics_en": "Multi-step calculations and expert vocabulary",
    "need": 8,
    "grids": [
     "n05",
     "m05",
     "n06",
     "m06"
+   ],
+   "grids_en": [
+    "n05",
+    "m05-en",
+    "n06",
+    "m06-en"
    ]
   }
  ],
@@ -49,6 +73,7 @@
    "number": 1,
    "level": 1,
    "title": "Nombres fléchés #01",
+   "title_en": "Number Crosswords #01",
    "rows": 4,
    "cols": 4,
    "clues": 8
@@ -71,6 +96,7 @@
    "number": 2,
    "level": 1,
    "title": "Nombres fléchés #02",
+   "title_en": "Number Crosswords #02",
    "rows": 4,
    "cols": 4,
    "clues": 8
@@ -93,6 +119,7 @@
    "number": 3,
    "level": 2,
    "title": "Nombres fléchés #03",
+   "title_en": "Number Crosswords #03",
    "rows": 5,
    "cols": 5,
    "clues": 12
@@ -115,6 +142,7 @@
    "number": 4,
    "level": 2,
    "title": "Nombres fléchés #04",
+   "title_en": "Number Crosswords #04",
    "rows": 5,
    "cols": 6,
    "clues": 15
@@ -137,6 +165,7 @@
    "number": 5,
    "level": 3,
    "title": "Nombres fléchés #05",
+   "title_en": "Number Crosswords #05",
    "rows": 6,
    "cols": 5,
    "clues": 14
@@ -159,6 +188,7 @@
    "number": 6,
    "level": 3,
    "title": "Nombres fléchés #06",
+   "title_en": "Number Crosswords #06",
    "rows": 6,
    "cols": 6,
    "clues": 13
@@ -173,6 +203,78 @@
    "rows": 10,
    "cols": 10,
    "clues": 10
+  },
+  {
+   "id": "m01-en",
+   "lang": "en",
+   "file": "en/m01.json",
+   "type": "letters",
+   "number": 1,
+   "level": 1,
+   "title": "Word Crosswords #01",
+   "rows": 6,
+   "cols": 5,
+   "clues": 6
+  },
+  {
+   "id": "m02-en",
+   "lang": "en",
+   "file": "en/m02.json",
+   "type": "letters",
+   "number": 2,
+   "level": 1,
+   "title": "Word Crosswords #02",
+   "rows": 6,
+   "cols": 7,
+   "clues": 7
+  },
+  {
+   "id": "m03-en",
+   "lang": "en",
+   "file": "en/m03.json",
+   "type": "letters",
+   "number": 3,
+   "level": 2,
+   "title": "Word Crosswords #03",
+   "rows": 7,
+   "cols": 7,
+   "clues": 8
+  },
+  {
+   "id": "m04-en",
+   "lang": "en",
+   "file": "en/m04.json",
+   "type": "letters",
+   "number": 4,
+   "level": 2,
+   "title": "Word Crosswords #04",
+   "rows": 8,
+   "cols": 9,
+   "clues": 10
+  },
+  {
+   "id": "m05-en",
+   "lang": "en",
+   "file": "en/m05.json",
+   "type": "letters",
+   "number": 5,
+   "level": 3,
+   "title": "Word Crosswords #05",
+   "rows": 9,
+   "cols": 9,
+   "clues": 10
+  },
+  {
+   "id": "m06-en",
+   "lang": "en",
+   "file": "en/m06.json",
+   "type": "letters",
+   "number": 6,
+   "level": 3,
+   "title": "Word Crosswords #06",
+   "rows": 10,
+   "cols": 10,
+   "clues": 12
   }
  ]
 }

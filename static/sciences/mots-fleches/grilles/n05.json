@@ -4,6 +4,7 @@
  "number": 5,
  "level": 3,
  "title": "Nombres fléchés #05",
+ "title_en": "Number Crosswords #05",
  "rows": 6,
  "cols": 5,
  "labels": "numbers",
@@ -22,6 +23,7 @@
    "col": 3,
    "len": 2,
    "text": "Image de 5 par f(x) = 4x² − 9",
+   "text_en": "f(5) when f(x) = 4x² − 9",
    "calc": "4*5**2-9"
   },
   {
@@ -30,6 +32,7 @@
    "col": 2,
    "len": 3,
    "text": "Racine carrée de 16 900 (√16900)",
+   "text_en": "Square root of 16,900 (√16900)",
    "calc": "Math.sqrt(16900)"
   },
   {
@@ -38,6 +41,7 @@
    "col": 0,
    "len": 4,
    "text": "1,2 × 10³",
+   "text_en": "1.2 × 10³",
    "calc": "1.2*10**3"
   },
   {
@@ -46,6 +50,7 @@
    "col": 1,
    "len": 4,
    "text": "9 puissance 4 (9⁴)",
+   "text_en": "9 to the power of 4 (9⁴)",
    "calc": "9**4"
   },
   {
@@ -54,6 +59,7 @@
    "col": 0,
    "len": 3,
    "text": "525 + 25",
+   "text_en": "525 + 25",
    "calc": "525+25"
   },
   {
@@ -62,6 +68,7 @@
    "col": 0,
    "len": 2,
    "text": "Racine carrée de 3249 (√3249)",
+   "text_en": "Square root of 3249 (√3249)",
    "calc": "Math.sqrt(3249)"
   },
   {
@@ -70,6 +77,7 @@
    "col": 3,
    "len": 2,
    "text": "15 % de 500",
+   "text_en": "15% of 500",
    "calc": "500*15/100"
   },
   {
@@ -78,6 +86,7 @@
    "col": 0,
    "len": 3,
    "text": "(14 + 5)²",
+   "text_en": "(14 + 5)²",
    "calc": "(14+5)**2"
   },
   {
@@ -86,6 +95,7 @@
    "col": 0,
    "len": 2,
    "text": "4³ − 3²",
+   "text_en": "4³ − 3²",
    "calc": "4**3-3**2"
   },
   {
@@ -94,6 +104,7 @@
    "col": 1,
    "len": 4,
    "text": "7⁴ + 4⁴",
+   "text_en": "7⁴ + 4⁴",
    "calc": "7**4+4**4"
   },
   {
@@ -102,6 +113,7 @@
    "col": 2,
    "len": 4,
    "text": "Périmètre d’un rectangle de 285 sur 240",
+   "text_en": "Perimeter of a 285 by 240 rectangle",
    "calc": "2*(285+240)"
   },
   {
@@ -110,6 +122,7 @@
    "col": 3,
    "len": 4,
    "text": "94 × 99",
+   "text_en": "94 × 99",
    "calc": "94*99"
   },
   {
@@ -118,6 +131,7 @@
    "col": 4,
    "len": 2,
    "text": "La moitié de 20",
+   "text_en": "Half of 20",
    "calc": "20/2"
   },
   {
@@ -126,6 +140,7 @@
    "col": 4,
    "len": 3,
    "text": "5 puissance 3 (5³)",
+   "text_en": "5 to the power of 3 (5³)",
    "calc": "5**3"
   }
  ]

@@ -4,6 +4,7 @@
  "number": 3,
  "level": 2,
  "title": "Nombres fléchés #03",
+ "title_en": "Number Crosswords #03",
  "rows": 5,
  "cols": 5,
  "labels": "numbers",
@@ -21,6 +22,7 @@
    "col": 2,
    "len": 3,
    "text": "5000 − 4773",
+   "text_en": "5000 − 4773",
    "calc": "5000-4773"
   },
   {
@@ -29,6 +31,7 @@
    "col": 0,
    "len": 4,
    "text": "2 puissance 13 (2¹³)",
+   "text_en": "2 to the power of 13 (2¹³)",
    "calc": "2**13"
   },
   {
@@ -37,6 +40,7 @@
    "col": 0,
    "len": 2,
    "text": "9² + 11",
+   "text_en": "9² + 11",
    "calc": "9**2+11"
   },
   {
@@ -45,6 +49,7 @@
    "col": 3,
    "len": 2,
    "text": "3 puissance 4 (3⁴)",
+   "text_en": "3 to the power of 4 (3⁴)",
    "calc": "3**4"
   },
   {
@@ -53,6 +58,7 @@
    "col": 1,
    "len": 4,
    "text": "Carré de 53 (53²)",
+   "text_en": "Square of 53 (53²)",
    "calc": "53**2"
   },
   {
@@ -61,6 +67,7 @@
    "col": 0,
    "len": 3,
    "text": "Hypoténuse d’un triangle rectangle de côtés 90 et 120",
+   "text_en": "Hypotenuse of a right triangle with legs 90 and 120",
    "calc": "Math.sqrt(90**2+120**2)"
   },
   {
@@ -69,6 +76,7 @@
    "col": 0,
    "len": 3,
    "text": "(13 + 4)²",
+   "text_en": "(13 + 4)²",
    "calc": "(13+4)**2"
   },
   {
@@ -77,6 +85,7 @@
    "col": 1,
    "len": 4,
    "text": "Aire d’un triangle de base 70 et de hauteur 35",
+   "text_en": "Area of a triangle with base 70 and height 35",
    "calc": "70*35/2"
   },
   {
@@ -85,6 +94,7 @@
    "col": 2,
    "len": 2,
    "text": "Racine carrée de 841 (√841)",
+   "text_en": "Square root of 841 (√841)",
    "calc": "Math.sqrt(841)"
   },
   {
@@ -93,6 +103,7 @@
    "col": 2,
    "len": 2,
    "text": "12² − 8²",
+   "text_en": "12² − 8²",
    "calc": "12**2-8**2"
   },
   {
@@ -101,6 +112,7 @@
    "col": 3,
    "len": 4,
    "text": "40 × 57",
+   "text_en": "40 × 57",
    "calc": "40*57"
   },
   {
@@ -109,6 +121,7 @@
    "col": 4,
    "len": 3,
    "text": "Carré de 14 (14²)",
+   "text_en": "Square of 14 (14²)",
    "calc": "14**2"
   }
  ]

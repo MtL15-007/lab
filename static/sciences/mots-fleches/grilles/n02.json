@@ -4,6 +4,7 @@
  "number": 2,
  "level": 1,
  "title": "Nombres fléchés #02",
+ "title_en": "Number Crosswords #02",
  "rows": 4,
  "cols": 4,
  "labels": "edges",
@@ -20,6 +21,7 @@
    "col": 1,
    "len": 3,
    "text": "Carré de 22 (22²)",
+   "text_en": "Square of 22 (22²)",
    "calc": "22**2"
   },
   {
@@ -28,6 +30,7 @@
    "col": 0,
    "len": 4,
    "text": "10 puissance 3 (10³)",
+   "text_en": "10 to the power of 3 (10³)",
    "calc": "10**3"
   },
   {
@@ -36,6 +39,7 @@
    "col": 0,
    "len": 4,
    "text": "Carré de 70 (70²)",
+   "text_en": "Square of 70 (70²)",
    "calc": "70**2"
   },
   {
@@ -44,6 +48,7 @@
    "col": 0,
    "len": 3,
    "text": "30 × 32",
+   "text_en": "30 × 32",
    "calc": "30*32"
   },
   {
@@ -52,6 +57,7 @@
    "col": 0,
    "len": 3,
    "text": "138 + 11",
+   "text_en": "138 + 11",
    "calc": "138+11"
   },
   {
@@ -60,6 +66,7 @@
    "col": 1,
    "len": 4,
    "text": "Le cube de 16 (16³)",
+   "text_en": "Cube of 16 (16³)",
    "calc": "16**3"
   },
   {
@@ -68,6 +75,7 @@
    "col": 2,
    "len": 4,
    "text": "Le cube de 20 (20³)",
+   "text_en": "Cube of 20 (20³)",
    "calc": "20**3"
   },
   {
@@ -76,6 +84,7 @@
    "col": 3,
    "len": 3,
    "text": "La moitié de 800",
+   "text_en": "Half of 800",
    "calc": "800/2"
   }
  ]
