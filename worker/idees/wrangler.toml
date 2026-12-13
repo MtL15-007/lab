@@ -3,11 +3,11 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# Espace KV où sont rangées les idées : remplacer l'id par celui créé avec
-#   npx wrangler kv namespace create IDEES
-[[kv_namespaces]]
-binding = "IDEES"
-id = "A_REMPLACER"
+# Base D1 où sont rangées les idées (table idees : id, date, cat, district, texte)
+[[d1_databases]]
+binding = "DB"
+database_name = "ville-idees"
+database_id = "793e1791-771f-49b5-a4c6-5946d40de4fd"
 
 # Pas de journaux d'appels conservés
 [observability]
