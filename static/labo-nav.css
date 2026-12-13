@@ -32,3 +32,8 @@
  .lb-nav ul{gap:8px 14px}
 }
 @media(prefers-reduced-motion:reduce){.lb-bars,.lb-bars::before,.lb-bars::after{transition:none}}
+/* Bouton de langue (labo-lang.js) : toujours visible, même quand le menu est replié sur mobile */
+.lb-top .lb-lang{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;background:#fff;color:#141414;border:2px solid #141414;border-radius:4px;font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;white-space:nowrap}
+.lb-top .lb-lang:hover{background:#fbe3bd}
+@media(max-width:800px){.lb-top .lb-lang{order:1;margin-left:auto}.lb-js .lb-top .lb-burger{order:2;margin-left:0}}
+.tr-note{color:#6b655b;font-size:.9em;font-style:italic}

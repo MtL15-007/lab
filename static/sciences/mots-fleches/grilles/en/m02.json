@@ -1,0 +1,70 @@
+{
+ "id": "m02-en",
+ "lang": "en",
+ "type": "letters",
+ "number": 2,
+ "level": 1,
+ "title": "Word Crosswords #02",
+ "rows": 6,
+ "cols": 7,
+ "labels": "numbers",
+ "solution": [
+  "DIVISOR",
+  "O#O###O",
+  "Z#L#P#U",
+  "EQUAL#N",
+  "N#M#U#D",
+  "#TENS##"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 7,
+   "text": "Number you divide by"
+  },
+  {
+   "dir": "H",
+   "row": 3,
+   "col": 0,
+   "len": 5,
+   "text": "The same in value"
+  },
+  {
+   "dir": "H",
+   "row": 5,
+   "col": 1,
+   "len": 4,
+   "text": "Place value just left of the units"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 5,
+   "text": "A group of twelve"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 6,
+   "text": "Amount of space a solid takes up"
+  },
+  {
+   "dir": "V",
+   "row": 2,
+   "col": 4,
+   "len": 4,
+   "text": "Sign used for addition"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 6,
+   "len": 5,
+   "text": "Give a number to the nearest ten, hundred, etc."
+  }
+ ]
+}

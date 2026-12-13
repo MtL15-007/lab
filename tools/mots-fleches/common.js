@@ -3,6 +3,8 @@ const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7
 exports.sup=n=>String(n).split('').map(c=>SUP[c]||c).join('');
 exports.NNBSP='\u202f';
 exports.fmtN=n=>{const s=String(n);return s.length>=5?s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'):s};
+// format anglais : virgule pour les milliers (à partir de 5 chiffres, comme fmtN)
+exports.fmtE=n=>{const s=String(n);return s.length>=5?s.replace(/\B(?=(\d{3})+(?!\d))/g,','):s};
 exports.rng=seed=>{let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 exports.shuffle=(arr,r)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // Découpe une grille de cases ('#' = case noire) en mots (séquences ≥ 2 cases)

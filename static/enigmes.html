@@ -43,16 +43,18 @@ footer{margin-top:30px;text-align:center;color:var(--muted);font-size:14px}
 </head>
 <body>
 <main id="main" class="wrap" tabindex="-1">
-<nav class="mono crumb" aria-label="Fil d'Ariane"><a href="/">Le Labo</a> / le coin des énigmes</nav>
-<h1>Le coin des énigmes</h1>
-<p class="intro">Cinq grands classiques de la logique. Lis, réfléchis, débloque les indices un par un… et ne regarde la solution que quand tu as vraiment essayé.</p>
-<div class="how"><strong>Comment ça marche :</strong> chaque énigme cache trois indices progressifs et une solution verrouillée : pour l'ouvrir, il faut résoudre une petite équation. Quand tu as trouvé tout seul, clique « J'ai trouvé ! » pour cocher l'énigme.</div>
-<p class="count" aria-live="polite">Énigmes résolues : <span id="n">0</span> / 5</p>
+<nav class="mono crumb" aria-label="Fil d'Ariane" data-en-aria-label="Breadcrumb"><a href="/">Le Labo</a> / <span data-en="the riddle corner">le coin des énigmes</span></nav>
+<h1 data-en="The Riddle Corner">Le coin des énigmes</h1>
+<p class="intro" data-en="Five great logic classics. Read, think, unlock the hints one by one… and only look at the answer once you’ve really tried.">Cinq grands classiques de la logique. Lis, réfléchis, débloque les indices un par un… et ne regarde la solution que quand tu as vraiment essayé.</p>
+<div class="how" data-en="&lt;strong&gt;How it works:&lt;/strong&gt; each riddle hides three hints that get stronger and a locked answer: to open it, you have to solve a small equation. When you’ve found it on your own, click “I got it!” to tick the riddle."><strong>Comment ça marche :</strong> chaque énigme cache trois indices progressifs et une solution verrouillée : pour l'ouvrir, il faut résoudre une petite équation. Quand tu as trouvé tout seul, clique « J'ai trouvé ! » pour cocher l'énigme.</div>
+<p class="count" aria-live="polite"><span data-en="Riddles solved:">Énigmes résolues :</span> <span id="n">0</span> / 5</p>
 <div id="list"></div>
-<footer>Le coin des énigmes · un atelier du Labo · prototype — aucune donnée n'est envoyée, les coches restent dans ton navigateur.</footer>
+<footer data-en="The Riddle Corner · a Le Labo workshop · prototype. No data is sent: your ticks stay in your browser.">Le coin des énigmes · un atelier du Labo · prototype — aucune donnée n'est envoyée, les coches restent dans ton navigateur.</footer>
 </main>
 <script>
-var R=[
+window.LABO&&LABO.apply();
+var L=window.LABO?window.LABO.L:function(f){return f};
+var R_FR=[
 {t:"Les deux gardiens",d:"MOYEN",s:"Devant toi, deux portes : l'une mène à la liberté, l'autre au piège. Deux gardiens les surveillent. L'un dit toujours la vérité, l'autre ment toujours… mais tu ignores qui est qui. Tu n'as le droit de poser qu'une seule question, à un seul gardien, pour trouver la bonne porte. Que demandes-tu ?",
 h:["Inutile de chercher à savoir qui ment : une seule question ne suffit pas pour ça ET pour la porte.","Et si ta question faisait parler les deux gardiens en même temps ? Demande à l'un ce que dirait l'autre.","Un mensonge passé par la vérité reste un mensonge… et une vérité passée par un menteur aussi ! La réponse est donc toujours fausse."],
 sol:"<p>Demande à n'importe quel gardien : <strong>« Quelle porte l'autre gardien m'indiquerait-il comme celle de la liberté ? »</strong> Puis prends <strong>l'autre porte</strong>.</p><p>Si tu parles au gardien honnête, il te répète fidèlement le mensonge du menteur : il montre le piège. Si tu parles au menteur, il ment sur la bonne réponse de l'honnête : il montre aussi le piège. Dans les deux cas, la porte indiquée est le piège.</p>"},
@@ -68,6 +70,24 @@ sol:"<ol><li>Allume l'interrupteur 1 et attends quelques minutes.</li><li>Étein
 {t:"Les neuf billes",d:"DIFFICILE",s:"Tu as neuf billes identiques en apparence, mais l'une d'elles est plus lourde que les autres. Tu disposes d'une balance à deux plateaux, sans poids. En seulement deux pesées, trouve la bille la plus lourde.",
 h:["Une pesée a trois résultats possibles : à gauche, à droite, ou équilibre.","Ne pèse pas toutes les billes : fais trois groupes de trois.","Une fois le bon groupe trouvé, recommence la même idée avec trois billes."],
 sol:"<ol><li><strong>Pesée 1 :</strong> mets 3 billes à gauche et 3 à droite, garde 3 de côté. Si un plateau descend, la lourde est dans ce groupe. S'il y a équilibre, elle est dans les 3 mises de côté.</li><li><strong>Pesée 2 :</strong> prends ce groupe de 3. Pose 1 bille de chaque côté, garde la 3ᵉ. Le plateau qui descend contient la lourde. En cas d'équilibre, c'est la bille gardée de côté.</li></ol>"}];
+var R_EN=[
+{t:"The two guards",d:"MOYEN",s:"In front of you are two doors: one leads to freedom, the other to a trap. Two guards watch them. One always tells the truth, the other always lies… but you don’t know which is which. You may ask only one question, to only one guard, to find the right door. What do you ask?",
+h:["No point trying to find out who lies: one question isn’t enough for that AND the door.","What if your question made both guards speak at once? Ask one of them what the other would say.","A lie passed on by the truth is still a lie… and a truth passed on by a liar is a lie too! So the answer is always wrong."],
+sol:"<p>Ask either guard: <strong>“Which door would the other guard point to as the door to freedom?”</strong> Then take <strong>the other door</strong>.</p><p>If you’re talking to the honest guard, he faithfully repeats the liar’s lie: he points to the trap. If you’re talking to the liar, he lies about the honest guard’s right answer: he points to the trap too. Either way, the door he points to is the trap.</p>"},
+{t:"The wolf, the goat and the cabbage",d:"FACILE",s:"A ferryman has to take a wolf, a goat and a cabbage across a river. His boat can only hold him and one of the three. Careful: left alone, the wolf eats the goat, and the goat eats the cabbage. How does he get everyone to the other bank in one piece?",
+h:["The wolf and the cabbage can stay together with no problem. It’s the goat that causes trouble.","So the goat has to cross first.","Nobody said you can’t bring someone back…"],
+sol:"<ol><li>He crosses with the <strong>goat</strong> and comes back alone.</li><li>He crosses with the <strong>wolf</strong>, then <strong>brings the goat back</strong>.</li><li>He crosses with the <strong>cabbage</strong> (the wolf and the cabbage stay together) and comes back alone.</li><li>Finally he crosses with the <strong>goat</strong>. Everyone is safe!</li></ol>"},
+{t:"The three hats",d:"MOYEN",s:"Three wise men, A, B and C, sit in a line: C sees B and A, B sees A, A sees nobody. They are shown five hats: three white and two black. Then they are blindfolded, a hat is put on each head and the two others are hidden. The blindfolds come off. C is asked: “Do you know the colour of your hat?” “No.” B is asked: “No.” Then A cries out: “I know!” What colour is A’s hat?",
+h:["There are only two black hats. When could C have known straight away?","C would have known if he had seen two black hats in front of him. He says “no”: so A and B are not both wearing black.","Put yourself in B’s place: if A’s hat were black, what could he work out?"],
+sol:"<p>A’s hat is <strong>white</strong>.</p><ol><li>If C had seen two black hats (on A and B), he would have known his own is white. He says “no”: so A and B don’t both have a black hat.</li><li>B knows that too. If B had seen a black hat on A, he would have concluded: “Mine can’t be black, so it’s white.” But B says “no”.</li><li>So B doesn’t see black on A: A’s hat is white. A doesn’t need to see anything, he just has to listen!</li></ol>"},
+{t:"The three switches",d:"FACILE",s:"Downstairs: three switches. Upstairs: a closed room with a light bulb. Only one switch turns on the bulb, the other two do nothing. You can flip the switches as much as you like, but you can only go up to look at the bulb once. How do you find the right switch?",
+h:["On or off only gives two possibilities. But there are three switches.","Use one of your senses other than sight.","A bulb that has been on for a while… gets hot!"],
+sol:"<ol><li>Turn on switch 1 and wait a few minutes.</li><li>Turn it off, then turn on switch 2. Go upstairs.</li><li>Bulb <strong>on</strong> → it’s 2. Bulb <strong>off but warm</strong> → it’s 1. Bulb <strong>off and cold</strong> → it’s 3.</li></ol><p>(Careful, don’t touch a hot bulb for too long!)</p>"},
+{t:"The nine marbles",d:"DIFFICILE",s:"You have nine marbles that look the same, but one of them is heavier than the others. You have a balance scale with two pans and no weights. In just two weighings, find the heavy marble.",
+h:["A weighing has three possible results: left, right, or balanced.","Don’t weigh all the marbles: make three groups of three.","Once you’ve found the right group, use the same idea again with three marbles."],
+sol:"<ol><li><strong>Weighing 1:</strong> put 3 marbles on the left and 3 on the right, keep 3 aside. If one pan goes down, the heavy one is in that group. If they balance, it’s in the 3 kept aside.</li><li><strong>Weighing 2:</strong> take that group of 3. Put 1 marble on each side and keep the 3rd. The pan that goes down holds the heavy one. If they balance, it’s the marble kept aside.</li></ol>"}];
+var R=window.LABO&&window.LABO.en?R_EN:R_FR;
+var DIFF={FACILE:L("FACILE","EASY"),MOYEN:L("MOYEN","MEDIUM"),DIFFICILE:L("DIFFICILE","HARD")};
 var K="labo-enigmes-v1",st;try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){st={}}
 st.found=st.found||{};st.open=st.open||{};
 function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
@@ -77,22 +97,22 @@ function count(){var n=0;for(var k in st.found)if(st.found[k])n++;document.getEl
 var list=document.getElementById('list');
 R.forEach(function(r,i){
  var id=i+1,num=("0"+id).slice(-2),c=document.createElement('article');c.className='card';c.id='enigme-'+num;
- c.innerHTML='<div class="top"><span class="mono">Énigme '+num+'</span><span class="pill '+r.d+'">'+r.d+'</span></div><h2>'+r.t+'</h2><p>'+r.s+'</p><div class="hints" aria-live="polite"></div><div class="btns"><button class="bh">Indice 1</button><button class="bs" aria-expanded="false">Voir la solution</button><button class="found" aria-pressed="false">J\'ai trouvé !</button></div><div class="lockzone"></div>';
+ c.innerHTML='<div class="top"><span class="mono">'+L('Énigme ','Riddle ')+num+'</span><span class="pill '+r.d+'">'+DIFF[r.d]+'</span></div><h2>'+r.t+'</h2><p>'+r.s+'</p><div class="hints" aria-live="polite"></div><div class="btns"><button class="bh">'+L('Indice 1','Hint 1')+'</button><button class="bs" aria-expanded="false">'+L('Voir la solution','See the answer')+'</button><button class="found" aria-pressed="false">'+L('J\'ai trouvé !','I got it!')+'</button></div><div class="lockzone"></div>';
  list.appendChild(c);
  var hn=0,bh=c.querySelector('.bh'),bs=c.querySelector('.bs'),bf=c.querySelector('.found'),hz=c.querySelector('.hints'),lz=c.querySelector('.lockzone');
- bh.onclick=function(){if(hn>=3)return;var p=document.createElement('p');p.className='hint';p.innerHTML='<strong>Indice '+(hn+1)+' :</strong> '+r.h[hn];hz.appendChild(p);hn++;if(hn<3)bh.textContent='Indice '+(hn+1);else{bh.textContent='Plus d\'indices';bh.disabled=true}};
- function showSol(){lz.innerHTML='<div class="sol" tabindex="-1"><strong>Solution</strong>'+r.sol+'</div>';bs.textContent='Solution ouverte';bs.disabled=true;bs.setAttribute('aria-expanded','true')}
+ bh.onclick=function(){if(hn>=3)return;var p=document.createElement('p');p.className='hint';p.innerHTML='<strong>'+L('Indice '+(hn+1)+' :','Hint '+(hn+1)+':')+'</strong> '+r.h[hn];hz.appendChild(p);hn++;if(hn<3)bh.textContent=L('Indice ','Hint ')+(hn+1);else{bh.textContent=L('Plus d\'indices','No more hints');bh.disabled=true}};
+ function showSol(){lz.innerHTML='<div class="sol" tabindex="-1"><strong>'+L('Solution','Answer')+'</strong>'+r.sol+'</div>';bs.textContent=L('Solution ouverte','Answer open');bs.disabled=true;bs.setAttribute('aria-expanded','true')}
  bs.onclick=function(){
   if(st.open[id]){showSol();return}
   if(lz.querySelector('.lock')){lz.innerHTML='';bs.setAttribute('aria-expanded','false');return}
   var e=eq();bs.setAttribute('aria-expanded','true');
-  lz.innerHTML='<form class="lock"><p style="margin:0">🔒 Pour ouvrir la solution, trouve <strong>x</strong> :</p><p class="eq"></p><label>x = <input type="number" inputmode="numeric" required aria-label="Valeur de x"></label> <button type="submit">Déverrouiller</button><p class="fb" role="status"></p></form>';
+  lz.innerHTML='<form class="lock"><p style="margin:0">'+L('🔒 Pour ouvrir la solution, trouve <strong>x</strong> :','🔒 To open the answer, find <strong>x</strong>:')+'</p><p class="eq"></p><label>x = <input type="number" inputmode="numeric" required aria-label="'+L('Valeur de x','Value of x')+'"></label> <button type="submit">'+L('Déverrouiller','Unlock')+'</button><p class="fb" role="status"></p></form>';
   var f=lz.querySelector('form'),q=f.querySelector('.eq'),inp=f.querySelector('input'),fb=f.querySelector('.fb');
   function put(){q.textContent=e.a+'x + '+e.b+' = '+e.c}put();inp.focus();
   f.onsubmit=function(ev){ev.preventDefault();if(parseInt(inp.value,10)===e.x){st.open[id]=1;save();showSol();lz.querySelector('.sol').focus()}
-   else{e=eq();put();inp.value='';fb.className='fb bad';fb.textContent='Pas tout à fait ! Pas de souci, voici une nouvelle équation. Astuce : enlève d\'abord '+e.b+' des deux côtés.';inp.focus()}};
+   else{e=eq();put();inp.value='';fb.className='fb bad';fb.textContent=L('Pas tout à fait ! Pas de souci, voici une nouvelle équation. Astuce : enlève d\'abord '+e.b+' des deux côtés.','Not quite! No worries, here’s a new equation. Tip: first take away '+e.b+' from both sides.');inp.focus()}};
  };
- function paint(){var on=!!st.found[id];bf.setAttribute('aria-pressed',on);bf.textContent=on?'✓ Trouvé !':'J\'ai trouvé !';c.classList.toggle('solved',on)}
+ function paint(){var on=!!st.found[id];bf.setAttribute('aria-pressed',on);bf.textContent=on?L('✓ Trouvé !','✓ Solved!'):L('J\'ai trouvé !','I got it!');c.classList.toggle('solved',on)}
  bf.onclick=function(){st.found[id]=!st.found[id];save();paint();count()};paint();
 });
 count();

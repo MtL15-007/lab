@@ -1,19 +1,19 @@
-const {runs,rng,shuffle,fmtN,sup}=require('./common');
+const {runs,rng,shuffle,fmtN,fmtE,sup}=require('./common');
 const POOL=require('./numpool');
 const W={double:.2,triple:.2,moitie:.2,quart:.2,somme:.12,diff:.12,mul:.5,eq:.45,aire:.5,perim:.4,pct:.7,pgcd:.6,idrem:.8,sumsq:.5,ppcm:.7,mixpow:.7,img:.5,prodnot:.5,fracde:.5,mains:.6,diag:.6,gauss:.6};
 // --- expressions « libres » : n'importe quelle valeur peut être exprimée
 function freeExpr(val,level,r){const v=+val,opts=[];
  const up=[100,500,1000,5000,10000,100000].find(x=>x>v);
- for(const base of [50,100,250,500,1000,5000,10000]){if(base>v&&base-v>=1&&base-v<=Math.max(300,base)){opts.push({text:`${fmtN(base)} − ${fmtN(base-v)}`,calc:`${base}-${base-v}`})}}
- for(const b of [9,11,25,99,101,15,19,35]){if(v>b+9)opts.push({text:`${fmtN(v-b)} + ${b}`,calc:`${v-b}+${b}`})}
- if(v%2===0)if(v<2000)opts.push({text:`Le double de ${fmtN(v/2)}`,calc:`2*${v/2}`});
- if(v%3===0&&v<1500)opts.push({text:`Le triple de ${fmtN(v/3)}`,calc:`3*${v/3}`});
- if(v<1000)opts.push({text:`La moitié de ${fmtN(v*2)}`,calc:`${v*2}/2`});
- if(v<2500)opts.push({text:`Le quart de ${fmtN(v*4)}`,calc:`${v*4}/4`});
- for(let a=2;a<=60;a++){if(v%a===0&&v/a>=2&&v/a<=99&&a!==v/a&&(a%5===0||a<=25))opts.push({text:`${a} × ${fmtN(v/a)}`,calc:`${a}*${v/a}`})}
+ for(const base of [50,100,250,500,1000,5000,10000]){if(base>v&&base-v>=1&&base-v<=Math.max(300,base)){opts.push({text:`${fmtN(base)} − ${fmtN(base-v)}`,en:`${fmtE(base)} − ${fmtE(base-v)}`,calc:`${base}-${base-v}`})}}
+ for(const b of [9,11,25,99,101,15,19,35]){if(v>b+9)opts.push({text:`${fmtN(v-b)} + ${b}`,en:`${fmtE(v-b)} + ${b}`,calc:`${v-b}+${b}`})}
+ if(v%2===0)if(v<2000)opts.push({text:`Le double de ${fmtN(v/2)}`,en:`Double ${fmtE(v/2)}`,calc:`2*${v/2}`});
+ if(v%3===0&&v<1500)opts.push({text:`Le triple de ${fmtN(v/3)}`,en:`Triple ${fmtE(v/3)}`,calc:`3*${v/3}`});
+ if(v<1000)opts.push({text:`La moitié de ${fmtN(v*2)}`,en:`Half of ${fmtE(v*2)}`,calc:`${v*2}/2`});
+ if(v<2500)opts.push({text:`Le quart de ${fmtN(v*4)}`,en:`A quarter of ${fmtE(v*4)}`,calc:`${v*4}/4`});
+ for(let a=2;a<=60;a++){if(v%a===0&&v/a>=2&&v/a<=99&&a!==v/a&&(a%5===0||a<=25))opts.push({text:`${a} × ${fmtN(v/a)}`,en:`${a} × ${fmtE(v/a)}`,calc:`${a}*${v/a}`})}
  if(level>=2){for(let a=3;a<=30;a++){const m=v-a*a;if(m>=10&&m<=500)opts.push({text:`${a}² + ${m}`,calc:`${a}**2+${m}`})}
-  for(let d of [2,4,5,8]){opts.push({text:`${fmtN(v*d)} ÷ ${d}`,calc:`${v*d}/${d}`})}
-  for(const c of [3,5,6,7]){if(v+c>=20)opts.push({text:`${fmtN(v+c)} − ${c}`,calc:`${v+c}-${c}`})}}
+  for(let d of [2,4,5,8]){opts.push({text:`${fmtN(v*d)} ÷ ${d}`,en:`${fmtE(v*d)} ÷ ${d}`,calc:`${v*d}/${d}`})}
+  for(const c of [3,5,6,7]){if(v+c>=20)opts.push({text:`${fmtN(v+c)} − ${c}`,en:`${fmtE(v+c)} − ${c}`,calc:`${v+c}-${c}`})}}
  if(level>=3){for(let a=2;a<=30;a++)for(const b of [3,7,11,13,17]){const m=v-a*b;if(m>=5&&m<=99&&a*b>20)opts.push({text:`${a} × ${b} + ${m}`,calc:`${a}*${b}+${m}`});const m2=a*b-v;if(m2>=5&&m2<=99&&v>20)opts.push({text:`${a} × ${b} − ${m2}`,calc:`${a}*${b}-${m2}`})}}
  // l'énoncé ne doit pas contenir la réponse
  const ok=opts.filter(o=>!new RegExp('(^|\\D)'+v+'(\\D|$)').test(o.text.replace(/\u202f/g,'')));
@@ -71,7 +71,7 @@ function fill(spec,seed){
   const vals=rs.map(run=>cellsOf(run).map(([a,b])=>grid[a][b]).join(''));
   if(new Set(vals).size!==vals.length)continue;
   if(vals.some(v=>v[0]==='0'))continue;
-  const clues=rs.map((run,i)=>{const e=chosen[i];if(e)return{...run,text:e.text,calc:e.calc};const f=freeExpr(vals[i],level,r);return{...run,text:f.text,calc:f.calc}});
+  const clues=rs.map((run,i)=>{const e=chosen[i];if(e)return{...run,text:e.text,text_en:e.en||e.text,calc:e.calc};const f=freeExpr(vals[i],level,r);return{...run,text:f.text,text_en:f.en||f.text,calc:f.calc}});
   const sol=Array.from({length:R},(_,a)=>Array.from({length:C},(_,b)=>cells[a][b]==='#'?'#':grid[a][b]).join(''));
   return{sol,clues};
  }

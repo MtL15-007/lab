@@ -3,23 +3,24 @@
    Le dessin se garde tout seul dans ce navigateur (localStorage). Rien n'est envoyé. */
 (function(){
  var root=document.getElementById('dessin');if(!root)return;
- var W=1920,H=1200,KEY='labo-dessin-v1',COLORS=[['#141414','Noir'],['#ffffff','Blanc'],['#e03131','Rouge'],['#f08c00','Orange'],['#f2c200','Jaune'],['#2f9e44','Vert'],['#1c7ed6','Bleu'],['#7048e8','Violet'],['#e64980','Rose'],['#8d5a2b','Marron']],SIZES=[['Fin',5],['Moyen',13],['Gros',29],['Très gros',58]];
+ var L=window.LABO?window.LABO.L:function(f){return f};
+ var W=1920,H=1200,KEY='labo-dessin-v1',COLORS=[['#141414',L('Noir','Black')],['#ffffff',L('Blanc','White')],['#e03131',L('Rouge','Red')],['#f08c00',L('Orange','Orange')],['#f2c200',L('Jaune','Yellow')],['#2f9e44',L('Vert','Green')],['#1c7ed6',L('Bleu','Blue')],['#7048e8',L('Violet','Purple')],['#e64980',L('Rose','Pink')],['#8d5a2b',L('Marron','Brown')]],SIZES=[[L('Fin','Thin'),5],[L('Moyen','Medium'),13],[L('Gros','Thick'),29],[L('Très gros','Extra thick'),58]];
  var color='#141414',size=13,eraser=false,usePressure=true,strokes=[],redo=[],cur=null;
- root.innerHTML='<div class="dz-bar" role="toolbar" aria-label="Outils de dessin">'+
-  '<div class="dz-grp" id="dzSizes" role="group" aria-label="Taille du pinceau"><span class="lab">Pinceau</span></div>'+
-  '<div class="dz-grp" id="dzCols" role="group" aria-label="Couleurs"><span class="lab">Couleur</span></div>'+
-  '<div class="dz-grp"><button type="button" id="dzEr" aria-pressed="false">🧽 Gomme</button><button type="button" id="dzPr" aria-pressed="true" title="Avec un stylet, le trait s’épaissit quand tu appuies plus fort">✒ Pression</button></div></div>'+
-  '<div class="dz-wrap"><canvas id="dzCanvas" width="'+W+'" height="'+H+'" role="img" aria-label="Zone de dessin : dessine avec le stylet, le doigt ou la souris"></canvas></div>'+
-  '<div class="dz-acts"><button type="button" id="dzUndo" disabled>↶ Annuler</button><button type="button" id="dzRedo" disabled>↷ Rétablir</button><button type="button" id="dzClear">🗑 Tout effacer</button><button type="button" id="dzFull" hidden>⛶ Plein écran</button><button type="button" class="prim" id="dzSave">⬇ Enregistrer en PNG</button></div>'+
-  '<p class="dz-note" id="dzMsg" role="status" aria-live="polite">Ton dessin reste sur cet appareil : rien n’est envoyé. Il se garde tout seul dans ce navigateur. Raccourcis : Ctrl/Cmd+Z annuler, Ctrl/Cmd+Maj+Z rétablir.</p>';
+ root.innerHTML='<div class="dz-bar" role="toolbar" aria-label="'+L('Outils de dessin','Drawing tools')+'">'+
+  '<div class="dz-grp" id="dzSizes" role="group" aria-label="'+L('Taille du pinceau','Brush size')+'"><span class="lab">'+L('Pinceau','Brush')+'</span></div>'+
+  '<div class="dz-grp" id="dzCols" role="group" aria-label="'+L('Couleurs','Colours')+'"><span class="lab">'+L('Couleur','Colour')+'</span></div>'+
+  '<div class="dz-grp"><button type="button" id="dzEr" aria-pressed="false">'+L('🧽 Gomme','🧽 Eraser')+'</button><button type="button" id="dzPr" aria-pressed="true" title="'+L('Avec un stylet, le trait s’épaissit quand tu appuies plus fort','With a stylus, the line gets thicker when you press harder')+'">'+L('✒ Pression','✒ Pressure')+'</button></div></div>'+
+  '<div class="dz-wrap"><canvas id="dzCanvas" width="'+W+'" height="'+H+'" role="img" aria-label="'+L('Zone de dessin : dessine avec le stylet, le doigt ou la souris','Drawing area: draw with a stylus, your finger or the mouse')+'"></canvas></div>'+
+  '<div class="dz-acts"><button type="button" id="dzUndo" disabled>'+L('↶ Annuler','↶ Undo')+'</button><button type="button" id="dzRedo" disabled>'+L('↷ Rétablir','↷ Redo')+'</button><button type="button" id="dzClear">'+L('🗑 Tout effacer','🗑 Clear all')+'</button><button type="button" id="dzFull" hidden>'+L('⛶ Plein écran','⛶ Full screen')+'</button><button type="button" class="prim" id="dzSave">'+L('⬇ Enregistrer en PNG','⬇ Save as PNG')+'</button></div>'+
+  '<p class="dz-note" id="dzMsg" role="status" aria-live="polite">'+L('Ton dessin reste sur cet appareil : rien n’est envoyé. Il se garde tout seul dans ce navigateur. Raccourcis : Ctrl/Cmd+Z annuler, Ctrl/Cmd+Maj+Z rétablir.','Your drawing stays on this device: nothing is sent. It saves itself in this browser. Shortcuts: Ctrl/Cmd+Z to undo, Ctrl/Cmd+Shift+Z to redo.')+'</p>';
  var cv=document.getElementById('dzCanvas'),cx=cv.getContext('2d'),msg=document.getElementById('dzMsg');
  var bk=document.createElement('canvas');bk.width=W;bk.height=H;var bx=bk.getContext('2d');
  var sizesEl=document.getElementById('dzSizes'),colsEl=document.getElementById('dzCols'),erBtn=document.getElementById('dzEr'),prBtn=document.getElementById('dzPr'),undoB=document.getElementById('dzUndo'),redoB=document.getElementById('dzRedo'),fullB=document.getElementById('dzFull');
  SIZES.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='dz-size';b.setAttribute('aria-pressed',s[1]===size?'true':'false');b.setAttribute('aria-label',s[0]);b.title=s[0];var d=Math.min(26,s[1]/2.2+4);b.innerHTML='<i style="width:'+d+'px;height:'+d+'px"></i>';b.onclick=function(){size=s[1];sync()};b.dataset.s=s[1];sizesEl.appendChild(b)});
  COLORS.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='dz-sw';b.style.background=c[0];b.setAttribute('aria-label',c[1]);b.title=c[1];b.dataset.c=c[0];b.onclick=function(){color=c[0];eraser=false;sync()};colsEl.appendChild(b)});
- var pick=document.createElement('input');pick.type='color';pick.className='dz-color';pick.value='#141414';pick.setAttribute('aria-label','Choisir une autre couleur');pick.title='Autre couleur';pick.oninput=function(){color=pick.value;eraser=false;sync()};colsEl.appendChild(pick);
+ var pick=document.createElement('input');pick.type='color';pick.className='dz-color';pick.value='#141414';pick.setAttribute('aria-label',L('Choisir une autre couleur','Pick another colour'));pick.title=L('Autre couleur','Other colour');pick.oninput=function(){color=pick.value;eraser=false;sync()};colsEl.appendChild(pick);
  erBtn.onclick=function(){eraser=!eraser;sync()};
- prBtn.onclick=function(){usePressure=!usePressure;sync();msg.textContent=usePressure?'Pression du stylet activée.':'Pression du stylet désactivée : trait d’épaisseur fixe.'};
+ prBtn.onclick=function(){usePressure=!usePressure;sync();msg.textContent=usePressure?L('Pression du stylet activée.','Pen pressure on.'):L('Pression du stylet désactivée : trait d’épaisseur fixe.','Pen pressure off: the line keeps the same thickness.')};
  function setCursor(){
   if(!eraser){cv.style.cursor='crosshair';return;}
   var r=cv.getBoundingClientRect(),css=Math.max(8,size*(r.width||W)/W),d=Math.ceil(css)+4,rad=css/2,hot=d/2;
@@ -105,14 +106,14 @@
  }
  cv.addEventListener('pointerup',end,ptr);cv.addEventListener('pointercancel',end,ptr);
  cv.addEventListener('contextmenu',function(e){e.preventDefault()});
- function undo(){if(!strokes.length)return;redo.push(strokes.pop());rebuild();show();sync();store();msg.textContent='Action annulée.'}
- function rdo(){if(!redo.length)return;strokes.push(redo.pop());rebuild();show();sync();store();msg.textContent='Action rétablie.'}
+ function undo(){if(!strokes.length)return;redo.push(strokes.pop());rebuild();show();sync();store();msg.textContent=L('Action annulée.','Undone.')}
+ function rdo(){if(!redo.length)return;strokes.push(redo.pop());rebuild();show();sync();store();msg.textContent=L('Action rétablie.','Redone.')}
  undoB.onclick=undo;redoB.onclick=rdo;
- document.getElementById('dzClear').onclick=function(){if(!strokes.length||(strokes[strokes.length-1].clear))return;strokes.push({clear:true});redo=[];rebuild();show();sync();store();msg.textContent='Page effacée. Tu peux annuler avec « Annuler ».'};
+ document.getElementById('dzClear').onclick=function(){if(!strokes.length||(strokes[strokes.length-1].clear))return;strokes.push({clear:true});redo=[];rebuild();show();sync();store();msg.textContent=L('Page effacée. Tu peux annuler avec « Annuler ».','Page cleared. You can bring it back with “Undo”.')};
  document.getElementById('dzSave').onclick=function(){
   show();
-  var done=function(blob){var a=document.createElement('a');a.download='dessin-du-labo.png';a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg.textContent='Image enregistrée : dessin-du-labo.png (regarde dans tes téléchargements).'};
-  if(cv.toBlob)cv.toBlob(function(b){b?done(b):msg.textContent='Impossible d’enregistrer l’image.'},'image/png');
+  var done=function(blob){var a=document.createElement('a');a.download=L('dessin-du-labo.png','le-labo-drawing.png');a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg.textContent=L('Image enregistrée : dessin-du-labo.png (regarde dans tes téléchargements).','Image saved: le-labo-drawing.png (look in your downloads).')};
+  if(cv.toBlob)cv.toBlob(function(b){b?done(b):msg.textContent=L('Impossible d’enregistrer l’image.','Could not save the image.')},'image/png');
   else{var u=cv.toDataURL('image/png').split(',')[1],bin=atob(u),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);done(new Blob([arr],{type:'image/png'}))}
  };
  /* plein écran : la tablette couvre alors tout l'écran, donc toute la surface du stylet sert au dessin */
@@ -122,9 +123,9 @@
   fullB.hidden=false;
   fullB.onclick=function(){
    if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
-   try{var r=reqFS.call(root);if(r&&r.catch)r.catch(function(){msg.textContent='Le plein écran n’est pas disponible ici.'})}catch(_){msg.textContent='Le plein écran n’est pas disponible ici.'}
+   try{var r=reqFS.call(root);if(r&&r.catch)r.catch(function(){msg.textContent=L('Le plein écran n’est pas disponible ici.','Full screen isn’t available here.')})}catch(_){msg.textContent=L('Le plein écran n’est pas disponible ici.','Full screen isn’t available here.')}
   };
-  var onFS=function(){fullB.textContent=fsEl()===root?'⤡ Quitter le plein écran':'⛶ Plein écran';setCursor()};
+  var onFS=function(){fullB.textContent=fsEl()===root?L('⤡ Quitter le plein écran','⤡ Exit full screen'):L('⛶ Plein écran','⛶ Full screen');setCursor()};
   document.addEventListener('fullscreenchange',onFS);document.addEventListener('webkitfullscreenchange',onFS);
  }
  /* sauvegarde automatique dans ce navigateur */
@@ -133,7 +134,7 @@
   var from=0;for(var i=strokes.length-1;i>=0;i--){if(strokes[i].clear){from=i+1;break}}
   var keep=strokes.slice(from).map(function(s){return{c:s.c,w:s.w,e:s.e?1:0,pr:s.pr?1:0,p:s.p.map(function(q){return[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10,Math.round(q[2]*100)/100]})}});
   try{if(keep.length)localStorage.setItem(KEY,JSON.stringify({v:1,W:W,H:H,s:keep}));else localStorage.removeItem(KEY)}
-  catch(_){if(!saveWarned){saveWarned=true;msg.textContent='Ce dessin est trop grand pour être gardé automatiquement : pense à l’enregistrer en PNG.'}}
+  catch(_){if(!saveWarned){saveWarned=true;msg.textContent=L('Ce dessin est trop grand pour être gardé automatiquement : pense à l’enregistrer en PNG.','This drawing is too big to be kept automatically: remember to save it as a PNG.')}}
  },400)}
  function num(x){return typeof x==='number'&&isFinite(x)}
  function restore(){
@@ -141,7 +142,7 @@
   if(!d||d.v!==1||d.W!==W||d.H!==H||!Array.isArray(d.s))return;
   var ok=d.s.filter(function(s){return s&&/^#[0-9a-f]{6}$/i.test(s.c)&&num(s.w)&&s.w>0&&s.w<200&&Array.isArray(s.p)&&s.p.length&&s.p.every(function(q){return Array.isArray(q)&&q.length===3&&num(q[0])&&num(q[1])&&num(q[2])})});
   strokes=ok.map(function(s){return{c:s.c,w:s.w,e:!!s.e,pr:!!s.pr,p:s.p}});
-  if(strokes.length){rebuild();msg.textContent='Ton dernier dessin a été retrouvé. « Tout effacer » pour recommencer.'}
+  if(strokes.length){rebuild();msg.textContent=L('Ton dernier dessin a été retrouvé. « Tout effacer » pour recommencer.','Your last drawing is back. Press “Clear all” to start again.')}
  }
  document.addEventListener('keydown',function(e){
   if(!(e.ctrlKey||e.metaKey)||(e.key!=='z'&&e.key!=='Z'))return;

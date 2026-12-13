@@ -1,0 +1,93 @@
+{
+ "id": "m04-en",
+ "lang": "en",
+ "type": "letters",
+ "number": 4,
+ "level": 2,
+ "title": "Word Crosswords #04",
+ "rows": 8,
+ "cols": 9,
+ "labels": "numbers",
+ "solution": [
+  "EVEN#B##C",
+  "X#S#WIDTH",
+  "P#T##S##O",
+  "A#INTEGER",
+  "N#M##C##D",
+  "DIAMETER#",
+  "##T##O###",
+  "AREA#ROOT"
+ ],
+ "clues": [
+  {
+   "dir": "H",
+   "row": 0,
+   "col": 0,
+   "len": 4,
+   "text": "Describes a whole number divisible by 2"
+  },
+  {
+   "dir": "H",
+   "row": 1,
+   "col": 4,
+   "len": 5,
+   "text": "How wide something is, from side to side"
+  },
+  {
+   "dir": "H",
+   "row": 3,
+   "col": 2,
+   "len": 7,
+   "text": "Whole number, positive, negative or zero"
+  },
+  {
+   "dir": "H",
+   "row": 5,
+   "col": 0,
+   "len": 8,
+   "text": "Chord that passes through the centre of a circle"
+  },
+  {
+   "dir": "H",
+   "row": 7,
+   "col": 0,
+   "len": 4,
+   "text": "Size of the surface inside a flat shape"
+  },
+  {
+   "dir": "H",
+   "row": 7,
+   "col": 5,
+   "len": 4,
+   "text": "Number that gives a chosen value when raised to a power"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 0,
+   "len": 6,
+   "text": "Multiply out the brackets of an expression"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 2,
+   "len": 8,
+   "text": "Rough value found by rounding"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 5,
+   "len": 8,
+   "text": "Line that cuts an angle or a segment into two equal parts"
+  },
+  {
+   "dir": "V",
+   "row": 0,
+   "col": 8,
+   "len": 5,
+   "text": "Segment joining two points of a circle"
+  }
+ ]
+}

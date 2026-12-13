@@ -210,16 +210,16 @@
 <body>
 <main id="main" class="wrap" tabindex="-1">
 
-  <p class="site-nav"><a href="../echecs.html">← Le Labo · Atelier Échecs</a></p>
+  <p class="site-nav"><a href="../echecs.html" data-en="← Le Labo · Chess workshop">← Le Labo · Atelier Échecs</a></p>
   <header>
-    <p class="kicker">Partie célèbre · Breslau 1912</p>
-    <h1>Levitsky – Marshall : le jour où la dame valait de l'or <span class="move">23…Dg3!!</span></h1>
-    <p class="lede">Frank Marshall, avec les Noirs, termine la partie par l'un des sacrifices de dame les plus célèbres de l'histoire des échecs. Avance coup par coup et découvre pourquoi personne ne peut prendre cette dame.</p>
+    <p class="kicker" data-en="Famous game · Breslau 1912">Partie célèbre · Breslau 1912</p>
+    <h1 data-en="Levitsky – Marshall: the day the queen was worth gold &lt;span class=&quot;move&quot;&gt;23…Qg3!!&lt;/span&gt;">Levitsky – Marshall : le jour où la dame valait de l'or <span class="move">23…Dg3!!</span></h1>
+    <p class="lede" data-en="Frank Marshall, playing Black, ends the game with one of the most famous queen sacrifices in chess history. Go through it move by move and find out why nobody can take that queen.">Frank Marshall, avec les Noirs, termine la partie par l'un des sacrifices de dame les plus célèbres de l'histoire des échecs. Avance coup par coup et découvre pourquoi personne ne peut prendre cette dame.</p>
     <div class="meta-row">
-      <span class="meta-chip"><strong>Blancs :</strong> Stepan Levitsky</span>
-      <span class="meta-chip"><strong>Noirs :</strong> Frank Marshall</span>
-      <span class="meta-chip"><strong>Lieu :</strong> Breslau (aujourd'hui Wrocław), 1912</span>
-      <span class="meta-chip"><strong>Résultat :</strong> 0–1</span>
+      <span class="meta-chip" data-en="&lt;strong&gt;White:&lt;/strong&gt; Stepan Levitsky"><strong>Blancs :</strong> Stepan Levitsky</span>
+      <span class="meta-chip" data-en="&lt;strong&gt;Black:&lt;/strong&gt; Frank Marshall"><strong>Noirs :</strong> Frank Marshall</span>
+      <span class="meta-chip" data-en="&lt;strong&gt;Place:&lt;/strong&gt; Breslau (now Wrocław), 1912"><strong>Lieu :</strong> Breslau (aujourd'hui Wrocław), 1912</span>
+      <span class="meta-chip" data-en="&lt;strong&gt;Result:&lt;/strong&gt; 0–1"><strong>Résultat :</strong> 0–1</span>
     </div>
   </header>
 
@@ -228,7 +228,7 @@
     <div class="board-zone">
       <div class="board-frame" id="boardFrame">
         <div class="board-wrap">
-          <div class="board" id="board" role="img" aria-label="Échiquier de la partie Levitsky contre Marshall"></div>
+          <div class="board" id="board" role="img" aria-label="Échiquier de la partie Levitsky contre Marshall" data-en-aria-label="Chessboard of the game Levitsky vs Marshall"></div>
           <svg class="arrow-layer" id="arrowLayer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <marker id="arrowHead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse">
@@ -240,11 +240,11 @@
         </div>
       </div>
 
-      <div class="controls" role="group" aria-label="Navigation dans la partie">
-        <button type="button" id="btnStart" aria-label="Revenir au début">⏮ Début</button>
-        <button type="button" id="btnPrev">◀ Précédent</button>
+      <div class="controls" role="group" aria-label="Navigation dans la partie" data-en-aria-label="Game navigation">
+        <button type="button" id="btnStart" aria-label="Revenir au début" data-en-aria-label="Back to the start" data-en="⏮ Start">⏮ Début</button>
+        <button type="button" id="btnPrev" data-en="◀ Previous">◀ Précédent</button>
         <button type="button" id="btnNext" class="primary">Suivant ▶</button>
-        <button type="button" id="btnEnd" aria-label="Aller au coup final">Fin ⏭</button>
+        <button type="button" id="btnEnd" aria-label="Aller au coup final" data-en-aria-label="Go to the final move" data-en="End ⏭">Fin ⏭</button>
       </div>
       <div class="progress-row">
         <span class="progress-label" id="progressLabel">Position de départ</span>
@@ -252,15 +252,15 @@
         <span class="progress-label" id="progressCount">0 / 10</span>
       </div>
       <div class="flip-row">
-        <button type="button" id="btnFlip">⇅ Retourner l'échiquier</button>
+        <button type="button" id="btnFlip" data-en="⇅ Flip the board">⇅ Retourner l'échiquier</button>
       </div>
-      <p class="kbd-hint">Astuce clavier : <kbd>←</kbd> et <kbd>→</kbd> pour naviguer, <kbd>Début</kbd> / <kbd>Fin</kbd> pour les extrémités.</p>
+      <p class="kbd-hint" data-en="Keyboard tip: &lt;kbd&gt;←&lt;/kbd&gt; and &lt;kbd&gt;→&lt;/kbd&gt; to move through the game, &lt;kbd&gt;Home&lt;/kbd&gt; / &lt;kbd&gt;End&lt;/kbd&gt; to jump to the start or the end.">Astuce clavier : <kbd>←</kbd> et <kbd>→</kbd> pour naviguer, <kbd>Début</kbd> / <kbd>Fin</kbd> pour les extrémités.</p>
 
       <!-- Explanation directly under the board -->
       <section class="explain" aria-live="polite">
-        <span class="badge calm" id="exBadge">Position de départ</span>
-        <h2 id="exTitle">Le décor est planté</h2>
-        <p class="side" id="exSide">Après 18…Dxc3 — trait aux Blancs</p>
+        <span class="badge calm" id="exBadge" data-en="Starting position">Position de départ</span>
+        <h2 id="exTitle" data-en="The stage is set">Le décor est planté</h2>
+        <p class="side" id="exSide" data-en="After 18…Qxc3 — White to move">Après 18…Dxc3 — trait aux Blancs</p>
         <div id="exBody"></div>
         <div class="variant-note" id="exVariant" style="display:none"></div>
       </section>
@@ -269,50 +269,53 @@
     <!-- ============ SIDEBAR ============ -->
     <div class="side-col">
       <div class="card">
-        <h3>Les coups de la combinaison</h3>
-        <p>Clique sur un coup pour y aller directement. La flèche sur l'échiquier montre le coup joué, comme sur Chess.com.</p>
+        <h3 data-en="The moves of the combination">Les coups de la combinaison</h3>
+        <p data-en="Click a move to jump straight to it. The arrow on the board shows the move played, like on Chess.com.">Clique sur un coup pour y aller directement. La flèche sur l'échiquier montre le coup joué, comme sur Chess.com.</p>
         <div class="movelist" id="movelist"></div>
       </div>
 
       <div class="card">
-        <h3>Pourquoi on ne peut pas prendre la dame ?</h3>
-        <p>Après <strong>23…Dg3!!</strong>, la dame noire se pose en g3, juste devant le roi blanc. Trois pièces blanches peuvent la capturer… et les trois perdent !</p>
+        <h3 data-en="Why can’t anyone take the queen?">Pourquoi on ne peut pas prendre la dame ?</h3>
+        <p data-en="After &lt;strong&gt;23…Qg3!!&lt;/strong&gt;, the black queen lands on g3, right in front of the white king. Three white pieces can capture it… and all three lose!">Après <strong>23…Dg3!!</strong>, la dame noire se pose en g3, juste devant le roi blanc. Trois pièces blanches peuvent la capturer… et les trois perdent !</p>
 
         <div class="variant">
-          <p class="try"><span class="no">✕</span> Si 24. hxg3 <span class="reply">alors 24…Ce2#</span></p>
-          <p>Le pion h2 prend la dame, mais il libère la case e2 : le cavalier noir y saute et c'est <strong>mat</strong>. Le roi g1 est enfermé par sa propre tour f1 et ses pions.</p>
+          <p class="try" data-en="&lt;span class=&quot;no&quot;&gt;✕&lt;/span&gt; If 24. hxg3 &lt;span class=&quot;reply&quot;&gt;then 24…Ne2#&lt;/span&gt;"><span class="no">✕</span> Si 24. hxg3 <span class="reply">alors 24…Ce2#</span></p>
+          <p data-en="The h2 pawn takes the queen, but that frees the e2 square: the black knight jumps there and it’s &lt;strong&gt;checkmate&lt;/strong&gt;. The g1 king is boxed in by its own f1 rook and its pawns.">Le pion h2 prend la dame, mais il libère la case e2 : le cavalier noir y saute et c'est <strong>mat</strong>. Le roi g1 est enfermé par sa propre tour f1 et ses pions.</p>
         </div>
         <div class="variant">
-          <p class="try"><span class="no">✕</span> Si 24. fxg3 <span class="reply">alors 24…Ce2+ 25. Rh1 Txf1#</span></p>
-          <p>Le pion f2 prend, le cavalier donne échec en e2, le roi se réfugie en h1… et la tour f8 descend prendre la tour f1 : <strong>mat</strong>, car le cavalier e2 bouche la fuite.</p>
+          <p class="try" data-en="&lt;span class=&quot;no&quot;&gt;✕&lt;/span&gt; If 24. fxg3 &lt;span class=&quot;reply&quot;&gt;then 24…Ne2+ 25. Kh1 Rxf1#&lt;/span&gt;"><span class="no">✕</span> Si 24. fxg3 <span class="reply">alors 24…Ce2+ 25. Rh1 Txf1#</span></p>
+          <p data-en="The f2 pawn takes, the knight gives check on e2, the king runs to h1… and the f8 rook comes down to take the f1 rook: &lt;strong&gt;checkmate&lt;/strong&gt;, because the e2 knight blocks the escape.">Le pion f2 prend, le cavalier donne échec en e2, le roi se réfugie en h1… et la tour f8 descend prendre la tour f1 : <strong>mat</strong>, car le cavalier e2 bouche la fuite.</p>
         </div>
         <div class="variant">
-          <p class="try"><span class="no">✕</span> Si 24. Dxg3 <span class="reply">alors 24…Ce2+ 25. Rh1 Cxg3+ 26. Rg1 Cxf1</span></p>
-          <p>La dame blanche prend, mais le cavalier donne échec, force le roi en h1, capture la dame avec échec, puis prend la tour f1. Les Noirs restent avec <strong>une tour de plus</strong> : c'est gagné.</p>
+          <p class="try" data-en="&lt;span class=&quot;no&quot;&gt;✕&lt;/span&gt; If 24. Qxg3 &lt;span class=&quot;reply&quot;&gt;then 24…Ne2+ 25. Kh1 Nxg3+ 26. Kg1 Nxf1&lt;/span&gt;"><span class="no">✕</span> Si 24. Dxg3 <span class="reply">alors 24…Ce2+ 25. Rh1 Cxg3+ 26. Rg1 Cxf1</span></p>
+          <p data-en="The white queen takes, but the knight gives check, forces the king to h1, captures the queen with check, then takes the f1 rook. Black ends up &lt;strong&gt;a whole rook ahead&lt;/strong&gt;: the game is won.">La dame blanche prend, mais le cavalier donne échec, force le roi en h1, capture la dame avec échec, puis prend la tour f1. Les Noirs restent avec <strong>une tour de plus</strong> : c'est gagné.</p>
         </div>
-        <p>Et si les Blancs ne prennent pas ? La dame en g3, soutenue par la tour h3 et le cavalier d4, menace par exemple …Dxh2#, un mat que le roi ne peut pas empêcher. Il n'y a aucune bonne défense : Levitsky a abandonné.</p>
+        <p data-en="And if White doesn’t take? The queen on g3, backed by the h3 rook and the d4 knight, threatens for example …Qxh2#, a mate the king cannot stop. There is no good defence: Levitsky resigned.">Et si les Blancs ne prennent pas ? La dame en g3, soutenue par la tour h3 et le cavalier d4, menace par exemple …Dxh2#, un mat que le roi ne peut pas empêcher. Il n'y a aucune bonne défense : Levitsky a abandonné.</p>
       </div>
 
       <div class="card legend-gold">
-        <h3>💰 La légende des pièces d'or</h3>
-        <p>On raconte que le public, bluffé par ce coup, a couvert l'échiquier de <strong>pièces d'or</strong> en l'honneur de Marshall. Vraie ou embellie avec le temps, l'anecdote est restée : encore aujourd'hui, les joueurs surnomment 23…Dg3!! le <strong>« coup des pièces d'or »</strong>.</p>
-        <div class="score-line">23…Dg3!! &nbsp;0–1</div>
+        <h3 data-en="💰 The legend of the gold coins">💰 La légende des pièces d'or</h3>
+        <p data-en="The story goes that the spectators, amazed by this move, showered the board with &lt;strong&gt;gold coins&lt;/strong&gt; in Marshall’s honour. True or embellished over time, the story has stuck: even today, players call 23…Qg3!! the &lt;strong&gt;“gold coins move”&lt;/strong&gt;.">On raconte que le public, bluffé par ce coup, a couvert l'échiquier de <strong>pièces d'or</strong> en l'honneur de Marshall. Vraie ou embellie avec le temps, l'anecdote est restée : encore aujourd'hui, les joueurs surnomment 23…Dg3!! le <strong>« coup des pièces d'or »</strong>.</p>
+        <div class="score-line" data-en="23…Qg3!! &amp;nbsp;0–1">23…Dg3!! &nbsp;0–1</div>
       </div>
 
       <div class="card">
-        <h3>Le début de la partie</h3>
-        <p class="full-game"><strong>1.</strong> d4 e6 <strong>2.</strong> e4 d5 <strong>3.</strong> Cc3 c5 <strong>4.</strong> Cf3 Cc6 <strong>5.</strong> exd5 exd5 <strong>6.</strong> Fe2 Cf6 <strong>7.</strong> O-O Fe7 <strong>8.</strong> Fg5 O-O <strong>9.</strong> dxc5 Fe6 <strong>10.</strong> Cd4 Fxc5 <strong>11.</strong> Cxe6 fxe6 <strong>12.</strong> Fg4 Dd6 <strong>13.</strong> Fh3 Tae8 <strong>14.</strong> Dd2 Fb4 <strong>15.</strong> Fxf6 Txf6 <strong>16.</strong> Tad1 Dc5 <strong>17.</strong> De2 Fxc3 <strong>18.</strong> bxc3 Dxc3 — puis la combinaison ci-contre : <strong>19.</strong> Txd5 Cd4! <strong>20.</strong> Dh5 Tef8 <strong>21.</strong> Te5 Th6 <strong>22.</strong> Dg5 Txh3! <strong>23.</strong> Tc5 Dg3!! <strong>0–1</strong></p>
-        <p>Notation française : <strong>D</strong> = Dame, <strong>T</strong> = Tour, <strong>C</strong> = Cavalier, <strong>F</strong> = Fou, <strong>R</strong> = Roi.</p>
+        <h3 data-en="The start of the game">Le début de la partie</h3>
+        <p class="full-game" data-en="&lt;strong&gt;1.&lt;/strong&gt; d4 e6 &lt;strong&gt;2.&lt;/strong&gt; e4 d5 &lt;strong&gt;3.&lt;/strong&gt; Nc3 c5 &lt;strong&gt;4.&lt;/strong&gt; Nf3 Nc6 &lt;strong&gt;5.&lt;/strong&gt; exd5 exd5 &lt;strong&gt;6.&lt;/strong&gt; Be2 Nf6 &lt;strong&gt;7.&lt;/strong&gt; O-O Be7 &lt;strong&gt;8.&lt;/strong&gt; Bg5 O-O &lt;strong&gt;9.&lt;/strong&gt; dxc5 Be6 &lt;strong&gt;10.&lt;/strong&gt; Nd4 Bxc5 &lt;strong&gt;11.&lt;/strong&gt; Nxe6 fxe6 &lt;strong&gt;12.&lt;/strong&gt; Bg4 Qd6 &lt;strong&gt;13.&lt;/strong&gt; Bh3 Rae8 &lt;strong&gt;14.&lt;/strong&gt; Qd2 Bb4 &lt;strong&gt;15.&lt;/strong&gt; Bxf6 Rxf6 &lt;strong&gt;16.&lt;/strong&gt; Rad1 Qc5 &lt;strong&gt;17.&lt;/strong&gt; Qe2 Bxc3 &lt;strong&gt;18.&lt;/strong&gt; bxc3 Qxc3 — then the combination shown here: &lt;strong&gt;19.&lt;/strong&gt; Rxd5 Nd4! &lt;strong&gt;20.&lt;/strong&gt; Qh5 Ref8 &lt;strong&gt;21.&lt;/strong&gt; Re5 Rh6 &lt;strong&gt;22.&lt;/strong&gt; Qg5 Rxh3! &lt;strong&gt;23.&lt;/strong&gt; Rc5 Qg3!! &lt;strong&gt;0–1&lt;/strong&gt;"><strong>1.</strong> d4 e6 <strong>2.</strong> e4 d5 <strong>3.</strong> Cc3 c5 <strong>4.</strong> Cf3 Cc6 <strong>5.</strong> exd5 exd5 <strong>6.</strong> Fe2 Cf6 <strong>7.</strong> O-O Fe7 <strong>8.</strong> Fg5 O-O <strong>9.</strong> dxc5 Fe6 <strong>10.</strong> Cd4 Fxc5 <strong>11.</strong> Cxe6 fxe6 <strong>12.</strong> Fg4 Dd6 <strong>13.</strong> Fh3 Tae8 <strong>14.</strong> Dd2 Fb4 <strong>15.</strong> Fxf6 Txf6 <strong>16.</strong> Tad1 Dc5 <strong>17.</strong> De2 Fxc3 <strong>18.</strong> bxc3 Dxc3 — puis la combinaison ci-contre : <strong>19.</strong> Txd5 Cd4! <strong>20.</strong> Dh5 Tef8 <strong>21.</strong> Te5 Th6 <strong>22.</strong> Dg5 Txh3! <strong>23.</strong> Tc5 Dg3!! <strong>0–1</strong></p>
+        <p data-en="English notation: &lt;strong&gt;K&lt;/strong&gt; = King, &lt;strong&gt;Q&lt;/strong&gt; = Queen, &lt;strong&gt;R&lt;/strong&gt; = Rook, &lt;strong&gt;B&lt;/strong&gt; = Bishop, &lt;strong&gt;N&lt;/strong&gt; = Knight.">Notation française : <strong>D</strong> = Dame, <strong>T</strong> = Tour, <strong>C</strong> = Cavalier, <strong>F</strong> = Fou, <strong>R</strong> = Roi.</p>
       </div>
     </div>
   </div>
 
-  <footer>Partie : Stepan Levitsky – Frank James Marshall, tournoi de Breslau, 1912 (20 juillet 1912). Positions reproduites coup par coup d'après le score officiel de la partie.<span class="credit">Page créée avec Muse.</span></footer>
+  <footer data-en="Game: Stepan Levitsky – Frank James Marshall, Breslau tournament, 1912 (20 July 1912). Positions reproduced move by move from the official score of the game.&lt;span class=&quot;credit&quot;&gt;Page made with Muse.&lt;/span&gt;">Partie : Stepan Levitsky – Frank James Marshall, tournoi de Breslau, 1912 (20 juillet 1912). Positions reproduites coup par coup d'après le score officiel de la partie.<span class="credit">Page créée avec Muse.</span></footer>
 </main>
 
 <script>
 (function(){
   "use strict";
+  var LABO_ = window.LABO || {en:false, L:function(f){return f;}, apply:function(){}};
+  var L = LABO_.L;
+  LABO_.apply();
 
   var GLYPH = {
     K:"\u2654", Q:"\u2655", R:"\u2656", B:"\u2657", N:"\u2658", P:"\u2659",
@@ -415,6 +418,51 @@
         "<span class='line'>Et sans prendre ? La dame g3 menace par exemple …Dxh2#, mat soutenu par la tour h3. Il n'y a <b>aucune</b> défense : c'est pour cela que ce coup vaut de l'or.</span>"
     }
   ];
+
+  // English version (button « English » of the Labo bar): same steps, English text and English notation (K Q R B N).
+  var STEPS_EN = [
+    { label:"Start", side:"After 18…Qxc3 — White to move", badge:"Starting position",
+      title:"The stage is set",
+      body:"<p>Marshall, playing Black, has just played <strong>18…Qxc3</strong>: his queen has taken the c3 pawn. White has a queen on e2, a bishop on h3 and two rooks ready for action.</p><p>Black has a knight on c6, a rook on f6 and a very active queen. Click <strong>Next</strong>: the storm arrives in five moves.</p>" },
+    { label:"19. Rxd5", san:"19. Rxd5", side:"White · Levitsky", badge:"Move 19",
+      title:"The rook takes back the pawn",
+      body:"<p>Levitsky plays <strong>19. Rxd5</strong>: the d1 rook captures the black pawn on d5. White wins back the pawn and puts a rook right in the centre.</p><p>But this rook will soon have to move again… and meanwhile, Marshall is setting a trap.</p>" },
+    { label:"19…Nd4!", san:"19…Nd4!", side:"Black · Marshall", badge:"Move 19…",
+      title:"The knight jumps to the centre",
+      body:"<p><strong>19…Nd4!</strong> The black knight leaps right into the centre. It attacks the e2 queen and the c2 pawn, and it eyes two magic squares: <strong>e2</strong> and <strong>f3</strong>.</p><p>Keep an eye on this knight: without it, the final move Qg3 would not work. It is the key piece of the whole combination.</p>" },
+    { label:"20. Qh5", san:"20. Qh5", side:"White · Levitsky", badge:"Move 20",
+      title:"The white queen goes on the attack",
+      body:"<p>Chased away by the knight, the white queen rushes to <strong>h5</strong>. From there, it targets the h7 pawn and the black king: Levitsky looks for counterplay on the kingside instead of defending passively.</p>" },
+    { label:"20…Ref8", san:"20…Ref8", side:"Black · Marshall", badge:"Move 20…",
+      title:"A quiet move… and a threatening one",
+      body:"<p><strong>20…Ref8</strong>: the e8 rook comes to f8, right behind its partner on f6. It protects the first rook and takes its place on the f-file, facing the f2 pawn.</p><p>Remember this rook: in one line after the final move, it is the one that gives mate on f1!</p>" },
+    { label:"21. Re5", san:"21. Re5", side:"White · Levitsky", badge:"Move 21",
+      title:"The rook comes back to the centre",
+      body:"<p><strong>21. Re5</strong>: the white rook slides to e5. It supports the h5 queen, watches the e6 pawn and stays ready to help the attack on the black king.</p><p>White looks active… but its own king, on g1, is surrounded by its own pieces and is short of air.</p>" },
+    { label:"21…Rh6", san:"21…Rh6", side:"Black · Marshall", badge:"Move 21…",
+      title:"The black rook charges at the king",
+      body:"<p><strong>21…Rh6!</strong> The black rook crosses the board and arrives on h6, right opposite the h3 bishop and the h2 pawn. The attack switches sides: now it is the white king that is the target.</p>" },
+    { label:"22. Qg5", san:"22. Qg5", side:"White · Levitsky", badge:"Move 22",
+      title:"The queen attacks the rook",
+      body:"<p><strong>22. Qg5</strong>: the white queen steps back one square diagonally and attacks the h6 rook. Levitsky hopes to gain time and calm down Black’s attack.</p><p>Marshall accepts the challenge… in his own way.</p>" },
+    { label:"22…Rxh3!", san:"22…Rxh3!", side:"Black · Marshall", badge:"Move 22… · Sacrifice!",
+      title:"First sacrifice: the rook!",
+      body:"<p><strong>22…Rxh3!</strong> Marshall gives up his rook for the h3 bishop. The black rook settles right next to the white king and puts terrible pressure on the g2 and h2 pawns, the king’s two bodyguards.</p><p>The white king’s shelter has just cracked. White has only one move left before the thunderbolt.</p>" },
+    { label:"23. Rc5", san:"23. Rc5", side:"White · Levitsky — the exact position before 23…Qg3", badge:"★ Key position — Black to move",
+      title:"The exact position before Qg3",
+      body:"<p><strong>23. Rc5</strong>: Levitsky moves his rook away to c5, looking for counterplay. Here is the exact position, Black to move, just before Marshall’s most famous move.</p><p>Look at the white king on g1: it is surrounded by its f1 rook and its f2, g2 and h2 pawns. And look at the black queen on c3, the knight on d4, the rook on h3… All of Black’s pieces are aiming at the same spot. Try to guess the move, then click Next!</p>" },
+    { label:"23…Qg3!!", san:"23…Qg3!!", side:"Black · Marshall — Levitsky resigns (0–1)", badge:"💰 The gold coins move",
+      title:"The queen offers itself as a gift",
+      body:"<p><strong>23…Qg3!!</strong> Marshall puts his queen on g3, right in front of the white king, on a square where <strong>three pieces can take it</strong>: the h2 pawn, the f2 pawn and the g5 queen. A poisoned gift!</p><p>Levitsky understood straight away and resigned. Legend has it that the spectators then threw gold coins onto the board.</p>",
+      variant:"<strong>Why no capture works:</strong>" +
+        "<span class='line'><b>24. hxg3</b> → <b>24…Ne2#</b>: checkmate! The knight jumps onto the square freed by the h-pawn.</span>" +
+        "<span class='line'><b>24. fxg3</b> → <b>24…Ne2+ 25. Kh1 Rxf1#</b>: check from the knight, then the f8 rook gives mate on f1.</span>" +
+        "<span class='line'><b>24. Qxg3</b> → <b>24…Ne2+ 25. Kh1 Nxg3+ 26. Kg1 Nxf1</b>: the knight gobbles up the queen and then the rook. Black wins a whole rook.</span>" +
+        "<span class='line'>And without taking? The g3 queen threatens for example …Qxh2#, a mate backed by the h3 rook. There is <b>no</b> defence: that is why this move is worth gold.</span>" }
+  ];
+  if (LABO_.en){
+    STEPS.forEach(function(st, i){ var e = STEPS_EN[i]; for (var k in e){ if (Object.prototype.hasOwnProperty.call(e, k)) st[k] = e[k]; } });
+  }
 
   var boardEl = document.getElementById("board");
   var arrowLine = document.getElementById("arrowLine");
@@ -541,9 +589,9 @@
     btnStart.disabled = idx === 0;
     btnNext.disabled = idx === STEPS.length - 1;
     btnEnd.disabled = idx === STEPS.length - 1;
-    btnNext.textContent = idx === STEPS.length - 2 ? "Le coup final ▶" : "Suivant ▶";
+    btnNext.textContent = idx === STEPS.length - 2 ? L("Le coup final ▶", "The final move ▶") : L("Suivant ▶", "Next ▶");
     progressBar.style.width = (idx / (STEPS.length - 1)) * 100 + "%";
-    progressLabel.textContent = idx === 0 ? "Position de départ" : step.label;
+    progressLabel.textContent = idx === 0 ? L("Position de départ", "Starting position") : step.label;
     progressCount.textContent = idx + " / " + (STEPS.length - 1);
 
     // Movelist highlight
@@ -557,7 +605,7 @@
     }
 
     boardEl.setAttribute("aria-label",
-      "Échiquier — " + (idx === 0 ? "position de départ après 18 coups" : "après " + step.label));
+      idx === 0 ? L("Échiquier — position de départ après 18 coups", "Chessboard — starting position after 18 moves") : L("Échiquier — après ", "Chessboard — after ") + step.label);
 
     // Gold coins on the final move
     if (idx === STEPS.length - 1 && !coinsShownForFinal){
@@ -595,7 +643,7 @@
     b.textContent = step.label;
     b.setAttribute("data-step", i);
     if (i === STEPS.length - 1) b.className = "final";
-    b.setAttribute("aria-label", i === 0 ? "Aller à la position de départ" : "Aller au coup " + step.label);
+    b.setAttribute("aria-label", i === 0 ? L("Aller à la position de départ", "Go to the starting position") : L("Aller au coup ", "Go to move ") + step.label);
     b.addEventListener("click", function(){ go(i); });
     movelistEl.appendChild(b);
   });

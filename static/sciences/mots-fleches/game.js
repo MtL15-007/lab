@@ -2,6 +2,10 @@
 (function(){
 'use strict';
 var $=function(s,r){return(r||document).querySelector(s)};
+/* ---------- langue (labo-lang.js) : français par défaut, anglais si LABO.en ---------- */
+var LABO_=window.LABO||{en:false,L:function(f){return f}};
+var EN=!!LABO_.en;
+function T(fr,en){return LABO_.L(fr,en)}
 var SKEY='laboMotsFleches.v1';
 var BASE='grilles/';
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,13 +25,19 @@ function starStr(n,max){var s='';for(var i=0;i<(max||3);i++)s+=i<n?'★':'<span 
 /* ---------- données ---------- */
 var MAN=null,CACHE={};
 function fetchJSON(f){return fetch(BASE+f,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}
-function gridMeta(id){return MAN.grids.filter(function(g){return g.id===id})[0]}
+// grilles de la langue courante : niveaux[].grids (français) ou niveaux[].grids_en (anglais : mêmes grilles de nombres, grilles de lettres anglaises)
+function lvGrids(l){return EN&&l.grids_en?l.grids_en:l.grids}
+function lvName(l){return EN&&l.name_en||l.name}
+function lvTopics(l){return EN&&l.topics_en||l.topics}
+function gTitle(g){return EN&&g.title_en||g.title}
+function inLang(id){return MAN.levels.some(function(l){return lvGrids(l).indexOf(id)>=0})}
+function gridMeta(id){return MAN.grids.filter(function(g){return g.id===id&&inLang(id)})[0]}
 function loadGrid(id){if(CACHE[id])return Promise.resolve(CACHE[id]);var m=gridMeta(id);if(!m)return Promise.reject(new Error('inconnue'));return fetchJSON(m.file).then(function(d){CACHE[id]=d;return d})}
 /* ---------- niveaux ---------- */
-function lvStars(n){var l=MAN.levels[n-1];return l.grids.reduce(function(s,id){return s+(save.stars[id]||0)},0)}
-function lvMax(n){return MAN.levels[n-1].grids.length*3}
-function lvUnlocked(n){if(n<=1)return true;var l=MAN.levels[n-1];if(l.grids.some(function(id){return save.stars[id]}))return true;return lvStars(n-1)>=l.need}
-function orderedIds(){var out=[];MAN.levels.forEach(function(l){l.grids.forEach(function(id){out.push(id)})});return out}
+function lvStars(n){var l=MAN.levels[n-1];return lvGrids(l).reduce(function(s,id){return s+(save.stars[id]||0)},0)}
+function lvMax(n){return lvGrids(MAN.levels[n-1]).length*3}
+function lvUnlocked(n){if(n<=1)return true;var l=MAN.levels[n-1];if(lvGrids(l).some(function(id){return save.stars[id]}))return true;return lvStars(n-1)>=l.need}
+function orderedIds(){var out=[];MAN.levels.forEach(function(l){lvGrids(l).forEach(function(id){out.push(id)})});return out}
 function nextId(id){var ids=orderedIds(),i=ids.indexOf(id);for(var k=i+1;k<ids.length;k++){var m=gridMeta(ids[k]);if(lvUnlocked(m.level))return ids[k]}return null}
 /* ---------- état de la grille en cours ---------- */
 var G=null;
@@ -45,7 +55,7 @@ function buildState(def){
  var cells=[],r,c;
  for(r=0;r<def.rows;r++){cells.push([]);for(c=0;c<def.cols;c++){var ch=def.solution[r].charAt(c);cells[r].push({r:r,c:c,blk:ch==='#',sol:ch,val:'',hint:false,bad:false,H:-1,V:-1,num:0,el:null})}}
  var clues=def.clues.map(function(k,i){var cs=[];for(var j=0;j<k.len;j++){var rr=k.dir==='H'?k.row:k.row+j,cc=k.dir==='H'?k.col+j:k.col;cs.push(cells[rr][cc]);cells[rr][cc][k.dir]=i}
-  return{i:i,dir:k.dir,row:k.row,col:k.col,len:k.len,text:k.text,cells:cs,li:null,label:''}});
+  return{i:i,dir:k.dir,row:k.row,col:k.col,len:k.len,text:EN&&k.text_en||k.text,cells:cs,li:null,label:''}});
  if(def.labels==='edges'){clues.forEach(function(k){k.label=k.dir==='H'?'H'+(k.row+1):'V'+(k.col+1)})}
  else{var n=0;for(r=0;r<def.rows;r++)for(c=0;c<def.cols;c++){var cell=cells[r][c];if(cell.blk)continue;var starts=clues.filter(function(k){return k.row===r&&k.col===c});if(starts.length){n++;cell.num=n;starts.forEach(function(k){k.label=String(n)})}}}
  return{def:def,cells:cells,clues:clues,rows:def.rows,cols:def.cols,type:def.type,active:null,dir:'H',hints:0,done:false,started:false}}
@@ -56,7 +66,7 @@ var board,kbd;
 function renderBoard(){
  var wrap=$('#mfBoardWrap');wrap.innerHTML='';
  var edges=G.def.labels==='edges';
- board=el('div','mf-board');board.setAttribute('role','grid');board.setAttribute('aria-label',G.def.title);
+ board=el('div','mf-board');board.setAttribute('role','grid');board.setAttribute('aria-label',gTitle(G.def));
  var cols=(edges?'auto ':'')+'repeat('+G.cols+',var(--cs))',rows=(edges?'auto ':'')+'repeat('+G.rows+',var(--cs))';
  board.style.gridTemplateColumns=cols;board.style.gridTemplateRows=rows;
  if(edges){board.appendChild(el('span','lbl'));for(var c=0;c<G.cols;c++){var l=el('span','lbl','V'+(c+1));l.dataset.v=c;l.style.minHeight='20px';board.appendChild(l)}}
@@ -68,7 +78,7 @@ function renderBoard(){
    cell.el=d;board.appendChild(d)}}
  if(kbd&&kbd.parentNode)kbd.parentNode.removeChild(kbd);
  kbd=el('input','mf-kbd');kbd.type='text';kbd.id='mfKbd';kbd.autocomplete='off';kbd.setAttribute('autocorrect','off');kbd.setAttribute('autocapitalize',G.type==='letters'?'characters':'off');kbd.setAttribute('spellcheck','false');
- kbd.setAttribute('enterkeyhint','next');kbd.setAttribute('aria-label','Saisie de la case sélectionnée');
+ kbd.setAttribute('enterkeyhint','next');kbd.setAttribute('aria-label',T('Saisie de la case sélectionnée','Entry for the selected square'));
  applyKbdMode();resetKbd();
  // sur téléphone le champ vit dans la barre du bas (fixe) : il ne bouge jamais, donc aucun saut de page quand il prend le focus
  if(dock)dock.appendChild(kbd);else board.appendChild(kbd);
@@ -98,7 +108,7 @@ function renderClues(){
   $('.id',b).textContent=G.def.labels==='edges'?k.label+' :':k.label+'.';
   $('.tx',b).textContent=k.text;
   $('.len',b).textContent=G.type==='letters'?'('+k.len+')':'';
-  b.setAttribute('aria-label',(k.dir==='H'?'Horizontalement ':'Verticalement ')+k.label+' : '+k.text+(G.type==='letters'?', '+k.len+' lettres':''));
+  b.setAttribute('aria-label',(k.dir==='H'?T('Horizontalement ','Across '):T('Verticalement ','Down '))+k.label+T(' : ',': ')+k.text+(G.type==='letters'?', '+k.len+T(' lettres',' letters'):''));
   li.appendChild(b);(k.dir==='H'?lh:lv).appendChild(li);k.li=b});
  $('#mfClues').onclick=function(e){var b=e.target.closest('.cl');if(!b||!G)return;selectClue(G.clues[+b.dataset.i],true)}}
 /* ---------- sélection & navigation ---------- */
@@ -159,7 +169,7 @@ function paintCell(cell){if(cell.blk)return;var e=cell.el;if(cell.ch.textContent
  var h=!!cell.hint&&!G.done,b=!!cell.bad&&!G.done;
  if(cell._h!==h){cell._h=h;e.classList.toggle('hint',h)}
  if(cell._b!==b){cell._b=b;e.classList.toggle('bad',b)}
- var al='Ligne '+(cell.r+1)+', colonne '+(cell.c+1)+(cell.val?' : '+cell.val:' : vide');if(cell._al!==al){cell._al=al;e.setAttribute('aria-label',al)}}
+ var al=T('Ligne ','Row ')+(cell.r+1)+T(', colonne ',', column ')+(cell.c+1)+(cell.val?T(' : ',': ')+cell.val:T(' : vide',': empty'));if(cell._al!==al){cell._al=al;e.setAttribute('aria-label',al)}}
 var curEl=null;
 function paintSel(){var ac=activeClue(),act=G.active,done=G.done,i;
  if(G.sel)for(i=0;i<G.sel.length;i++)G.sel[i].el.classList.remove('act','inw');
@@ -171,7 +181,7 @@ function paintSel(){var ac=activeClue(),act=G.active,done=G.done,i;
  var nk=(!done&&ac)?ac:null;if(G.curK!==nk){if(G.curK)G.curK.li.classList.remove('cur');if(nk)nk.li.classList.add('cur');G.curK=nk}
  var lw=nk?(nk.dir==='H'?'h'+nk.row:'v'+nk.col):null;
  if(G.lblKey!==lw){if(G.lblEl)G.lblEl.classList.remove('act');G.lblEl=lw?board.querySelector('.lbl[data-'+lw.charAt(0)+'="'+lw.slice(1)+'"]'):null;if(G.lblEl)G.lblEl.classList.add('act');G.lblKey=lw}
- if(ac){var a=G.def.labels==='edges'?ac.label:ac.label+(ac.dir==='H'?' →':' ↓'),b=ac.text+(G.type==='letters'?'  ('+ac.len+' lettres)':'');
+ if(ac){var a=G.def.labels==='edges'?ac.label:ac.label+(ac.dir==='H'?' →':' ↓'),b=ac.text+(G.type==='letters'?'  ('+ac.len+T(' lettres)',' letters)'):'');
   curEl=curEl||$('#mfCur');
   if(G._a!==a){G._a=a;$('.lab',curEl).textContent=a}if(G._b!==b){G._b=b;$('.tx',curEl).textContent=b}}}
 // rendu complet : uniquement pour l'ouverture, Vérifier, Indice, Réinitialiser et la victoire
@@ -196,7 +206,7 @@ function initDock(){if(!TOUCH||dock)return;
  dock=el('div','mf-dock');dock.id='mfDock';dock.hidden=true;
  var cur=$('#mfCur');natBtn=el('button','nat','⌨');natBtn.type='button';cur.appendChild(natBtn);
  var inner=el('div','mf-dock-in');inner.appendChild(cur);
- padEl=el('div','mf-pad');padEl.setAttribute('role','group');padEl.setAttribute('aria-label','Clavier de saisie');inner.appendChild(padEl);
+ padEl=el('div','mf-pad');padEl.setAttribute('role','group');padEl.setAttribute('aria-label',T('Clavier de saisie','On-screen keyboard'));inner.appendChild(padEl);
  dock.appendChild(inner);$('#mf').appendChild(dock);
  padEl.addEventListener('pointerdown',padDown);
  padEl.addEventListener('click',function(e){if(e.detail!==0)return;var b=e.target.closest('.k');if(b)press(b.dataset.k)}); // activation au clavier (Entrée/Espace sur une touche)
@@ -215,15 +225,17 @@ function dockLayout(){dockRaf=0;if(!dock||dock.hidden)return;
  if(G&&!G.done&&(kb||padMode()))ensureVisible()}
 function dockShow(on){if(!dock)return;dock.hidden=!on;dockKb=-1;dockPad=-1;if(on)dockLayout();else{dock.style.transform='';$('#mf').style.paddingBottom=''}}
 function updNative(){if(!dock)return;dock.classList.toggle('native',!padMode());natBtn.setAttribute('aria-pressed',save.native?'true':'false');
- var l=save.native?'Revenir au clavier du jeu':'Utiliser le clavier du téléphone';natBtn.setAttribute('aria-label',l);natBtn.title=l}
+ var l=save.native?T('Revenir au clavier du jeu','Back to the game keyboard'):T('Utiliser le clavier du téléphone','Use the phone keyboard');natBtn.setAttribute('aria-label',l);natBtn.title=l}
 function toggleNative(){save.native=!save.native;persist();updNative();
  if(kbd){applyKbdMode();if(padMode())kbd.blur();else focusKbd()}
  dockLayout();if(G)ensureVisible()}
+// lettres : AZERTY en français, QWERTY en anglais
 var PADROWS={numbers:[['1','2','3','4','5'],['6','7','8','9','0'],['DIR','HINT','BS']],
- letters:[['A','Z','E','R','T','Y','U','I','O','P'],['Q','S','D','F','G','H','J','K','L','M'],['DIR','HINT','W','X','C','V','B','N','BS']]};
-var PADLAB={DIR:['⇄','Changer de sens'],HINT:['💡','Indice'],BS:['⌫','Effacer']};
+ letters:EN?[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['DIR','HINT','Z','X','C','V','B','N','M','BS']]
+  :[['A','Z','E','R','T','Y','U','I','O','P'],['Q','S','D','F','G','H','J','K','L','M'],['DIR','HINT','W','X','C','V','B','N','BS']]};
+var PADLAB={DIR:['⇄',T('Changer de sens','Change direction')],HINT:['💡',T('Indice','Hint')],BS:['⌫',T('Effacer','Delete')]};
 function buildPad(){if(!padEl||!G)return;padEl.innerHTML='';padEl.className='mf-pad '+(G.type==='numbers'?'num':'let');
- PADROWS[G.type==='numbers'?'numbers':'letters'].forEach(function(row){var d=el('div','r');
+ PADROWS[G.type==='numbers'?'numbers':'letters'].forEach(function(row){var d=el('div','r'+(row.length===9?' ind':''));
   row.forEach(function(k){var b=el('button','k'+(PADLAB[k]?' fn fn-'+k.toLowerCase():''));b.type='button';b.dataset.k=k;
    if(PADLAB[k]){b.textContent=PADLAB[k][0];b.setAttribute('aria-label',PADLAB[k][1])}else b.textContent=k;d.appendChild(b)});
   padEl.appendChild(d)})}
@@ -244,14 +256,15 @@ document.addEventListener('keydown',function(e){if(!G||!padMode()||G.done||$('#m
 function setMsg(t,cls){var m=$('#mfMsg');m.textContent=t||'';m.className='mf-msg'+(cls?' '+cls:'')}
 function verify(){if(G.done)return;var bad=0,empty=0;G.cells.forEach(function(row){row.forEach(function(c){if(c.blk)return;c.bad=false;if(!c.val)empty++;else if(c.val!==c.sol){c.bad=true;bad++}})});
  refresh();
- if(bad)setMsg(bad+(bad>1?' cases sont incorrectes (en rouge).':' case est incorrecte (en rouge).')+(empty?' Il en reste '+empty+' à remplir.':''),'bad');
- else if(empty)setMsg('Aucune erreur pour l’instant ! Il reste '+empty+(empty>1?' cases':' case')+' à remplir.','good');
+ if(bad)setMsg(EN?bad+(bad>1?' squares are wrong (in red).':' square is wrong (in red).')+(empty?' '+empty+' still to fill in.':'')
+  :bad+(bad>1?' cases sont incorrectes (en rouge).':' case est incorrecte (en rouge).')+(empty?' Il en reste '+empty+' à remplir.':''),'bad');
+ else if(empty)setMsg(EN?'No mistakes so far! '+empty+(empty>1?' squares':' square')+' still to fill in.':'Aucune erreur pour l’instant ! Il reste '+empty+(empty>1?' cases':' case')+' à remplir.','good');
  else checkWin()}
 function hint(){if(G.done)return;var ac=activeClue(),t=null;
  if(ac)t=ac.cells.filter(function(c){return c.val!==c.sol})[0]||null;
  if(!t){outer:for(var r=0;r<G.rows;r++)for(var c=0;c<G.cols;c++){var x=G.cells[r][c];if(!x.blk&&x.val!==x.sol){t=x;break outer}}}
- if(!t){setMsg('Tout est déjà juste : rien à révéler.');return}
- startTimer();G.hints++;t.val=t.sol;t.hint=true;t.bad=false;G.active=t;setMsg('Indice utilisé : une case a été révélée.');afterChange();placeKbd();ensureVisible();focusKbd()}
+ if(!t){setMsg(T('Tout est déjà juste : rien à révéler.','Everything is already right: nothing to reveal.'));return}
+ startTimer();G.hints++;t.val=t.sol;t.hint=true;t.bad=false;G.active=t;setMsg(T('Indice utilisé : une case a été révélée.','Hint used: one square has been revealed.'));afterChange();placeKbd();ensureVisible();focusKbd()}
 function reset(){hideWin();G.cells.forEach(function(row){row.forEach(function(c){c.val='';c.hint=false;c.bad=false;c.el.classList.remove('win','ok-instant');c.el.style.removeProperty('--d')})});
  G.hints=0;G.done=false;G.started=false;resetTimer();setMsg('');G.dir='H';var f=firstCell();G.active=f;G.userSel=false;if(f[G.dir]<0)G.dir='V';
  board.classList.remove('won');$('#mfCheck').disabled=false;$('#mfHint').disabled=false;
@@ -281,23 +294,24 @@ function win(){G.done=true;stopTimer();if(kbd)kbd.blur();dockShow(false);setMsg(
   if(RM){c.el.classList.add('ok-instant')}else{c.el.style.setProperty('--d',(i/Math.max(1,list.length-1)*.5).toFixed(3)+'s');c.el.classList.add('win')}});
  board.classList.add('won');$('#mfCheck').disabled=true;$('#mfHint').disabled=true;
  setTimeout(function(){confettiBurst();playTone()},RM?0:350);
- showWin(ms,stars,rec,prevBest,newly);refresh();var cb=$('#mfCur');$('.lab',cb).textContent='✓';$('.tx',cb).textContent='Grille réussie !'}
+ showWin(ms,stars,rec,prevBest,newly);refresh();var cb=$('#mfCur');$('.lab',cb).textContent='✓';$('.tx',cb).textContent=T('Grille réussie !','Grid solved!')}
 function shareText(ms,stars,hints){var m=gridMeta(G.def.id),lv=MAN.levels[G.def.level-1];
  var s='';for(var i=0;i<stars;i++)s+='⭐';
  var url=location.origin+location.pathname+'#'+G.def.id;
+ if(EN)return 'Le Labo · '+gTitle(G.def)+' (level '+G.def.level+')\n'+s+' – '+fmtTime(ms)+' ('+hints+(hints===1?' hint':' hints')+')\n'+new Array(G.clues.length+1).join('🟩')+'\n'+url;
  return 'Le Labo · '+G.def.title+' (niveau '+G.def.level+')\n'+s+' – '+fmtTime(ms)+' ('+hints+(hints>1?' indices':' indice')+')\n'+new Array(G.clues.length+1).join('🟩')+'\n'+url}
 function showWin(ms,stars,rec,prevBest,newly){var w=$('#mfWin');w.hidden=false;w.classList.toggle('rm',RM);
  var st='';for(var i=0;i<3;i++)st+='<span class="'+(i<stars?'on':'off')+'">⭐</span>';
  var nx=nextId(G.def.id);
- var un=newly.map(function(l){return'<p class="unlock">🔓 Niveau '+l.n+' débloqué : '+l.name+' !</p>'}).join('');
- w.innerHTML='<h2>Bravo, grille réussie !</h2><div class="stars" aria-label="'+stars+' étoile'+(stars>1?'s':'')+' sur 3">'+st+'</div>'+un+
-  '<dl><div><dt>Temps</dt><dd>'+fmtTime(ms)+(rec?'<span class="rec">RECORD</span>':'')+'</dd></div><div><dt>Indices</dt><dd>'+G.hints+'</dd></div>'+(!rec&&prevBest!==undefined?'<div><dt>Meilleur</dt><dd>'+fmtTime(prevBest)+'</dd></div>':'')+'</dl>'+
-  '<div class="row"><button type="button" class="btn-mf line" id="mfShare">Partager</button>'+(nx?'<a class="btn-mf green" id="mfNext2" href="#'+nx+'">Grille suivante →</a>':'<a class="btn-mf green" href="#niveaux">Choisir un niveau →</a>')+'</div>';
+ var un=newly.map(function(l){return'<p class="unlock">🔓 '+T('Niveau '+l.n+' débloqué : '+l.name+' !','Level '+l.n+' unlocked: '+lvName(l)+'!')+'</p>'}).join('');
+ w.innerHTML='<h2>'+T('Bravo, grille réussie !','Well done, grid solved!')+'</h2><div class="stars" aria-label="'+(EN?stars+' star'+(stars>1?'s':'')+' out of 3':stars+' étoile'+(stars>1?'s':'')+' sur 3')+'">'+st+'</div>'+un+
+  '<dl><div><dt>'+T('Temps','Time')+'</dt><dd>'+fmtTime(ms)+(rec?'<span class="rec">'+T('RECORD','BEST')+'</span>':'')+'</dd></div><div><dt>'+T('Indices','Hints')+'</dt><dd>'+G.hints+'</dd></div>'+(!rec&&prevBest!==undefined?'<div><dt>'+T('Meilleur','Best')+'</dt><dd>'+fmtTime(prevBest)+'</dd></div>':'')+'</dl>'+
+  '<div class="row"><button type="button" class="btn-mf line" id="mfShare">'+T('Partager','Share')+'</button>'+(nx?'<a class="btn-mf green" id="mfNext2" href="#'+nx+'">'+T('Grille suivante →','Next grid →')+'</a>':'<a class="btn-mf green" href="#niveaux">'+T('Choisir un niveau →','Choose a level →')+'</a>')+'</div>';
  $('#mfShare').onclick=function(){share(ms)};
  var delay=RM?0:650;setTimeout(function(){w.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})},delay)}
 function hideWin(){var w=$('#mfWin');w.hidden=true;w.innerHTML=''}
 function share(ms){var text=shareText(ms,starsFor(G.hints),G.hints);var b=$('#mfShare');
- function copied(){var o=b.textContent;b.textContent='Copié !';setTimeout(function(){b.textContent='Partager'},2000)}
+ function copied(){var o=b.textContent;b.textContent=T('Copié !','Copied!');setTimeout(function(){b.textContent=T('Partager','Share')},2000)}
  function clip(){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(copied).catch(legacy);return legacy()}
  function legacy(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');copied()}catch(e){}document.body.removeChild(t)}
  window.__mfLastShare=text;
@@ -309,29 +323,33 @@ function renderLevels(){
  var host=$('#mfLevelList');host.innerHTML='';var total=0,tmax=0;
  MAN.levels.forEach(function(l){var un=lvUnlocked(l.n),prev=l.n>1?lvStars(l.n-1):0;total+=lvStars(l.n);tmax+=lvMax(l.n);
   var sec=el('section','mf-lv'+(un?'':' locked'));sec.dataset.level=l.n;
-  sec.innerHTML='<header><div class="num">'+(un?l.n:'🔒')+'</div><div><b>'+l.icon+' Niveau '+l.n+' · '+l.name+'</b><small>'+l.topics+'</small></div><span class="tot">★ '+lvStars(l.n)+'/'+lvMax(l.n)+'</span></header>'+(un?'':'<p class="lockmsg">Débloqué avec '+l.need+' ★ au niveau '+(l.n-1)+' (tu en as '+prev+').</p>');
+  sec.innerHTML='<header><div class="num">'+(un?l.n:'🔒')+'</div><div><b>'+l.icon+T(' Niveau ',' Level ')+l.n+' · '+lvName(l)+'</b><small>'+lvTopics(l)+'</small></div><span class="tot">★ '+lvStars(l.n)+'/'+lvMax(l.n)+'</span></header>'+(un?'':'<p class="lockmsg">'+T('Débloqué avec '+l.need+' ★ au niveau '+(l.n-1)+' (tu en as '+prev+').','Unlocked with '+l.need+' ★ in level '+(l.n-1)+' (you have '+prev+').')+'</p>');
   var ul=el('ul','mf-tiles');
-  l.grids.forEach(function(id){var g=gridMeta(id),s=save.stars[id]||0,b=save.best[id];var li=el('li');var a=el('a','mf-tile'+(un?'':' off'));a.href='#'+id;a.dataset.grid=id;if(!un)a.setAttribute('aria-disabled','true'),a.tabIndex=-1;
-   a.innerHTML='<span class="ic" aria-hidden="true">'+(g.type==='numbers'?'🔢':'🔤')+'</span><span><b>'+g.title+'</b><small>'+g.rows+'×'+g.cols+' · '+g.clues+' définitions'+(b?' · '+fmtTime(b):'')+'</small></span><span class="st" aria-label="'+s+' étoile(s) sur 3">'+starStr(s)+'</span>';li.appendChild(a);ul.appendChild(li)});
+  lvGrids(l).forEach(function(id){var g=gridMeta(id),s=save.stars[id]||0,b=save.best[id];var li=el('li');var a=el('a','mf-tile'+(un?'':' off'));a.href='#'+id;a.dataset.grid=id;if(!un)a.setAttribute('aria-disabled','true'),a.tabIndex=-1;
+   a.innerHTML='<span class="ic" aria-hidden="true">'+(g.type==='numbers'?'🔢':'🔤')+'</span><span><b>'+gTitle(g)+'</b><small>'+g.rows+'×'+g.cols+' · '+g.clues+T(' définitions',' clues')+(b?' · '+fmtTime(b):'')+'</small></span><span class="st" aria-label="'+T(s+' étoile(s) sur 3',s+' star'+(s===1?'':'s')+' out of 3')+'">'+starStr(s)+'</span>';li.appendChild(a);ul.appendChild(li)});
   sec.appendChild(ul);host.appendChild(sec)});
  $('#mfTotal').textContent='★ '+total+'/'+tmax}
-function openLevels(){G=null;clearInterval(timer.iv);timer.run=false;showView('levels');renderLevels();document.title='Nombres fléchés · Le Labo'}
+function openLevels(){G=null;clearInterval(timer.iv);timer.run=false;showView('levels');renderLevels();document.title=T('Nombres fléchés','Number Crosswords')+' · Le Labo'}
 function openGrid(id){var m=gridMeta(id);if(!m||!lvUnlocked(m.level)){location.hash='#niveaux';return}
  loadGrid(id).then(function(def){
   G=buildState(def);hideWin();resetTimer();setMsg('');$('#mfCheck').disabled=false;$('#mfHint').disabled=false;
   var lv=MAN.levels[def.level-1];
-  $('#mfTitle').textContent=def.title;$('#mfLvl').textContent='Niveau '+lv.n+' · '+lv.name;
-  var nx=nextId(id);var nb=$('#mfNext');nb.textContent=nx?'Grille suivante →':'Niveaux →';nb.setAttribute('href','#'+(nx||'niveaux'));
-  $('#mfHowTo').innerHTML=def.type==='numbers'?'<strong>Comment jouer :</strong> Tapez un chiffre (0 à 9) par case. Les réponses horizontales et verticales se croisent.':'<strong>Comment jouer :</strong> Tapez une lettre par case (sans accent). Les mots horizontaux et verticaux se croisent.';
+  $('#mfTitle').textContent=gTitle(def);$('#mfLvl').textContent=T('Niveau ','Level ')+lv.n+' · '+lvName(lv);
+  var nx=nextId(id);var nb=$('#mfNext');nb.textContent=nx?T('Grille suivante →','Next grid →'):T('Niveaux →','Levels →');nb.setAttribute('href','#'+(nx||'niveaux'));
+  $('#mfHowTo').innerHTML=EN?(def.type==='numbers'?'<strong>How to play:</strong> Type one digit (0 to 9) per square. The across and down answers cross each other.':'<strong>How to play:</strong> Type one letter per square. The across and down words cross each other.')
+  :def.type==='numbers'?'<strong>Comment jouer :</strong> Tapez un chiffre (0 à 9) par case. Les réponses horizontales et verticales se croisent.':'<strong>Comment jouer :</strong> Tapez une lettre par case (sans accent). Les mots horizontaux et verticaux se croisent.';
   showView('game');renderBoard();renderClues();
   var f=firstCell();G.dir=f.H>=0?'H':'V';G.active=f;updateClueStates();refresh();sizeBoard();
-  document.title=def.title+' · Le Labo';window.scrollTo(0,0)
+  document.title=gTitle(def)+' · Le Labo';window.scrollTo(0,0)
  }).catch(function(){showView('levels');renderLevels();$('#mfErr').hidden=false})}
 function route(){if(!MAN)return;var h=decodeURIComponent(location.hash.replace(/^#/,''));$('#mfErr').hidden=true;
+ // lien partagé dans l’autre langue : m01 ⇄ m01-en (même place dans le même niveau)
+ var alt=EN?(/^m\d+$/.test(h)?h+'-en':null):(/-en$/.test(h)?h.slice(0,-3):null);
+ if(alt&&!gridMeta(h)&&gridMeta(alt)){history.replaceState(null,'','#'+alt);h=alt}
  if(h&&h!=='niveaux'&&gridMeta(h))openGrid(h);else{if(h&&h!=='niveaux')history.replaceState(null,'',location.pathname);openLevels()}}
 window.addEventListener('hashchange',route);
 /* ---------- init ---------- */
-function updSound(){var b=$('#mfSnd');b.textContent=save.sound?'🔊':'🔇';b.setAttribute('aria-pressed',save.sound?'true':'false');b.setAttribute('aria-label',save.sound?'Son activé : couper le son':'Son coupé : activer le son');b.title=b.getAttribute('aria-label')}
+function updSound(){var b=$('#mfSnd');b.textContent=save.sound?'🔊':'🔇';b.setAttribute('aria-pressed',save.sound?'true':'false');b.setAttribute('aria-label',save.sound?T('Son activé : couper le son','Sound on: mute'):T('Son coupé : activer le son','Sound off: turn on'));b.title=b.getAttribute('aria-label')}
 function init(){
  initDock();
  $('#mfSnd').addEventListener('click',function(){save.sound=!save.sound;persist();updSound();if(save.sound){ensureAudio();playTone()}});updSound();
@@ -340,7 +358,7 @@ function init(){
  if(TOUCH)$('#mfGame').addEventListener('mousedown',function(e){if(kbd&&document.activeElement===kbd&&e.target.closest('button,.cl'))e.preventDefault()});
  $('#mfHint').onclick=hint;$('#mfReset').onclick=reset;
  $('#mfCur .prev').onclick=function(){if(G){moveClue(-1);focusKbd()}};$('#mfCur .next').onclick=function(){if(G){moveClue(1);focusKbd()}};
- $('#mfResetAll').onclick=function(){if(confirm('Effacer toutes les étoiles et tous les records de ce jeu ?')){save.stars={};save.best={};persist();renderLevels()}};
+ $('#mfResetAll').onclick=function(){if(confirm(T('Effacer toutes les étoiles et tous les records de ce jeu ?','Clear all the stars and best times for this game?'))){save.stars={};save.best={};persist();renderLevels()}};
  fetchJSON('index.json').then(function(m){MAN=m;$('#mfLoading').hidden=true;route()}).catch(function(){$('#mfLoading').hidden=true;$('#mfErr').hidden=false;showView('levels')})}
 // pour les tests automatiques
 window.__mf={get G(){return G},get save(){return save},shareText:function(){return G&&G.done?window.__mfLastShare:null},lvUnlocked:function(n){return lvUnlocked(n)},get TOUCH(){return TOUCH},get padMode(){return padMode()},get kbd(){return kbd}};
