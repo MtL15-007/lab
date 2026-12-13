@@ -380,6 +380,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  </div>
 </div>
 <script src="ville-3d.js"></script>
+<script>function __tx(f,e){try{return window.__vEN&&window.__vEN()?e:f}catch(_){return f}}</script>
 <script src="sciences-data.js"></script>
 <script src="paliers-data.js"></script>
 <script src="english.js"></script>
@@ -400,7 +401,7 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b
  if(f<0){r*=1+f;g*=1+f;b*=1+f}else{r+=(255-r)*f;g+=(255-g)*f;b+=(255-b)*f}
  return `rgb(${r|0},${g|0},${b|0})`}
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-const fmt=(n,d=2)=>{const r=Math.round(n*10**d)/10**d;return r.toLocaleString('fr-FR',{maximumFractionDigits:d}).replace(/[\u202f\u00a0]/g,'\u00a0').replace('-','−')};
+const fmt=(n,d=2)=>{const r=Math.round(n*10**d)/10**d;let en=false;try{en=!!(window.__vEN&&window.__vEN())}catch(_){}if(en)return r.toLocaleString('en-US',{maximumFractionDigits:d}).replace(/,/g,'\u00a0').replace('-','−');return r.toLocaleString('fr-FR',{maximumFractionDigits:d}).replace(/[\u202f\u00a0]/g,'\u00a0').replace('-','−')};
 const blockRect=(i,j)=>({x:i*B+W,y:j*B+W,w:B-W,h:B-W});
 const nodePos=(i,j)=>({x:i*B+W/2,y:j*B+W/2});
 
@@ -810,84 +811,84 @@ const MISSIONS=[
 {id:'m1',level:1,place:'gare',dest:'stade',icon:'🚌',title:'La ligne express',topic:'Physique · Vitesse moyenne',
  intro:'Le chef de gare a besoin de toi : conduis les supporters jusqu’au Stade avant le coup d’envoi !',
  gen(){let v,h,m,d,t;do{v=pick([40,45,48,50,54,60,64,72,75,80,90]);[h,m]=pick([[1,30],[2,0],[1,15],[0,45],[2,30],[1,45],[3,0],[0,30]]);t=h+m/60;d=v*t}while(!isNice(d,0));
-  const conv=m?`${m} min = ${m} ÷ 60 h = ${fmt(m/60)} h, donc t = ${fmt(t)} h.`:`La durée est déjà en heures : t = ${h} h.`;
-  return{story:`Les supporters sont arrivés au stade. Le chef de gare t’appelle : sur la vraie ligne interurbaine, le bus parcourt ${d} km en ${hm(h,m)}.`,
+  const conv=m?__tx(`${m} min = ${m} ÷ 60 h = ${fmt(m/60)} h, donc t = ${fmt(t)} h.`,`${m} min = ${m} ÷ 60 h = ${fmt(m/60)} h, so t = ${fmt(t)} h.`):__tx(`La durée est déjà en heures : t = ${h} h.`,`The time is already in hours: t = ${h} h.`);
+  return{story:__tx(`Les supporters sont arrivés au stade. Le chef de gare t’appelle : sur la vraie ligne interurbaine, le bus parcourt ${d} km en ${hm(h,m)}.`,`The fans have reached the stadium. The station manager calls you: on the real intercity line, the bus covers ${d} km in ${hm(h,m)}.`),
   fig:(g,w,hh)=>{figBase(g,w,hh);const y=hh*0.55;g.strokeStyle='#3b404c';g.lineWidth=18;g.lineCap='round';g.beginPath();g.moveTo(50,y);g.lineTo(w-50,y);g.stroke();g.lineCap='butt';
    g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([12,10]);g.beginPath();g.moveTo(60,y);g.lineTo(w-60,y);g.stroke();g.setLineDash([]);
-   drawCar(g,'bus',90,y-28,0,'#2f7cf6');label(g,'Départ',50,y+30);label(g,'Arrivée',w-50,y+30);
+   drawCar(g,'bus',90,y-28,0,'#2f7cf6');label(g,__tx('Départ','Start'),50,y+30);label(g,__tx('Arrivée','Finish'),w-50,y+30);
    arrowLine(g,50,y+52,w-50,y+52,'#4aa8ff');label(g,`d = ${d} km`,w/2,y+68,'#1a62c9');label(g,`⏱ t = ${hm(h,m)}`,w/2,40,'#1a2140',undefined,16);label(g,'v = ?',w/2,y-30,'#d23b30',undefined,18);},
-  steps:[{q:`Quelle est la vitesse moyenne du bus ?`,fields:[F('v =',v,'km/h')],
-    hint:[`Convertis d’abord la durée en heures : ${conv}`,'Applique la formule de la vitesse moyenne : v = d ÷ t.',`Calcule v = ${d} ÷ ${fmt(t)}.`],sol:`v = d ÷ t = ${d} ÷ ${fmt(t)} = ${v} km/h.`},
-   {q:`Exprime cette vitesse en m/s (arrondis au dixième).`,fields:[F('v ≈',Math.round(v/3.6*10)/10,'m/s',0.06)],
-    hint:['1 km = 1 000 m et 1 h = 3 600 s.','Donc 1 km/h = 1 000 ÷ 3 600 m/s : pour passer des km/h aux m/s, on divise par 3,6.',`Calcule ${v} ÷ 3,6 et arrondis au dixième.`],sol:`${v} ÷ 3,6 ≈ ${fmt(v/3.6,1)} m/s.`}]}}},
+  steps:[{q:__tx(`Quelle est la vitesse moyenne du bus ?`,`What is the average speed of the bus?`),fields:[F('v =',v,'km/h')],
+    hint:[__tx(`Convertis d’abord la durée en heures : ${conv}`,`First convert the time into hours: ${conv}`),__tx('Applique la formule de la vitesse moyenne : v = d ÷ t.','Use the average speed formula: v = d ÷ t.'),__tx(`Calcule v = ${d} ÷ ${fmt(t)}.`,`Work out v = ${d} ÷ ${fmt(t)}.`)],sol:__tx(`v = d ÷ t = ${d} ÷ ${fmt(t)} = ${v} km/h.`,`v = d ÷ t = ${d} ÷ ${fmt(t)} = ${v} km/h.`)},
+   {q:__tx(`Exprime cette vitesse en m/s (arrondis au dixième).`,`Give this speed in m/s (round to one decimal place).`),fields:[F('v ≈',Math.round(v/3.6*10)/10,'m/s',0.06)],
+    hint:[__tx('1 km = 1 000 m et 1 h = 3 600 s.','1 km = 1,000 m and 1 h = 3,600 s.'),__tx('Donc 1 km/h = 1 000 ÷ 3 600 m/s : pour passer des km/h aux m/s, on divise par 3,6.','So 1 km/h = 1,000 ÷ 3,600 m/s: to go from km/h to m/s, divide by 3.6.'),__tx(`Calcule ${v} ÷ 3,6 et arrondis au dixième.`,`Work out ${v} ÷ 3.6 and round to one decimal place.`)],sol:__tx(`${v} ÷ 3,6 ≈ ${fmt(v/3.6,1)} m/s.`,`${v} ÷ 3.6 ≈ ${fmt(v/3.6,1)} m/s.`)}]}}},
 {id:'m2',level:1,place:'atelier',dest:'college',icon:'🔧',title:'Livraison urgente',topic:'Physique · Distance d = v × t',
  intro:'L’atelier doit livrer des pièces au club de technologie de la Maison des jeunes. Fonce !',
  gen(){let v,m,d;do{v=pick([36,40,45,48,50,60,72,75,80,90]);m=pick([10,12,15,18,20,24,25,30,36,40,45,48,50]);d=v*m/60}while(!isNice(d,1));
   let m2,d2;do{m2=pick([6,8,9,12,15,16,18,20,21,24,27,30,32,35,40,42,45,54,60,75,90]);d2=v*m2/60}while(!isNice(d2,1)||m2===m);
   const tq=isNice(m/60,2)?`${fmt(m/60)} h`:`${m}/60 h`;
-  return{story:`Les pièces sont livrées ! Le chef d’atelier vérifie le carnet de bord : le camion a roulé à ${v} km/h pendant ${m} minutes.`,
+  return{story:__tx(`Les pièces sont livrées ! Le chef d’atelier vérifie le carnet de bord : le camion a roulé à ${v} km/h pendant ${m} minutes.`,`The parts have been delivered! The workshop manager checks the logbook: the truck drove at ${v} km/h for ${m} minutes.`),
   fig:(g,w,hh)=>{figBase(g,w,hh);const y=hh*0.6;g.fillStyle='#3b404c';g.fillRect(30,y-16,w-60,32);drawCar(g,'bus',80,y,0,'#ff8a3d');
    g.strokeStyle='#1a2140';g.lineWidth=3;g.beginPath();g.arc(w*0.3,58,30,0,TAU);g.stroke();g.beginPath();g.moveTo(w*0.3,58);g.lineTo(w*0.3,36);g.moveTo(w*0.3,58);g.lineTo(w*0.3+16,64);g.stroke();
    label(g,`${m} min`,w*0.3+70,58);g.beginPath();g.arc(w*0.7,70,32,Math.PI,TAU);g.stroke();g.beginPath();g.moveTo(w*0.7,70);g.lineTo(w*0.7+20,48);g.stroke();label(g,`${v} km/h`,w*0.7,86);
    arrowLine(g,30,y+34,w-30,y+34,'#4aa8ff');label(g,'d = ? km',w/2,y+50,'#d23b30');},
-  steps:[{q:`Quelle distance le camion a-t-il parcourue ?`,fields:[F('d =',d,'km')],
-    hint:['La vitesse est en km/h : il faut donc exprimer la durée en heures.',`t = ${m} min = ${m} ÷ 60 h = ${tq}.`,'Applique d = v × t.',`Calcule d = ${v} × ${tq.replace(' h','')}.`],sol:`d = v × t = ${v} × ${tq} = ${fmt(d)} km.`},
-   {q:`À la même vitesse, combien de minutes faut-il pour parcourir ${fmt(d2)} km ?`,fields:[F('t =',m2,'min')],
-    hint:['De d = v × t on tire t = d ÷ v.',`t = ${fmt(d2)} ÷ ${v} (en heures).`,'Multiplie le résultat par 60 pour obtenir des minutes.'],sol:`t = ${fmt(d2)} ÷ ${v} = ${fmt(m2/60,4)} h = ${m2} min.`}]}}},
+  steps:[{q:__tx(`Quelle distance le camion a-t-il parcourue ?`,`How far did the truck travel?`),fields:[F('d =',d,'km')],
+    hint:[__tx('La vitesse est en km/h : il faut donc exprimer la durée en heures.','The speed is in km/h, so the time must be given in hours.'),__tx(`t = ${m} min = ${m} ÷ 60 h = ${tq}.`,`t = ${m} min = ${m} ÷ 60 h = ${tq}.`),__tx('Applique d = v × t.','Use d = v × t.'),__tx(`Calcule d = ${v} × ${tq.replace(' h','')}.`,`Work out d = ${v} × ${tq.replace(' h','')}.`)],sol:__tx(`d = v × t = ${v} × ${tq} = ${fmt(d)} km.`,`d = v × t = ${v} × ${tq} = ${fmt(d)} km.`)},
+   {q:__tx(`À la même vitesse, combien de minutes faut-il pour parcourir ${fmt(d2)} km ?`,`At the same speed, how many minutes does it take to travel ${fmt(d2)} km?`),fields:[F('t =',m2,'min')],
+    hint:[__tx('De d = v × t on tire t = d ÷ v.','From d = v × t we get t = d ÷ v.'),__tx(`t = ${fmt(d2)} ÷ ${v} (en heures).`,`t = ${fmt(d2)} ÷ ${v} (in hours).`),__tx('Multiplie le résultat par 60 pour obtenir des minutes.','Multiply the result by 60 to get minutes.')],sol:__tx(`t = ${fmt(d2)} ÷ ${v} = ${fmt(m2/60,4)} h = ${m2} min.`,`t = ${fmt(d2)} ÷ ${v} = ${fmt(m2/60,4)} h = ${m2} min.`)}]}}},
 {id:'m3',level:2,place:'mairie',dest:'bib',icon:'🏛️',title:'Le nouveau rond-point',topic:'Maths · Systèmes de deux équations',
  intro:'Le maire te confie une mission : va chercher les plans des nouvelles routes à la Bibliothèque.',
  gen(){let x0,y0,a1,a2;do{x0=ri(2,8);y0=ri(2,9);a1=pick([-2,-1,1,2,3]);a2=pick([-2,-1,1,2,3,0.5])}while(a1===a2||Math.abs(a1-a2)<1);
   const b1=y0-a1*x0,b2=y0-a2*x0;
   const o={xmin:-1,xmax:11,ymin:Math.min(-1,y0-7),ymax:y0+7,xs:1,ys:y0+7-Math.min(-1,y0-7)>14?2:1,xl:'x',yl:'y'};
   let pp,pr,cpp,cpr,k2;do{pp=pick([150,180,200,220,250,300,350]);pr=pick([15,20,25,30,35,40,45]);cpp=pick([2,3,4]);cpr=pick([3,5,6,7,8,10]);k2=pick([2,3,4,5])}while(cpr-cpp*k2===0);const C1=cpp*pp+cpr*pr,C2=pp+k2*pr;
-  return{figFirstOnly:true,story:`Voici les plans ! Sur le plan (1 unité = 100 m), les deux nouvelles routes ont pour équations (D₁) : y = ${lin(a1,b1)} et (D₂) : y = ${lin(a2,b2)}. Le rond-point sera construit à leur croisement.`,
-  legend:[['#e8590c',`(D₁) : y = ${lin(a1,b1)}`],['#1c7ed6',`(D₂) : y = ${lin(a2,b2)}`]],
+  return{figFirstOnly:true,story:__tx(`Voici les plans ! Sur le plan (1 unité = 100 m), les deux nouvelles routes ont pour équations (D₁) : y = ${lin(a1,b1)} et (D₂) : y = ${lin(a2,b2)}. Le rond-point sera construit à leur croisement.`,`Here are the plans! On the map (1 unit = 100 m), the two new roads have the equations (D₁): y = ${lin(a1,b1)} and (D₂): y = ${lin(a2,b2)}. The roundabout will be built where they cross.`),
+  legend:[['#e8590c',__tx(`(D₁) : y = ${lin(a1,b1)}`,`(D₁): y = ${lin(a1,b1)}`)],['#1c7ed6',__tx(`(D₂) : y = ${lin(a2,b2)}`,`(D₂): y = ${lin(a2,b2)}`)]],
   fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);const L=[{a:a1,b:b1,col:'#e8590c',label:'(D₁)'},{a:a2,b:b2,col:'#1c7ed6',label:'(D₂)'}];
    for(const l of L){const s=visSeg(o,l.a,l.b);if(!s)continue;g.strokeStyle=l.col;g.lineWidth=3;g.beginPath();g.moveTo(T.X(s[0]),T.Y(l.a*s[0]+l.b));g.lineTo(T.X(s[1]),T.Y(l.a*s[1]+l.b));g.stroke();}
    g.strokeStyle='#1a2140';g.lineWidth=2;g.fillStyle='#ffd23f';g.beginPath();g.arc(T.X(x0),T.Y(y0),7,0,TAU);g.fill();g.stroke();
    placeLineLabels(g,o,T,L,[{x:T.X(x0),y:T.Y(y0)}]);},
-  steps:[{q:`Trouve les coordonnées du point d’intersection des deux routes (là où sera le rond-point).`,fields:[F('x =',x0),F('y =',y0)],
-    hint:['Au croisement, le point est sur les deux droites : ses coordonnées vérifient les deux équations en même temps.',`Égalise les deux expressions de y : ${lin(a1,b1)} = ${lin(a2,b2)}.`,`Regroupe les x d’un côté et les nombres de l’autre : (${fmt(a1)} − ${par(a2)}) x = ${fmt(b2)} − ${par(b1)}, puis divise pour trouver x.`,'Remplace x dans l’une des deux équations pour trouver y. Vérifie ensuite sur le graphique : le point jaune doit avoir ces coordonnées.'],
-    sol:`(${fmt(a1)} − ${par(a2)}) x = ${fmt(b2)} − ${par(b1)}, soit ${fmt(a1-a2)}x = ${fmt(b2-b1)}, donc x = ${x0}. Puis y = ${fmt(a1)} × ${x0} ${b1>=0?'+ '+fmt(b1):'− '+fmt(-b1)} = ${y0}. Le rond-point est au point (${x0} ; ${y0}).`},
-   {q:`Pour décorer le rond-point, la mairie achète des palmiers (prix x DH) et des rosiers (prix y DH) :<br><span class="sys">${cpp}x + ${cpr}y = ${C1}<br>x + ${k2}y = ${C2}</span><br>Résous le système : quel est le prix d’un palmier et d’un rosier ?`,fields:[F('x =',pp,'DH'),F('y =',pr,'DH')],
-    hint:[`Méthode par substitution : de la 2ᵉ équation, x = ${C2} − ${k2}y.`,`Remplace x dans la 1ʳᵉ : ${cpp}(${C2} − ${k2}y) + ${cpr}y = ${C1}.`,`Développe : ${fmt(cpp*C2)} − ${cpp*k2}y + ${cpr}y = ${fmt(C1)}, donc ${fmt(cpr-cpp*k2)}y = ${fmt(C1-cpp*C2)}. Trouve y.`,`Enfin calcule x = ${C2} − ${k2} × y.`],
-    sol:`y = ${fmt(C1-cpp*C2)} ÷ ${par(cpr-cpp*k2)} = ${pr} DH et x = ${C2} − ${k2} × ${pr} = ${pp} DH.`}]}}},
+  steps:[{q:__tx(`Trouve les coordonnées du point d’intersection des deux routes (là où sera le rond-point).`,`Find the coordinates of the point where the two roads intersect (where the roundabout will be).`),fields:[F('x =',x0),F('y =',y0)],
+    hint:[__tx('Au croisement, le point est sur les deux droites : ses coordonnées vérifient les deux équations en même temps.','Where they cross, the point lies on both lines: its coordinates satisfy both equations at the same time.'),__tx(`Égalise les deux expressions de y : ${lin(a1,b1)} = ${lin(a2,b2)}.`,`Set the two expressions for y equal: ${lin(a1,b1)} = ${lin(a2,b2)}.`),__tx(`Regroupe les x d’un côté et les nombres de l’autre : (${fmt(a1)} − ${par(a2)}) x = ${fmt(b2)} − ${par(b1)}, puis divise pour trouver x.`,`Put the x terms on one side and the numbers on the other: (${fmt(a1)} − ${par(a2)}) x = ${fmt(b2)} − ${par(b1)}, then divide to find x.`),__tx('Remplace x dans l’une des deux équations pour trouver y. Vérifie ensuite sur le graphique : le point jaune doit avoir ces coordonnées.','Substitute x into one of the two equations to find y. Then check on the graph: the yellow point should have these coordinates.')],
+    sol:__tx(`(${fmt(a1)} − ${par(a2)}) x = ${fmt(b2)} − ${par(b1)}, soit ${fmt(a1-a2)}x = ${fmt(b2-b1)}, donc x = ${x0}. Puis y = ${fmt(a1)} × ${x0} ${b1>=0?'+ '+fmt(b1):'− '+fmt(-b1)} = ${y0}. Le rond-point est au point (${x0} ; ${y0}).`,`(${fmt(a1)} − ${par(a2)}) x = ${fmt(b2)} − ${par(b1)}, that is ${fmt(a1-a2)}x = ${fmt(b2-b1)}, so x = ${x0}. Then y = ${fmt(a1)} × ${x0} ${b1>=0?'+ '+fmt(b1):'− '+fmt(-b1)} = ${y0}. The roundabout is at the point (${x0}; ${y0}).`)},
+   {q:__tx(`Pour décorer le rond-point, la mairie achète des palmiers (prix x DH) et des rosiers (prix y DH) :<br><span class="sys">${cpp}x + ${cpr}y = ${C1}<br>x + ${k2}y = ${C2}</span><br>Résous le système : quel est le prix d’un palmier et d’un rosier ?`,`To decorate the roundabout, the town hall buys palm trees (price x DH) and rose bushes (price y DH):<br><span class="sys">${cpp}x + ${cpr}y = ${C1}<br>x + ${k2}y = ${C2}</span><br>Solve the system: what is the price of one palm tree and one rose bush?`),fields:[F('x =',pp,'DH'),F('y =',pr,'DH')],
+    hint:[__tx(`Méthode par substitution : de la 2ᵉ équation, x = ${C2} − ${k2}y.`,`Substitution method: from the 2nd equation, x = ${C2} − ${k2}y.`),__tx(`Remplace x dans la 1ʳᵉ : ${cpp}(${C2} − ${k2}y) + ${cpr}y = ${C1}.`,`Substitute x into the 1st: ${cpp}(${C2} − ${k2}y) + ${cpr}y = ${C1}.`),__tx(`Développe : ${fmt(cpp*C2)} − ${cpp*k2}y + ${cpr}y = ${fmt(C1)}, donc ${fmt(cpr-cpp*k2)}y = ${fmt(C1-cpp*C2)}. Trouve y.`,`Expand: ${fmt(cpp*C2)} − ${cpp*k2}y + ${cpr}y = ${fmt(C1)}, so ${fmt(cpr-cpp*k2)}y = ${fmt(C1-cpp*C2)}. Find y.`),__tx(`Enfin calcule x = ${C2} − ${k2} × y.`,`Finally work out x = ${C2} − ${k2} × y.`)],
+    sol:__tx(`y = ${fmt(C1-cpp*C2)} ÷ ${par(cpr-cpp*k2)} = ${pr} DH et x = ${C2} − ${k2} × ${pr} = ${pp} DH.`,`y = ${fmt(C1-cpp*C2)} ÷ ${par(cpr-cpp*k2)} = ${pr} DH and x = ${C2} − ${k2} × ${pr} = ${pp} DH.`)}]}}},
 {id:'m4',level:1,place:'taxis',dest:'cinema',icon:'🚕',title:'Le compteur du taxi',topic:'Maths · Fonctions affines',
  intro:'Un client attend devant la Compagnie de taxis : emmène-le au Cinéma pour la séance du soir.',
  gen(){const b=pick([5,6,7,8,10]),a=pick([2,3,4,5,2.5,1.5]),x1=pick([4,6,8,10]),y1=a*x1+b;let d;do{d=pick([3,5,7,9,11,12,14,15])}while(d===x1);
   let d3;do{d3=pick([2,4,6,9,13,16,18,20])}while(d3===d||d3===x1);const P=a*d3+b;
   const ymax=Math.ceil((a*12+b)/10)*10,o={xmin:0,xmax:12,ymin:0,ymax,xs:1,ys:ymax>60?10:5,xl:'x (km)',yl:'f(x) (DH)',showZeroX:true};
-  return{story:`Course terminée ! Le compteur du taxi suit une fonction affine f(x) = ax + b, où x est la distance en km et f(x) le prix en dirhams (DH). Voici sa représentation graphique.`,
+  return{story:__tx(`Course terminée ! Le compteur du taxi suit une fonction affine f(x) = ax + b, où x est la distance en km et f(x) le prix en dirhams (DH). Voici sa représentation graphique.`,`Ride over! The taxi meter follows a linear function f(x) = ax + b, where x is the distance in km and f(x) the fare in dirhams (DH). Here is its graph.`),
   fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);g.strokeStyle='#e8590c';g.lineWidth=3;g.beginPath();g.moveTo(T.X(0),T.Y(b));g.lineTo(T.X(12),T.Y(a*12+b));g.stroke();
    g.setLineDash([5,4]);g.strokeStyle='#5a6488';g.lineWidth=1.4;g.beginPath();g.moveTo(T.X(x1),T.Y(0));g.lineTo(T.X(x1),T.Y(y1));g.lineTo(T.X(0),T.Y(y1));g.stroke();g.setLineDash([]);
    for(const [px,py] of [[0,b],[x1,y1]]){g.fillStyle='#1a2140';g.beginPath();g.arc(T.X(px),T.Y(py),5,0,TAU);g.fill();}
-   pillText(g,`A (0 ; ${fmt(b)})`,T.X(0)+12,T.Y(b)+18,'#1a2140','left');pillText(g,`B (${x1} ; ${fmt(y1)})`,T.X(x1)-12,T.Y(y1)-16,'#1a2140','right');
+   pillText(g,__tx(`A (0 ; ${fmt(b)})`,`A (0; ${fmt(b)})`),T.X(0)+12,T.Y(b)+18,'#1a2140','left');pillText(g,__tx(`B (${x1} ; ${fmt(y1)})`,`B (${x1}; ${fmt(y1)})`),T.X(x1)-12,T.Y(y1)-16,'#1a2140','right');
    pillText(g,'f',T.X(11.3),T.Y(a*11.3+b)+20,'#e8590c');},
-  steps:[{q:`Lis le graphique : quelle est la prise en charge b (en DH) et le prix par kilomètre a (en DH/km) ?`,fields:[F('a =',a),F('b =',b)],
-    hint:['b = f(0) : c’est l’ordonnée du point où la droite coupe l’axe vertical (le point A).','a est le coefficient directeur : a = (f(x₂) − f(x₁)) ÷ (x₂ − x₁).',`Avec les points A et B : a = (${fmt(y1)} − ${fmt(b)}) ÷ (${x1} − 0).`],sol:`b = f(0) = ${fmt(b)} DH et a = (${fmt(y1)} − ${fmt(b)}) ÷ ${x1} = ${fmt(a)} DH/km, donc f(x) = ${lin(a,b)}.`},
-   {q:`Ton client a parcouru ${d} km. Combien doit-il payer ?`,fields:[F('f('+d+') =',a*d+b,'DH')],
-    hint:['Utilise l’expression trouvée : f(x) = ax + b.',`Remplace x par ${d} : f(${d}) = ${fmt(a)} × ${d} + ${fmt(b)}.`],sol:`f(${d}) = ${fmt(a)} × ${d} + ${fmt(b)} = ${fmt(a*d+b)} DH.`},
-   {q:`Un autre client a payé ${fmt(P)} DH. Quelle distance a-t-il parcourue ?`,fields:[F('x =',d3,'km')],
-    hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${lin(a,b)} = ${fmt(P)}.`,`Soustrais ${fmt(b)} des deux côtés : ${fmt(a)}x = ${fmt(P-b)}.`,`Divise par ${fmt(a)}.`],sol:`${fmt(a)}x = ${fmt(P)} − ${fmt(b)} = ${fmt(P-b)}, donc x = ${fmt(P-b)} ÷ ${fmt(a)} = ${d3} km.`}]}}},
+  steps:[{q:__tx(`Lis le graphique : quelle est la prise en charge b (en DH) et le prix par kilomètre a (en DH/km) ?`,`Read the graph: what is the starting fee b (in DH) and the price per kilometre a (in DH/km)?`),fields:[F('a =',a),F('b =',b)],
+    hint:[__tx('b = f(0) : c’est l’ordonnée du point où la droite coupe l’axe vertical (le point A).','b = f(0): it is the y-coordinate of the point where the line crosses the vertical axis (point A).'),__tx('a est le coefficient directeur : a = (f(x₂) − f(x₁)) ÷ (x₂ − x₁).','a is the slope: a = (f(x₂) − f(x₁)) ÷ (x₂ − x₁).'),__tx(`Avec les points A et B : a = (${fmt(y1)} − ${fmt(b)}) ÷ (${x1} − 0).`,`With points A and B: a = (${fmt(y1)} − ${fmt(b)}) ÷ (${x1} − 0).`)],sol:__tx(`b = f(0) = ${fmt(b)} DH et a = (${fmt(y1)} − ${fmt(b)}) ÷ ${x1} = ${fmt(a)} DH/km, donc f(x) = ${lin(a,b)}.`,`b = f(0) = ${fmt(b)} DH and a = (${fmt(y1)} − ${fmt(b)}) ÷ ${x1} = ${fmt(a)} DH/km, so f(x) = ${lin(a,b)}.`)},
+   {q:__tx(`Ton client a parcouru ${d} km. Combien doit-il payer ?`,`Your passenger travelled ${d} km. How much do they pay?`),fields:[F('f('+d+') =',a*d+b,'DH')],
+    hint:[__tx('Utilise l’expression trouvée : f(x) = ax + b.','Use the expression you found: f(x) = ax + b.'),__tx(`Remplace x par ${d} : f(${d}) = ${fmt(a)} × ${d} + ${fmt(b)}.`,`Replace x with ${d}: f(${d}) = ${fmt(a)} × ${d} + ${fmt(b)}.`)],sol:`f(${d}) = ${fmt(a)} × ${d} + ${fmt(b)} = ${fmt(a*d+b)} DH.`},
+   {q:__tx(`Un autre client a payé ${fmt(P)} DH. Quelle distance a-t-il parcourue ?`,`Another passenger paid ${fmt(P)} DH. How far did they travel?`),fields:[F('x =',d3,'km')],
+    hint:[__tx(`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${lin(a,b)} = ${fmt(P)}.`,`We want x such that f(x) = ${fmt(P)}, that is ${lin(a,b)} = ${fmt(P)}.`),__tx(`Soustrais ${fmt(b)} des deux côtés : ${fmt(a)}x = ${fmt(P-b)}.`,`Subtract ${fmt(b)} from both sides: ${fmt(a)}x = ${fmt(P-b)}.`),__tx(`Divise par ${fmt(a)}.`,`Divide by ${fmt(a)}.`)],sol:__tx(`${fmt(a)}x = ${fmt(P)} − ${fmt(b)} = ${fmt(P-b)}, donc x = ${fmt(P-b)} ÷ ${fmt(a)} = ${d3} km.`,`${fmt(a)}x = ${fmt(P)} − ${fmt(b)} = ${fmt(P-b)}, so x = ${fmt(P-b)} ÷ ${fmt(a)} = ${d3} km.`)}]}}},
 {id:'m5',level:2,place:'parc',dest:'musee',icon:'🌳',title:'Le raccourci du parc',topic:'Maths · Théorème de Pythagore',
  intro:'Le jardinier du Parc central doit envoyer des plantes rares au Musée des sciences. En route !',
  gen(){const T=pick([[[3,4,5],[40,50,60,80]],[[5,12,13],[10,20,30]],[[8,15,17],[10,20]],[[7,24,25],[10]],[[20,21,29],[5,10]],[[9,12,15],[20,30]]]);const k=pick(T[1]);let [a,b,c]=T[0].map(v=>v*k);if(Math.random()<.5)[a,b]=[b,a];
-  return{story:`Les plantes sont livrées ! Au retour, le jardinier t’explique son raccourci : le Parc central est un rectangle de ${a} m sur ${b} m, et l’allée traverse le parc en diagonale.`,
+  return{story:__tx(`Les plantes sont livrées ! Au retour, le jardinier t’explique son raccourci : le Parc central est un rectangle de ${a} m sur ${b} m, et l’allée traverse le parc en diagonale.`,`The plants have been delivered! On the way back, the gardener shows you a shortcut: Central Park is a rectangle ${a} m by ${b} m, and the path crosses the park diagonally.`),
   fig:(g,w,h)=>{figBase(g,w,h);const s=Math.min((w-120)/Math.max(a,b*1.0),(h-80)/Math.min(a,b))*0.95;const pw=Math.max(a,b)*s,ph=Math.min(a,b)*s,x=(w-pw)/2,y=(h-ph)/2;
    g.fillStyle='#8fd07a';g.fillRect(x,y,pw,ph);g.strokeStyle='#2f8a4a';g.lineWidth=2;g.strokeRect(x,y,pw,ph);
    arrowLine(g,x,y+ph,x+pw,y,'#d23b30');g.setLineDash([7,5]);g.strokeStyle='#1a2140';g.lineWidth=3;g.beginPath();g.moveTo(x,y+ph+8);g.lineTo(x+pw+8,y+ph+8);g.lineTo(x+pw+8,y);g.stroke();g.setLineDash([]);
    g.strokeStyle='#1a2140';g.lineWidth=1.5;g.strokeRect(x+pw-14,y+ph-14,14,14);
    label(g,`${Math.max(a,b)} m`,x+pw/2,y+ph+26);label(g,`${Math.min(a,b)} m`,x+pw+42,y+ph/2);pillText(g,'? m',x+pw/2-20,y+ph/2-14,'#d23b30');
    label(g,'A',x-12,y+ph+8);label(g,'B',x+pw+16,y+ph+16);label(g,'C',x+pw+16,y-8);},
-  steps:[{q:`Quelle est la longueur du raccourci en diagonale (de A à C) ?`,fields:[F('AC =',c,'m')],
-    hint:['Le coin B du parc est un angle droit : le triangle ABC est rectangle en B.','Théorème de Pythagore : AC² = AB² + BC².',`AC² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}.`,'Prends la racine carrée pour trouver AC.'],sol:`AC² = ${a*a} + ${b*b} = ${c*c}, donc AC = √${c*c} = ${c} m.`},
-   {q:`Combien de mètres économises-tu par rapport au trajet qui longe deux côtés du parc (A → B → C) ?`,fields:[F('',a+b-c,'m')],
-    hint:['Le trajet par les côtés mesure AB + BC.',`AB + BC = ${a} + ${b} = ${a+b} m.`,'Économie = (AB + BC) − AC.'],sol:`(${a} + ${b}) − ${c} = ${a+b-c} m économisés.`}]}}},
+  steps:[{q:__tx(`Quelle est la longueur du raccourci en diagonale (de A à C) ?`,`How long is the diagonal shortcut (from A to C)?`),fields:[F('AC =',c,'m')],
+    hint:[__tx('Le coin B du parc est un angle droit : le triangle ABC est rectangle en B.','Corner B of the park is a right angle: triangle ABC is right-angled at B.'),__tx('Théorème de Pythagore : AC² = AB² + BC².','Pythagoras\' theorem: AC² = AB² + BC².'),`AC² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}.`,__tx('Prends la racine carrée pour trouver AC.','Take the square root to find AC.')],sol:__tx(`AC² = ${a*a} + ${b*b} = ${c*c}, donc AC = √${c*c} = ${c} m.`,`AC² = ${a*a} + ${b*b} = ${c*c}, so AC = √${c*c} = ${c} m.`)},
+   {q:__tx(`Combien de mètres économises-tu par rapport au trajet qui longe deux côtés du parc (A → B → C) ?`,`How many metres do you save compared with walking along two sides of the park (A → B → C)?`),fields:[F('',a+b-c,'m')],
+    hint:[__tx('Le trajet par les côtés mesure AB + BC.','The route along the sides measures AB + BC.'),`AB + BC = ${a} + ${b} = ${a+b} m.`,__tx('Économie = (AB + BC) − AC.','Saving = (AB + BC) − AC.')],sol:__tx(`(${a} + ${b}) − ${c} = ${a+b-c} m économisés.`,`(${a} + ${b}) − ${c} = ${a+b-c} m saved.`)}]}}},
 {id:'m6',level:2,place:'tour',dest:'marche',icon:'📡',title:'L’ombre de la tour',topic:'Maths · Théorème de Thalès',
  intro:'La Tour de la radio a besoin d’une nouvelle antenne. Le technicien doit d’abord passer au Marché acheter du matériel.',
  gen(){const p=pick([1,1.5,2]),s=pick([0.8,1.2,1.5,2,2.4]);let r;do{r=ri(14,30)}while(!isNice(p*r,1)||!isNice(s*r,1));const H=p*r,S=s*r;
   const q=pick([3,4,5,6]);
-  return{story:`De retour à la tour, le technicien veut connaître sa hauteur. Il plante un bâton vertical de ${fmt(p)} m : son ombre mesure ${fmt(s)} m. Au même moment, l’ombre de la tour mesure ${fmt(S)} m. Les rayons du soleil sont parallèles.`,
+  return{story:__tx(`De retour à la tour, le technicien veut connaître sa hauteur. Il plante un bâton vertical de ${fmt(p)} m : son ombre mesure ${fmt(s)} m. Au même moment, l’ombre de la tour mesure ${fmt(S)} m. Les rayons du soleil sont parallèles.`,`Back at the tower, the technician wants to know its height. He plants a vertical stick ${fmt(p)} m tall: its shadow is ${fmt(s)} m long. At the same moment, the tower's shadow is ${fmt(S)} m long. The sun's rays are parallel.`),
   fig:(g,w,h)=>{figBase(g,w,h);const gy=h-40,tx=96,sc=Math.min((h-80)/H,(w-tx-140)/S),se=tx+S*sc,bx=se+46,f=Math.max(1,Math.min(8,(w-24-bx)/(s*sc),(h-100)/(p*sc))),ph=p*sc*f,sl=s*sc*f;
    g.fillStyle='#d9ecd0';g.fillRect(0,gy,w,40);g.strokeStyle='#1a2140';g.lineWidth=2;g.beginPath();g.moveTo(10,gy);g.lineTo(w-10,gy);g.stroke();
    g.fillStyle='#e74c3c';g.fillRect(tx-8,gy-H*sc,16,H*sc);g.fillStyle='#fff';for(let k=1;k<6;k+=2)g.fillRect(tx-8,gy-H*sc+k*H*sc/6,16,H*sc/6);
@@ -895,84 +896,84 @@ const MISSIONS=[
    g.strokeStyle='#f0a500';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo(tx,gy-H*sc);g.lineTo(se,gy);g.stroke();
    g.beginPath();g.moveTo(bx,gy-ph);g.lineTo(bx+sl,gy);g.stroke();g.setLineDash([]);
    g.strokeStyle='#8a5a2b';g.lineWidth=4;g.beginPath();g.moveTo(bx,gy);g.lineTo(bx,gy-ph);g.stroke();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=5;g.beginPath();g.moveTo(bx,gy);g.lineTo(bx+sl,gy);g.stroke();
-   pillText(g,'H = ?',tx-14,gy-H*sc/2,'#d23b30','right');label(g,`ombre de la tour : ${fmt(S)} m`,(tx+se)/2,gy+18,'#1a2140',undefined,13);
-   label(g,`${fmt(p)} m`,bx-8,gy-ph/2,'#8a5a2b','right',13);label(g,`${fmt(s)} m`,bx+sl/2,gy+18,'#1a2140',undefined,13);label(g,'☀ rayons parallèles',w-14,20,'#c98a00','right',13);
-   if(f>1.05)label(g,'(bâton agrandi)',bx+sl/2,gy-ph-12,'#5a6488',undefined,11);},
-  steps:[{q:`Quelle est la hauteur H de la tour ?`,fields:[F('H =',H,'m')],
-    hint:['La tour et le bâton sont verticaux, et les rayons du soleil sont parallèles : on obtient deux triangles en configuration de Thalès.','Les longueurs sont donc proportionnelles : H ÷ (hauteur du bâton) = (ombre de la tour) ÷ (ombre du bâton).',`H ÷ ${fmt(p)} = ${fmt(S)} ÷ ${fmt(s)}, donc H = ${fmt(p)} × ${fmt(S)} ÷ ${fmt(s)}.`],sol:`H = ${fmt(p)} × ${fmt(S)} ÷ ${fmt(s)} = ${fmt(H)} m.`},
-   {q:`Au même moment, quelle est la longueur de l’ombre d’un lampadaire de ${q} m de haut ?`,fields:[F('ombre =',q*s/p,'m',0.06)],
-    hint:['Même situation : les ombres sont proportionnelles aux hauteurs.',`ombre ÷ ${q} = ${fmt(s)} ÷ ${fmt(p)}.`,`Donc ombre = ${q} × ${fmt(s)} ÷ ${fmt(p)}.`],sol:`ombre = ${q} × ${fmt(s)} ÷ ${fmt(p)} = ${fmt(q*s/p)} m.`}]}}},
+   pillText(g,'H = ?',tx-14,gy-H*sc/2,'#d23b30','right');label(g,__tx(`ombre de la tour : ${fmt(S)} m`,`tower's shadow: ${fmt(S)} m`),(tx+se)/2,gy+18,'#1a2140',undefined,13);
+   label(g,`${fmt(p)} m`,bx-8,gy-ph/2,'#8a5a2b','right',13);label(g,`${fmt(s)} m`,bx+sl/2,gy+18,'#1a2140',undefined,13);label(g,__tx('☀ rayons parallèles','☀ parallel rays'),w-14,20,'#c98a00','right',13);
+   if(f>1.05)label(g,__tx('(bâton agrandi)','(stick enlarged)'),bx+sl/2,gy-ph-12,'#5a6488',undefined,11);},
+  steps:[{q:__tx(`Quelle est la hauteur H de la tour ?`,`What is the height H of the tower?`),fields:[F('H =',H,'m')],
+    hint:[__tx('La tour et le bâton sont verticaux, et les rayons du soleil sont parallèles : on obtient deux triangles en configuration de Thalès.','The tower and the stick are vertical and the sun\'s rays are parallel: this gives two similar triangles (the intercept theorem).'),__tx('Les longueurs sont donc proportionnelles : H ÷ (hauteur du bâton) = (ombre de la tour) ÷ (ombre du bâton).','So the lengths are proportional: H ÷ (stick height) = (tower\'s shadow) ÷ (stick\'s shadow).'),__tx(`H ÷ ${fmt(p)} = ${fmt(S)} ÷ ${fmt(s)}, donc H = ${fmt(p)} × ${fmt(S)} ÷ ${fmt(s)}.`,`H ÷ ${fmt(p)} = ${fmt(S)} ÷ ${fmt(s)}, so H = ${fmt(p)} × ${fmt(S)} ÷ ${fmt(s)}.`)],sol:`H = ${fmt(p)} × ${fmt(S)} ÷ ${fmt(s)} = ${fmt(H)} m.`},
+   {q:__tx(`Au même moment, quelle est la longueur de l’ombre d’un lampadaire de ${q} m de haut ?`,`At the same moment, how long is the shadow of a street lamp ${q} m tall?`),fields:[F(__tx('ombre =','shadow ='),q*s/p,'m',0.06)],
+    hint:[__tx('Même situation : les ombres sont proportionnelles aux hauteurs.','Same situation: the shadows are proportional to the heights.'),__tx(`ombre ÷ ${q} = ${fmt(s)} ÷ ${fmt(p)}.`,`shadow ÷ ${q} = ${fmt(s)} ÷ ${fmt(p)}.`),__tx(`Donc ombre = ${q} × ${fmt(s)} ÷ ${fmt(p)}.`,`So shadow = ${q} × ${fmt(s)} ÷ ${fmt(p)}.`)],sol:__tx(`ombre = ${q} × ${fmt(s)} ÷ ${fmt(p)} = ${fmt(q*s/p)} m.`,`shadow = ${q} × ${fmt(s)} ÷ ${fmt(p)} = ${fmt(q*s/p)} m.`)}]}}},
 {id:'m7',level:3,place:'parking',dest:'galerie',icon:'🅿️',title:'La rampe du parking',topic:'Maths · Trigonométrie',
  intro:'Le gardien du Parking a perdu les plans de la rampe. La copie se trouve à la Galerie marchande : va la chercher.',
  gen(){const A=pick([[10,0.17,0.98],[12,0.21,0.98],[15,0.26,0.97],[18,0.31,0.95],[20,0.34,0.94]]);const [al,sn,cs]=A;const L=ri(12,36);
   const h=Math.round(L*sn*10)/10,dd=Math.round(L*cs*10)/10;const [h2,d2]=pick([[3,20],[2,16],[3,24],[4,25],[2,25],[3,15]]);
-  return{figFirstOnly:true,story:`Voici les plans ! La rampe du parking est une pente droite de ${L} m de long qui fait un angle de ${al}° avec le sol horizontal.`,
+  return{figFirstOnly:true,story:__tx(`Voici les plans ! La rampe du parking est une pente droite de ${L} m de long qui fait un angle de ${al}° avec le sol horizontal.`,`Here are the plans! The car park ramp is a straight slope ${L} m long that makes an angle of ${al}° with the horizontal ground.`),
   fig:(g,w,hh)=>{figBase(g,w,hh);const x0=60,y0=hh-40,len=w-140,ang=Math.max(al,14)*Math.PI/180,x1=x0+len*Math.cos(ang),y1=y0-len*Math.sin(ang);
    g.fillStyle='#e9edf6';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.lineTo(x1,y1);g.closePath();g.fill();
    g.strokeStyle='#1a2140';g.lineWidth=3;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y0);g.lineTo(x1,y1);g.stroke();g.setLineDash([]);
    g.strokeRect(x1-12,y0-12,12,12);g.beginPath();g.arc(x0,y0,46,-ang,0);g.stroke();label(g,`${al}°`,x0+64,y0-10,'#1a2140','left');
    drawCar(g,'taxi',x0+len*0.45*Math.cos(ang),y0-len*0.45*Math.sin(ang)-14,-ang,'#19c3a6');
    pillText(g,`${L} m`,x0+len*0.62*Math.cos(ang)-20,y0-len*0.62*Math.sin(ang)-22,'#1a2140');label(g,'h = ?',x1+12,(y0+y1)/2,'#d23b30','left');label(g,'d = ?',(x0+x1)/2,y0+18,'#d23b30');},
-  steps:[{q:`On donne sin ${al}° ≈ ${fmt(sn)}. De quelle hauteur h la rampe permet-elle de monter ? (arrondis au dixième)`,fields:[F('h ≈',h,'m',0.11)],
-    hint:['La rampe est l’hypoténuse du triangle rectangle ; la hauteur h est le côté opposé à l’angle.','sin(angle) = côté opposé ÷ hypoténuse, donc h = longueur de la rampe × sin(angle).',`h = ${L} × ${fmt(sn)}.`],sol:`h = ${L} × ${fmt(sn)} ≈ ${fmt(h,1)} m.`},
-   {q:`On donne cos ${al}° ≈ ${fmt(cs)}. Quelle longueur d occupe la rampe au sol ? (arrondis au dixième)`,fields:[F('d ≈',dd,'m',0.11)],
-    hint:['La longueur au sol est le côté adjacent à l’angle.','cos(angle) = côté adjacent ÷ hypoténuse, donc d = longueur × cos(angle).',`d = ${L} × ${fmt(cs)}.`],sol:`d = ${L} × ${fmt(cs)} ≈ ${fmt(dd,1)} m.`},
-   {q:`La rampe de secours monte de ${h2} m sur ${d2} m au sol. Calcule la tangente de son angle avec le sol (arrondis au centième).`,fields:[F('tan α ≈',Math.round(h2/d2*100)/100,'',0.006)],
-    hint:['tan(angle) = côté opposé ÷ côté adjacent.',`Ici le côté opposé est la hauteur (${h2} m) et le côté adjacent est la longueur au sol (${d2} m).`,`Calcule ${h2} ÷ ${d2}.`],sol:`tan α = ${h2} ÷ ${d2} ≈ ${fmt(h2/d2)}.`}]}}},
+  steps:[{q:__tx(`On donne sin ${al}° ≈ ${fmt(sn)}. De quelle hauteur h la rampe permet-elle de monter ? (arrondis au dixième)`,`You are given sin ${al}° ≈ ${fmt(sn)}. How high h does the ramp take you? (round to one decimal place)`),fields:[F('h ≈',h,'m',0.11)],
+    hint:[__tx('La rampe est l’hypoténuse du triangle rectangle ; la hauteur h est le côté opposé à l’angle.','The ramp is the hypotenuse of the right-angled triangle; the height h is the side opposite the angle.'),__tx('sin(angle) = côté opposé ÷ hypoténuse, donc h = longueur de la rampe × sin(angle).','sin(angle) = opposite ÷ hypotenuse, so h = ramp length × sin(angle).'),`h = ${L} × ${fmt(sn)}.`],sol:`h = ${L} × ${fmt(sn)} ≈ ${fmt(h,1)} m.`},
+   {q:__tx(`On donne cos ${al}° ≈ ${fmt(cs)}. Quelle longueur d occupe la rampe au sol ? (arrondis au dixième)`,`You are given cos ${al}° ≈ ${fmt(cs)}. What length d does the ramp cover on the ground? (round to one decimal place)`),fields:[F('d ≈',dd,'m',0.11)],
+    hint:[__tx('La longueur au sol est le côté adjacent à l’angle.','The length on the ground is the side adjacent to the angle.'),__tx('cos(angle) = côté adjacent ÷ hypoténuse, donc d = longueur × cos(angle).','cos(angle) = adjacent ÷ hypotenuse, so d = length × cos(angle).'),`d = ${L} × ${fmt(cs)}.`],sol:`d = ${L} × ${fmt(cs)} ≈ ${fmt(dd,1)} m.`},
+   {q:__tx(`La rampe de secours monte de ${h2} m sur ${d2} m au sol. Calcule la tangente de son angle avec le sol (arrondis au centième).`,`The emergency ramp rises ${h2} m over ${d2} m of ground. Work out the tangent of its angle with the ground (round to two decimal places).`),fields:[F('tan α ≈',Math.round(h2/d2*100)/100,'',0.006)],
+    hint:[__tx('tan(angle) = côté opposé ÷ côté adjacent.','tan(angle) = opposite ÷ adjacent.'),__tx(`Ici le côté opposé est la hauteur (${h2} m) et le côté adjacent est la longueur au sol (${d2} m).`,`Here the opposite side is the height (${h2} m) and the adjacent side is the length on the ground (${d2} m).`),__tx(`Calcule ${h2} ÷ ${d2}.`,`Work out ${h2} ÷ ${d2}.`)],sol:`tan α = ${h2} ÷ ${d2} ≈ ${fmt(h2/d2)}.`}]}}},
 {id:'m8',level:3,place:'centrale',dest:'lac',icon:'⚡',title:'Recharge du bus électrique',topic:'Physique · Puissance et énergie électriques',
  intro:'Le bus électrique du Lac a besoin d’un technicien : pars de la Centrale solaire et rejoins le Lac.',
  gen(){const U=pick([400,500,600]),I=pick([40,50,60,80,100]),P=U*I,Pk=P/1000;const [h,m]=pick([[1,30],[2,0],[0,45],[2,30],[1,15],[3,0]]),t=h+m/60,E=Pk*t;const pr=pick([1.2,1.5,1.6,2]);
-  return{story:`Te voilà au Lac. Le bus électrique est branché à une borne de recharge qui délivre une tension U = ${U} V et un courant d’intensité I = ${I} A.`,
+  return{story:__tx(`Te voilà au Lac. Le bus électrique est branché à une borne de recharge qui délivre une tension U = ${U} V et un courant d’intensité I = ${I} A.`,`Here you are at the Lake. The electric bus is plugged into a charging point that supplies a voltage U = ${U} V and a current I = ${I} A.`),
   fig:(g,w,hh)=>{figBase(g,w,hh);g.fillStyle='#19c3a6';rrect(g,40,40,70,130,10);g.fill();g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.fillText('⚡',75,95);
    g.fillStyle='#1a2140';rrect(g,52,120,46,30,4);g.fill();g.fillStyle='#7CFFB2';g.font='bold 12px monospace';g.fillText(`${U} V`,75,130);g.fillText(`${I} A`,75,143);
    g.strokeStyle='#1a2140';g.lineWidth=4;g.beginPath();g.moveTo(110,150);g.bezierCurveTo(170,210,230,200,w*0.5,150);g.stroke();
    g.save();g.translate(w*0.68,140);g.scale(2.1,2.1);drawCar(g,'bus',0,0,Math.PI,'#2f7cf6');g.restore();
    label(g,'P = ? kW',w*0.68,70,'#d23b30',undefined,16);},
-  steps:[{q:`Calcule la puissance électrique P fournie par la borne, en kilowatts (kW).`,fields:[F('P =',Pk,'kW')],
-    hint:['La puissance électrique se calcule avec P = U × I (P en watts, U en volts, I en ampères).',`P = ${U} × ${I} = ${fmt(P)} W.`,'Convertis en kilowatts : 1 kW = 1 000 W, donc divise par 1 000.'],sol:`P = ${U} × ${I} = ${fmt(P)} W = ${fmt(Pk)} kW.`},
-   {q:`La recharge dure ${hm(h,m)}. Quelle énergie électrique E (en kWh) le bus a-t-il reçue ?`,fields:[F('E =',E,'kWh')],
-    hint:['L’énergie électrique se calcule avec E = P × t.','Avec P en kW et t en heures, on obtient E en kWh.',`t = ${hm(h,m)} = ${fmt(t)} h, donc E = ${fmt(Pk)} × ${fmt(t)}.`],sol:`E = ${fmt(Pk)} × ${fmt(t)} = ${fmt(E)} kWh.`},
-   {q:`Le kWh coûte ${fmt(pr)} DH. Combien coûte cette recharge ?`,fields:[F('coût =',Math.round(E*pr*100)/100,'DH',0.051)],
-    hint:['Coût = énergie consommée (kWh) × prix d’un kWh.',`Coût = ${fmt(E)} × ${fmt(pr)}.`],sol:`${fmt(E)} × ${fmt(pr)} = ${fmt(E*pr)} DH.`}]}}},
+  steps:[{q:__tx(`Calcule la puissance électrique P fournie par la borne, en kilowatts (kW).`,`Work out the electrical power P supplied by the charging point, in kilowatts (kW).`),fields:[F('P =',Pk,'kW')],
+    hint:[__tx('La puissance électrique se calcule avec P = U × I (P en watts, U en volts, I en ampères).','Electrical power is given by P = U × I (P in watts, U in volts, I in amperes).'),`P = ${U} × ${I} = ${fmt(P)} W.`,__tx('Convertis en kilowatts : 1 kW = 1 000 W, donc divise par 1 000.','Convert to kilowatts: 1 kW = 1,000 W, so divide by 1,000.')],sol:`P = ${U} × ${I} = ${fmt(P)} W = ${fmt(Pk)} kW.`},
+   {q:__tx(`La recharge dure ${hm(h,m)}. Quelle énergie électrique E (en kWh) le bus a-t-il reçue ?`,`Charging takes ${hm(h,m)}. How much electrical energy E (in kWh) did the bus receive?`),fields:[F('E =',E,'kWh')],
+    hint:[__tx('L’énergie électrique se calcule avec E = P × t.','Electrical energy is given by E = P × t.'),__tx('Avec P en kW et t en heures, on obtient E en kWh.','With P in kW and t in hours, you get E in kWh.'),__tx(`t = ${hm(h,m)} = ${fmt(t)} h, donc E = ${fmt(Pk)} × ${fmt(t)}.`,`t = ${hm(h,m)} = ${fmt(t)} h, so E = ${fmt(Pk)} × ${fmt(t)}.`)],sol:`E = ${fmt(Pk)} × ${fmt(t)} = ${fmt(E)} kWh.`},
+   {q:__tx(`Le kWh coûte ${fmt(pr)} DH. Combien coûte cette recharge ?`,`One kWh costs ${fmt(pr)} DH. How much does this charge cost?`),fields:[F(__tx('coût =','cost ='),Math.round(E*pr*100)/100,'DH',0.051)],
+    hint:[__tx('Coût = énergie consommée (kWh) × prix d’un kWh.','Cost = energy used (kWh) × price of one kWh.'),__tx(`Coût = ${fmt(E)} × ${fmt(pr)}.`,`Cost = ${fmt(E)} × ${fmt(pr)}.`)],sol:`${fmt(E)} × ${fmt(pr)} = ${fmt(E*pr)} DH.`}]}}},
 {id:'m9',level:3,place:'trafic',dest:'stade',icon:'📊',title:'Le comptage du trafic',topic:'Maths · Statistiques',
  intro:'Le Bureau du trafic installe un capteur près du Stade. Apporte-le sur place !',
- gen(){const days=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];let base;do{const set=new Set();while(set.size<6)set.add(ri(18,64));base=[...set]}while(false);
+ gen(){const days=[__tx('Lun','Mon'),__tx('Mar','Tue'),__tx('Mer','Wed'),__tx('Jeu','Thu'),__tx('Ven','Fri'),__tx('Sam','Sat'),__tx('Dim','Sun')];let base;do{const set=new Set();while(set.size<6)set.add(ri(18,64));base=[...set]}while(false);
   const dup=pick(base);const vals=[...base,dup].sort(()=>Math.random()-.5);const sum=vals.reduce((s,v)=>s+v,0),mean=Math.round(sum/7*10)/10,sorted=[...vals].sort((a,b)=>a-b),med=sorted[3];
-  return{story:`Capteur installé ! Voici le nombre de bus passés devant le Stade entre 8 h et 9 h, chaque jour pendant une semaine.`,
+  return{story:__tx(`Capteur installé ! Voici le nombre de bus passés devant le Stade entre 8 h et 9 h, chaque jour pendant une semaine.`,`Sensor installed! Here is the number of buses that passed the Stadium between 8 and 9 a.m., every day for a week.`),
   fig:(g,w,h)=>{figBase(g,w,h);const pl=40,pb=34,pt=20,mx=70,bw=(w-pl-20)/7;
    g.strokeStyle='#e9edf6';g.lineWidth=1;g.font='11px system-ui';g.fillStyle='#5a6488';g.textAlign='right';
    for(let y=0;y<=mx;y+=10){const py=h-pb-(y/mx)*(h-pb-pt);g.beginPath();g.moveTo(pl,py);g.lineTo(w-10,py);g.stroke();g.fillText(String(y),pl-5,py);}
    vals.forEach((v,k)=>{const x=pl+k*bw+bw*0.18,bh=(v/mx)*(h-pb-pt);g.fillStyle=k%2?'#4aa8ff':'#1c7ed6';rrect(g,x,h-pb-bh,bw*0.64,bh,5);g.fill();
     label(g,String(v),x+bw*0.32,h-pb-bh-10,'#1a2140',undefined,13);label(g,days[k],x+bw*0.32,h-pb+14,'#5a6488',undefined,12);});
    g.strokeStyle='#1a2140';g.lineWidth=1.5;g.beginPath();g.moveTo(pl,pt-6);g.lineTo(pl,h-pb);g.lineTo(w-10,h-pb);g.stroke();},
-  steps:[{q:`Calcule le nombre moyen de bus par jour (arrondis au dixième).`,fields:[F('moyenne ≈',mean,'bus',0.06)],
-    hint:['Moyenne = somme de toutes les valeurs ÷ nombre de valeurs.',`Somme = ${vals.join(' + ')} = ${sum}.`,`Il y a 7 valeurs : calcule ${sum} ÷ 7 et arrondis au dixième.`],sol:`Moyenne = ${sum} ÷ 7 ≈ ${fmt(sum/7,1)} bus par jour.`},
-   {q:`Quelle est la médiane de cette série ?`,fields:[F('médiane =',med,'bus')],
-    hint:['Range d’abord les valeurs dans l’ordre croissant.',`Valeurs rangées : ${sorted.join(' ; ')}.`,'Avec 7 valeurs, la médiane est la 4ᵉ valeur : il y a autant de valeurs avant qu’après.'],sol:`Série rangée : ${sorted.join(' ; ')}. La 4ᵉ valeur est ${med} : la médiane vaut ${med}.`},
-   {q:`Quel est le mode de cette série (la valeur qui apparaît le plus souvent) ?`,fields:[F('mode =',dup,'bus')],
-    hint:['Le mode est la valeur la plus fréquente.',`Regarde la série rangée : ${sorted.join(' ; ')}. Quelle valeur apparaît deux fois ?`],sol:`La valeur ${dup} apparaît deux fois : le mode est ${dup}.`}]}}}
+  steps:[{q:__tx(`Calcule le nombre moyen de bus par jour (arrondis au dixième).`,`Work out the average number of buses per day (round to one decimal place).`),fields:[F(__tx('moyenne ≈','mean ≈'),mean,'bus',0.06)],
+    hint:[__tx('Moyenne = somme de toutes les valeurs ÷ nombre de valeurs.','Mean = sum of all the values ÷ number of values.'),__tx(`Somme = ${vals.join(' + ')} = ${sum}.`,`Sum = ${vals.join(' + ')} = ${sum}.`),__tx(`Il y a 7 valeurs : calcule ${sum} ÷ 7 et arrondis au dixième.`,`There are 7 values: work out ${sum} ÷ 7 and round to one decimal place.`)],sol:__tx(`Moyenne = ${sum} ÷ 7 ≈ ${fmt(sum/7,1)} bus par jour.`,`Mean = ${sum} ÷ 7 ≈ ${fmt(sum/7,1)} buses per day.`)},
+   {q:__tx(`Quelle est la médiane de cette série ?`,`What is the median of this data set?`),fields:[F(__tx('médiane =','median ='),med,'bus')],
+    hint:[__tx('Range d’abord les valeurs dans l’ordre croissant.','First put the values in increasing order.'),__tx(`Valeurs rangées : ${sorted.join(' ; ')}.`,`Ordered values: ${sorted.join(' ; ')}.`),__tx('Avec 7 valeurs, la médiane est la 4ᵉ valeur : il y a autant de valeurs avant qu’après.','With 7 values, the median is the 4th value: there are as many values before it as after it.')],sol:__tx(`Série rangée : ${sorted.join(' ; ')}. La 4ᵉ valeur est ${med} : la médiane vaut ${med}.`,`Ordered data: ${sorted.join(' ; ')}. The 4th value is ${med}: the median is ${med}.`)},
+   {q:__tx(`Quel est le mode de cette série (la valeur qui apparaît le plus souvent) ?`,`What is the mode of this data set (the value that appears most often)?`),fields:[F('mode =',dup,'bus')],
+    hint:[__tx('Le mode est la valeur la plus fréquente.','The mode is the most frequent value.'),__tx(`Regarde la série rangée : ${sorted.join(' ; ')}. Quelle valeur apparaît deux fois ?`,`Look at the ordered data: ${sorted.join(' ; ')}. Which value appears twice?`)],sol:__tx(`La valeur ${dup} apparaît deux fois : le mode est ${dup}.`,`The value ${dup} appears twice: the mode is ${dup}.`)}]}}}
 
 ,{id:'m10',level:1,place:'marche',dest:'college',icon:'⛽',title:'Le plein du camion',topic:'Maths · Fonction linéaire',
  intro:'Le marchand du Marché te prête son camion de fruits : livre-les à la Maison des jeunes, puis passe à la station-service.',
  gen(){const a=pick([8,9,10,11,12,13,14]),x1=pick([2,3,4,5]),y1=a*x1;let d;do{d=pick([6,7,8,9])}while(d===x1);const d3=pick([15,20,25,30,40]),P=a*d3;
-  const ymax=Math.ceil(a*10/20)*20,o={xmin:0,xmax:10,ymin:0,ymax,xs:1,ys:20,xl:'x (litres)',yl:'f(x) (DH)',showZeroX:true};
-  return{story:`Livraison faite ! À la station-service, le prix à payer est proportionnel au nombre de litres : c’est une fonction linéaire f(x) = ax, où x est le volume en litres et f(x) le prix en dirhams (DH). Voici sa représentation graphique : une droite qui passe par l’origine.`,
+  const ymax=Math.ceil(a*10/20)*20,o={xmin:0,xmax:10,ymin:0,ymax,xs:1,ys:20,xl:__tx('x (litres)','x (litres)'),yl:'f(x) (DH)',showZeroX:true};
+  return{story:__tx(`Livraison faite ! À la station-service, le prix à payer est proportionnel au nombre de litres : c’est une fonction linéaire f(x) = ax, où x est le volume en litres et f(x) le prix en dirhams (DH). Voici sa représentation graphique : une droite qui passe par l’origine.`,`Delivery done! At the petrol station, the price to pay is proportional to the number of litres: it is a linear function f(x) = ax, where x is the volume in litres and f(x) the price in dirhams (DH). Here is its graph: a straight line through the origin.`),
   fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);g.strokeStyle='#e8590c';g.lineWidth=3;g.beginPath();g.moveTo(T.X(0),T.Y(0));g.lineTo(T.X(10),T.Y(a*10));g.stroke();
    g.setLineDash([5,4]);g.strokeStyle='#5a6488';g.lineWidth=1.4;g.beginPath();g.moveTo(T.X(x1),T.Y(0));g.lineTo(T.X(x1),T.Y(y1));g.lineTo(T.X(0),T.Y(y1));g.stroke();g.setLineDash([]);
    g.fillStyle='#1a2140';g.beginPath();g.arc(T.X(x1),T.Y(y1),5,0,TAU);g.fill();
    pillText(g,`B (${x1} ; ${y1})`,T.X(x1)+12,T.Y(y1)+18,'#1a2140','left');pillText(g,'f',T.X(9.3),T.Y(a*9.3)+20,'#e8590c');},
-  steps:[{q:`Lis le graphique : quel est le prix d’un litre, c’est-à-dire le coefficient a ?`,fields:[F('a =',a,'DH par litre')],
-    hint:['Une fonction linéaire s’écrit f(x) = ax : sa droite passe par l’origine et a est son coefficient directeur.','Pour trouver a, utilise un point de la droite : a = f(x) ÷ x.',`Avec le point B : a = ${y1} ÷ ${x1}.`],sol:`a = f(${x1}) ÷ ${x1} = ${y1} ÷ ${x1} = ${a} DH par litre, donc f(x) = ${a}x.`},
-   {q:`Tu mets ${d} litres dans le camion. Combien dois-tu payer ?`,fields:[F(`f(${d}) =`,a*d,'DH')],
-    hint:[`Utilise f(x) = ${a}x.`,`Remplace x par ${d} : f(${d}) = ${a} × ${d}.`],sol:`f(${d}) = ${a} × ${d} = ${fmt(a*d)} DH.`},
-   {q:`Avec ${fmt(P)} DH, combien de litres peux-tu acheter ?`,fields:[F('x =',d3,'litres')],
-    hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${a}x = ${fmt(P)}.`,`Divise les deux côtés par ${a}.`],sol:`x = ${fmt(P)} ÷ ${a} = ${d3} litres.`}]}}}
+  steps:[{q:__tx(`Lis le graphique : quel est le prix d’un litre, c’est-à-dire le coefficient a ?`,`Read the graph: what is the price of one litre, that is the coefficient a?`),fields:[F('a =',a,__tx('DH par litre','DH per litre'))],
+    hint:[__tx('Une fonction linéaire s’écrit f(x) = ax : sa droite passe par l’origine et a est son coefficient directeur.','A linear function is written f(x) = ax: its line passes through the origin and a is its slope.'),__tx('Pour trouver a, utilise un point de la droite : a = f(x) ÷ x.','To find a, use a point on the line: a = f(x) ÷ x.'),__tx(`Avec le point B : a = ${y1} ÷ ${x1}.`,`With point B: a = ${y1} ÷ ${x1}.`)],sol:__tx(`a = f(${x1}) ÷ ${x1} = ${y1} ÷ ${x1} = ${a} DH par litre, donc f(x) = ${a}x.`,`a = f(${x1}) ÷ ${x1} = ${y1} ÷ ${x1} = ${a} DH per litre, so f(x) = ${a}x.`)},
+   {q:__tx(`Tu mets ${d} litres dans le camion. Combien dois-tu payer ?`,`You put ${d} litres into the truck. How much do you pay?`),fields:[F(`f(${d}) =`,a*d,'DH')],
+    hint:[__tx(`Utilise f(x) = ${a}x.`,`Use f(x) = ${a}x.`),__tx(`Remplace x par ${d} : f(${d}) = ${a} × ${d}.`,`Replace x with ${d}: f(${d}) = ${a} × ${d}.`)],sol:`f(${d}) = ${a} × ${d} = ${fmt(a*d)} DH.`},
+   {q:__tx(`Avec ${fmt(P)} DH, combien de litres peux-tu acheter ?`,`With ${fmt(P)} DH, how many litres can you buy?`),fields:[F('x =',d3,__tx('litres','litres'))],
+    hint:[__tx(`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${a}x = ${fmt(P)}.`,`We want x such that f(x) = ${fmt(P)}, that is ${a}x = ${fmt(P)}.`),__tx(`Divise les deux côtés par ${a}.`,`Divide both sides by ${a}.`)],sol:__tx(`x = ${fmt(P)} ÷ ${a} = ${d3} litres.`,`x = ${fmt(P)} ÷ ${a} = ${d3} litres.`)}]}}}
 ,{id:'m11',level:2,place:'bib',dest:'stade',icon:'🗺️',title:'Le plan de la ville',topic:'Maths · Repère du plan et distance',
  intro:'La Bibliothèque expose le plan de la ville : va chercher le plan puis apporte-le au Stade pour le match.',
  gen(){const T=pick([[3,4],[4,3],[6,8],[8,6]]),dx=T[0]*pick([1,-1]),dy=T[1]*pick([1,-1]);
   const xA=dx>0?ri(1,11-dx):ri(1-dx,11),yA=dy>0?ri(1,11-dy):ri(1-dy,11),xB=xA+dx,yB=yA+dy,AB=Math.hypot(dx,dy),Mx=(xA+xB)/2,My=(yA+yB)/2,u=pick([50,100]);
   const o={xmin:0,xmax:12,ymin:0,ymax:12,xs:1,ys:1,xl:'x',yl:'y',showZeroX:true};
-  return{story:`Voici le plan ! Il est tracé dans un repère orthonormé où 1 unité représente ${u} m. Un arrêt de bus est placé en A (${xA} ; ${yA}) et une école en B (${xB} ; ${yB}).`,
+  return{story:__tx(`Voici le plan ! Il est tracé dans un repère orthonormé où 1 unité représente ${u} m. Un arrêt de bus est placé en A (${xA} ; ${yA}) et une école en B (${xB} ; ${yB}).`,`Here is the map! It is drawn on a coordinate grid where 1 unit stands for ${u} m. A bus stop is at A (${xA}; ${yA}) and a school at B (${xB}; ${yB}).`),
   fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);const ax=T.X(xA),ay=T.Y(yA),bx=T.X(xB),by=T.Y(yB);
    g.strokeStyle='#1c7ed6';g.lineWidth=3;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
    const n=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/n,uy=(by-ay)/n,placed=[];
@@ -981,47 +982,47 @@ const MISSIONS=[
      const offs=[[s*ux*(hw+4),s*uy*26],[s*ux*(hw+4),-26],[s*ux*(hw+4),26],[0,-26],[0,26],[-hw-8,-8],[hw+8,-8],[-hw-8,18],[hw+8,18],[-hw-8,-26],[hw+8,-26],[-hw-8,30],[hw+8,30]];
      let best=null,bc=1e9;offs.forEach(([ox,oy],i)=>{const cx=px+ox,cy=py+oy;if(cx-hw<x0||cx+hw>x1||cy-12<y0||cy+12>y1)return;let c=i*.1;if(Math.abs(ax-cx)<hw+6&&Math.abs(ay-cy)<18)c+=100;if(Math.abs(bx-cx)<hw+6&&Math.abs(by-cy)<18)c+=100;for(const q of placed)if(Math.abs(q[0]-cx)<hw+q[2]+4&&Math.abs(q[1]-cy)<26)c+=100;for(let t=0;t<=1;t+=.04){const qx=ax+(bx-ax)*t,qy=ay+(by-ay)*t;if(Math.abs(qx-cx)<hw+3&&Math.abs(qy-cy)<15){c+=10;break}}if(c<bc){bc=c;best=[cx,cy]}});
      if(!best)best=[clamp(px,x0+hw,x1-hw),clamp(py-26,y0+12,y1-12)];placed.push([best[0],best[1],hw]);pillText(g,lab,best[0],best[1],'#1a2140');}},
-  steps:[{q:`Quelles sont les coordonnées du milieu M du segment [AB] ?`,fields:[F('xM =',Mx),F('yM =',My)],
-    hint:['Le milieu d’un segment a pour coordonnées la moyenne des coordonnées des extrémités.',`xM = (xA + xB) ÷ 2 = (${xA} + ${xB}) ÷ 2.`,`yM = (yA + yB) ÷ 2 = (${yA} + ${yB}) ÷ 2.`],sol:`xM = (${xA} + ${xB}) ÷ 2 = ${fmt(Mx)} et yM = (${yA} + ${yB}) ÷ 2 = ${fmt(My)}. M (${fmt(Mx)} ; ${fmt(My)}).`},
-   {q:`Calcule la distance AB, en unités du repère.`,fields:[F('AB =',AB,'unités')],
-    hint:['Dans un repère orthonormé : AB² = (xB − xA)² + (yB − yA)². C’est le théorème de Pythagore.',`xB − xA = ${fmt(xB)} − ${par(xA)} = ${fmt(dx)} et yB − yA = ${fmt(yB)} − ${par(yA)} = ${fmt(dy)}.`,`AB² = ${fmt(dx)}² + ${fmt(dy)}² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}. Prends la racine carrée.`],sol:`AB² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}, donc AB = √${fmt(dx*dx+dy*dy)} = ${fmt(AB)} unités.`},
-   {q:`Sachant que 1 unité représente ${u} m, quelle est la distance réelle entre l’arrêt et l’école ?`,fields:[F('',AB*u,'m')],
-    hint:[`La distance sur le plan est ${fmt(AB)} unités.`,`Multiplie par ${u} m pour une unité.`],sol:`${fmt(AB)} × ${u} = ${fmt(AB*u)} m.`}]}}}
+  steps:[{q:__tx(`Quelles sont les coordonnées du milieu M du segment [AB] ?`,`What are the coordinates of the midpoint M of segment [AB]?`),fields:[F('xM =',Mx),F('yM =',My)],
+    hint:[__tx('Le milieu d’un segment a pour coordonnées la moyenne des coordonnées des extrémités.','The coordinates of a segment\'s midpoint are the averages of the coordinates of its endpoints.'),`xM = (xA + xB) ÷ 2 = (${xA} + ${xB}) ÷ 2.`,`yM = (yA + yB) ÷ 2 = (${yA} + ${yB}) ÷ 2.`],sol:__tx(`xM = (${xA} + ${xB}) ÷ 2 = ${fmt(Mx)} et yM = (${yA} + ${yB}) ÷ 2 = ${fmt(My)}. M (${fmt(Mx)} ; ${fmt(My)}).`,`xM = (${xA} + ${xB}) ÷ 2 = ${fmt(Mx)} and yM = (${yA} + ${yB}) ÷ 2 = ${fmt(My)}. M (${fmt(Mx)}; ${fmt(My)}).`)},
+   {q:__tx(`Calcule la distance AB, en unités du repère.`,`Work out the distance AB, in grid units.`),fields:[F('AB =',AB,__tx('unités','units'))],
+    hint:[__tx('Dans un repère orthonormé : AB² = (xB − xA)² + (yB − yA)². C’est le théorème de Pythagore.','On a coordinate grid: AB² = (xB − xA)² + (yB − yA)². This is Pythagoras\' theorem.'),__tx(`xB − xA = ${fmt(xB)} − ${par(xA)} = ${fmt(dx)} et yB − yA = ${fmt(yB)} − ${par(yA)} = ${fmt(dy)}.`,`xB − xA = ${fmt(xB)} − ${par(xA)} = ${fmt(dx)} and yB − yA = ${fmt(yB)} − ${par(yA)} = ${fmt(dy)}.`),__tx(`AB² = ${fmt(dx)}² + ${fmt(dy)}² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}. Prends la racine carrée.`,`AB² = ${fmt(dx)}² + ${fmt(dy)}² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}. Take the square root.`)],sol:__tx(`AB² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}, donc AB = √${fmt(dx*dx+dy*dy)} = ${fmt(AB)} unités.`,`AB² = ${fmt(dx*dx)} + ${fmt(dy*dy)} = ${fmt(dx*dx+dy*dy)}, so AB = √${fmt(dx*dx+dy*dy)} = ${fmt(AB)} units.`)},
+   {q:__tx(`Sachant que 1 unité représente ${u} m, quelle est la distance réelle entre l’arrêt et l’école ?`,`Given that 1 unit stands for ${u} m, what is the real distance between the bus stop and the school?`),fields:[F('',AB*u,'m')],
+    hint:[__tx(`La distance sur le plan est ${fmt(AB)} unités.`,`The distance on the map is ${fmt(AB)} units.`),__tx(`Multiplie par ${u} m pour une unité.`,`Multiply by ${u} m per unit.`)],sol:`${fmt(AB)} × ${u} = ${fmt(AB*u)} m.`}]}}}
 ,{id:'m12',level:3,place:'college',dest:'centrale',icon:'🚁',title:'Drone contre camion',topic:'Maths · Pythagore et vitesse (problème en plusieurs étapes)',
  intro:'La Maison des jeunes doit envoyer un colis urgent à la Centrale solaire. Conduis le colis jusqu’à la Centrale avant la fin du chrono !',
  gen(){let k,v,w,a,b,c,t1,t2;do{k=pick([20,30,40,60,80,100]);a=3*k;b=4*k;c=5*k;if(Math.random()<.5)[a,b]=[b,a];v=pick([5,10,15,20,25]);w=pick([4,5,6,8,10,12,14]);t1=c/v;t2=(a+b)/w}while(!(isNice(t1,1)&&isNice(t2,1)&&t2>t1+1));
   const diff=Math.round((t2-t1)*10)/10;
-  return{story:`Colis livré ! Un chantier voisin compare deux livraisons sur un terrain rectangulaire ABCD de ${a} m sur ${b} m. Un drone vole en ligne droite de A à C à ${v} m/s. Un camion longe deux côtés (A → B → C) à ${w} m/s.`,
+  return{story:__tx(`Colis livré ! Un chantier voisin compare deux livraisons sur un terrain rectangulaire ABCD de ${a} m sur ${b} m. Un drone vole en ligne droite de A à C à ${v} m/s. Un camion longe deux côtés (A → B → C) à ${w} m/s.`,`Parcel delivered! A nearby building site compares two deliveries across a rectangular plot ABCD, ${a} m by ${b} m. A drone flies in a straight line from A to C at ${v} m/s. A truck drives along two sides (A → B → C) at ${w} m/s.`),
   fig:(g,W2,hh)=>{figBase(g,W2,hh);const s=Math.min((W2-150)/Math.max(a,b),(hh-122)/Math.min(a,b)),pw=Math.max(a,b)*s,ph=Math.min(a,b)*s,x=(W2-pw)/2-14,y=Math.max(26,(hh-ph-70)/2);
    g.fillStyle='#e6f3d9';g.fillRect(x,y,pw,ph);g.strokeStyle='#2f8a4a';g.lineWidth=2;g.strokeRect(x,y,pw,ph);
    arrowLine(g,x,y+ph,x+pw,y,'#d23b30');g.setLineDash([8,5]);g.strokeStyle='#8a5a2b';g.lineWidth=3;g.beginPath();g.moveTo(x,y+ph+8);g.lineTo(x+pw+8,y+ph+8);g.lineTo(x+pw+8,y);g.stroke();g.setLineDash([]);
    g.strokeStyle='#1a2140';g.lineWidth=1.5;g.strokeRect(x+pw-14,y+ph-14,14,14);
    label(g,`${Math.max(a,b)} m`,x+pw/2,y+ph+28);label(g,`${Math.min(a,b)} m`,x+pw+44,y+ph/2);
-   pillText(g,`Drone ${v} m/s`,x+pw/2-26,y+ph/2-16,'#d23b30');pillText(g,`Camion ${w} m/s`,x+pw/2,y+ph+50,'#8a5a2b');
+   pillText(g,__tx(`Drone ${v} m/s`,`Drone ${v} m/s`),x+pw/2-26,y+ph/2-16,'#d23b30');pillText(g,__tx(`Camion ${w} m/s`,`Truck ${w} m/s`),x+pw/2,y+ph+50,'#8a5a2b');
    label(g,'A',x-12,y+ph+8);label(g,'B',x+pw+18,y+ph+16);label(g,'C',x+pw+18,y-8);label(g,'D',x-12,y-8);},
-  steps:[{q:`Calcule la longueur AC de la trajectoire du drone.`,fields:[F('AC =',c,'m')],
-    hint:['Le triangle ABC est rectangle en B : utilise le théorème de Pythagore.',`AC² = ${a}² + ${b}² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(c*c)}.`,'AC est la racine carrée de ce nombre.'],sol:`AC² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(c*c)}, donc AC = ${c} m.`},
-   {q:`Quelle est la durée du vol du drone ?`,fields:[F('t =',t1,'s')],
-    hint:['Durée = distance ÷ vitesse.',`t = ${c} ÷ ${v}.`],sol:`t = ${c} ÷ ${v} = ${fmt(t1)} s.`},
-   {q:`Le camion roule sur AB puis BC. De combien de secondes le drone arrive-t-il avant le camion ?`,fields:[F('écart =',diff,'s',0.06)],
-    hint:[`Distance du camion : AB + BC = ${a} + ${b} = ${a+b} m.`,`Durée du camion = ${a+b} ÷ ${w} = ${fmt(t2)} s.`,`Écart = durée du camion − durée du drone = ${fmt(t2)} − ${fmt(t1)}.`],sol:`Camion : ${a+b} ÷ ${w} = ${fmt(t2)} s. Écart : ${fmt(t2)} − ${fmt(t1)} = ${fmt(diff)} s.`}]}}}
+  steps:[{q:__tx(`Calcule la longueur AC de la trajectoire du drone.`,`Work out the length AC of the drone's flight path.`),fields:[F('AC =',c,'m')],
+    hint:[__tx('Le triangle ABC est rectangle en B : utilise le théorème de Pythagore.','Triangle ABC is right-angled at B: use Pythagoras\' theorem.'),`AC² = ${a}² + ${b}² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(c*c)}.`,__tx('AC est la racine carrée de ce nombre.','AC is the square root of this number.')],sol:__tx(`AC² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(c*c)}, donc AC = ${c} m.`,`AC² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(c*c)}, so AC = ${c} m.`)},
+   {q:__tx(`Quelle est la durée du vol du drone ?`,`How long is the drone's flight?`),fields:[F('t =',t1,'s')],
+    hint:[__tx('Durée = distance ÷ vitesse.','Time = distance ÷ speed.'),`t = ${c} ÷ ${v}.`],sol:`t = ${c} ÷ ${v} = ${fmt(t1)} s.`},
+   {q:__tx(`Le camion roule sur AB puis BC. De combien de secondes le drone arrive-t-il avant le camion ?`,`The truck drives along AB, then BC. How many seconds earlier does the drone arrive than the truck?`),fields:[F(__tx('écart =','difference ='),diff,'s',0.06)],
+    hint:[__tx(`Distance du camion : AB + BC = ${a} + ${b} = ${a+b} m.`,`Truck's distance: AB + BC = ${a} + ${b} = ${a+b} m.`),__tx(`Durée du camion = ${a+b} ÷ ${w} = ${fmt(t2)} s.`,`Truck's time = ${a+b} ÷ ${w} = ${fmt(t2)} s.`),__tx(`Écart = durée du camion − durée du drone = ${fmt(t2)} − ${fmt(t1)}.`,`Difference = truck's time − drone's time = ${fmt(t2)} − ${fmt(t1)}.`)],sol:__tx(`Camion : ${a+b} ÷ ${w} = ${fmt(t2)} s. Écart : ${fmt(t2)} − ${fmt(t1)} = ${fmt(diff)} s.`,`Truck: ${a+b} ÷ ${w} = ${fmt(t2)} s. Difference: ${fmt(t2)} − ${fmt(t1)} = ${fmt(diff)} s.`)}]}}}
 ,{id:'m13',level:3,place:'galerie',dest:'mairie',icon:'💰',title:'Deux tarifs de taxi',topic:'Maths · Fonctions affines et système (problème en plusieurs étapes)',
  intro:'La Galerie marchande te confie un dossier pour la mairie : apporte-le à l’Hôtel de ville, puis compare deux compagnies de taxi.',
  gen(){const a1=pick([2,2.5,3]),da=pick([1,1.5,2]),a2=a1+da,x0=ri(4,10),b2=pick([4,5,6,8]),b1=b2+da*x0,y0=a1*x0+b1;
   const d2=x0+ri(3,6),eco=da*(d2-x0),d3=pick([12,14,16,18,20]),P=a1*d3+b1;
-  const f14=a1*14+b1,g14=a2*14+b2,ymax=Math.ceil(Math.max(f14,g14)/10)*10,o={xmin:0,xmax:14,ymin:0,ymax,xs:2,ys:ymax>60?20:10,xl:'x (km)',yl:'prix (DH)',showZeroX:true};
+  const f14=a1*14+b1,g14=a2*14+b2,ymax=Math.ceil(Math.max(f14,g14)/10)*10,o={xmin:0,xmax:14,ymin:0,ymax,xs:2,ys:ymax>60?20:10,xl:'x (km)',yl:__tx('prix (DH)','price (DH)'),showZeroX:true};
   const fA=lin(a1,b1,'x'),fB=lin(a2,b2,'x');
-  return{figFirstOnly:true,story:`Dossier remis ! Deux compagnies de taxi proposent ces tarifs (x en km, prix en DH) : compagnie A : f(x) = ${fA} ; compagnie B : g(x) = ${fB}.`,
-  legend:[['#e8590c',`Compagnie A : f(x) = ${fA}`],['#1c7ed6',`Compagnie B : g(x) = ${fB}`]],
+  return{figFirstOnly:true,story:__tx(`Dossier remis ! Deux compagnies de taxi proposent ces tarifs (x en km, prix en DH) : compagnie A : f(x) = ${fA} ; compagnie B : g(x) = ${fB}.`,`File handed in! Two taxi companies offer these fares (x in km, price in DH): company A: f(x) = ${fA}; company B: g(x) = ${fB}.`),
+  legend:[['#e8590c',__tx(`Compagnie A : f(x) = ${fA}`,`Company A: f(x) = ${fA}`)],['#1c7ed6',__tx(`Compagnie B : g(x) = ${fB}`,`Company B: g(x) = ${fB}`)]],
   fig:(g,w,h)=>{const T=withInv(graph(g,w,h,o),o,w,h);const L=[{a:a1,b:b1,col:'#e8590c',label:'A'},{a:a2,b:b2,col:'#1c7ed6',label:'B'}];
    for(const l of L){const s=visSeg(o,l.a,l.b);if(!s)continue;g.strokeStyle=l.col;g.lineWidth=3;g.beginPath();g.moveTo(T.X(s[0]),T.Y(l.a*s[0]+l.b));g.lineTo(T.X(s[1]),T.Y(l.a*s[1]+l.b));g.stroke();}
    placeLineLabels(g,o,T,L,[{x:T.X(x0),y:T.Y(y0)}]);},
-  steps:[{q:`À partir de quelle distance les deux compagnies coûtent-elles le même prix ? Donne cette distance et ce prix.`,fields:[F('x =',x0,'km'),F('prix =',y0,'DH')],
-    hint:['On cherche x tel que f(x) = g(x) : c’est un système de deux équations.',`${fA} = ${fB}.`,`Regroupe : ${fmt(a1)}x − ${fmt(a2)}x = ${fmt(b2)} − ${par(b1)}, soit ${fmt(a1-a2)}x = ${fmt(b2-b1)}. Trouve x.`,'Remplace x dans f(x) pour obtenir le prix.'],sol:`${fmt(a1-a2)}x = ${fmt(b2-b1)} donc x = ${x0} km. Prix : f(${x0}) = ${fmt(a1)} × ${x0} + ${fmt(b1)} = ${fmt(y0)} DH.`},
-   {q:`Pour un trajet de ${d2} km, combien de DH économise-t-on en choisissant la compagnie la moins chère ?`,fields:[F('économie =',eco,'DH')],
-    hint:[`Calcule f(${d2}) = ${fmt(a1)} × ${d2} + ${fmt(b1)}.`,`Calcule g(${d2}) = ${fmt(a2)} × ${d2} + ${fmt(b2)}.`,'Fais la différence entre le prix le plus élevé et le prix le moins élevé.'],sol:`f(${d2}) = ${fmt(a1*d2+b1)} DH et g(${d2}) = ${fmt(a2*d2+b2)} DH. Économie : ${fmt(eco)} DH.`},
-   {q:`Avec un budget de ${fmt(P)} DH, quelle distance maximale peut-on parcourir avec la compagnie A ?`,fields:[F('x =',d3,'km')],
-    hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${fA} = ${fmt(P)}.`,`Soustrais ${fmt(b1)} : ${fmt(a1)}x = ${fmt(P-b1)}.`,`Divise par ${fmt(a1)}.`],sol:`${fmt(a1)}x = ${fmt(P)} − ${fmt(b1)} = ${fmt(P-b1)}, donc x = ${fmt(P-b1)} ÷ ${fmt(a1)} = ${d3} km.`}]}}}
+  steps:[{q:__tx(`À partir de quelle distance les deux compagnies coûtent-elles le même prix ? Donne cette distance et ce prix.`,`At what distance do the two companies cost the same? Give this distance and this price.`),fields:[F('x =',x0,'km'),F(__tx('prix =','price ='),y0,'DH')],
+    hint:[__tx('On cherche x tel que f(x) = g(x) : c’est un système de deux équations.','We want x such that f(x) = g(x): this is a system of two equations.'),`${fA} = ${fB}.`,__tx(`Regroupe : ${fmt(a1)}x − ${fmt(a2)}x = ${fmt(b2)} − ${par(b1)}, soit ${fmt(a1-a2)}x = ${fmt(b2-b1)}. Trouve x.`,`Group the terms: ${fmt(a1)}x − ${fmt(a2)}x = ${fmt(b2)} − ${par(b1)}, that is ${fmt(a1-a2)}x = ${fmt(b2-b1)}. Find x.`),__tx('Remplace x dans f(x) pour obtenir le prix.','Substitute x into f(x) to get the price.')],sol:__tx(`${fmt(a1-a2)}x = ${fmt(b2-b1)} donc x = ${x0} km. Prix : f(${x0}) = ${fmt(a1)} × ${x0} + ${fmt(b1)} = ${fmt(y0)} DH.`,`${fmt(a1-a2)}x = ${fmt(b2-b1)} so x = ${x0} km. Price: f(${x0}) = ${fmt(a1)} × ${x0} + ${fmt(b1)} = ${fmt(y0)} DH.`)},
+   {q:__tx(`Pour un trajet de ${d2} km, combien de DH économise-t-on en choisissant la compagnie la moins chère ?`,`For a ${d2} km trip, how many DH do you save by choosing the cheaper company?`),fields:[F(__tx('économie =','saving ='),eco,'DH')],
+    hint:[__tx(`Calcule f(${d2}) = ${fmt(a1)} × ${d2} + ${fmt(b1)}.`,`Work out f(${d2}) = ${fmt(a1)} × ${d2} + ${fmt(b1)}.`),__tx(`Calcule g(${d2}) = ${fmt(a2)} × ${d2} + ${fmt(b2)}.`,`Work out g(${d2}) = ${fmt(a2)} × ${d2} + ${fmt(b2)}.`),__tx('Fais la différence entre le prix le plus élevé et le prix le moins élevé.','Subtract the lower price from the higher price.')],sol:__tx(`f(${d2}) = ${fmt(a1*d2+b1)} DH et g(${d2}) = ${fmt(a2*d2+b2)} DH. Économie : ${fmt(eco)} DH.`,`f(${d2}) = ${fmt(a1*d2+b1)} DH and g(${d2}) = ${fmt(a2*d2+b2)} DH. Saving: ${fmt(eco)} DH.`)},
+   {q:__tx(`Avec un budget de ${fmt(P)} DH, quelle distance maximale peut-on parcourir avec la compagnie A ?`,`With a budget of ${fmt(P)} DH, what is the longest distance you can travel with company A?`),fields:[F('x =',d3,'km')],
+    hint:[__tx(`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${fA} = ${fmt(P)}.`,`We want x such that f(x) = ${fmt(P)}, that is ${fA} = ${fmt(P)}.`),__tx(`Soustrais ${fmt(b1)} : ${fmt(a1)}x = ${fmt(P-b1)}.`,`Subtract ${fmt(b1)}: ${fmt(a1)}x = ${fmt(P-b1)}.`),__tx(`Divise par ${fmt(a1)}.`,`Divide by ${fmt(a1)}.`)],sol:__tx(`${fmt(a1)}x = ${fmt(P)} − ${fmt(b1)} = ${fmt(P-b1)}, donc x = ${fmt(P-b1)} ÷ ${fmt(a1)} = ${d3} km.`,`${fmt(a1)}x = ${fmt(P)} − ${fmt(b1)} = ${fmt(P-b1)}, so x = ${fmt(P-b1)} ÷ ${fmt(a1)} = ${d3} km.`)}]}}}
 ];
 
 /* ---------------- Départements (Maths · Physique · Chimie) & paliers de difficulté ---------------- */
@@ -1111,7 +1112,7 @@ if(!['fr','en'].includes(save.lang))save.lang='fr';
 if(typeof save.music!=='boolean')save.music=true;
 if(typeof save.voice!=='boolean')save.voice=true;
 const EN=window.VILLE_EN||null;
-const isEN=()=>save.lang==='en'&&!!EN;
+const isEN=()=>save.lang==='en'&&!!EN;window.__vEN=isEN;
 const tr=(fr,en)=>isEN()?en:fr;
 const amb=window.createAmbiance?window.createAmbiance():null;
 const canSpeak=()=>isEN()&&save.voice&&!!amb&&amb.voice.available;
@@ -1638,7 +1639,7 @@ function abortMission(){active=null;curRoute=null;if(save.mode!=='story'){save.m
 /* quiz */
 let Q=null,qTick=0;
 function openQuiz(){const g=active.m.gen();Q={m:active.m,mode:active.mode||'story',dailyIdx:active.dailyIdx??-1,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
- $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;$('#qLangNote').classList.toggle('hidden',!isEN());
+ $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;$('#qLangNote').classList.add('hidden');
  const L=$('#qLegend');L.innerHTML=(g.legend||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
  const timed=Q.m.level>=4||Q.mode==='infinite';
  const tm=$('#qTimer');tm.classList.toggle('hidden',!timed);clearInterval(qTick);if(timed){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
