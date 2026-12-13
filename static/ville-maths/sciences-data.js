@@ -519,7 +519,7 @@
       {
         id: 'c2', dept: 'chimie', level: 1, place: 'college', dest: 'atelier', icon: '⚗️',
         title: 'La loi de Lavoisier', topic: 'Chimie · Conservation de la masse',
-        intro: 'Le laboratoire du Collège envoie un protocole de combustion à l’Atelier. Transporte-le sans secouer !',
+        intro: 'Le laboratoire de la Maison des jeunes envoie un protocole de combustion à l’Atelier. Transporte-le sans secouer !',
         gen() {
           const mC = pick([6, 9, 12, 15, 18, 24, 30]); // g de carbone
           const mO2 = Math.round((mC * 32) / 12); // masse exacte d'O2 pour CO2
@@ -576,7 +576,7 @@
       {
         id: 'c3', dept: 'chimie', level: 1, place: 'marche', dest: 'college', icon: '🧂',
         title: 'Concentration massique', topic: 'Chimie · Solutions aqueuses (Cm = m ÷ V)',
-        intro: 'Récupère du sel pur au Marché et apporte-le au Collège pour préparer une solution saline de laboratoire !',
+        intro: 'Récupère du sel pur au Marché et apporte-le à la Maison des jeunes pour préparer une solution saline de laboratoire !',
         gen() {
           const Vml = pick([200, 250, 500, 750, 1000]);
           const V = Vml / 1000;
@@ -913,7 +913,7 @@
       {
         id: 'c8', dept: 'chimie', level: 3, place: 'centrale', dest: 'college', icon: '🔋',
         title: 'Protocole de concentration molaire', topic: 'Chimie · Concentration molaire (C = n ÷ V)',
-        intro: 'Prépare l’électrolyte pour les expériences de batteries : pars de la Centrale solaire vers le Collège !',
+        intro: 'Prépare l’électrolyte pour les expériences de batteries : pars de la Centrale solaire vers la Maison des jeunes !',
         gen() {
           const SALTS = [
             { name: 'chlorure de sodium', form: 'NaCl', M: 58.5 },

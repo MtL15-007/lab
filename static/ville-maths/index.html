@@ -197,7 +197,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 
 <div id="topL" class="hud">
  <a id="backLab" class="glass" href="../index.html">← Retour au Labo</a>
- <div id="hudL" class="glass"><b>Ville des Maths 3D</b><span class="lv" id="hLevel">📐 Maths · 2e AC</span><span class="st" id="hStars">★ 0/162</span><span class="sc" id="hScore">0 pts</span></div>
+ <div id="hudL" class="glass"><b>Ville des Maths 3D</b><span class="lv" id="hLevel">📐 Maths · Échauffement</span><span class="st" id="hStars">★ 0/162</span><span class="sc" id="hScore">0 pts</span></div>
 </div>
 <div id="obj" class="hud glass"></div>
 <div id="hudR" class="hud">
@@ -227,9 +227,9 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <div id="start" class="overlay">
  <div class="card">
   <div class="hero-start">
-   <p class="kicker" style="color:#5b2a00">Le Labo · 📐 Maths · ⚡ Physique · 🧪 Chimie · 2e AC → 2e Bac</p>
+   <p class="kicker" style="color:#5b2a00">Le Labo · 📐 Maths · ⚡ Physique · 🧪 Chimie en 3D</p>
    <h1>Ville des Maths 3D</h1>
-   <p style="margin:0;font-weight:600">Explore la ville en 3D sur tout le programme scientifique de la <b>2<sup>e</sup> AC jusqu’à la 2<sup>e</sup> Bac</b> : <b>3 départements</b>, <b>54 missions progressives</b>, un <b>Défi du jour</b> et un <b>Mode Infini</b> filtrable par niveau !</p>
+   <p style="margin:0;font-weight:600">Explore la ville en 3D : <b>3 départements</b> (Maths, Physique, Chimie), <b>54 missions</b> sur 5 paliers de difficulté, de l’échauffement au grand défi, un <b>Défi du jour</b> et un <b>Mode Infini</b> !</p>
    <div class="rankbar" id="startRank">🌱 Apprenti chercheur</div>
   </div>
   <p style="margin:0 0 4px;font-weight:700">Choisis ton véhicule <span style="font-weight:600;color:#5a6488;font-size:13px">(les autres se débloquent en gagnant des étoiles)</span> :</p>
@@ -249,7 +249,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <!-- Choix du département / niveau / modes -->
 <div id="levels" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
  <div class="card">
-  <p class="kicker">Parcours 2e AC → 2e Bac &amp; modes</p>
+  <p class="kicker">Paliers &amp; modes</p>
   <h2 id="lvTitle">Choisis ton parcours</h2>
   <p id="lvInfo" style="color:#5a6488;font-size:14px"></p>
   <div class="tabs" id="deptTabs" role="tablist"></div>
@@ -266,7 +266,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  <div class="card">
   <p class="kicker">Mode d’emploi</p>
   <h2>Comment jouer</h2>
-  <p>Choisis un département (<b>📐 Maths</b>, <b>⚡ Physique</b> ou <b>🧪 Chimie</b>) et ta classe (<b>2e AC</b>, <b>3e AC</b>, <b>Tronc Commun</b>, <b>1re Bac</b> ou <b>2e Bac</b>), roule en 3D jusqu’à une <b>balise lumineuse</b> et suis la <b>route bleue du GPS</b>.</p>
+  <p>Choisis un département (<b>📐 Maths</b>, <b>⚡ Physique</b> ou <b>🧪 Chimie</b>) et un palier de difficulté (<b>Échauffement</b>, <b>Apprenti pilote</b>, <b>Pilote confirmé</b>, <b>Pilote expert</b> ou <b>Grand défi</b>), roule en 3D jusqu’à une <b>balise lumineuse</b> et suis la <b>route bleue du GPS</b>.</p>
   <div class="keys">
    <span><kbd>↑</kbd> <kbd>Z</kbd>/<kbd>W</kbd></span><span>Accélérer</span>
    <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Freiner, puis marche arrière une fois à l’arrêt</span>
@@ -280,8 +280,8 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <span><kbd>M</kbd></span><span>Liste des missions, départements et GPS</span>
    <span>Écran tactile</span><span>Joystick à gauche : gauche/droite pour tourner, vers le haut pour accélérer. Tant que ton doigt tourne le volant, la voiture garde son élan. <b>⚡</b> Turbo ; <b>A</b> pour agir ; <b>Frein</b> et <b>R · Marche arrière</b>.</span>
   </div>
-  <p><b>Accès libre de la 2e AC à la 2e Bac :</b> les 5 niveaux scolaires sont tous ouverts dès le départ pour te permettre de réviser directement ton programme ou de relever un niveau supérieur.</p>
-  <p><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! En Mode Infini, choisis ta matière et ta classe (ou le mode progressif 2e AC → 2e Bac) pour faire grimper ta série 🔥 jusqu’à <b>×2,5</b>.</p>
+  <p><b>Accès libre :</b> les 5 paliers sont ouverts dès le départ. Commence où tu veux et monte quand tu te sens prêt.</p>
+  <p><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! En Mode Infini, choisis ta matière et ton palier (ou le mode progressif, qui monte tout seul) pour faire grimper ta série 🔥 jusqu’à <b>×2,5</b>.</p>
   <div class="row"><button class="btn primary" data-close>J’ai compris</button></div>
  </div>
 </div>
@@ -876,7 +876,7 @@ const MISSIONS=[
     hint:[`On cherche x tel que f(x) = ${fmt(P)}, c’est-à-dire ${fA} = ${fmt(P)}.`,`Soustrais ${fmt(b1)} : ${fmt(a1)}x = ${fmt(P-b1)}.`,`Divise par ${fmt(a1)}.`],sol:`${fmt(a1)}x = ${fmt(P)} − ${fmt(b1)} = ${fmt(P-b1)}, donc x = ${fmt(P-b1)} ÷ ${fmt(a1)} = ${d3} km.`}]}}}
 ];
 
-/* ---------------- Départements (Maths · Physique · Chimie) & Parcours 2e AC -> 2e Bac ---------------- */
+/* ---------------- Départements (Maths · Physique · Chimie) & paliers de difficulté ---------------- */
 const H_EXT={ri,pick,fmt,par,lin,hm,isNice,F,figBase,drawCar,label,arrowLine,pillText,rrect,graph,withInv,visSeg,placeLineLabels,TAU};
 if(window.createSciencesMissions){
  const extra=window.createSciencesMissions(H_EXT);
@@ -884,17 +884,17 @@ if(window.createSciencesMissions){
  if(extra&&extra.CHEMISTRY)MISSIONS.push(...extra.CHEMISTRY);
 }
 const BASE_META={
- // Maths : 2e AC (1) & 3e AC (2)
+ // Maths : paliers 1 et 2
  m5:{dept:'maths',level:1},
  m10:{dept:'maths',level:2},m4:{dept:'maths',level:2},m11:{dept:'maths',level:2},
  m3:{dept:'maths',level:2},m6:{dept:'maths',level:2},m7:{dept:'maths',level:2},
  m9:{dept:'maths',level:2},m12:{dept:'maths',level:2},m13:{dept:'maths',level:2},
- // Physique : 2e AC (1), 3e AC (2), Tronc Commun (3), 1re Bac (4)
+ // Physique : paliers 1 à 4
  p4:{dept:'physique',level:1},
  m1:{dept:'physique',level:2},m2:{dept:'physique',level:2},p1:{dept:'physique',level:2,place:'trafic'},p2:{dept:'physique',level:2},m8:{dept:'physique',level:2},
  p3:{dept:'physique',level:3},
  p5:{dept:'physique',level:4},p6:{dept:'physique',level:4},
- // Chimie : 2e AC (1), 3e AC (2), Tronc Commun (3), 1re Bac (4)
+ // Chimie : paliers 1 à 4
  c2:{dept:'chimie',level:1},c5:{dept:'chimie',level:1},
  c1:{dept:'chimie',level:2},c6:{dept:'chimie',level:2},c3:{dept:'chimie',level:2},
  c7:{dept:'chimie',level:3},c4:{dept:'chimie',level:3},c8:{dept:'chimie',level:3},
@@ -907,17 +907,17 @@ if(window.createLyceeMissions){
 }
 
 const DEPTS={
- maths:{key:'maths',name:'Mathématiques',short:'Maths',icon:'📐',col:'#2f7cf6',hex:'#ffd23f',rgb:[1.0,0.82,0.22],desc:'De la 2e AC à la 2e Bac : équations, fonctions, Δ, vecteurs, suites, dérivation, ln/exp, intégrales & complexes'},
- physique:{key:'physique',name:'Physique',short:'Physique',icon:'⚡',col:'#ff6b35',hex:'#ff8a3d',rgb:[1.0,0.48,0.22],desc:'De la 2e AC à la 2e Bac : optique, circuits, vitesse, loi d’Ohm, Hooke, Boyle-Mariotte, énergie, RC, radioactivité & Newton'},
- chimie:{key:'chimie',name:'Chimie',short:'Chimie',icon:'🧪',col:'#19c3a6',hex:'#19c3a6',rgb:[0.14,0.86,0.65],desc:'De la 2e AC à la 2e Bac : air, Lavoisier, pH, ions, moles, dilution, conductivité, titrage, cinétique, pK_A & piles'}
+ maths:{key:'maths',name:'Mathématiques',short:'Maths',icon:'📐',col:'#2f7cf6',hex:'#ffd23f',rgb:[1.0,0.82,0.22],desc:'Des premiers calculs au grand défi : équations, fonctions, Δ, vecteurs, suites, dérivation, ln/exp, intégrales & complexes'},
+ physique:{key:'physique',name:'Physique',short:'Physique',icon:'⚡',col:'#ff6b35',hex:'#ff8a3d',rgb:[1.0,0.48,0.22],desc:'Des premiers calculs au grand défi : optique, circuits, vitesse, loi d’Ohm, Hooke, Boyle-Mariotte, énergie, RC, radioactivité & Newton'},
+ chimie:{key:'chimie',name:'Chimie',short:'Chimie',icon:'🧪',col:'#19c3a6',hex:'#19c3a6',rgb:[0.14,0.86,0.65],desc:'Des premiers calculs au grand défi : air, Lavoisier, pH, ions, moles, dilution, conductivité, titrage, cinétique, pK_A & piles'}
 };
 const DEPT_KEYS=['maths','physique','chimie'];
 const LEVELS=[
- {n:1,short:'2e AC',name:'2e année collège',icon:'📗',need:0,hintAt:2,hintFull:2,solAt:3,desc:'Bases du collège (2e AC Biof)'},
- {n:2,short:'3e AC',name:'3e année collège',icon:'📘',need:0,hintAt:2,hintFull:2,solAt:4,desc:'Programme complet du Brevet / 3e AC'},
- {n:3,short:'Tronc C.',name:'Tronc Commun Sciences',icon:'📙',need:0,hintAt:2,hintFull:3,solAt:4,desc:'Entrée au lycée scientifique'},
- {n:4,short:'1re Bac',name:'1re Bac Sciences',icon:'📕',need:0,hintAt:2,hintFull:3,solAt:5,desc:'Analyse, énergie, conductivité & titrage · chrono'},
- {n:5,short:'2e Bac',name:'2e Bac Sciences',icon:'🎓',need:0,hintAt:2,hintFull:4,solAt:6,desc:'Préparation au Baccalauréat · chrono serré'}
+ {n:1,short:'Échauffement',name:'Échauffement',icon:'🌱',need:0,hintAt:2,hintFull:2,solAt:3,desc:'Pour démarrer en douceur'},
+ {n:2,short:'Apprenti pilote',name:'Apprenti pilote',icon:'🚦',need:0,hintAt:2,hintFull:2,solAt:4,desc:'Calculs en plusieurs étapes'},
+ {n:3,short:'Pilote confirmé',name:'Pilote confirmé',icon:'🏙️',need:0,hintAt:2,hintFull:3,solAt:4,desc:'Problèmes qui combinent plusieurs idées'},
+ {n:4,short:'Pilote expert',name:'Pilote expert',icon:'🚀',need:0,hintAt:2,hintFull:3,solAt:5,desc:'Analyse, énergie, conductivité & titrage · chrono'},
+ {n:5,short:'Grand défi',name:'Grand défi',icon:'🏆',need:0,hintAt:2,hintFull:4,solAt:6,desc:'Les missions les plus difficiles · chrono serré'}
 ];
 
 /* ---------------- Sauvegarde ---------------- */
@@ -947,12 +947,12 @@ const deptStars=d=>deptMissions(d).reduce((s,m)=>s+(save.stars[m.id]||0),0);
 const deptMax=d=>deptMissions(d).length*3;
 const lvStars=(n,d=save.dept)=>missionsOf(n,d).reduce((s,m)=>s+(save.stars[m.id]||0),0);
 const lvMax=(n,d=save.dept)=>missionsOf(n,d).length*3;
-// Accès libre aux 5 niveaux scolaires (2e AC -> 2e Bac) pour réviser directement sa classe
+// Accès libre aux 5 paliers de difficulté
 const lvUnlocked=(n,d=save.dept)=>n>=1&&n<=LEVELS.length;
 const allDeptsStarted=()=>DEPT_KEYS.every(d=>deptStars(d)>=1);
 const vehUnlocked=k=>k==='taxi'?true:k==='bus'?totalStars()>=4:k==='ev'?totalStars()>=10:k==='labo'?(totalStars()>=15&&allDeptsStarted()):false;
 const vehReqText=k=>k==='bus'?'🔒 4 ★':k==='ev'?'🔒 10 ★':k==='labo'?'🔒 15 ★ + 3 dép.':'';
-const getRank=()=>{const s=totalStars();if(s>=120)return '👑 Lauréat des Sciences';if(s>=80)return '🔬 Candidat Bac Sciences';if(s>=40)return '⚙️ Technicien lycée';if(s>=15)return '🧭 Explorateur collège';return '🌱 Apprenti chercheur';};
+const getRank=()=>{const s=totalStars();if(s>=120)return '👑 Lauréat des Sciences';if(s>=80)return '🔬 Grand chercheur';if(s>=40)return '⚙️ Ingénieur de la ville';if(s>=15)return '🧭 Explorateur';return '🌱 Apprenti chercheur';};
 if(![1,2,3,4,5].includes(save.level))save.level=1;
 if(!VEH[save.veh]||!vehUnlocked(save.veh))save.veh='taxi';
 if(save.finalSeen&&!MISSIONS.every(m=>save.stars[m.id]))save.finalSeen=false;
@@ -1487,7 +1487,7 @@ function finishMission(){
  const ub=$('#rUnlock'),lb=$('#rLevels');let msg='';
  for(const vk of newlyVeh)msg+=`🚗 Nouveau véhicule débloqué : <b>${VEH[vk].name}</b> (à choisir sur l’écran d’accueil) !<br>`;
  if(mode==='story'&&missionsOf(lvl,dept).every(m=>save.stars[m.id])){
-  msg+=lvl<LEVELS.length?`✅ Programme <b>${LV(lvl).short} (${DEPTS[dept].short})</b> terminé ! Tu peux passer au niveau <b>${LV(lvl+1).name}</b>.<br>`:`🎓 Bravo ! Tu as terminé tout le programme <b>2e Bac (${DEPTS[dept].short})</b> !`;
+  msg+=lvl<LEVELS.length?`✅ Palier <b>${LV(lvl).short} (${DEPTS[dept].short})</b> terminé ! Tu peux passer au niveau <b>${LV(lvl+1).name}</b>.<br>`:`🏆 Bravo ! Tu as terminé le <b>Grand défi (${DEPTS[dept].short})</b> !`;
  }
  ub.innerHTML=msg;ub.classList.toggle('hidden',!msg);lb.classList.toggle('hidden',!(mode==='story'&&missionsOf(lvl,dept).every(m=>save.stars[m.id])||mode==='daily'));
  updHud();if(v3d)v3d.spawnConfetti(car.x,car.y);show('#result');sfx(stars===3?'win':'ok');Q.done=true;
@@ -1563,7 +1563,7 @@ $('#bReset').addEventListener('click',()=>{if(confirm('Effacer toute la progress
 /* écran d'accueil */
 function openStart(){
  playing=false;
- $('#bPlay').textContent=totalStars()?'▶ Continuer (2e AC → 2e Bac)':'▶ Choisir un niveau';
+ $('#bPlay').textContent=totalStars()?'▶ Continuer':'▶ Choisir un niveau';
  $('#bReset').classList.toggle('hidden',!(totalStars()||save.infCount));
  $('#startRank').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} · 🔥 Record Infini : ${save.infBest}`;
  const vp=$('#vehPick');vp.innerHTML='';
@@ -1579,7 +1579,7 @@ function openStart(){
 $('#bPlay').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}openLevels(true);});
 $('#bQuickInf').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}dispatchInfinite();});
 
-/* choix du département, classe (2e AC -> 2e Bac) et modes infini/quotidien */
+/* choix du département, palier et modes infini/quotidien */
 let lvFromStart=false;
 function renderDeptTabs(){
  const tb=$('#deptTabs');
@@ -1593,12 +1593,12 @@ function renderDeptTabs(){
 function renderLevelsBody(){
  renderDeptTabs();
  const L=$('#lvList');
- $('#lvInfo').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} au total · ${totalPts()} points. Tous les niveaux (2e AC → 2e Bac) sont en accès libre.`;
+ $('#lvInfo').textContent=`${getRank()} · ★ ${totalStars()}/${MAXS} au total · ${totalPts()} points. Les 5 paliers sont en accès libre.`;
  if(lvTab==='modes'){
   const dm=dailyMissions(),done=save.daily.done;
   const nextIdx=[0,1,2].find(i=>!done.includes(i));
   const fItems=[{k:'all',t:'🌐 Toutes matières'},...DEPT_KEYS.map(dk=>({k:dk,t:`${DEPTS[dk].icon} ${DEPTS[dk].short}`}))];
-  const lItems=[{n:0,t:'📈 Auto (2e AC → 2e Bac)'},...LEVELS.map(lv=>({n:lv.n,t:`${lv.icon} ${lv.short}`}))];
+  const lItems=[{n:0,t:'📈 Auto (monte tout seul)'},...LEVELS.map(lv=>({n:lv.n,t:`${lv.icon} ${lv.short}`}))];
   L.innerHTML=`
    <div class="modebox day">
     <h3>📅 Défi du jour (${done.length}/3)</h3>
@@ -1608,7 +1608,7 @@ function renderLevelsBody(){
    </div>
    <div class="modebox inf">
     <h3>♾️ Mode Infini · Appels d’urgence</h3>
-    <p>Des missions qui ne finissent jamais ! Choisis ta matière et ta classe (ou laisse en <b>Auto</b> pour grimper de la 2e AC à la 2e Bac) avec un multiplicateur jusqu’à <b>×2,5</b>.</p>
+    <p>Des missions qui ne finissent jamais ! Choisis ta matière et ton palier (ou laisse en <b>Auto</b> pour monter de palier en palier) avec un multiplicateur jusqu’à <b>×2,5</b>.</p>
     <p><b>Série en cours :</b> 🔥 ${save.infStreak} · <b>Record :</b> 🏆 ${save.infBest} · <b>Appels résolus :</b> ${save.infCount||0}</p>
     <div class="filters">${fItems.map(f=>`<button type="button" class="fpill${save.infFilter===f.k?' on':''}" data-inf="${f.k}">${f.t}</button>`).join('')}</div>
     <div class="filters">${lItems.map(lv=>`<button type="button" class="fpill${save.infLevel===lv.n?' on':''}" data-inflv="${lv.n}">${lv.t}</button>`).join('')}</div>

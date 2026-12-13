@@ -1,4 +1,4 @@
-/* Missions du parcours complet 2e AC -> 3e AC -> Tronc Commun -> 1re Bac -> 2e Bac (Biof)
+/* Missions des 5 paliers de difficulté (Maths, Physique, Chimie)
  * Chargé après sciences-data.js dans static/ville-maths/index.html.
  * Aucune donnée envoyée : 100 % local et généré aléatoirement.
  */
@@ -43,10 +43,10 @@
     }
 
     const EXTRA_MISSIONS = [
-      /* ==================== MATHS · NIVEAU 1 (2e AC) ==================== */
+      /* ==================== MATHS · NIVEAU 1 ==================== */
       {
         id: 'm2a1', dept: 'maths', level: 1, place: 'galerie', dest: 'marche', icon: '🏷️',
-        title: 'Soldes et proportionnalité', topic: 'Maths 2e AC · Pourcentages & échelles',
+        title: 'Soldes et proportionnalité', topic: 'Maths · Pourcentages & échelles',
         intro: 'La Galerie marchande prépare les soldes : rejoins le Marché pour vérifier les étiquettes et les plans !',
         gen() {
           const P0 = pick([120, 150, 180, 200, 240, 300, 360, 400]);
@@ -102,7 +102,7 @@
       },
       {
         id: 'm2a2', dept: 'maths', level: 1, place: 'atelier', dest: 'bib', icon: '🔢',
-        title: 'Puissances et grands nombres', topic: 'Maths 2e AC · Puissances et notation scientifique',
+        title: 'Puissances et grands nombres', topic: 'Maths · Puissances et notation scientifique',
         intro: 'L’Atelier mécanique envoie des données de précision à la Bibliothèque : vérifie les puissances !',
         gen() {
           const base = pick([2, 3, 5]);
@@ -124,7 +124,7 @@
               figBase(g, w, h);
               g.fillStyle = '#f5f7fc'; g.strokeStyle = '#cfd5e6'; g.lineWidth = 1.5;
               rrect(g, 32, 28, w - 64, h - 56, 14); g.fill(); g.stroke();
-              label(g, 'Règles des puissances (2e AC)', w / 2, 60, '#1c7ed6', 'center', 15);
+              label(g, 'Règles des puissances', w / 2, 60, '#1c7ed6', 'center', 15);
               label(g, 'aⁿ × aᵐ = aⁿ⁺ᵐ     ·     (aⁿ)ᵐ = aⁿˣᵐ', w / 2, 102, '#1a2140', 'center', 15);
               pillText(g, `Exemple : ${fmt(N)} = a × 10ⁿ`, w / 2, 152, '#0f8f7a');
             },
@@ -159,7 +159,7 @@
       },
       {
         id: 'm2a3', dept: 'maths', level: 1, place: 'mairie', dest: 'parc', icon: '⚖️',
-        title: 'Équations du 1er degré', topic: 'Maths 2e AC · Résolution d’équations',
+        title: 'Équations du 1er degré', topic: 'Maths · Résolution d’équations',
         intro: 'La mairie aménage un jardin rectangulaire au Parc central : apporte les calculs de clôture !',
         gen() {
           const x = ri(3, 14);
@@ -216,10 +216,10 @@
         }
       },
 
-      /* ==================== MATHS · NIVEAU 3 (TRONC COMMUN) ==================== */
+      /* ==================== MATHS · NIVEAU 3 ==================== */
       {
         id: 'mtc1', dept: 'maths', level: 3, place: 'parking', dest: 'stade', icon: '📈',
-        title: 'Équation du 2nd degré (Δ)', topic: 'Maths Tronc Commun · Trinôme & discriminant Δ',
+        title: 'Équation du 2nd degré (Δ)', topic: 'Maths · Trinôme & discriminant Δ',
         intro: 'L’arche lumineuse du Stade suit une parabole : pars du Parking avec les calculs du discriminant Δ !',
         gen() {
           const r1 = pick([1, 2, 3]);
@@ -277,7 +277,7 @@
       },
       {
         id: 'mtc2', dept: 'maths', level: 3, place: 'bib', dest: 'tour', icon: '🧭',
-        title: 'Vecteurs et colinéarité', topic: 'Maths Tronc Commun · Vecteurs du plan',
+        title: 'Vecteurs et colinéarité', topic: 'Maths · Vecteurs du plan',
         intro: 'La Tour de la radio calibre ses antennes directionnelles : apporte les vecteurs depuis la Bibliothèque !',
         gen() {
           const [ux, uy, norm] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13]]);
@@ -327,7 +327,7 @@
       },
       {
         id: 'mtc3', dept: 'maths', level: 3, place: 'galerie', dest: 'mairie', icon: '📊',
-        title: 'Étude d’une fonction parabole', topic: 'Maths Tronc Commun · Variations & extremum',
+        title: 'Étude d’une fonction parabole', topic: 'Maths · Variations & extremum',
         intro: 'La Galerie marchande modélise son affluence par une fonction du 2nd degré : apporte l’étude à la Mairie !',
         gen() {
           const a = pick([1, 2]);
@@ -376,10 +376,10 @@
         }
       },
 
-      /* ==================== MATHS · NIVEAU 4 (1re BAC) ==================== */
+      /* ==================== MATHS · NIVEAU 4 ==================== */
       {
         id: 'm1b1', dept: 'maths', level: 4, place: 'trafic', dest: 'centrale', icon: '🔁',
-        title: 'Suites arithmétiques et géométriques', topic: 'Maths 1re Bac · Suites numériques',
+        title: 'Suites arithmétiques et géométriques', topic: 'Maths · Suites numériques',
         intro: 'Le Bureau du trafic suit l’évolution du parc électrique de la ville : rejoins la Centrale solaire !',
         gen() {
           const u0 = pick([10, 15, 20, 25, 30]);
@@ -441,8 +441,8 @@
       },
       {
         id: 'm1b2', dept: 'maths', level: 4, place: 'college', dest: 'musee', icon: '📐',
-        title: 'Dérivation et tangente', topic: 'Maths 1re Bac · Nombre dérivé & extremum',
-        intro: 'Les élèves de 1re Bac du Collège envoient leurs courbes et tangentes au Musée des sciences !',
+        title: 'Dérivation et tangente', topic: 'Maths · Nombre dérivé & extremum',
+        intro: 'Les jeunes de la Maison des jeunes envoient leurs courbes et tangentes au Musée des sciences !',
         gen() {
           const a = pick([1, 2, 3]);
           const xMin = pick([2, 3, 4]);
@@ -504,7 +504,7 @@
       },
       {
         id: 'm1b3', dept: 'maths', level: 4, place: 'stade', dest: 'parc', icon: '✴️',
-        title: 'Produit scalaire dans le plan', topic: 'Maths 1re Bac · Produit scalaire & orthogonalité',
+        title: 'Produit scalaire dans le plan', topic: 'Maths · Produit scalaire & orthogonalité',
         intro: 'Les architectes du Stade tracent de nouvelles allées vers le Parc central : calcule les produits scalaires !',
         gen() {
           const [ux, uy, nu] = pick([[3, 4, 5], [4, 3, 5], [6, 8, 10]]);
@@ -562,10 +562,10 @@
         }
       },
 
-      /* ==================== MATHS · NIVEAU 5 (2e BAC) ==================== */
+      /* ==================== MATHS · NIVEAU 5 ==================== */
       {
         id: 'm2b1', dept: 'maths', level: 5, place: 'centrale', dest: 'tour', icon: '🚀',
-        title: 'Logarithme et exponentielle', topic: 'Maths 2e Bac · Fonctions ln et exp',
+        title: 'Logarithme et exponentielle', topic: 'Maths · Fonctions ln et exp',
         intro: 'La Tour de la radio analyse l’amplification d’un signal exponentiel : pars de la Centrale solaire !',
         gen() {
           const a = pick([2, 3, 4, 5]);
@@ -619,7 +619,7 @@
       },
       {
         id: 'm2b2', dept: 'maths', level: 5, place: 'musee', dest: 'bib', icon: '∫',
-        title: 'Calcul intégral et aire', topic: 'Maths 2e Bac · Primitives et intégrales',
+        title: 'Calcul intégral et aire', topic: 'Maths · Primitives et intégrales',
         intro: 'Le Musée des sciences mesure la surface d’une voûte parabolique : apporte l’intégrale à la Bibliothèque !',
         gen() {
           const p = pick([1, 2]); // terme 3p x^2 -> primitive p x^3
@@ -674,8 +674,8 @@
       },
       {
         id: 'm2b3', dept: 'maths', level: 5, place: 'cinema', dest: 'mairie', icon: '🌀',
-        title: 'Complexes et probabilités', topic: 'Maths 2e Bac · Nombres complexes & probabilités',
-        intro: 'Défi final Maths 2e Bac ! Pars du Cinéma et rejoins l’Hôtel de ville avec le dossier complet.',
+        title: 'Complexes et probabilités', topic: 'Maths · Nombres complexes & probabilités',
+        intro: 'Grand défi de maths ! Pars du Cinéma et rejoins l’Hôtel de ville avec le dossier complet.',
         gen() {
           const [a, b, mod1] = pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [6, 8, 10]]);
           const [c, d, mod2] = pick([[3, 4, 5], [8, 6, 10]]);
@@ -726,10 +726,10 @@
         }
       },
 
-      /* ==================== PHYSIQUE · NIVEAU 1 (2e AC) ==================== */
+      /* ==================== PHYSIQUE · NIVEAU 1 ==================== */
       {
         id: 'p2a1', dept: 'physique', level: 1, place: 'musee', dest: 'bib', icon: '🔍',
-        title: 'Lentilles minces et vergence', topic: 'Physique 2e AC · Optique géométrique',
+        title: 'Lentilles minces et vergence', topic: 'Physique · Optique géométrique',
         intro: 'Le Musée des sciences prête ses lentilles optiques à la Bibliothèque : vérifie leur vergence !',
         gen() {
           const fCm = pick([10, 20, 25, 40, 50]);
@@ -795,7 +795,7 @@
       },
       {
         id: 'p2a2', dept: 'physique', level: 1, place: 'gare', dest: 'atelier', icon: '💡',
-        title: 'Circuits série et dérivation', topic: 'Physique 2e AC · Lois des tensions et intensités',
+        title: 'Circuits série et dérivation', topic: 'Physique · Lois des tensions et intensités',
         intro: 'Les lampes de la Gare routière clignotent : passe à l’Atelier mécanique avec les mesures du circuit !',
         gen() {
           const U1 = pick([3, 4.5, 5, 6]);
@@ -848,10 +848,10 @@
         }
       },
 
-      /* ==================== PHYSIQUE · NIVEAU 3 (TRONC COMMUN) ==================== */
+      /* ==================== PHYSIQUE · NIVEAU 3 ==================== */
       {
         id: 'ptc1', dept: 'physique', level: 3, place: 'parc', dest: 'stade', icon: '🌀',
-        title: 'Équilibre et loi de Hooke', topic: 'Physique Tronc Commun · Forces & ressort (T = k·Δl)',
+        title: 'Équilibre et loi de Hooke', topic: 'Physique · Forces & ressort (T = k·Δl)',
         intro: 'Des amortisseurs à ressort sont testés au Stade : apporte les mesures depuis le Parc central !',
         gen() {
           const gVal = 10;
@@ -914,7 +914,7 @@
       },
       {
         id: 'ptc2', dept: 'physique', level: 3, place: 'jardin', dest: 'lac', icon: '💨',
-        title: 'Pression et loi de Boyle-Mariotte', topic: 'Physique Tronc Commun · Gaz & pression (P₁V₁ = P₂V₂)',
+        title: 'Pression et loi de Boyle-Mariotte', topic: 'Physique · Gaz & pression (P₁V₁ = P₂V₂)',
         intro: 'Les plongeurs du Lac vérifient leurs bouteilles d’air comprimé : pars du Jardin des Oliviers !',
         gen() {
           const P1 = pick([1000, 1200, 1500, 2000]); // hPa
@@ -963,10 +963,10 @@
         }
       },
 
-      /* ==================== PHYSIQUE · NIVEAU 4 (1re BAC) ==================== */
+      /* ==================== PHYSIQUE · NIVEAU 4 ==================== */
       {
         id: 'p1b1', dept: 'physique', level: 4, place: 'parking', dest: 'tour', icon: '🎢',
-        title: 'Travail du poids et énergie mécanique', topic: 'Physique 1re Bac · Conservation de Em',
+        title: 'Travail du poids et énergie mécanique', topic: 'Physique · Conservation de Em',
         intro: 'Test de glisse sans frottement au Parking : apporte les calculs d’énergie mécanique à la Tour !',
         gen() {
           const gVal = 10;
@@ -1019,10 +1019,10 @@
         }
       },
 
-      /* ==================== PHYSIQUE · NIVEAU 5 (2e BAC) ==================== */
+      /* ==================== PHYSIQUE · NIVEAU 5 ==================== */
       {
         id: 'p2b1', dept: 'physique', level: 5, place: 'centrale', dest: 'trafic', icon: '⚡',
-        title: 'Dipôle RC et constante de temps τ', topic: 'Physique 2e Bac · Charge d’un condensateur',
+        title: 'Dipôle RC et constante de temps τ', topic: 'Physique · Charge d’un condensateur',
         intro: 'Les feux intelligents du Bureau du trafic utilisent des condensateurs : pars de la Centrale solaire !',
         gen() {
           const Rk = pick([1, 2, 4, 5, 10]); // kΩ
@@ -1075,8 +1075,8 @@
       },
       {
         id: 'p2b2', dept: 'physique', level: 5, place: 'musee', dest: 'college', icon: '☢️',
-        title: 'Décroissance radioactive', topic: 'Physique 2e Bac · Demi-vie t₁/₂ & datation',
-        intro: 'Le Musée des sciences date un fossile par radioactivité : apporte les résultats au Collège !',
+        title: 'Décroissance radioactive', topic: 'Physique · Demi-vie t₁/₂ & datation',
+        intro: 'Le Musée des sciences date un fossile par radioactivité : apporte les résultats à la Maison des jeunes !',
         gen() {
           const tHalf = pick([4, 6, 8, 10, 12]); // h ou jours
           const N0 = pick([160, 240, 320, 400, 640]); // × 10⁶ noyaux
@@ -1121,8 +1121,8 @@
       },
       {
         id: 'p2b3', dept: 'physique', level: 5, place: 'tour', dest: 'stade', icon: '🌊',
-        title: 'Lois de Newton et ondes', topic: 'Physique 2e Bac · Dynamique (ΣF = ma) & ondes',
-        intro: 'Défi Physique 2e Bac ! Pars de la Tour de la radio et rejoins le Stade pour les mesures dynamiques.',
+        title: 'Lois de Newton et ondes', topic: 'Physique · Dynamique (ΣF = ma) & ondes',
+        intro: 'Grand défi de physique ! Pars de la Tour de la radio et rejoins le Stade pour les mesures dynamiques.',
         gen() {
           const m = pick([400, 500, 800, 1000]); // kg
           const a = pick([2, 3, 4, 5]); // m/s²
@@ -1185,10 +1185,10 @@
         }
       },
 
-      /* ==================== CHIMIE · NIVEAU 1 (2e AC) ==================== */
+      /* ==================== CHIMIE · NIVEAU 1 ==================== */
       {
         id: 'c2a1', dept: 'chimie', level: 1, place: 'parc', dest: 'musee', icon: '🌬️',
-        title: 'L’air et ses constituants', topic: 'Chimie 2e AC · Composition et masse de l’air',
+        title: 'L’air et ses constituants', topic: 'Chimie · Composition et masse de l’air',
         intro: 'Le Parc central mesure la qualité de l’air : apporte les relevés au Musée des sciences !',
         gen() {
           const V = pick([20, 40, 50, 60, 80, 100]); // m³ ou L
@@ -1233,10 +1233,10 @@
         }
       },
 
-      /* ==================== CHIMIE · NIVEAU 4 (1re BAC) ==================== */
+      /* ==================== CHIMIE · NIVEAU 4 ==================== */
       {
         id: 'c1b1', dept: 'chimie', level: 4, place: 'lac', dest: 'centrale', icon: '⚡',
-        title: 'Conductance et conductivité', topic: 'Chimie 1re Bac · Solutions électrolytiques (G, σ)',
+        title: 'Conductance et conductivité', topic: 'Chimie · Solutions électrolytiques (G, σ)',
         intro: 'On contrôle la salinité de l’eau du Lac par conductimétrie : rejoins la Centrale solaire !',
         gen() {
           const U = pick([2, 4, 5, 6, 8]); // V
@@ -1295,8 +1295,8 @@
       },
       {
         id: 'c1b2', dept: 'chimie', level: 4, place: 'college', dest: 'bib', icon: '🧫',
-        title: 'Titrage acido-basique direct', topic: 'Chimie 1re Bac · Équivalence (C_A V_A = C_B V_BE)',
-        intro: 'Les chimistes du Collège dosent un vinaigre par titrage : apporte le protocole à la Bibliothèque !',
+        title: 'Titrage acido-basique direct', topic: 'Chimie · Équivalence (C_A V_A = C_B V_BE)',
+        intro: 'Les chimistes de la Maison des jeunes dosent un vinaigre par titrage : apporte le protocole à la Bibliothèque !',
         gen() {
           const VA = pick([10, 20, 25]); // mL
           const CB = pick([0.1, 0.2, 0.25]); // mol/L
@@ -1343,10 +1343,10 @@
         }
       },
 
-      /* ==================== CHIMIE · NIVEAU 5 (2e BAC) ==================== */
+      /* ==================== CHIMIE · NIVEAU 5 ==================== */
       {
         id: 'c2b1', dept: 'chimie', level: 5, place: 'atelier', dest: 'musee', icon: '⏱️',
-        title: 'Cinétique et vitesse volumique', topic: 'Chimie 2e Bac · Suivi temporel & t₁/₂',
+        title: 'Cinétique et vitesse volumique', topic: 'Chimie · Suivi temporel & t₁/₂',
         intro: 'On suit l’évolution temporelle d’une réaction rapide : pars de l’Atelier vers le Musée des sciences !',
         gen() {
           const xmax = pick([4, 6, 8, 10, 12]); // mmol
@@ -1394,7 +1394,7 @@
       },
       {
         id: 'c2b2', dept: 'chimie', level: 5, place: 'bib', dest: 'lac', icon: '📉',
-        title: 'Équilibre acide-base et pK_A', topic: 'Chimie 2e Bac · Taux τ, pH et pK_A',
+        title: 'Équilibre acide-base et pK_A', topic: 'Chimie · Taux τ, pH et pK_A',
         intro: 'Analyse fine des acides faibles dans le Lac : pars de la Bibliothèque avec les tables de pK_A !',
         gen() {
           const ph = pick([2, 3, 4]);
@@ -1452,8 +1452,8 @@
       },
       {
         id: 'c2b3', dept: 'chimie', level: 5, place: 'centrale', dest: 'stade', icon: '🔋',
-        title: 'Piles électrochimiques (Q = I·Δt)', topic: 'Chimie 2e Bac · Piles & quantité d’électricité',
-        intro: 'Défi Chimie 2e Bac ! Pars de la Centrale solaire jusqu’au Stade pour calculer la capacité d’une pile Daniell.',
+        title: 'Piles électrochimiques (Q = I·Δt)', topic: 'Chimie · Piles & quantité d’électricité',
+        intro: 'Grand défi de chimie ! Pars de la Centrale solaire jusqu’au Stade pour calculer la capacité d’une pile Daniell.',
         gen() {
           // Utilise F = 96 500 C/mol ; choisit I et dt pour des valeurs propres
           const nE = pick([0.02, 0.04, 0.05, 0.1, 0.2]); // mol d'électrons
