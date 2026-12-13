@@ -251,13 +251,13 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <span><kbd>↓</kbd> <kbd>S</kbd></span><span>Freiner, puis marche arrière une fois à l’arrêt</span>
    <span><kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd>/<kbd>A</kbd> <kbd>D</kbd></span><span>Tourner (direction progressive assistée)</span>
    <span><kbd>Shift</kbd></span><span>Turbo ⚡ (se recharge tout seul)</span>
-   <span><kbd>V</kbd> / 🐢</span><span>Basculer entre <b>Conduite douce</b> (recommandée) et <b>Conduite sport</b></span>
+   <span><kbd>V</kbd> / 🐢</span><span><b>Conduite douce</b> (recommandée) : la voiture ralentit seule dans les virages serrés, se remet droite et dans sa voie quand tu lâches le volant. <b>Conduite sport</b> : plus rapide, moins d’aide.</span>
    <span><kbd>C</kbd> / <b>3D</b></span><span>Changer de caméra : 3D Poursuite, 3D Capot, 3D Drone ou 2D</span>
    <span><kbd>T</kbd> / ☀️</span><span>Basculer Jour / Coucher de soleil / Nuit (avec phares !)</span>
    <span><kbd>H</kbd></span><span>Klaxon</span>
    <span><kbd>Espace</kbd> <kbd>Entrée</kbd></span><span>Démarrer une mission / parler</span>
    <span><kbd>M</kbd></span><span>Liste des missions et GPS</span>
-   <span>Écran tactile</span><span>Joystick à gauche pour diriger ; <b>⚡</b> Turbo ; <b>A</b> pour agir ; <b>Frein</b> et <b>R · Marche arrière</b>.</span>
+   <span>Écran tactile</span><span>Joystick à gauche : gauche/droite pour tourner, vers le haut pour accélérer. Tant que ton doigt tourne le volant, la voiture garde son élan. <b>⚡</b> Turbo ; <b>A</b> pour agir ; <b>Frein</b> et <b>R · Marche arrière</b>.</span>
   </div>
   <p><b>Niveaux :</b> le niveau 1 est ouvert dès le départ. Gagne <b>6 étoiles</b> au niveau 1 pour débloquer le niveau 2 (et le bus), puis <b>8 étoiles</b> au niveau 2 pour débloquer le niveau 3 (et la voiture électrique). Au niveau 3, le chrono est plus serré et les indices apparaissent plus progressivement.</p>
   <p><b>Étoiles :</b> ★★★ sans erreur, ★★ avec une ou deux erreurs, ★ au-delà. Après deux erreurs sur une question, un <b>indice</b> explique la méthode étape par étape. Tu peux rejouer une mission pour améliorer ton score : les nombres changent à chaque fois.</p>
@@ -436,9 +436,9 @@ genCity();
 
 /* ---------------- Rendu des véhicules ---------------- */
 const VEH={
- taxi:{L:48,Wd:24,col:'#ffcc1a',acc:215,max:280,turn:2.25,grip:13,name:'Taxi'},
- bus:{L:82,Wd:30,col:'#2f7cf6',acc:165,max:235,turn:1.85,grip:15,name:'Bus urbain'},
- ev:{L:44,Wd:23,col:'#19c3a6',acc:245,max:295,turn:2.35,grip:14,name:'Voiture électrique'}
+ taxi:{L:48,Wd:24,col:'#ffcc1a',acc:230,max:290,turn:3.1,rad:46,corner:215,grip:13,name:'Taxi'},
+ bus:{L:82,Wd:30,col:'#2f7cf6',acc:170,max:240,turn:2.5,rad:60,corner:175,grip:15,name:'Bus urbain'},
+ ev:{L:44,Wd:23,col:'#19c3a6',acc:260,max:300,turn:3.2,rad:44,corner:220,grip:14,name:'Voiture électrique'}
 };
 function drawCar(g,type,x,y,a,col,brake,night){
  const v=VEH[type]||VEH.taxi,L=v.L,Wd=v.Wd;
@@ -855,8 +855,8 @@ let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,drive:'
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')save={...save,...s};}catch(e){}
 if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.pts||typeof save.pts!=='object')save.pts={};
 const DRIVE_MODES={
- cool:{speedMul:1,accMul:1,turnMul:0.94,assist:1,btn:'🐢',label:'🐢 Conduite douce (assistée)'},
- sport:{speedMul:1.25,accMul:1.22,turnMul:1.06,assist:0.35,btn:'🏁',label:'🏁 Conduite sport'}
+ cool:{speedMul:1,accMul:1,turnMul:1,assist:1,btn:'🐢',label:'🐢 Conduite douce (assistée)'},
+ sport:{speedMul:1.22,accMul:1.2,turnMul:1.05,assist:0.35,btn:'🏁',label:'🏁 Conduite sport'}
 };
 if(!DRIVE_MODES[save.drive])save.drive='cool';
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
@@ -933,7 +933,12 @@ function updatePed(p,dt){const r=blockRect(p.i,p.j),per=2*(r.w+r.h-36);p.s+=p.di
 const onRoad=(x,y)=>(x%B)<W||(y%B)<W;
 function carCircles(){const v=VEH[car.type],fx=Math.cos(car.a),fy=Math.sin(car.a),r=v.Wd/2+1,n=v.L>60?3:2,out=[];
  for(let k=0;k<n;k++){const t=n===1?0:-1+2*k/(n-1),o=t*(v.L/2-r);out.push({x:car.x+fx*o,y:car.y+fy*o,r});}return out}
-function resolve(nx,ny,pen){car.x+=nx*pen;car.y+=ny*pen;const vn=car.vx*nx+car.vy*ny;if(vn<0){car.vx-=1.06*vn*nx;car.vy-=1.06*vn*ny;car.vx*=.94;car.vy*=.94;
+function resolve(nx,ny,pen){car.x+=nx*pen;car.y+=ny*pen;const vn=car.vx*nx+car.vy*ny;if(vn<0){
+ // On glisse le long du mur : la vitesse vers le mur disparaît, celle le long du mur est presque gardée
+ const sp=Math.hypot(car.vx,car.vy)||1,head=-vn/sp;
+ car.vx-=1.08*vn*nx;car.vy-=1.08*vn*ny;const keep=head>0.8?0.7:0.95;car.vx*=keep;car.vy*=keep;
+ // Choc de biais : la voiture se remet parallèle au mur au lieu de rester coincée
+ if(head<0.75){const tx=-ny,ty=nx,fx=Math.cos(car.a),fy=Math.sin(car.a),s=fx*tx+fy*ty>=0?1:-1,ta=Math.atan2(ty*s,tx*s);car.a+=angDiff(car.a,ta)*0.18;}
  if(-vn>120&&performance.now()-lastCrash>350){lastCrash=performance.now();car.shake=Math.min(10,-vn/45);sfx('crash');}}}
 function collide(){
  for(let it=0;it<2;it++)for(const c of carCircles()){
@@ -955,11 +960,12 @@ function controls(){
  const is3DChase=!!(v3d&&(camMode==='chase'||camMode==='hood'));
  if(joy.on){
   if(is3DChase){
-   // En vue 3D derrière la voiture : courbe douce sur gauche/droite pour des virages précis
+   // Vue 3D derrière la voiture : gauche/droite = volant (courbe douce), haut = accélérer, bas = freiner.
+   // Régulateur : tant que le doigt reste sur le joystick sans tirer vers le bas, la voiture garde de l'élan.
    const ax=Math.abs(joy.dx);
-   if(ax>8){const raw=clamp((ax-8)/44,0,1);st=Math.sign(joy.dx)*Math.pow(raw,1.45);}
-   if(joy.dy<-10&&!revBtn&&!brakeBtn)th=Math.max(th,clamp((-joy.dy-10)/42,0,1));
-   else if(joy.dy>26&&!revBtn&&!brakeBtn)keyRev=true;
+   if(ax>8){const raw=clamp((ax-8)/42,0,1);st=Math.sign(joy.dx)*Math.pow(raw,1.35);}
+   if(joy.dy>26&&!revBtn&&!brakeBtn)keyRev=true;
+   else if(!revBtn&&!brakeBtn){const up=clamp((-joy.dy-6)/38,0,1);th=Math.max(th,up,ax>8?0.6:0);}
   }else{
    const mag=Math.min(1,Math.hypot(joy.dx,joy.dy)/56);if(mag>0.18){const want=Math.atan2(joy.dy,joy.dx),da=angDiff(car.a,want);
     st=clamp(da*1.9,-1,1);
@@ -969,58 +975,58 @@ function controls(){
  const wantTurbo=!!(keys.ShiftLeft||keys.ShiftRight||turboBtn);
  return{th,st,keyRev,brake:brakeBtn,rev:revBtn,wantTurbo};
 }
+/* Conduite arcade : le volant fixe un rayon de virage (et non une vitesse de rotation),
+   la voiture ralentit d'elle-même dans les virages serrés en conduite douce, se réaligne sur la route
+   quand on lâche le volant et glisse le long des murs au lieu de rebondir. */
+const roadLocal=(x,y)=>{const xl=((x%B)+B)%B,yl=((y%B)+B)%B;return{xl,yl,onH:yl<W,onV:xl<W}};
 function updateCar(dt){
- const v=VEH[car.type],dm=DRIVE_MODES[save.drive]||DRIVE_MODES.cool;
+ const v=VEH[car.type],dm=DRIVE_MODES[save.drive]||DRIVE_MODES.cool,ek=k=>1-Math.exp(-k*dt);
  const {th,st,keyRev,brake,rev,wantTurbo}=controls();
  const wantRev=(rev||keyRev)&&!brake;
  turboActive=wantTurbo&&!brake&&!wantRev&&boost>0.04&&(th>0||speed()>35);
- if(turboActive)boost=Math.max(0,boost-dt*0.36);
- else boost=Math.min(1,boost+dt*0.2);
- // Lissage progressif du volant (retour au centre rapide, braquage progressif)
- const steerRate=(Math.abs(st)<0.05||Math.sign(st)!==Math.sign(steerVal))?9.0:5.8;
- steerVal+=(st-steerVal)*(1-Math.exp(-steerRate*dt));
+ if(turboActive)boost=Math.max(0,boost-dt*0.36);else boost=Math.min(1,boost+dt*0.2);
+ // Volant progressif : braquage en ~0,25 s, retour au centre plus rapide
+ const back=Math.abs(st)<0.05||Math.sign(st)!==Math.sign(steerVal);
+ steerVal+=(st-steerVal)*ek(back?11:7);
  if(Math.abs(st)<0.01&&Math.abs(steerVal)<0.01)steerVal=0;
  lastSteer=steerVal;
- // Lissage de l'accélérateur pour éviter les à-coups au démarrage
+ // Accélérateur progressif (pas d'à-coup au démarrage)
  const thGoal=(brake||wantRev)?0:(turboActive?1:th);
- const thRate=thGoal>thVal?4.2:7.5;
- thVal+=(thGoal-thVal)*(1-Math.exp(-thRate*dt));
- const boostMul=turboActive?1.26:1;
- const vmaxBase=v.max*dm.speedMul,accBase=v.acc*dm.accMul;
+ thVal+=(thGoal-thVal)*ek(thGoal>thVal?5:9);
+ const boostMul=turboActive?1.26:1,vmaxBase=v.max*dm.speedMul,accBase=v.acc*dm.accMul;
  let fx=Math.cos(car.a),fy=Math.sin(car.a);let vf=car.vx*fx+car.vy*fy;
- const goingBack=vf<-6||(wantRev&&vf<=16);
- const absVf=Math.abs(vf);
- const lowScale=clamp(Math.max(absVf/95,(th>0||wantRev||turboActive)?0.38:0),0,1);
- const highTaper=1-0.44*clamp(absVf/Math.max(1,vmaxBase),0,1);
- car.a+=steerVal*v.turn*dm.turnMul*lowScale*highTaper*(goingBack?-1:1)*dt;
- // Légère assistance d'alignement sur l'axe de la route quand on relâche le volant
- const road=onRoad(car.x,car.y);
- if(road&&vf>30&&Math.abs(st)<0.05&&Math.abs(steerVal)<0.15&&!wantRev&&!brake&&dm.assist>0){
+ const absVf=Math.abs(vf),goingBack=vf<-6||(wantRev&&vf<=16);
+ // Rayon de virage : serré à basse vitesse, plus large à haute vitesse (vitesse de rotation plafonnée)
+ const R=v.rad*(1+absVf/420)/dm.turnMul;
+ const moving=Math.max(absVf,(th>0||wantRev||turboActive)?40:0);
+ const yaw=Math.min(moving/R,v.turn*dm.turnMul);
+ car.a+=steerVal*yaw*(goingBack?-1:1)*dt;
+ const {xl,yl,onH,onV}=roadLocal(car.x,car.y),road=onH||onV,cross=onH&&onV;
+ // Aide douce : réalignement sur l'axe de la route et maintien dans la voie quand on lâche le volant
+ if(road&&!cross&&vf>30&&Math.abs(st)<0.05&&Math.abs(steerVal)<0.2&&!wantRev&&!brake&&dm.assist>0){
   const card=Math.round(car.a/(Math.PI/2))*(Math.PI/2),da=angDiff(car.a,card);
-  if(Math.abs(da)<0.28){
-   car.a+=da*(1-Math.exp(-3.0*dm.assist*dt));
-   const xl=((car.x%B)+B)%B,yl=((car.y%B)+B)%B,onH=yl<W,onV=xl<W,pad=24;
-   if(onH&&!onV&&Math.abs(Math.cos(card))>0.5){
-    if(yl<pad)car.y+=Math.min(pad-yl,45*dm.assist*dt);
-    else if(yl>W-pad)car.y-=Math.min(yl-(W-pad),45*dm.assist*dt);
-   }else if(onV&&!onH&&Math.abs(Math.sin(card))>0.5){
-    if(xl<pad)car.x+=Math.min(pad-xl,45*dm.assist*dt);
-    else if(xl>W-pad)car.x-=Math.min(xl-(W-pad),45*dm.assist*dt);
-   }
+  if(Math.abs(da)<0.42){
+   car.a+=da*ek(3.4*dm.assist);
+   const hz=Math.abs(Math.cos(card))>0.5;
+   if(hz&&onH){const want=(Math.cos(card)>0?W/2+LANE:W/2-LANE),off=want-yl;if(Math.abs(off)<W/2)car.y+=clamp(off,-1,1)*Math.min(Math.abs(off),26*dm.assist*dt);}
+   else if(!hz&&onV){const want=(Math.sin(card)>0?W/2-LANE:W/2+LANE),off=want-xl;if(Math.abs(off)<W/2)car.x+=clamp(off,-1,1)*Math.min(Math.abs(off),26*dm.assist*dt);}
   }
  }
  fx=Math.cos(car.a);fy=Math.sin(car.a);const rx=-fy,ry=fx;
  vf=car.vx*fx+car.vy*fy;let vl=car.vx*rx+car.vy*ry;
  car.brake=false;
- if(brake){if(Math.abs(vf)>6){vf-=Math.sign(vf)*520*dt;car.brake=true}else vf=0;}
- else if(wantRev){if(vf>12){vf-=520*dt;car.brake=true}else vf-=accBase*0.65*dt;}
+ if(brake){if(Math.abs(vf)>6){vf-=Math.sign(vf)*560*dt;car.brake=true}else vf=0;}
+ else if(wantRev){if(vf>12){vf-=560*dt;car.brake=true}else vf-=accBase*0.65*dt;}
  else if(thVal>0.02||turboActive)vf+=accBase*Math.max(thVal,turboActive?1:0)*boostMul*dt*(vf<0?2.1:1);
  else vf-=Math.sign(vf)*Math.min(Math.abs(vf),115*dt);
+ // Conduite douce : la voiture lève le pied toute seule dans un virage serré pris trop vite
+ const vCorner=v.corner*dm.speedMul;
+ if(dm.assist>=1&&Math.abs(steerVal)>0.45&&vf>vCorner)vf-=Math.min(vf-vCorner,320*Math.abs(steerVal)*dt);
  const vmax=vmaxBase*boostMul,mx=road?vmax:vmax*0.62,rmax=vmaxBase*0.42;
  vf=clamp(vf,-rmax,Math.max(mx,Math.min(vf,vmax)));
  if(!road&&vf>mx)vf-=(vf-mx)*Math.min(1,2.8*dt);
- vf-=vf*0.32*dt;
- vl-=vl*(1-Math.exp(-v.grip*dt));
+ vf-=vf*0.3*dt;
+ vl-=vl*ek(v.grip);
  car.vx=fx*vf+rx*vl;car.vy=fy*vf+ry*vl;
  car.x+=car.vx*dt;car.y+=car.vy*dt;
  collide();
