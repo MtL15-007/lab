@@ -200,6 +200,15 @@ body[data-theme="5"] #hudL{border-color:rgba(230,180,90,.85)}
 .modebox .names{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.modebox .names input,.modebox .coderow input{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;border:1px solid #d9def0;font:inherit;font-size:14px}
 .modebox .coderow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .dtable{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.dtable th,.dtable td{border-bottom:1px solid #e3e7f3;padding:6px 4px;text-align:center}.dtable td:first-child,.dtable th:first-child{text-align:left}.dtable tr.tot td{font-weight:800;border-top:2px solid #1a2140}
+.dhist{margin-top:12px;border-top:1px solid #e3e7f3;padding-top:10px}
+.dhist h3{margin:0 0 6px;font-size:16px}
+.dhist ul{list-style:none;margin:0;padding:0}
+.dhist li{border:1px solid #e3e7f3;border-radius:12px;padding:8px 10px;margin:6px 0;background:#fff}
+.dhist .dh-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#5a6488}
+.dhist .dh-res{font-size:15px;margin-top:3px}
+.dhist details{font-size:13px;margin-top:4px}
+.dhist details summary{cursor:pointer;color:#5a6488}
+.dhist .dh-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:1px;background:#fff4ee;border:1px dashed #ff7a45;border-radius:8px;padding:1px 6px;cursor:pointer;color:var(--ink)}
 .dcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:800;letter-spacing:2px;background:#fff;border:2px dashed #ff7a45;border-radius:10px;padding:4px 12px;display:inline-block}
 .modebox h3{margin:0 0 4px;font-size:16px}
 .modebox p{margin:4px 0;font-size:13.5px;color:#3a4366}
@@ -1839,7 +1848,7 @@ function dispatchDuelTurn(){const {r}=duelRP(),m=MISSIONS.find(x=>x.id===duel.id
  startMission(m,{mode:'duel'});}
 function duelRecord(pts){const {r,p}=duelRP();duel.scores[p][r]=pts;duel.turn++;}
 const duelDone=()=>duel.turn>=duel.n*duel.ids.length;
-function showDuelFinal(){active=null;save.mode='story';persist();updHud();
+function showDuelFinal(){active=null;save.mode='story';persist();updHud();recordDuelHist();
  const tots=duel.scores.map((_,p)=>duelTotal(p)),best=Math.max(...tots),win=tots.map((t,p)=>t===best?p:-1).filter(p=>p>=0);
  $('#dKicker').textContent=`⚔️ ${tr('Duel terminé','Duel over')}`;
  $('#dTitle').textContent=duel.n===1?tr(`${best} points`,`${best} points`):win.length>1?tr(`Égalité à ${best} points !`,`A tie at ${best} points!`):tr(`🏆 ${duelName(win[0])} gagne !`,`🏆 ${duelName(win[0])} wins!`);
@@ -1850,6 +1859,30 @@ function showDuelFinal(){active=null;save.mode='story';persist();updHud();
   {t:tr('🔁 Rejouer ce code','🔁 Replay this code'),f:()=>{hide('#duel');startDuel(duel.code,cfg);}},
   {t:tr('Terminer','Finish'),cls:'primary',f:()=>{hide('#duel');duel=null;}}]);
  show('#duel');}
+/* Historique des duels : seulement sur cet appareil (localStorage), jamais envoyé ailleurs */
+const DHKEY='villeMathsDuelsV1',DH_MAX=30;
+let duelCodeDraft='';
+function loadDuelHist(){try{const a=JSON.parse(localStorage.getItem(DHKEY)||'[]');if(!Array.isArray(a))return[];
+ return a.filter(e=>e&&typeof e==='object'&&parseDuelCode(e.code)&&Array.isArray(e.names)&&Array.isArray(e.scores)&&e.names.length===e.scores.length&&e.names.length>=1&&e.names.length<=2).slice(0,DH_MAX)
+  .map(e=>({d:String(e.d||'').slice(0,20),code:parseDuelCode(e.code).code,ids:Array.isArray(e.ids)?e.ids.slice(0,3).map(String):[],names:e.names.map(x=>String(x||'').slice(0,14)),scores:e.scores.map(r=>Array.isArray(r)?r.slice(0,3).map(v=>Math.max(0,Math.round(+v||0))):[])}));}catch(e){return[];}}
+let duelHist=loadDuelHist();
+const saveDuelHist=()=>{try{localStorage.setItem(DHKEY,JSON.stringify(duelHist))}catch(e){}};
+function recordDuelHist(){if(!duel||duel.histSaved)return;duel.histSaved=true;
+ const now=new Date(),pad=n=>String(n).padStart(2,'0');
+ duelHist.unshift({d:`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,code:duel.code,ids:duel.ids.slice(),names:Array.from({length:duel.n},(_,p)=>duel.names[p]||''),scores:duel.scores.map(r=>r.map(v=>v||0))});
+ duelHist=duelHist.slice(0,DH_MAX);saveDuelHist();}
+function clearDuelHist(){duelHist=[];try{localStorage.removeItem(DHKEY)}catch(e){}}
+const dhName=(e,p)=>e.names[p]||tr(`Joueur ${p+1}`,`Player ${p+1}`);
+const dhTot=(e,p)=>(e.scores[p]||[]).reduce((s,v)=>s+v,0);
+function duelHistHTML(){
+ if(!duelHist.length)return `<div class="dhist"><h3>📜 ${tr('Historique des duels','Duel history')}</h3><p style="color:#5a6488;font-size:13px;margin:0">${tr('Aucun duel terminé pour l’instant. Les résultats s’enregistrent ici, sur cet appareil seulement.','No finished duel yet. Results are saved here, on this device only.')}</p></div>`;
+ const cnt={};duelHist.forEach(e=>cnt[e.code]=(cnt[e.code]||0)+1);
+ const items=duelHist.map(e=>{const n=e.names.length,tots=e.names.map((_,p)=>dhTot(e,p)),best=Math.max(...tots),win=tots.map((t,p)=>t===best?p:-1).filter(p=>p>=0);
+  const res=n===1?`<b>${esc(dhName(e,0))}</b> : ${tots[0]} ${tr('points','points')}`:e.names.map((_,p)=>`${win.length===1&&win[0]===p?'🏆 ':''}<b>${esc(dhName(e,p))}</b> ${tots[p]}`).join(' · ')+(win.length>1?` · ${tr('égalité','tie')}`:'');
+  const ms=e.ids.map(id=>MISSIONS.find(m=>m.id===id));
+  const det=ms.length?`<details><summary>${tr('Détail par mission','Score per mission')}</summary><table class="dtable"><tr><th>${tr('Mission','Mission')}</th>${e.names.map((_,p)=>`<th>${esc(dhName(e,p))}</th>`).join('')}</tr>${ms.map((m,r)=>`<tr><td>${m?`${m.icon} ${esc(m.title)}`:'?'}</td>${e.scores.map(sc=>`<td>${sc[r]??'·'}</td>`).join('')}</tr>`).join('')}</table></details>`:'';
+  return `<li><div class="dh-top"><span>${esc(e.d)}</span><span>${tr('code','code')} <button type="button" class="dh-code" data-dhcode="${e.code}" title="${tr('Mettre ce code dans la case','Put this code in the box')}">${e.code}</button>${cnt[e.code]>1?` ×${cnt[e.code]}`:''}</span></div><div class="dh-res">${res}</div>${det}</li>`;}).join('');
+ return `<div class="dhist"><h3>📜 ${tr('Historique des duels','Duel history')}</h3><p style="color:#5a6488;font-size:13px;margin:0 0 4px">${tr('Gardé sur cet appareil seulement. Touche un code pour le rejouer et comparer.','Kept on this device only. Tap a code to replay it and compare.')}</p><ul>${items}</ul><button type="button" class="btn ghost" id="btnDhClear">🗑️ ${tr('Effacer l’historique','Clear the history')}</button></div>`;}
 function quitDuel(){hide('#duel');duel=null;active=null;curRoute=null;save.mode='story';persist();updHud();}
 function abortMission(){const wasDuel=active&&active.mode==='duel'&&duel;if(wasDuel){active=null;curRoute=null;duelRecord(0);toast(tr('Mission abandonnée : 0 point.','Mission abandoned: 0 points.'));if(duelDone())showDuelFinal();else showDuelTurn();return;}
  active=null;curRoute=null;if(save.mode!=='story'){save.mode='story';persist();}updHud();toast(tr('Mission abandonnée.','Mission abandoned.'));}
@@ -2074,14 +2107,17 @@ function renderLevelsBody(){
    <div class="filters">${fItems.map(f=>`<button type="button" class="fpill${C.dept===f.k?' on':''}" data-ddept="${f.k}">${f.t}</button>`).join('')}</div>
    <div class="filters">${LEVELS.map(lv=>`<button type="button" class="fpill${C.level===lv.n?' on':''}" data-dlv="${lv.n}">${lv.icon} ${lv.short}</button>`).join('')}</div>
    <button type="button" class="btn yellow" id="btnDuelGo" style="margin-top:4px">⚔️ ${tr('Lancer un nouveau duel','Start a new duel')}</button>
-   <div class="coderow"><input type="text" id="duelCode" maxlength="9" autocomplete="off" placeholder="${tr('Code reçu, ex. M3-K7QX','Code you received, e.g. M3-K7QX')}" aria-label="${tr('Code du défi','Challenge code')}"><button type="button" class="btn primary" id="btnDuelCode">🔑 ${tr('Jouer ce code','Play this code')}</button></div>
-   <p style="color:#5a6488;font-size:13px;margin:6px 0 0">${tr('Les pseudos restent sur cet appareil. Utilise un surnom plutôt que ton vrai nom.','Nicknames stay on this device. Use a nickname rather than your real name.')}</p></div>`;
+   <div class="coderow"><input type="text" id="duelCode" maxlength="9" autocomplete="off" value="${esc(duelCodeDraft)}" placeholder="${tr('Code reçu, ex. M3-K7QX','Code you received, e.g. M3-K7QX')}" aria-label="${tr('Code du défi','Challenge code')}"><button type="button" class="btn primary" id="btnDuelCode">🔑 ${tr('Jouer ce code','Play this code')}</button></div>
+   <p style="color:#5a6488;font-size:13px;margin:6px 0 0">${tr('Les pseudos restent sur cet appareil. Utilise un surnom plutôt que ton vrai nom.','Nicknames stay on this device. Use a nickname rather than your real name.')}</p></div>${duelHistHTML()}`;
   const keepNames=()=>{L.querySelectorAll('[data-dname]').forEach(i=>{C.names[+i.dataset.dname]=i.value.trim().slice(0,14);});persist();};
   L.querySelectorAll('[data-dpl]').forEach(b=>b.addEventListener('click',()=>{keepNames();C.players=+b.dataset.dpl;persist();renderLevelsBody();}));
   L.querySelectorAll('[data-ddept]').forEach(b=>b.addEventListener('click',()=>{keepNames();C.dept=b.dataset.ddept;persist();renderLevelsBody();}));
   L.querySelectorAll('[data-dlv]').forEach(b=>b.addEventListener('click',()=>{keepNames();C.level=+b.dataset.dlv;persist();renderLevelsBody();}));
   $('#btnDuelGo').addEventListener('click',()=>{keepNames();startDuel(newDuelCode(C.dept,C.level),C);});
-  $('#btnDuelCode').addEventListener('click',()=>{keepNames();startDuel($('#duelCode').value,C);});
+  $('#btnDuelCode').addEventListener('click',()=>{keepNames();if(startDuel($('#duelCode').value,C))duelCodeDraft='';});
+  $('#duelCode').addEventListener('input',e=>{duelCodeDraft=e.target.value;});
+  L.querySelectorAll('[data-dhcode]').forEach(b=>b.addEventListener('click',()=>{const i=$('#duelCode');i.value=duelCodeDraft=b.dataset.dhcode;i.focus&&i.focus();toast(tr(`Code ${b.dataset.dhcode} prêt : choisis 1 ou 2 pilotes puis « Jouer ce code ».`,`Code ${b.dataset.dhcode} is ready: pick 1 or 2 drivers, then “Play this code”.`),2600);}));
+  const clr=$('#btnDhClear');if(clr){let armed=false;clr.addEventListener('click',()=>{if(!armed){armed=true;clr.textContent=tr('⚠️ Toucher encore pour tout effacer','⚠️ Tap again to clear everything');setTimeout(()=>{armed=false;if(clr.isConnected)clr.textContent=`🗑️ ${tr('Effacer l’historique','Clear the history')}`;},4000);return;}clearDuelHist();renderLevelsBody();toast(tr('Historique effacé.','History cleared.'));});}
   return;
  }
  if(lvTab==='modes'){
