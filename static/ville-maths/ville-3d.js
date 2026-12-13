@@ -312,7 +312,7 @@
       // Saison : l'herbe devient neige, sable ou herbe dorée
       float grassMask = smoothstep(0.05, 0.17, tex.g - max(tex.r, tex.b));
       tex = mix(tex, uGrass * (0.72 + 0.55 * tex.g), grassMask * uGrassAmt);
-      vec3 light = uAmbCol + uSunCol * 0.78;
+      vec3 light = uAmbCol + uSunCol * 0.66;
       // Phares de la voiture sur l'asphalte la nuit
       if (uNight > 0.05) {
         vec2 toP = vWorld.xz - uCarPos.xz;
@@ -595,8 +595,17 @@
 
   /* ---- Construction de la ville 3D statique ---- */
   const night0 = () => 0;
+  // Petit hasard déterministe par objet (même ville à chaque partie)
+  function hseed(x, y, k) {
+    let h = (Math.floor(x * 7.31) * 73856093) ^ (Math.floor(y * 3.17) * 19349663) ^ (k * 83492791);
+    h = (h ^ (h >>> 13)) * 1274126177;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  const SIGNS = [[0.98, 0.36, 0.30], [0.10, 0.76, 0.65], [1.0, 0.72, 0.10], [0.27, 0.62, 1.0], [0.95, 0.40, 0.62], [0.62, 0.42, 1.0], [0.98, 0.55, 0.22]];
+
   function buildStaticCity(mb, world) {
     const { buildings, trees, lamps, statics } = world;
+    const props = world.props || [];
     const shadowCol = [0.06, 0.08, 0.14];
 
     // 1. Bâtiments + monuments emblématiques
@@ -629,6 +638,13 @@
           mb.tri(b.x, Hh, b.y, b.x + b.w, Hh, b.y, cx, Hh + R, b.y, baseCol, 1, 0);
           mb.tri(b.x, Hh, b.y + b.h, b.x + b.w, Hh, b.y + b.h, cx, Hh + R, b.y + b.h, baseCol, 1, 0);
         }
+        // cheminée en briques et perron
+        {
+          const chx = b.rot ? (hseed(b.x, b.y, 3) < 0.5 ? cx - R * 0.55 : cx + R * 0.55) : b.x + b.w * (0.25 + 0.5 * hseed(b.x, b.y, 3));
+          const chz = b.rot ? b.y + b.h * 0.3 : cz - R * 0.5;
+          mb.box(chx - 3, Hh + R * 0.35, chz - 3, chx + 3, Hh + R + 5, chz + 3, [0.70, 0.40, 0.30], [0.35, 0.30, 0.28]);
+        }
+        mb.box(cx - 9, 0, b.y + b.h, cx + 9, 1.6, b.y + b.h + 5, [0.80, 0.78, 0.74], [0.86, 0.84, 0.80]);
         // porte et fenêtres sur la façade sud
         mb.box(cx - 5, 0, b.y + b.h, cx + 5, 13, b.y + b.h + 0.8, [0.42, 0.28, 0.18], [0.42, 0.28, 0.18]);
         for (const wx of [b.x + b.w * 0.22, b.x + b.w * 0.78]) mb.box(wx - 5, 8, b.y + b.h, wx + 5, 15, b.y + b.h + 0.6, [0.62, 0.80, 0.94], [0.62, 0.80, 0.94], night0(), 0);
@@ -673,8 +689,36 @@
         continue;
       }
 
-      // Volume principal
-      mb.box(b.x, 0, b.y, b.x + b.w, H, b.y + b.h, baseCol, roofCol, isWindowed ? 1 : 0, 0);
+      // Volume principal : rez-de-chaussée vitré avec auvent et enseignes, étages à fenêtres, bandeaux
+      const shop = isWindowed && (!b.roof || b.roof === 'spire');
+      if (shop) {
+        const G = 13, sg = SIGNS[Math.floor(hseed(b.x, b.y, 1) * SIGNS.length)];
+        const pil = hexRGB(b.col, 0.62);
+        mb.box(b.x + 1.4, 0, b.y + 1.4, b.x + b.w - 1.4, G, b.y + b.h - 1.4, [0.15, 0.21, 0.29], [0.15, 0.21, 0.29], 3, 0);
+        const nPx = Math.max(2, Math.round(b.w / 34)), nPz = Math.max(2, Math.round(b.h / 34));
+        for (let k = 0; k <= nPx; k++) {
+          const px = b.x + (b.w - 3) * k / nPx;
+          mb.box(px, 0, b.y, px + 3, G, b.y + 2.2, pil, pil);
+          mb.box(px, 0, b.y + b.h - 2.2, px + 3, G, b.y + b.h, pil, pil);
+        }
+        for (let k = 1; k < nPz; k++) {
+          const pz = b.y + (b.h - 3) * k / nPz;
+          mb.box(b.x, 0, pz, b.x + 2.2, G, pz + 3, pil, pil);
+          mb.box(b.x + b.w - 2.2, 0, pz, b.x + b.w, G, pz + 3, pil, pil);
+        }
+        // auvent continu + bandeau d'enseigne lumineux
+        mb.box(b.x - 4, G, b.y - 4, b.x + b.w + 4, G + 1.8, b.y + b.h + 4, [0.86, 0.87, 0.89], [0.78, 0.80, 0.83]);
+        mb.box(b.x - 4.2, G - 3.4, b.y - 4.2, b.x + b.w + 4.2, G, b.y - 3.4, sg, sg, 2, 2);
+        mb.box(b.x - 4.2, G - 3.4, b.y + b.h + 3.4, b.x + b.w + 4.2, G, b.y + b.h + 4.2, sg, sg, 2, 2);
+        mb.box(b.x, G + 1.8, b.y, b.x + b.w, H, b.y + b.h, baseCol, roofCol, 1, 0);
+        // bandeaux d'étage sur les tours
+        if (H > 90) {
+          const bc = hexRGB(b.col, 1.12);
+          for (let y = G + 46; y < H - 20; y += 48) mb.box(b.x - 0.9, y, b.y - 0.9, b.x + b.w + 0.9, y + 1.8, b.y + b.h + 0.9, bc, bc);
+        }
+      } else {
+        mb.box(b.x, 0, b.y, b.x + b.w, H, b.y + b.h, baseCol, roofCol, isWindowed ? 1 : 0, 0);
+      }
       // Corniche / parapet sur le toit
       mb.box(b.x - 1.5, H, b.y - 1.5, b.x + b.w + 1.5, H + 3.5, b.y + 3, trimCol, trimCol);
       mb.box(b.x - 1.5, H, b.y + b.h - 3, b.x + b.w + 1.5, H + 3.5, b.y + b.h + 1.5, trimCol, trimCol);
@@ -755,6 +799,22 @@
           break;
         }
         default: {
+          if (shop) {
+            const r1 = hseed(b.x, b.y, 2);
+            if (H > 170) {
+              // couronne en retrait + antenne
+              const ix = b.w * 0.16, iz = b.h * 0.16;
+              mb.box(b.x + ix, H + 3.5, b.y + iz, b.x + b.w - ix, H + 22, b.y + b.h - iz, baseCol, roofCol, 1, 0);
+              mb.cylinder(cx + b.w * 0.18, H + 22, H + 60, cz, 1.3, 0.6, 4, [0.70, 0.73, 0.78], 0);
+              mb.box(cx + b.w * 0.18 - 1.6, H + 58, cz - 1.6, cx + b.w * 0.18 + 1.6, H + 61, cz + 1.6, [1.0, 0.22, 0.20], [1.0, 0.22, 0.20], 2, 2);
+            } else if (r1 < 0.6) {
+              // château d'eau sur pieds
+              const tx = b.x + b.w * (0.25 + 0.2 * r1), tz = b.y + b.h * 0.3;
+              for (const [lx, lz] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) mb.box(tx + lx - 0.6, H, tz + lz - 0.6, tx + lx + 0.6, H + 6, tz + lz + 0.6, [0.30, 0.28, 0.26], [0.30, 0.28, 0.26]);
+              mb.cylinder(tx, H + 6, H + 17, tz, 6.5, 6.5, 8, [0.58, 0.42, 0.30], 0, 1, false);
+              mb.cone(tx, H + 17, H + 22, tz, 7, 8, [0.40, 0.30, 0.24], 0);
+            }
+          }
           // Blocs techniques / clims sur les toits
           if (b.ac) {
             for (const a of b.ac) {
@@ -768,6 +828,15 @@
     // 2. Arbres 3D (tronc + feuillage étagé + ombre)
     for (const t of trees) {
       const r = t.r;
+      if (t.k === 'round') {
+        // arbre d'alignement feuillu dans sa fosse
+        mb.quad(t.x - 4.5, 0.35, t.y - 4.5, t.x + 4.5, 0.35, t.y - 4.5, t.x + 4.5, 0.35, t.y + 4.5, t.x - 4.5, 0.35, t.y + 4.5, 0, 1, 0, [0.36, 0.29, 0.22], 1, 0);
+        mb.cylinder(t.x, 0, r * 1.5, t.y, r * 0.16, r * 0.12, 5, [0.44, 0.30, 0.19], 0, 1, false);
+        const g = hseed(t.x, t.y, 5), fc = [0.20 + 0.10 * g, 0.55 + 0.12 * g, 0.24];
+        mb.cylinder(t.x, r * 1.25, r * 2.05, t.y, r * 0.55, r * 0.98, 6, fc, 4, 1, false);
+        mb.dome(t.x, r * 2.05, t.y, r * 0.98, r * 1.05, r * 0.98, 6, 2, [fc[0] * 1.15, fc[1] * 1.12, fc[2] * 1.1], 4);
+        continue;
+      }
       mb.disc(t.x, 0.25, t.y, r * 1.15, 8, shadowCol, 0.24);
       mb.cylinder(t.x, 0, r * 1.1, t.y, r * 0.22, r * 0.16, 6, [0.46, 0.30, 0.18], 0);
       mb.cone(t.x, r * 0.85, r * 2.55, t.y, r * 1.05, 7, [0.18, 0.56, 0.29], 4);
@@ -786,6 +855,92 @@
     for (const l of lamps) {
       mb.cylinder(l.x, 0, 32, l.y, 1.6, 1.1, 6, [0.20, 0.24, 0.30], 0);
       mb.box(l.x - 3.2, 31, l.y - 3.2, l.x + 3.2, 35, l.y + 3.2, [1.0, 0.90, 0.62], [1.0, 0.92, 0.68], 2, 2);
+    }
+
+    // 3b. Mobilier urbain : bancs, poubelles, bornes, abribus, terrasses, kiosques, jardinières, massifs
+    const wood = [0.58, 0.40, 0.24], metal = [0.24, 0.27, 0.31];
+    for (const q of props) {
+      const x = q.x, z = q.y;
+      switch (q.t) {
+        case 'bench': {
+          // assise parallèle au trottoir, dossier côté intérieur
+          const L = 7, bx = q.nx * 1.8, bz = q.ny * 1.8;
+          if (q.ax === 0) {
+            mb.box(x - L, 0, z - 0.6, x - L + 1, 3, z + 0.6, metal, metal);
+            mb.box(x + L - 1, 0, z - 0.6, x + L, 3, z + 0.6, metal, metal);
+            mb.box(x - L, 3, z - 2, x + L, 3.9, z + 2, wood, wood);
+            mb.box(x - L, 3.9, z - bz - 0.5, x + L, 8, z - bz + 0.5, wood, wood);
+          } else {
+            mb.box(x - 0.6, 0, z - L, x + 0.6, 3, z - L + 1, metal, metal);
+            mb.box(x - 0.6, 0, z + L - 1, x + 0.6, 3, z + L, metal, metal);
+            mb.box(x - 2, 3, z - L, x + 2, 3.9, z + L, wood, wood);
+            mb.box(x - bx - 0.5, 3.9, z - L, x - bx + 0.5, 8, z + L, wood, wood);
+          }
+          break;
+        }
+        case 'bin':
+          mb.cylinder(x, 0, 6.5, z, 2.2, 2.4, 6, [0.18, 0.40, 0.30], 0);
+          break;
+        case 'hydrant':
+          mb.cylinder(x, 0, 5, z, 1.5, 1.4, 6, [0.86, 0.20, 0.16], 0);
+          mb.dome(x, 5, z, 1.6, 1.4, 1.6, 6, 2, [0.92, 0.80, 0.20], 0);
+          break;
+        case 'planter':
+          mb.box(x - 5, 0, z - 5, x + 5, 4, z + 5, [0.74, 0.71, 0.66], [0.44, 0.33, 0.24]);
+          mb.dome(x, 4, z, 4.4, 5, 4.4, 6, 2, [0.27, 0.58, 0.28], 4);
+          if (q.c) mb.dome(x + 1.5, 6.5, z - 1, 1.8, 2, 1.8, 5, 1, hexRGB(q.c, 1), 0);
+          break;
+        case 'flowers': {
+          const c = hexRGB(q.c || '#ff6b9a', 1), c2 = [0.98, 0.86, 0.24];
+          mb.box(x - 16, 0, z - 9, x + 16, 1.0, z + 9, [0.36, 0.28, 0.20], [0.36, 0.28, 0.20]);
+          for (let k = 0; k < 6; k++) {
+            const fx = x - 12 + (k % 3) * 12, fz = z - 4.5 + Math.floor(k / 3) * 9;
+            mb.dome(fx, 1, fz, 4.5, 2.6, 3.6, 5, 1, k % 2 ? c : c2, 0);
+          }
+          break;
+        }
+        case 'parasol': {
+          const c = hexRGB(q.c || '#ff5a4e', 1);
+          mb.disc(x, 0.3, z, 11, 8, shadowCol, 0.2);
+          mb.cylinder(x, 0, 15, z, 0.6, 0.6, 4, [0.85, 0.85, 0.85], 0, 1, false);
+          mb.dome(x, 13.5, z, 11, 4.5, 11, 8, 2, c, 0);
+          mb.cylinder(x, 0, 4.5, z, 4, 4, 8, [0.95, 0.95, 0.93], 0);
+          for (const [dx, dz] of [[-7, 0], [7, 0], [0, -7], [0, 7]]) mb.box(x + dx - 1.6, 0, z + dz - 1.6, x + dx + 1.6, 3, z + dz + 1.6, [0.30, 0.32, 0.36], [0.30, 0.32, 0.36]);
+          break;
+        }
+        case 'kiosk': {
+          const c = hexRGB(q.c || '#19c3a6', 1);
+          mb.disc(x, 0.3, z, 14, 8, shadowCol, 0.22);
+          mb.box(x - 8, 0, z - 8, x + 8, 11, z + 8, [0.95, 0.94, 0.90], [0.95, 0.94, 0.90]);
+          mb.box(x - 8.2, 4, z + 8, x + 8.2, 10, z + 8.6, [0.20, 0.26, 0.34], [0.20, 0.26, 0.34], 3, 3);
+          mb.box(x - 11, 11, z - 11, x + 11, 13, z + 11, c, c);
+          mb.box(x - 11.2, 11, z + 10.6, x + 11.2, 13, z + 11.3, c, c, 2, 2);
+          mb.dome(x, 13, z, 9, 6, 9, 4, 2, c, 0);
+          break;
+        }
+        case 'shelter': {
+          // abribus : toit, paroi vitrée, banc et panneau
+          const glass = [0.62, 0.82, 0.94], blue = [0.18, 0.48, 0.96];
+          if (q.ax === 0) {
+            const bz = z - q.ny * 4.5;
+            mb.box(x - 17, 18, z - 6, x + 17, 19.5, z + 6, [0.82, 0.85, 0.89], [0.86, 0.89, 0.93]);
+            mb.box(x - 16, 1, bz - 0.5, x + 16, 17, bz + 0.5, glass, glass, 3, 3);
+            for (const px of [x - 16.5, x + 16.5]) mb.box(px - 0.8, 0, bz - 0.8, px + 0.8, 18, bz + 0.8, metal, metal);
+            mb.box(x - 10, 4, bz + q.ny * 0.6, x + 10, 5, bz + q.ny * 3.6, wood, wood);
+            mb.box(x + 19, 0, z + q.ny * 3 - 0.6, x + 20, 21, z + q.ny * 3 + 0.6, metal, metal);
+            mb.box(x + 17.5, 21, z + q.ny * 3 - 0.8, x + 21.5, 25, z + q.ny * 3 + 0.8, blue, blue, 2, 2);
+          } else {
+            const bx = x - q.nx * 4.5;
+            mb.box(x - 6, 18, z - 17, x + 6, 19.5, z + 17, [0.82, 0.85, 0.89], [0.86, 0.89, 0.93]);
+            mb.box(bx - 0.5, 1, z - 16, bx + 0.5, 17, z + 16, glass, glass, 3, 3);
+            for (const pz of [z - 16.5, z + 16.5]) mb.box(bx - 0.8, 0, pz - 0.8, bx + 0.8, 18, pz + 0.8, metal, metal);
+            mb.box(bx + q.nx * 0.6, 4, z - 10, bx + q.nx * 3.6, 5, z + 10, wood, wood);
+            mb.box(x + q.nx * 3 - 0.6, 0, z + 19, x + q.nx * 3 + 0.6, 21, z + 20, metal, metal);
+            mb.box(x + q.nx * 3 - 0.8, 21, z + 17.5, x + q.nx * 3 + 0.8, 25, z + 21.5, blue, blue, 2, 2);
+          }
+          break;
+        }
+      }
     }
 
     // 4. Éléments spéciaux : fontaine, panneaux solaires 3D, bornes EV, véhicules garés
@@ -1390,7 +1545,8 @@
       spawnConfetti,
       setTheme,
       get theme() { return themeN; },
-      getCamPos: () => ({ x: camState.x, y: camState.y, z: camState.z })
+      getCamPos: () => ({ x: camState.x, y: camState.y, z: camState.z }),
+      stats: { staticTris: Math.round(staticCount / 3) }
     };
   };
 })();
