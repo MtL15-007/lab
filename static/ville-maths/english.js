@@ -28,7 +28,7 @@
       { short: 'Warm-up', name: 'Warm-up', desc: 'An easy start' },
       { short: 'Learner driver', name: 'Learner driver', desc: 'Calculations in several steps' },
       { short: 'Skilled driver', name: 'Skilled driver', desc: 'Problems that combine several ideas' },
-      { short: 'Expert driver', name: 'Expert driver', desc: 'Analysis, energy, conductivity & titration · timed' },
+      { short: 'Expert driver', name: 'Expert driver', desc: 'Long problems with several reasoning steps · timed' },
       { short: 'Grand challenge', name: 'Grand challenge', desc: 'The hardest missions · tight timer' }
     ],
     themes: ['Spring', 'Summer', 'Autumn', 'Winter', 'Golden desert'],
@@ -118,24 +118,24 @@
     // Textes de la page (clé data-i18n → HTML anglais)
     html: {
       noscript: 'This game needs JavaScript.',
-      backLab: '← Back to the Lab',
+      backLab: '← Back to Le Labo',
       hudTitle: 'Maths City 3D',
       joyHelp: 'Slide to drive',
       btnB: 'Brake',
       btnR: '<b>R</b><span>Reverse</span>',
-      stKicker: 'The Lab · 📐 Maths · ⚡ Physics · 🧪 Chemistry in 3D',
+      stKicker: 'Le Labo · 📐 Maths · ⚡ Physics · 🧪 Chemistry in 3D',
       stTitle: 'Maths City 3D',
       stIntro: 'Explore the city in 3D: <b>3 departments</b> (Maths, Physics, Chemistry), <b>54 missions</b> on 5 difficulty tiers, from the warm-up to the grand challenge, a <b>Daily challenge</b> and an <b>Infinite Mode</b>!',
       stVeh: 'Choose your vehicle <span style="font-weight:600;color:#5a6488;font-size:13px">(the others unlock as you win stars)</span>:',
       bQuickInf: '♾️ Infinite Mode',
       bHow: 'How to play',
       bReset: 'New game',
-      stBack: '← Back to the Lab',
+      stBack: '← Back to Le Labo',
       stCtrls: 'Keyboard: <kbd>↑</kbd> accelerate · <kbd>↓</kbd> <kbd>S</kbd> brake / reverse · <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Shift</kbd> Turbo ⚡ · <kbd>V</kbd> Easy/Sport driving · <kbd>C</kbd> 3D/2D camera · <kbd>T</kbd> day/night · <kbd>H</kbd> horn. On touch screens: joystick, <b>⚡</b> Turbo, <b>Brake</b> and <b>R</b>.',
-      stCredit: 'Game made especially for The Lab, a gift for its young researcher. No account, no data sent: your progress stays only on this device.',
+      stCredit: 'Game made especially for Le Labo, a gift for its young researcher. No account, no data sent: your progress stays only on this device.',
       lvKicker: 'Tiers &amp; modes',
       lvTitle: 'Choose your path',
-      lvLab: '← Back to the Lab',
+      lvLab: '← Back to Le Labo',
       hpKicker: 'User guide',
       hpTitle: 'How to play',
       hp1: 'Choose a department (<b>📐 Maths</b>, <b>⚡ Physics</b> or <b>🧪 Chemistry</b>) and a difficulty tier (<b>Warm-up</b>, <b>Learner driver</b>, <b>Skilled driver</b>, <b>Expert driver</b> or <b>Grand challenge</b>), drive in 3D to a <b>glowing beacon</b> and follow the <b>blue GPS route</b>.',
@@ -156,9 +156,9 @@
       qOk: 'Check', qSol: 'Show the solution', qNext: 'Continue →',
       rKicker: 'Mission complete', rNextInf: '🚨 Next call →', rOk: 'Keep driving', rLevels: 'Departments &amp; modes',
       mKicker: 'Road book', mTitle: 'Missions', mResume: 'Resume', mAbort: 'Give up the mission',
-      mLevels: 'Departments / Infinite', mFinal: 'Summary', mHome: 'Home screen', mLab: '← Back to the Lab',
+      mLevels: 'Departments / Infinite', mFinal: 'Summary', mHome: 'Home screen', mLab: '← Back to Le Labo',
       fKicker: 'Science summary', fTitle: 'Maths City 3D', fOk: 'Keep driving', fReset: 'New game (progress erased)',
-      fCredit: 'Game made especially for The Lab.'
+      fCredit: 'Game made especially for Le Labo.'
     },
     // Infobulles et libellés d’accessibilité (id → [aria-label, title])
     attrs: {

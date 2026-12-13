@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0f1630">
-<meta name="description" content="Ville des Maths : prends le volant, explore la ville et réussis des missions de maths et de physique. Trois niveaux, de l’échauffement au défi expert.">
+<meta name="description" content="Ville des Maths : prends le volant, explore la ville et réussis des missions de maths, de physique et de chimie. Cinq paliers, de l’échauffement au grand défi.">
 <link rel="icon" href="data:,">
 <title>Ville des Maths · Le Labo</title>
 <style>
@@ -329,7 +329,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <p data-i18n="hpCity"><b>🏙️ Une vraie ville à explorer :</b> cinq quartiers (Centre-ville, Les Jardins, Les Ateliers, le Campus des sciences, Les Loisirs) et leurs monuments : Tour Horizon, Grande roue, Planétarium, Parc éolien et Chantier de la grue. Respecte les <b>feux tricolores</b> 🚦 : les autres voitures s’y arrêtent aussi !</p>
   <p data-i18n="hpStars"><b>💡 Étoiles du savoir :</b> 20 étoiles sont cachées dans les rues (points jaunes sur la mini-carte). Chacune t’apprend un fait scientifique et rapporte 10 points.</p>
   <p data-i18n="hpFree"><b>Accès libre :</b> les 5 paliers sont ouverts dès le départ. Commence où tu veux et monte quand tu te sens prêt.</p>
-  <p data-i18n="hpDuel"><b>⚔️ Duel :</b> à deux sur le même appareil, chacun joue à son tour les mêmes trois missions, avec les mêmes nombres, et le meilleur total gagne. Pour jouer sur deux appareils, le premier joueur lance un duel à 1 pilote : le jeu crée un code (par exemple M3-K7QX, jamais de 0 ni de 1). Son ami tape ce code dans l’onglet ⚔️ Duel, puis vous comparez vos totaux. Le détail est dans « ❓ Comment jouer ? » de cet onglet.</p>
+  <p data-i18n="hpDuel"><b>⚔️ Duel :</b> à deux sur le même appareil, chacun joue à son tour les mêmes trois missions, avec les mêmes nombres, et le meilleur total gagne. Pour jouer sur deux appareils, le premier joueur lance un duel à 1 pilote : le jeu crée un code (par exemple M3-K7QX, jamais de 0 ni de 1). Son ami tape ce code dans l’onglet ⚔️ Duel, puis chacun compare son total avec celui de l’autre. Le détail est dans « ❓ Comment jouer ? » de cet onglet.</p>
   <p data-i18n="hpLib"><b>📚 Bibliothèque :</b> près de la Bibliothèque, une balise violette ouvre les fiches de cours (l’idée, la formule et un exemple résolu). Les missions avancées 🔒 s’ouvrent quand tu as lu leur fiche et réussi une mission d’entraînement plus facile. Pendant ces missions, le bouton 💡 Indice rappelle le cours, puis montre la première étape.</p>
   <p data-i18n="hpInf"><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! En Mode Infini, choisis ta matière et ton palier (ou le mode progressif, qui monte tout seul) pour faire grimper ta série 🔥 jusqu’à <b>×2,5</b>.</p>
   <p data-i18n="hpLang"><b>🌐 Anglais &amp; musique :</b> le bouton 🌐 fait passer le jeu du français à l’anglais. En anglais, une voix lit la mission et les directions du GPS (🗣️ pour la couper). 🎵 allume ou coupe la musique douce. Chaque palier a sa saison : printemps, été, automne, hiver et désert doré.</p>
@@ -1192,7 +1192,7 @@ const LEVELS=[
  {n:1,short:'Échauffement',name:'Échauffement',icon:'🌱',need:0,hintAt:2,hintFull:2,solAt:3,desc:'Pour démarrer en douceur'},
  {n:2,short:'Apprenti pilote',name:'Apprenti pilote',icon:'🚦',need:0,hintAt:2,hintFull:2,solAt:4,desc:'Calculs en plusieurs étapes'},
  {n:3,short:'Pilote confirmé',name:'Pilote confirmé',icon:'🏙️',need:0,hintAt:2,hintFull:3,solAt:4,desc:'Problèmes qui combinent plusieurs idées'},
- {n:4,short:'Pilote expert',name:'Pilote expert',icon:'🚀',need:0,hintAt:2,hintFull:3,solAt:5,desc:'Analyse, énergie, conductivité & titrage · chrono'},
+ {n:4,short:'Pilote expert',name:'Pilote expert',icon:'🚀',need:0,hintAt:2,hintFull:3,solAt:5,desc:'Problèmes longs, raisonnement en plusieurs étapes · chrono'},
  {n:5,short:'Grand défi',name:'Grand défi',icon:'🏆',need:0,hintAt:2,hintFull:4,solAt:6,desc:'Les missions les plus difficiles · chrono serré'}
 ];
 
@@ -1279,7 +1279,7 @@ function applyLang(){
  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(!FRHTML.has(el))FRHTML.set(el,el.innerHTML);el.innerHTML=on&&EN.html[k]!=null?EN.html[k]:FRHTML.get(el);});
  if(EN)for(const id in EN.attrs){const el=$('#'+id);if(!el)continue;if(!FRATTR.has(id))FRATTR.set(id,[el.getAttribute('aria-label'),el.getAttribute('title')]);const fr=FRATTR.get(id),en=EN.attrs[id];
   for(const [i,a] of [[0,'aria-label'],[1,'title']]){const v=on&&en[i]?en[i]:fr[i];if(v!=null)el.setAttribute(a,v);}}
- if(document.documentElement)document.documentElement.lang=on?'en':'fr';document.title=on?'Maths City 3D · The Lab':FRTITLE;
+ if(document.documentElement)document.documentElement.lang=on?'en':'fr';document.title=on?'Maths City 3D · Le Labo':FRTITLE;
  if(!on&&amb)amb.voice.cancel();
  setSoundBtn();setMusicBtns();updLangBtns();updDriveBtn();updCamBtn();updHud();updTheme(true);
  if(!$('#start').classList.contains('hidden'))openStart();
@@ -1868,7 +1868,7 @@ function showDuelFinal(){active=null;save.mode='story';persist();updHud();record
   $('#dTitle').textContent=tr(`${duelName(0)} : ${best} points`,`${duelName(0)}: ${best} points`);
   const prev=duelHist.slice(1).filter(e=>e.code===duel.code);
   const prevTxt=prev.length?`<br>${tr('Déjà joué sur cet appareil avec ce code','Already played on this device with this code')} : ${prev.slice(0,4).map(e=>e.names.map((_,p)=>`<b>${esc(dhName(e,p))}</b> ${dhTot(e,p)}`).join(', ')).join(' · ')}.`:'';
-  sum=tr(`Tu as joué seul. Pour savoir qui gagne, ton ami joue le même code <b>${duel.code}</b> sur son appareil, puis vous comparez vos deux totaux : le plus grand total gagne.`,`You played alone. To find out who wins, your friend plays the same code <b>${duel.code}</b> on their device, then you compare your two totals: the bigger total wins.`)+prevTxt;
+  sum=tr(`Tu as joué seul. Pour savoir qui gagne, ton ami joue le même code <b>${duel.code}</b> sur son appareil, puis compare ton total avec le sien : le plus grand total gagne.`,`You played alone. To find out who wins, your friend plays the same code <b>${duel.code}</b> on their device, then you compare your two totals: the bigger total wins.`)+prevTxt;
  }else if(win.length>1){
   $('#dTitle').textContent=tr(`Égalité à ${best} points !`,`A tie at ${best} points!`);
   sum=tr(`${duel.names.map((_,p)=>`<b>${esc(duelName(p))}</b> ${tots[p]}`).join(' · ')}. Même total : personne ne gagne cette fois.`,`${duel.names.map((_,p)=>`<b>${esc(duelName(p))}</b> ${tots[p]}`).join(' · ')}. Same total: nobody wins this time.`);
@@ -1902,7 +1902,7 @@ function duelHowHTML(){
  const open=duelHist.length===0?' open':'';
  return `<details class="dhow"${open}><summary>❓ ${tr('Comment jouer ?','How to play?')}</summary>
   <h4>👥 ${tr('À deux sur le même appareil','Two players on one device')}</h4>
-  <ol><li>${tr('Choisis <b>👥 2 pilotes</b> et écrivez vos deux pseudos.','Pick <b>👥 2 drivers</b> and type both nicknames.')}</li>
+  <ol><li>${tr('Choisis <b>👥 2 pilotes</b> et écris les deux pseudos.','Pick <b>👥 2 drivers</b> and type both nicknames.')}</li>
   <li>${tr('Choisis la matière et le palier.','Pick the subject and the tier.')}</li>
   <li>${tr('Touche <b>⚔️ Lancer un nouveau duel</b>.','Tap <b>⚔️ Start a new duel</b>.')}</li>
   <li>${tr('Chacun joue à son tour : quand le jeu le dit, passe l’appareil à l’autre. Il y a 3 missions chacun.','Take turns: when the game says so, hand the device to the other player. Each of you plays 3 missions.')}</li>
@@ -1912,7 +1912,7 @@ function duelHowHTML(){
   <li>${tr('Le jeu crée un code, par exemple M3-K7QX. Il est écrit en haut du duel et sur l’écran de fin.','The game makes a code, for example M3-K7QX. It is shown at the top of the duel and on the end screen.')}</li>
   <li>${tr('Il donne ce code à son ami.','They give that code to their friend.')}</li>
   <li>${tr('Sur son propre appareil, l’ami choisit <b>👤 1 pilote</b>, écrit le code dans la case et touche <b>🔑 Jouer ce code</b>. Il a les mêmes missions avec les mêmes nombres.','On their own device, the friend picks <b>👤 1 driver</b>, types the code in the box and taps <b>🔑 Play this code</b>. They get the same missions with the same numbers.')}</li>
-  <li>${tr('Comparez vos deux totaux : le plus grand gagne. Chaque total reste dans l’historique de son appareil.','Compare your two totals: the bigger one wins. Each total stays in the history of its own device.')}</li></ol>
+  <li>${tr('Compare ton total avec celui de ton ami : le plus grand gagne. Chaque total reste dans l’historique de son appareil.','Compare your two totals: the bigger one wins. Each total stays in the history of its own device.')}</li></ol>
   <p class="tip">🔑 ${tr('On n’invente jamais un code : c’est toujours le jeu qui le crée. Un code a une lettre, un chiffre de 1 à 5, un tiret et 4 signes, sans 0 ni 1 (par exemple M3-K7QX).','Never make up a code: the game always creates it. A code has a letter, a digit from 1 to 5, a dash and 4 characters, with no 0 and no 1 (for example M3-K7QX).')}</p></details>`;}
 function duelHistHTML(){
  if(!duelHist.length)return `<div class="dhist"><h3>📜 ${tr('Historique des duels','Duel history')}</h3><p style="color:#5a6488;font-size:13px;margin:0">${tr('Aucun duel terminé pour l’instant. Les résultats s’enregistrent ici, sur cet appareil seulement.','No finished duel yet. Results are saved here, on this device only.')}</p></div>`;
