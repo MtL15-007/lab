@@ -298,6 +298,8 @@
     uniform vec2 uCarDir;
     uniform float uFogStart;
     uniform float uFogEnd;
+    uniform vec3 uGrass;
+    uniform float uGrassAmt;
     void main(){
       vec3 tex;
       if (vUv.x >= 0.0 && vUv.x <= 1.0 && vUv.y >= 0.0 && vUv.y <= 1.0) {
@@ -307,6 +309,9 @@
         float wave = 0.03 * sin(vWorld.x * 0.015) * cos(vWorld.z * 0.015);
         tex = vec3(0.35 + wave, 0.62 + wave, 0.30);
       }
+      // Saison : l'herbe devient neige, sable ou herbe dorée
+      float grassMask = smoothstep(0.05, 0.17, tex.g - max(tex.r, tex.b));
+      tex = mix(tex, uGrass * (0.72 + 0.55 * tex.g), grassMask * uGrassAmt);
       vec3 light = uAmbCol + uSunCol * 0.78;
       // Phares de la voiture sur l'asphalte la nuit
       if (uNight > 0.05) {
@@ -364,6 +369,11 @@
     uniform vec2 uCarDir;
     uniform float uFogStart;
     uniform float uFogEnd;
+    uniform vec3 uFoliage;
+    uniform float uFolAmt;
+    uniform vec3 uBlossom;
+    uniform float uBlossomAmt;
+    uniform float uSnow;
 
     float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -372,6 +382,18 @@
       vec3 base = vCol.rgb;
       float alpha = vCol.a;
       vec3 col;
+
+      // Saison : feuillage des arbres (mat 4)
+      if (vMat > 3.5) {
+        float h = hash2(floor(vWorld.xz / 37.0));
+        vec3 fol = uFoliage * (0.78 + 0.5 * h) * (0.75 + 0.6 * base.g);
+        base = mix(base, fol, uFolAmt);
+        if (h > 0.55) base = mix(base, uBlossom * (0.85 + 0.3 * base.g), uBlossomAmt);
+      }
+      // Neige posée sur le dessus des toits et des arbres en hiver
+      if (uSnow > 0.0 && vWorld.y > 5.0 && (vMat < 1.5 || vMat > 3.5) && (vMat < 2.5 || vMat > 3.5)) {
+        base = mix(base, vec3(0.94, 0.96, 1.0), uSnow * smoothstep(0.55, 0.92, normalize(vNorm).y));
+      }
 
       if (vMat > 1.5 && vMat < 2.5) {
         // Matériau émissif (phares, feux stop, balises GPS, lampadaires)
@@ -414,7 +436,7 @@
         col = base * lit;
 
         // Reflet spéculaire sur carrosserie / verre / panneaux solaires (mat == 3)
-        if (vMat > 2.5) {
+        if (vMat > 2.5 && vMat < 3.5) {
           vec3 V = normalize(uCamPos - vWorld);
           vec3 H = normalize(uSunDir + V);
           float spec = pow(max(dot(N, H), 0.0), 28.0);
@@ -748,8 +770,8 @@
       const r = t.r;
       mb.disc(t.x, 0.25, t.y, r * 1.15, 8, shadowCol, 0.24);
       mb.cylinder(t.x, 0, r * 1.1, t.y, r * 0.22, r * 0.16, 6, [0.46, 0.30, 0.18], 0);
-      mb.cone(t.x, r * 0.85, r * 2.55, t.y, r * 1.05, 7, [0.18, 0.56, 0.29], 0);
-      mb.cone(t.x, r * 1.65, r * 3.25, t.y, r * 0.78, 7, [0.27, 0.70, 0.38], 0);
+      mb.cone(t.x, r * 0.85, r * 2.55, t.y, r * 1.05, 7, [0.18, 0.56, 0.29], 4);
+      mb.cone(t.x, r * 1.65, r * 3.25, t.y, r * 0.78, 7, [0.27, 0.70, 0.38], 4);
     }
 
     // 2b. Feux tricolores : poteaux et boîtiers (les lampes allumées sont dynamiques)
@@ -902,7 +924,9 @@
       uCarPos: gl.getUniformLocation(groundProg, 'uCarPos'),
       uCarDir: gl.getUniformLocation(groundProg, 'uCarDir'),
       uFogStart: gl.getUniformLocation(groundProg, 'uFogStart'),
-      uFogEnd: gl.getUniformLocation(groundProg, 'uFogEnd')
+      uFogEnd: gl.getUniformLocation(groundProg, 'uFogEnd'),
+      uGrass: gl.getUniformLocation(groundProg, 'uGrass'),
+      uGrassAmt: gl.getUniformLocation(groundProg, 'uGrassAmt')
     };
     const wLoc = {
       aPos: gl.getAttribLocation(worldProg, 'aPos'),
@@ -920,7 +944,12 @@
       uCarPos: gl.getUniformLocation(worldProg, 'uCarPos'),
       uCarDir: gl.getUniformLocation(worldProg, 'uCarDir'),
       uFogStart: gl.getUniformLocation(worldProg, 'uFogStart'),
-      uFogEnd: gl.getUniformLocation(worldProg, 'uFogEnd')
+      uFogEnd: gl.getUniformLocation(worldProg, 'uFogEnd'),
+      uFoliage: gl.getUniformLocation(worldProg, 'uFoliage'),
+      uFolAmt: gl.getUniformLocation(worldProg, 'uFolAmt'),
+      uBlossom: gl.getUniformLocation(worldProg, 'uBlossom'),
+      uBlossomAmt: gl.getUniformLocation(worldProg, 'uBlossomAmt'),
+      uSnow: gl.getUniformLocation(worldProg, 'uSnow')
     };
 
     function bindWorldAttribs(buf) {
@@ -937,6 +966,47 @@
     const camState = { x: world.car.x - 140, y: 78, z: world.car.y, tx: world.car.x, ty: 20, tz: world.car.y, yaw: world.car.a, roll: 0, pitch: 0 };
     let lastVP = new Float32Array(16);
     const particles = [];
+
+    // Une saison par palier : 1 printemps, 2 été, 3 automne, 4 hiver, 5 désert doré
+    const THEMES = {
+      1: { zen: [0.30, 0.62, 0.95], hor: [0.86, 0.93, 0.99], sun: [1.0, 0.97, 0.90], amb: [0.45, 0.51, 0.58], fol: [0.40, 0.76, 0.34], folAmt: 0.35, blo: [0.99, 0.70, 0.84], bloAmt: 0.75, grass: [0.46, 0.76, 0.36], grassAmt: 0.35, snow: 0, wx: 'petals', wxCol: [[1.0, 0.74, 0.86], [1.0, 0.86, 0.92], [0.98, 0.62, 0.78]] },
+      2: { zen: [0.24, 0.59, 0.94], hor: [0.80, 0.91, 0.99], sun: [1.0, 0.96, 0.84], amb: [0.44, 0.50, 0.58], fol: [0.27, 0.70, 0.38], folAmt: 0, blo: [1, 1, 1], bloAmt: 0, grass: [0.40, 0.70, 0.32], grassAmt: 0, snow: 0, wx: 'none', wxCol: [] },
+      3: { zen: [0.36, 0.55, 0.80], hor: [0.95, 0.86, 0.72], sun: [1.0, 0.86, 0.66], amb: [0.47, 0.45, 0.48], fol: [0.90, 0.46, 0.13], folAmt: 0.85, blo: [0.98, 0.78, 0.20], bloAmt: 0.55, grass: [0.66, 0.60, 0.30], grassAmt: 0.55, snow: 0, wx: 'leaves', wxCol: [[0.92, 0.45, 0.12], [0.98, 0.72, 0.18], [0.80, 0.26, 0.12]] },
+      4: { zen: [0.55, 0.68, 0.84], hor: [0.90, 0.93, 0.97], sun: [0.90, 0.94, 1.0], amb: [0.53, 0.57, 0.66], fol: [0.18, 0.40, 0.30], folAmt: 0.45, blo: [1, 1, 1], bloAmt: 0, grass: [0.92, 0.95, 0.99], grassAmt: 0.92, snow: 0.85, wx: 'snow', wxCol: [[1, 1, 1], [0.92, 0.96, 1.0]] },
+      5: { zen: [0.38, 0.58, 0.86], hor: [0.98, 0.85, 0.62], sun: [1.0, 0.88, 0.66], amb: [0.50, 0.46, 0.42], fol: [0.55, 0.62, 0.30], folAmt: 0.5, blo: [1, 1, 1], bloAmt: 0, grass: [0.86, 0.72, 0.48], grassAmt: 0.85, snow: 0, wx: 'dust', wxCol: [[0.92, 0.78, 0.52], [0.98, 0.86, 0.62]] }
+    };
+    let theme = THEMES[2], themeN = 2;
+    const wxParts = [];
+    function setTheme(n) { if (!THEMES[n]) return; themeN = n; theme = THEMES[n]; wxParts.length = 0; }
+    function updateWeather(dt, timeSec) {
+      const wx = theme.wx;
+      if (wx === 'none') return;
+      const want = wx === 'snow' ? 90 : wx === 'dust' ? 60 : 45;
+      const cx = camState.tx, cz = camState.tz;
+      while (wxParts.length < want) {
+        const a = Math.random() * TAU, r = 40 + Math.random() * 520;
+        wxParts.push({
+          x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r,
+          y: wx === 'dust' ? 2 + Math.random() * 40 : 20 + Math.random() * 160,
+          vy: wx === 'snow' ? -(18 + Math.random() * 16) : wx === 'dust' ? (Math.random() - 0.3) * 6 : -(12 + Math.random() * 10),
+          vx: wx === 'dust' ? 45 + Math.random() * 35 : (Math.random() - 0.5) * 20,
+          ph: Math.random() * TAU, s: wx === 'snow' ? 1.3 + Math.random() * 1.1 : wx === 'dust' ? 1.0 + Math.random() * 1.4 : 2.2 + Math.random() * 1.3,
+          col: theme.wxCol[Math.floor(Math.random() * theme.wxCol.length)]
+        });
+      }
+      for (let i = wxParts.length - 1; i >= 0; i--) {
+        const w = wxParts[i];
+        w.x += (w.vx + Math.sin(timeSec * 1.7 + w.ph) * 14) * dt;
+        w.z += Math.cos(timeSec * 1.3 + w.ph) * 12 * dt;
+        w.y += w.vy * dt;
+        const far = Math.hypot(w.x - cx, w.z - cz) > 620;
+        if (w.y < 0.5 || w.y > 60 && wx === 'dust' || far) { wxParts.splice(i, 1); continue; }
+        const s = w.s;
+        if (wx === 'snow') dynMB.box(w.x - s, w.y - s, w.z - s, w.x + s, w.y + s, w.z + s, w.col, w.col, 2, 2, 0.9);
+        else if (wx === 'dust') dynMB.box(w.x - s, w.y - s * 0.5, w.z - s, w.x + s, w.y + s * 0.5, w.z + s, w.col, w.col, 0, 0, 0.55);
+        else dynMB.rotBox(w.x, w.z, timeSec * 2.2 + w.ph, -s, w.y - 0.35, -s * 0.7, s, w.y + 0.35, s * 0.7, w.col, 0, 0.95, Math.sin(timeSec * 3 + w.ph) * 0.8, Math.cos(timeSec * 2 + w.ph) * 0.6, w.y);
+      }
+    }
     const wheels = (world.statics || []).filter(s => s.t === 'wheel');
     const turbines = (world.statics || []).filter(s => s.t === 'turbine');
 
@@ -1056,8 +1126,8 @@
       lastVP = mul4(proj, view);
 
       // Ambiance Jour / Coucher de soleil / Nuit
-      let zenith = [0.24, 0.59, 0.94], horizon = [0.80, 0.91, 0.99];
-      let sunCol = [1.0, 0.97, 0.88], ambCol = [0.44, 0.50, 0.58];
+      let zenith = theme.zen.slice(), horizon = theme.hor.slice();
+      let sunCol = theme.sun.slice(), ambCol = theme.amb.slice();
       if (dusk > 0) {
         zenith = mix3(zenith, [0.22, 0.25, 0.52], dusk);
         horizon = mix3(horizon, [0.99, 0.56, 0.34], dusk);
@@ -1112,6 +1182,8 @@
       gl.uniform2f(gndLoc.uCarDir, fx, fy);
       gl.uniform1f(gndLoc.uFogStart, fogStart);
       gl.uniform1f(gndLoc.uFogEnd, fogEnd);
+      gl.uniform3fv(gndLoc.uGrass, theme.grass);
+      gl.uniform1f(gndLoc.uGrassAmt, theme.grassAmt);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       // ---- Passe 3 : Ville 3D statique ----
@@ -1128,6 +1200,11 @@
       gl.uniform3f(wLoc.uCarPos, car.x, 8, car.y);
       gl.uniform2f(wLoc.uCarDir, fx, fy);
       gl.uniform1f(wLoc.uFogStart, fogStart);
+      gl.uniform3fv(wLoc.uFoliage, theme.fol);
+      gl.uniform1f(wLoc.uFolAmt, theme.folAmt);
+      gl.uniform3fv(wLoc.uBlossom, theme.blo);
+      gl.uniform1f(wLoc.uBlossomAmt, theme.bloAmt);
+      gl.uniform1f(wLoc.uSnow, theme.snow);
       gl.uniform1f(wLoc.uFogEnd, fogEnd);
       bindWorldAttribs(staticBuf);
       gl.drawArrays(gl.TRIANGLES, 0, staticCount);
@@ -1270,6 +1347,9 @@
         }
       }
 
+      // Météo de la saison (pétales, feuilles, neige, poussière dorée)
+      updateWeather(dt || 0.016, timeSec || 0);
+
       // Particules (turbo / freinage / confettis)
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
@@ -1308,6 +1388,8 @@
       project,
       snapCamera,
       spawnConfetti,
+      setTheme,
+      get theme() { return themeN; },
       getCamPos: () => ({ x: camState.x, y: camState.y, z: camState.z })
     };
   };
