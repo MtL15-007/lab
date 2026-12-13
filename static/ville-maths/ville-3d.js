@@ -572,6 +572,7 @@
   }
 
   /* ---- Construction de la ville 3D statique ---- */
+  const night0 = () => 0;
   function buildStaticCity(mb, world) {
     const { buildings, trees, lamps, statics } = world;
     const shadowCol = [0.06, 0.08, 0.14];
@@ -587,6 +588,37 @@
       // Ombre au pied du bâtiment
       mb.quad(b.x - 4, 0.22, b.y - 4, b.x + b.w + 8, 0.22, b.y - 4, b.x + b.w + 8, 0.22, b.y + b.h + 8, b.x - 4, 0.22, b.y + b.h + 8, 0, 1, 0, shadowCol, 0.26, 0);
 
+      if (b.roof === 'pitched') {
+        // Maison des Jardins : murs clairs, toit à deux pentes en tuiles, porte et fenêtres
+        const Hh = Math.max(16, b.ht * 1.0);
+        mb.box(b.x, 0, b.y, b.x + b.w, Hh, b.y + b.h, baseCol, baseCol, 0, 0);
+        const rc = hexRGB(b.rc || '#c0563a', 1), rcD = hexRGB(b.rc || '#c0563a', 0.82), o = 4;
+        const R = Math.min(b.w, b.h) * 0.34, cx = b.x + b.w / 2, cz = b.y + b.h / 2;
+        if (!b.rot) {
+          const x0 = b.x - o, x1 = b.x + b.w + o, z0 = b.y - o, z1 = b.y + b.h + o;
+          mb.quad(x0, Hh, z0, x1, Hh, z0, x1, Hh + R, cz, x0, Hh + R, cz, 0, 0.72, -0.69, rc, 1, 0);
+          mb.quad(x0, Hh, z1, x1, Hh, z1, x1, Hh + R, cz, x0, Hh + R, cz, 0, 0.72, 0.69, rcD, 1, 0);
+          mb.tri(b.x, Hh, b.y, b.x, Hh, b.y + b.h, b.x, Hh + R, cz, baseCol, 1, 0);
+          mb.tri(b.x + b.w, Hh, b.y, b.x + b.w, Hh, b.y + b.h, b.x + b.w, Hh + R, cz, baseCol, 1, 0);
+        } else {
+          const x0 = b.x - o, x1 = b.x + b.w + o, z0 = b.y - o, z1 = b.y + b.h + o;
+          mb.quad(x0, Hh, z0, x0, Hh, z1, cx, Hh + R, z1, cx, Hh + R, z0, -0.69, 0.72, 0, rc, 1, 0);
+          mb.quad(x1, Hh, z0, x1, Hh, z1, cx, Hh + R, z1, cx, Hh + R, z0, 0.69, 0.72, 0, rcD, 1, 0);
+          mb.tri(b.x, Hh, b.y, b.x + b.w, Hh, b.y, cx, Hh + R, b.y, baseCol, 1, 0);
+          mb.tri(b.x, Hh, b.y + b.h, b.x + b.w, Hh, b.y + b.h, cx, Hh + R, b.y + b.h, baseCol, 1, 0);
+        }
+        // porte et fenêtres sur la façade sud
+        mb.box(cx - 5, 0, b.y + b.h, cx + 5, 13, b.y + b.h + 0.8, [0.42, 0.28, 0.18], [0.42, 0.28, 0.18]);
+        for (const wx of [b.x + b.w * 0.22, b.x + b.w * 0.78]) mb.box(wx - 5, 8, b.y + b.h, wx + 5, 15, b.y + b.h + 0.6, [0.62, 0.80, 0.94], [0.62, 0.80, 0.94], night0(), 0);
+        continue;
+      }
+      if (b.roof === 'container') {
+        mb.box(b.x, 0, b.y, b.x + b.w, H, b.y + b.h, baseCol, roofCol, 0, 0);
+        for (let rx = b.x + 6; rx < b.x + b.w - 3; rx += 9) {
+          mb.box(rx, 1, b.y - 0.6, rx + 1.6, H - 1, b.y + b.h + 0.6, trimCol, trimCol, 0, 0);
+        }
+        continue;
+      }
       if (b.roof === 'tower') {
         // Tour de la radio : base + flèche rayée rouge et blanc + balise clignotante
         const cx = b.x + b.w / 2, cz = b.y + b.h / 2;
@@ -676,6 +708,26 @@
           }
           break;
         }
+        case 'spire': {
+          // Gratte-ciel du centre : étage en retrait + flèche avec balise rouge
+          mb.box(b.x + b.w * 0.18, H + 3.5, b.y + b.h * 0.18, b.x + b.w * 0.82, H + 32, b.y + b.h * 0.82, baseCol, roofCol, 1, 0);
+          mb.cylinder(cx, H + 32, H + 100, cz, 3.2, 0.6, 6, [0.86, 0.89, 0.94], 3);
+          mb.box(cx - 2.6, H + 98, cz - 2.6, cx + 2.6, H + 104, cz + 2.6, [1.0, 0.22, 0.20], [1.0, 0.22, 0.20], 2, 2);
+          break;
+        }
+        case 'solarroof': {
+          for (let px = b.x + 12; px < b.x + b.w - 40; px += 46) {
+            mb.quad(px, H + 4, b.y + b.h - 14, px + 36, H + 4, b.y + b.h - 14, px + 36, H + 12, b.y + 14, px, H + 12, b.y + 14, 0, 0.96, 0.27, [0.14, 0.30, 0.58], 1, 3);
+          }
+          break;
+        }
+        case 'planetarium': {
+          const dr = Math.min(b.w, b.h) * 0.42;
+          mb.cylinder(cx, H, H + 6, cz, dr * 1.04, dr * 1.02, 18, [0.80, 0.84, 0.90], 0);
+          mb.dome(cx, H + 6, cz, dr, dr * 0.82, dr, 18, 6, [0.88, 0.91, 0.96], 3);
+          mb.box(cx - 5, H + 6, cz - dr * 0.9, cx + 5, H + 6 + dr * 0.86, cz - dr * 0.1, [0.20, 0.26, 0.42], [0.20, 0.26, 0.42], 0, 0);
+          break;
+        }
         case 'parking': {
           mb.box(cx - 22, H + 2, cz - 22, cx + 22, H + 10, cz + 22, [0.18, 0.48, 0.96], [0.18, 0.48, 0.96], 0, 2);
           break;
@@ -698,6 +750,14 @@
       mb.cylinder(t.x, 0, r * 1.1, t.y, r * 0.22, r * 0.16, 6, [0.46, 0.30, 0.18], 0);
       mb.cone(t.x, r * 0.85, r * 2.55, t.y, r * 1.05, 7, [0.18, 0.56, 0.29], 0);
       mb.cone(t.x, r * 1.65, r * 3.25, t.y, r * 0.78, 7, [0.27, 0.70, 0.38], 0);
+    }
+
+    // 2b. Feux tricolores : poteaux et boîtiers (les lampes allumées sont dynamiques)
+    for (const L of (world.lights || [])) {
+      for (const p of L.poles) {
+        mb.cylinder(p.x, 0, 30, p.y, 1.7, 1.3, 6, [0.18, 0.20, 0.24], 0);
+        mb.box(p.x - 3, 30, p.y - 3, p.x + 3, 50, p.y + 3, [0.11, 0.12, 0.15], [0.11, 0.12, 0.15], 0, 0);
+      }
     }
 
     // 3. Lampadaires 3D
@@ -725,6 +785,30 @@
           const cx = s.x + k * 36;
           mb.box(cx, 0, s.y, cx + 16, 16, s.y + 10, [0.10, 0.72, 0.62], [0.16, 0.84, 0.72], 0, 2);
         }
+      } else if (s.t === 'wheel') {
+        // Grande roue : socle et pieds (la roue tourne dans la passe dynamique)
+        mb.box(s.x - 70, 0, s.y - 22, s.x + 70, 4, s.y + 22, [0.78, 0.80, 0.86], [0.86, 0.88, 0.92]);
+        const Hc = 98, leg = [0.55, 0.60, 0.70];
+        for (const z of [s.y - 13, s.y + 13]) {
+          for (const lx of [s.x - 44, s.x + 44]) {
+            mb.quad(lx - 3, 4, z, lx + 3, 4, z, s.x + 3, Hc, z, s.x - 3, Hc, z, 0, 0, 1, leg, 1, 0);
+          }
+        }
+        mb.box(s.x - 5, Hc - 5, s.y - 15, s.x + 5, Hc + 5, s.y + 15, [0.85, 0.88, 0.94], [0.85, 0.88, 0.94], 0, 0);
+      } else if (s.t === 'turbine') {
+        mb.disc(s.x, 0.3, s.y, 14, 10, shadowCol, 0.24);
+        mb.cylinder(s.x, 0, 122, s.y, 6, 3.4, 10, [0.94, 0.95, 0.97], 0);
+        mb.box(s.x - 5, 118, s.y - 14, s.x + 5, 128, s.y + 6, [0.96, 0.97, 0.99], [0.96, 0.97, 0.99], 0, 0);
+      } else if (s.t === 'crane') {
+        const yel = [0.97, 0.72, 0.05];
+        mb.box(s.x - 10, 0, s.y - 10, s.x + 10, 6, s.y + 10, [0.66, 0.66, 0.68], [0.72, 0.72, 0.74]);
+        mb.box(s.x - 6, 6, s.y - 6, s.x + 6, 170, s.y + 6, yel, yel, 0, 0);
+        mb.box(s.x - 50, 170, s.y - 4, s.x + 180, 178, s.y + 4, yel, yel, 0, 0);
+        mb.box(s.x - 50, 158, s.y - 7, s.x - 30, 172, s.y + 7, [0.45, 0.47, 0.52], [0.50, 0.52, 0.56]);
+        mb.box(s.x + 6, 158, s.y - 6, s.x + 20, 170, s.y + 6, [0.95, 0.96, 0.98], [0.95, 0.96, 0.98], 0, 0);
+        mb.box(s.x + 139.2, 82, s.y - 0.8, s.x + 140.8, 170, s.y + 0.8, [0.25, 0.25, 0.28], [0.25, 0.25, 0.28]);
+        mb.box(s.x + 125, 62, s.y - 9, s.x + 155, 82, s.y + 9, [0.86, 0.24, 0.20], [0.92, 0.30, 0.26]);
+        mb.box(s.x + 178, 176, s.y - 1.5, s.x + 182, 180, s.y + 1.5, [1.0, 0.22, 0.20], [1.0, 0.22, 0.20], 2, 2);
       } else if (s.t === 'car') {
         addVehicle3D(mb, s.type, s.x, s.y, s.a, s.col, { night: false });
       }
@@ -853,6 +937,8 @@
     const camState = { x: world.car.x - 140, y: 78, z: world.car.y, tx: world.car.x, ty: 20, tz: world.car.y, yaw: world.car.a, roll: 0, pitch: 0 };
     let lastVP = new Float32Array(16);
     const particles = [];
+    const wheels = (world.statics || []).filter(s => s.t === 'wheel');
+    const turbines = (world.statics || []).filter(s => s.t === 'turbine');
 
     function spawnConfetti(x, z) {
       const cols = [[1, 0.82, 0.25], [0.10, 0.78, 0.65], [1, 0.35, 0.38], [0.30, 0.65, 1.0], [0.82, 0.40, 1.0]];
@@ -1125,6 +1211,63 @@
         const cy = 34 + Math.sin(timeSec * 3.5) * 6;
         const rot = timeSec * 2.2;
         dynMB.rotBox(mk.x, mk.y, rot, -9, cy - 9, -9, 9, cy + 9, 9, col, 2, 0.95, 0.65, 0.65, cy);
+      }
+
+      // Feux tricolores : lampe allumée (rouge en haut, orange au milieu, vert en bas)
+      if (state.lights) {
+        for (const L of state.lights) {
+          if (Math.hypot(L.x - camState.x, L.y - camState.z) > 1400) continue;
+          for (const p of L.poles) {
+            const st = L.s[p.ax];
+            const y = st === 'r' ? 45.5 : st === 'y' ? 40 : 34.5;
+            const c = st === 'r' ? [1.0, 0.18, 0.16] : st === 'y' ? [1.0, 0.74, 0.12] : [0.18, 0.95, 0.42];
+            dynMB.box(p.x - 3.6, y - 2.4, p.y - 3.6, p.x + 3.6, y + 2.4, p.y + 3.6, c, c, 2, 2);
+          }
+        }
+      }
+
+      // Grande roue et éoliennes qui tournent
+      for (const s of wheels) {
+        if (Math.hypot(s.x - camState.x, s.y - camState.z) > 1800) continue;
+        const Hc = 98, R = 78, N = 24, rot = timeSec * 0.25, rim = [0.92, 0.36, 0.56], spoke = [0.86, 0.88, 0.94];
+        for (const z of [s.y - 7, s.y + 7]) {
+          for (let k = 0; k < N; k++) {
+            const a0 = rot + k / N * TAU, a1 = rot + (k + 1) / N * TAU;
+            const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+            dynMB.quad(s.x + c0 * R, Hc + s0 * R, z, s.x + c1 * R, Hc + s1 * R, z, s.x + c1 * (R - 4), Hc + s1 * (R - 4), z, s.x + c0 * (R - 4), Hc + s0 * (R - 4), z, 0, 0, 1, rim, 1, night > 0.25 ? 2 : 0);
+          }
+          for (let k = 0; k < 8; k++) {
+            const a = rot + k / 8 * TAU, ca = Math.cos(a), sa = Math.sin(a), px = -sa * 1.4, py = ca * 1.4;
+            dynMB.quad(s.x + px, Hc + py, z, s.x - px, Hc - py, z, s.x + ca * R - px, Hc + sa * R - py, z, s.x + ca * R + px, Hc + sa * R + py, z, 0, 0, 1, spoke, 1, 0);
+          }
+        }
+        const cab = [[1.0, 0.42, 0.60], [1.0, 0.69, 0.0], [0.29, 0.66, 1.0], [0.10, 0.76, 0.65], [0.65, 0.42, 1.0], [1.0, 0.54, 0.24]];
+        for (let k = 0; k < 12; k++) {
+          const a = rot + k / 12 * TAU, px = s.x + Math.cos(a) * R, py = Hc + Math.sin(a) * R;
+          dynMB.box(px - 7, py - 15, s.y - 6, px + 7, py - 2, s.y + 6, cab[k % 6], cab[k % 6], 0, 0);
+        }
+      }
+      for (let ti = 0; ti < turbines.length; ti++) {
+        const s = turbines[ti];
+        if (Math.hypot(s.x - camState.x, s.y - camState.z) > 1800) continue;
+        const rot = timeSec * 1.5 + ti * 0.9, hz = s.y - 15, hy = 123, white = [0.97, 0.98, 1.0];
+        for (let k = 0; k < 3; k++) {
+          const a = rot + k * TAU / 3, ca = Math.cos(a), sa = Math.sin(a), px = -sa * 4.5, py = ca * 4.5;
+          dynMB.tri(s.x + px, hy + py, hz, s.x - px, hy - py, hz, s.x + ca * 62, hy + sa * 62, hz, white, 1, 0);
+        }
+        dynMB.box(s.x - 3.5, hy - 3.5, hz - 2, s.x + 3.5, hy + 3.5, hz + 2, [0.86, 0.88, 0.92], [0.86, 0.88, 0.92], 0, 0);
+      }
+
+      // Étoiles du savoir : diamant doré flottant + rayon de lumière
+      if (state.kstars) {
+        for (const k of state.kstars) {
+          if (Math.hypot(k.x - camState.x, k.y - camState.z) > 1500) continue;
+          const gold = [1.0, 0.84, 0.22];
+          const cy = 30 + Math.sin(timeSec * 3 + k.id) * 5;
+          dynMB.ring(k.x, 1.6, k.y, 14, 20 + pulse * 5, 18, gold, 2, 0.6);
+          dynMB.cylinder(k.x, 2, 95, k.y, 7, 2, 8, gold, 2, 0.13, false);
+          dynMB.rotBox(k.x, k.y, timeSec * 2 + k.id, -8, cy - 8, -8, 8, cy + 8, 8, gold, 2, 0.95, 0.78, 0.62, cy);
+        }
       }
 
       // Particules (turbo / freinage / confettis)
