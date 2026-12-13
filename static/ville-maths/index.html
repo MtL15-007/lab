@@ -200,6 +200,11 @@ body[data-theme="5"] #hudL{border-color:rgba(230,180,90,.85)}
 .modebox .names{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.modebox .names input,.modebox .coderow input{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;border:1px solid #d9def0;font:inherit;font-size:14px}
 .modebox .coderow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .dtable{width:100%;max-width:460px;border-collapse:collapse;margin:8px 0;font-size:14px;font-variant-numeric:tabular-nums}.dtable tr:nth-child(even) td{background:#f4f6fc}.dtable th.win,.dtable td.win{color:#0b7a4b;font-weight:800}.dsum{font-size:15px;background:#f4f6fc;border-radius:12px;padding:8px 12px}.dtable th,.dtable td{border-bottom:1px solid #e3e7f3;padding:6px 4px;text-align:center}.dtable td:first-child,.dtable th:first-child{text-align:left}.dtable tr.tot td{font-weight:800;border-top:2px solid #1a2140}
+.dhow{margin:8px 0;background:#fff;border:1.5px solid #ffd2bf;border-radius:12px;padding:6px 10px;font-size:14px}
+.dhow summary{cursor:pointer;font-weight:800;padding:4px 0}
+.dhow h4{margin:8px 0 2px;font-size:14px}
+.dhow ol{margin:2px 0 4px;padding-left:22px}.dhow li{margin:2px 0;line-height:1.4}
+.dhow .tip{background:#fff4ee;border-radius:8px;padding:6px 8px;margin:6px 0 2px;font-size:13px}
 .dhist{margin-top:12px;border-top:1px solid #e3e7f3;padding-top:10px}
 .dhist h3{margin:0 0 6px;font-size:16px}
 .dhist ul{list-style:none;margin:0;padding:0}
@@ -322,7 +327,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <p data-i18n="hpCity"><b>🏙️ Une vraie ville à explorer :</b> cinq quartiers (Centre-ville, Les Jardins, Les Ateliers, le Campus des sciences, Les Loisirs) et leurs monuments : Tour Horizon, Grande roue, Planétarium, Parc éolien et Chantier de la grue. Respecte les <b>feux tricolores</b> 🚦 : les autres voitures s’y arrêtent aussi !</p>
   <p data-i18n="hpStars"><b>💡 Étoiles du savoir :</b> 20 étoiles sont cachées dans les rues (points jaunes sur la mini-carte). Chacune t’apprend un fait scientifique et rapporte 10 points.</p>
   <p data-i18n="hpFree"><b>Accès libre :</b> les 5 paliers sont ouverts dès le départ. Commence où tu veux et monte quand tu te sens prêt.</p>
-  <p data-i18n="hpDuel"><b>⚔️ Duel :</b> deux pilotes sur le même appareil jouent les mêmes trois missions, avec les mêmes nombres, chacun à son tour. Le meilleur total gagne. Le code du défi (par exemple M3-K7QX) permet à un ami de rejouer exactement les mêmes missions sur son propre appareil.</p>
+  <p data-i18n="hpDuel"><b>⚔️ Duel :</b> à deux sur le même appareil, chacun joue à son tour les mêmes trois missions, avec les mêmes nombres, et le meilleur total gagne. Pour jouer sur deux appareils, le premier joueur lance un duel à 1 pilote : le jeu crée un code (par exemple M3-K7QX, jamais de 0 ni de 1). Son ami tape ce code dans l’onglet ⚔️ Duel, puis vous comparez vos totaux. Le détail est dans « ❓ Comment jouer ? » de cet onglet.</p>
   <p data-i18n="hpLib"><b>📚 Bibliothèque :</b> près de la Bibliothèque, une balise violette ouvre les fiches de cours (l’idée, la formule et un exemple résolu). Les missions avancées 🔒 s’ouvrent quand tu as lu leur fiche et réussi une mission d’entraînement plus facile. Pendant ces missions, le bouton 💡 Indice rappelle le cours, puis montre la première étape.</p>
   <p data-i18n="hpInf"><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! En Mode Infini, choisis ta matière et ton palier (ou le mode progressif, qui monte tout seul) pour faire grimper ta série 🔥 jusqu’à <b>×2,5</b>.</p>
   <p data-i18n="hpLang"><b>🌐 Anglais &amp; musique :</b> le bouton 🌐 fait passer le jeu du français à l’anglais. En anglais, une voix lit la mission et les directions du GPS (🗣️ pour la couper). 🎵 allume ou coupe la musique douce. Chaque palier a sa saison : printemps, été, automne, hiver et désert doré.</p>
@@ -1826,7 +1831,7 @@ function duelMissions(code,dept,level){const r=mulberry(hashStr('missions:'+code
 const DUEL_START={x:2*B+W+170,y:3*B+W/2+LANE,a:0};
 const duelName=p=>(duel&&duel.names[p])||tr(`Joueur ${p+1}`,`Player ${p+1}`);
 const duelTotal=p=>duel.scores[p].reduce((s,v)=>s+(v||0),0);
-function startDuel(code,cfg){const pc=parseDuelCode(code);if(!pc){toast(tr('Code invalide : il ressemble à M3-K7QX.','Invalid code: it looks like M3-K7QX.'),2600);return false;}
+function startDuel(code,cfg){const pc=parseDuelCode(code);if(!pc){toast(tr('Ce code n’existe pas. Les codes sont créés par le jeu (ex. M3-K7QX, sans 0 ni 1) : demande-le à ton ami.','This code does not exist. Codes are made by the game (e.g. M3-K7QX, no 0 or 1): ask your friend for it.'),4200);return false;}
  const n=cfg.players===1?1:2,ms=duelMissions(pc.code,pc.dept,pc.level);
  if(!ms.length){toast(tr('Aucune mission pour ce code.','No missions for this code.'));return false;}
  duel={code:pc.code,dept:pc.dept,level:pc.level,n,names:cfg.names.slice(0,n).map(x=>String(x||'').trim().slice(0,14)),ids:ms.map(m=>m.id),seed:hashStr('nombres:'+pc.code),turn:0,scores:Array.from({length:n},()=>Array(ms.length).fill(null))};
@@ -1890,6 +1895,22 @@ function recordDuelHist(){if(!duel||duel.histSaved)return;duel.histSaved=true;
 function clearDuelHist(){duelHist=[];try{localStorage.removeItem(DHKEY)}catch(e){}}
 const dhName=(e,p)=>e.names[p]||tr(`Joueur ${p+1}`,`Player ${p+1}`);
 const dhTot=(e,p)=>(e.scores[p]||[]).reduce((s,v)=>s+v,0);
+function duelHowHTML(){
+ const open=duelHist.length===0?' open':'';
+ return `<details class="dhow"${open}><summary>❓ ${tr('Comment jouer ?','How to play?')}</summary>
+  <h4>👥 ${tr('À deux sur le même appareil','Two players on one device')}</h4>
+  <ol><li>${tr('Choisis <b>👥 2 pilotes</b> et écrivez vos deux pseudos.','Pick <b>👥 2 drivers</b> and type both nicknames.')}</li>
+  <li>${tr('Choisis la matière et le palier.','Pick the subject and the tier.')}</li>
+  <li>${tr('Touche <b>⚔️ Lancer un nouveau duel</b>.','Tap <b>⚔️ Start a new duel</b>.')}</li>
+  <li>${tr('Chacun joue à son tour : quand le jeu le dit, passe l’appareil à l’autre. Il y a 3 missions chacun.','Take turns: when the game says so, hand the device to the other player. Each of you plays 3 missions.')}</li>
+  <li>${tr('À la fin, le tableau montre les points et dit qui gagne : le plus grand total gagne.','At the end, the table shows the points and says who wins: the bigger total wins.')}</li></ol>
+  <h4>📱📱 ${tr('Défi sur deux appareils','Challenge on two devices')}</h4>
+  <ol><li>${tr('Le premier joueur choisit <b>👤 1 pilote</b>, la matière et le palier, puis touche <b>⚔️ Lancer un nouveau duel</b>.','The first player picks <b>👤 1 driver</b>, the subject and the tier, then taps <b>⚔️ Start a new duel</b>.')}</li>
+  <li>${tr('Le jeu crée un code, par exemple M3-K7QX. Il est écrit en haut du duel et sur l’écran de fin.','The game makes a code, for example M3-K7QX. It is shown at the top of the duel and on the end screen.')}</li>
+  <li>${tr('Il donne ce code à son ami.','They give that code to their friend.')}</li>
+  <li>${tr('Sur son propre appareil, l’ami choisit <b>👤 1 pilote</b>, écrit le code dans la case et touche <b>🔑 Jouer ce code</b>. Il a les mêmes missions avec les mêmes nombres.','On their own device, the friend picks <b>👤 1 driver</b>, types the code in the box and taps <b>🔑 Play this code</b>. They get the same missions with the same numbers.')}</li>
+  <li>${tr('Comparez vos deux totaux : le plus grand gagne. Chaque total reste dans l’historique de son appareil.','Compare your two totals: the bigger one wins. Each total stays in the history of its own device.')}</li></ol>
+  <p class="tip">🔑 ${tr('On n’invente jamais un code : c’est toujours le jeu qui le crée. Un code a une lettre, un chiffre de 1 à 5, un tiret et 4 signes, sans 0 ni 1 (par exemple M3-K7QX).','Never make up a code: the game always creates it. A code has a letter, a digit from 1 to 5, a dash and 4 characters, with no 0 and no 1 (for example M3-K7QX).')}</p></details>`;}
 function duelHistHTML(){
  if(!duelHist.length)return `<div class="dhist"><h3>📜 ${tr('Historique des duels','Duel history')}</h3><p style="color:#5a6488;font-size:13px;margin:0">${tr('Aucun duel terminé pour l’instant. Les résultats s’enregistrent ici, sur cet appareil seulement.','No finished duel yet. Results are saved here, on this device only.')}</p></div>`;
  const cnt={};duelHist.forEach(e=>cnt[e.code]=(cnt[e.code]||0)+1);
@@ -2117,7 +2138,7 @@ function renderLevelsBody(){
  if(lvTab==='duel'){
   const C=save.duelCfg,fItems=[{k:'all',t:tr('🌐 Toutes matières','🌐 All subjects')},...DEPT_KEYS.map(dk=>({k:dk,t:`${DEPTS[dk].icon} ${DEPTS[dk].short}`}))];
   L.innerHTML=`<div class="modebox duel"><h3>⚔️ ${tr('Duel à deux','Duel for two')}</h3>
-   <p>${tr('Deux pilotes sur le même appareil jouent les mêmes trois missions, avec les mêmes nombres, chacun à son tour. Le meilleur total gagne.','Two drivers on the same device play the same three missions, with the same numbers, taking turns. The best total wins.')}</p>
+   <p>${tr('Deux pilotes jouent les mêmes trois missions, avec les mêmes nombres. Le meilleur total gagne.','Two drivers play the same three missions, with the same numbers. The best total wins.')}</p>${duelHowHTML()}
    <div class="filters">${[1,2].map(n=>`<button type="button" class="fpill${C.players===n?' on':''}" data-dpl="${n}">${n===1?tr('👤 1 pilote (avec un code)','👤 1 driver (with a code)'):tr('👥 2 pilotes','👥 2 drivers')}</button>`).join('')}</div>
    <div class="names">${Array.from({length:C.players},(_,i)=>`<input type="text" maxlength="14" autocomplete="off" data-dname="${i}" placeholder="${tr('Pseudo du pilote','Driver nickname')} ${i+1}" value="${esc(C.names[i]||'')}" aria-label="${tr('Pseudo du pilote','Driver nickname')} ${i+1}">`).join('')}</div>
    <div class="filters">${fItems.map(f=>`<button type="button" class="fpill${C.dept===f.k?' on':''}" data-ddept="${f.k}">${f.t}</button>`).join('')}</div>
