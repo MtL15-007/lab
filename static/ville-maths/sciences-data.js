@@ -300,7 +300,7 @@
               },
               {
                 q: __tx(`Dans le vide, la lumière voyage à c = 300 000 km/s. Quelle distance (en km) parcourt un signal laser en ${fmt(tLum)} s ?`,`In a vacuum, light travels at c = 300,000 km/s. What distance (in km) does a laser signal travel in ${fmt(tLum)} s?`),
-                fields: [F('d =', dLum, 'km', 1)],
+                fields: [F('d =', dLum, 'km')],
                 hint: [
                   __tx('Applique d = c × t.','Use d = c × t.'),
                   __tx(`Calcule 300 000 × ${fmt(tLum)}.`,`Work out 300,000 × ${fmt(tLum)}.`)
@@ -329,17 +329,22 @@
           const dArret = dReact + dFrein;
           return {
             story: __tx(`Sur la piste d’essai, une voiture de masse m = ${fmt(m)} kg roule à la vitesse v = ${v} m/s (soit ${Math.round(v * 3.6)} km/h).`,`On the test track, a car of mass m = ${fmt(m)} kg is driving at a speed v = ${v} m/s (that is ${Math.round(v * 3.6)} km/h).`),
-            fig: (g, w, h) => {
+            // questions 1 et 2 : l’énergie cinétique ; question 3 : la distance d’arrêt (réaction + freinage)
+            fig: (g, w, h, step) => {
               figBase(g, w, h);
-              const y = h * 0.56;
+              const y = h * 0.56, both = step == null;
               g.fillStyle = '#3b404c'; g.fillRect(24, y - 16, w - 48, 32);
               drawCar(g, 'ev', 70, y, 0, '#19c3a6');
-              arrowLine(g, 95, y + 32, w * 0.45, y + 32, '#f0a500');
-              label(g, __tx('Réaction (1 s)','Reaction (1 s)'), (95 + w * 0.45) / 2, y + 48, '#c98a00', 'center', 12);
-              arrowLine(g, w * 0.45, y + 32, w - 34, y + 32, '#d23b30');
-              label(g, __tx(`Freinage : ${dFrein} m`,`Braking: ${dFrein} m`), (w * 0.45 + w - 34) / 2, y + 48, '#d23b30', 'center', 12);
-              pillText(g, `m = ${fmt(m)} kg · v = ${v} m/s`, w / 2, 44, '#1a2140');
-              label(g, 'Ec = ½ × m × v²', w / 2, 76, '#1c7ed6', 'center', 14);
+              if (both || step === 2) {
+                arrowLine(g, 95, y + 32, w * 0.45, y + 32, '#f0a500');
+                label(g, __tx('Réaction (1 s)','Reaction (1 s)'), (95 + w * 0.45) / 2, y + 48, '#c98a00', 'center', 12);
+                arrowLine(g, w * 0.45, y + 32, w - 34, y + 32, '#d23b30');
+                label(g, __tx(`Freinage : ${dFrein} m`,`Braking: ${dFrein} m`), (w * 0.45 + w - 34) / 2, y + 48, '#d23b30', 'center', 12);
+              }
+              if (both || step < 2) {
+                pillText(g, `m = ${fmt(m)} kg · v = ${v} m/s`, w / 2, 44, '#1a2140');
+                label(g, 'Ec = ½ × m × v²', w / 2, 76, '#1c7ed6', 'center', 14);
+              } else pillText(g, `v = ${v} m/s`, w / 2, 44, '#1a2140');
             },
             steps: [
               {

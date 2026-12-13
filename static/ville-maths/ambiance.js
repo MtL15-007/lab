@@ -70,6 +70,8 @@
     let ac = null, master = null, mus = null, drum = null, fx = null, noise = null;
     let on = false, theme = 1, timer = 0, nextT = 0, step = 0, seed = 1;
     let drive = 0, driveT = 0;
+    // mode « exercice » : musique calme (accords doux, sans batterie) pendant qu’un exercice est ouvert
+    let focus = false, resumeA = false;
     // état de la chanson
     let sec = 'intro', secBar = 0, prog = [0, 4, 5, 3], transpose = 0, bassPat = '', motif = null, answer = null, leadRh = '', arpDir = 1, lastPitch = 0;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -215,7 +217,15 @@
     }
     function resetSong() { seed = (theme * 977 + 13 + Math.floor(Math.random() * 100000)) % 2147483646 + 1; transpose = 0; step = 0; newSection('intro'); }
 
+    // pendant un exercice : un accord tenu par mesure et une note de cloche toutes les deux mesures, très doux
+    function focusStep(t, spb16) {
+      const S0 = S(), st = step % 16, bar = secBar;
+      const deg = prog[bar % prog.length], chord = chordIdx(deg, S0);
+      if (st === 0) for (const k of chord) tone(sn(S0, k), t, spb16 * 16 * 1.15, 'pad', 0.055, 1100, mus, { fx: true, atk: 0.9 });
+      if (st === 8 && bar % 2 === 1) tone(sn(S0, chord[(bar >> 1) % chord.length]) + 12, t, spb16 * 6, 'sine', 0.05, 2400, mus, { fx: true, atk: 0.02 });
+    }
     function playStep(t, spb16) {
+      if (focus) { focusStep(t, spb16); return; }
       const S0 = S(), L = SECTIONS[sec], st = step % 16, bar = secBar;
       const deg = prog[bar % prog.length], chord = chordIdx(deg, S0);
       const D = S0.drums, lastBar = bar === secLen() - 1;
@@ -278,9 +288,11 @@
       drive += (driveT - drive) * 0.08;
       const S0 = S();
       while (nextT < ac.currentTime + 0.3) {
-        const spb16 = 60 / (S0.bpm * (1 + drive * 0.08)) / 4;
+        const spb16 = 60 / (S0.bpm * (focus ? 0.8 : 1 + drive * 0.08)) / 4;
         if (step % 16 === 0 && step > 0) {
           secBar++;
+          // fin de l’exercice : la musique de conduite repart sur une nouvelle section, avec une cymbale
+          if (resumeA) { resumeA = false; NEXTPREVIEW = ''; newSection('A'); }
           if (secBar >= secLen()) { newSection(NEXTPREVIEW || pick(NEXT[sec])); }
           if (secBar === secLen() - 1) NEXTPREVIEW = pick(NEXT[sec]);
           else if (secBar === 0) NEXTPREVIEW = '';
@@ -303,7 +315,7 @@
         if (ac.resume) ac.resume();
         if (on) return true;
         on = true; nextT = ac.currentTime + 0.1; resetSong();
-        fadeTo(0.58, 1.2);
+        fadeTo(focus ? 0.3 : 0.58, 1.2);
         clearInterval(timer); timer = setInterval(schedule, 90); schedule();
         return true;
       },
@@ -315,6 +327,15 @@
       },
       // 0 = à l’arrêt, 1 = pleine vitesse
       setDrive(x) { driveT = Math.max(0, Math.min(1, +x || 0)); },
+      // true pendant un exercice : musique calme et plus basse ; false : la musique de conduite revient
+      setFocus(b) {
+        b = !!b; if (b === focus) return; focus = b; resumeA = !b;
+        if (!ac) return;
+        const t = ac.currentTime;
+        if (drum.gain.setTargetAtTime) { drum.gain.cancelScheduledValues(t); drum.gain.setTargetAtTime(b ? 0 : 0.6, t, b ? 0.12 : 0.05); } else drum.gain.value = b ? 0 : 0.6;
+        if (on) fadeTo(b ? 0.3 : 0.58, b ? 0.8 : 1.2);
+      },
+      get focus() { return focus; },
       suspend(b) { if (!ac) return; if (b) { if (ac.suspend) ac.suspend(); } else if (on && ac.resume) ac.resume(); },
       get playing() { return on; },
       get section() { return sec; },

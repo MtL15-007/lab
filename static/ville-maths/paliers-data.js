@@ -58,18 +58,26 @@
           const dM = (dCm * ech) / 100;
           return {
             story: __tx(`Au Marché, un sac à dos coûte ${P0} DH avant les soldes. Le commerçant applique une réduction de ${pct} %.`,`At the Market, a backpack costs ${P0} DH before the sale. The shopkeeper gives a ${pct} % discount.`),
-            fig: (g, w, h) => {
+            // questions 1 et 2 : l’étiquette du sac ; question 3 : le plan (chaque figure ne montre que ce dont la question parle)
+            fig: (g, w, h, step) => {
               figBase(g, w, h);
-              g.fillStyle = '#fff3c4'; g.strokeStyle = '#e0a800'; g.lineWidth = 2;
-              rrect(g, 36, 36, w * 0.42, h - 72, 14); g.fill(); g.stroke();
-              label(g, __tx(`Prix initial : ${P0} DH`,`Original price: ${P0} DH`), 36 + w * 0.21, 76, '#1a2140', 'center', 15);
-              pillText(g, `− ${pct} %`, 36 + w * 0.21, 118, '#d23b30');
-              label(g, __tx('Prix soldé = ? DH','Sale price = ? DH'), 36 + w * 0.21, 162, '#0f8f7a', 'center', 15);
-              g.fillStyle = '#eef6ff'; g.strokeStyle = '#2f7cf6'; g.lineWidth = 2;
-              rrect(g, w * 0.54, 36, w * 0.4, h - 72, 14); g.fill(); g.stroke();
-              label(g, __tx(`Plan à l’échelle 1 / ${fmt(ech)}`,`Map at a scale of 1 / ${fmt(ech)}`), w * 0.74, 82, '#1c7ed6', 'center', 13);
-              arrowLine(g, w * 0.6, 124, w * 0.88, 124, '#1a2140');
-              label(g, __tx(`${dCm} cm sur le plan`,`${dCm} cm on the map`), w * 0.74, 154, '#1a2140', 'center', 13);
+              const both = step == null, price = both || step < 2, plan = both || step === 2;
+              if (price) {
+                const px = both ? 36 : w * 0.29, cx = px + w * 0.21;
+                g.fillStyle = '#fff3c4'; g.strokeStyle = '#e0a800'; g.lineWidth = 2;
+                rrect(g, px, 36, w * 0.42, h - 72, 14); g.fill(); g.stroke();
+                label(g, __tx(`Prix initial : ${P0} DH`,`Original price: ${P0} DH`), cx, 76, '#1a2140', 'center', 15);
+                pillText(g, `− ${pct} %`, cx, 118, '#d23b30');
+                label(g, __tx('Prix soldé = ? DH','Sale price = ? DH'), cx, 162, '#0f8f7a', 'center', 15);
+              }
+              if (plan) {
+                const qx = both ? w * 0.54 : w * 0.3, cx = qx + w * 0.2;
+                g.fillStyle = '#eef6ff'; g.strokeStyle = '#2f7cf6'; g.lineWidth = 2;
+                rrect(g, qx, 36, w * 0.4, h - 72, 14); g.fill(); g.stroke();
+                label(g, __tx(`Plan à l’échelle 1 / ${fmt(ech)}`,`Map at a scale of 1 / ${fmt(ech)}`), cx, 82, '#1c7ed6', 'center', 13);
+                arrowLine(g, qx + w * 0.06, 124, qx + w * 0.34, 124, '#1a2140');
+                label(g, __tx(`${dCm} cm sur le plan`,`${dCm} cm on the map`), cx, 154, '#1a2140', 'center', 13);
+              }
             },
             steps: [
               {
@@ -120,13 +128,13 @@
           const N = Math.round(coeff * Math.pow(10, e10));
           return {
             story: __tx(`Les capteurs du laboratoire utilisent les règles des puissances : aⁿ × aᵐ = aⁿ⁺ᵐ et la notation scientifique a × 10ⁿ (avec 1 ≤ a < 10).`,`The lab sensors use the rules of powers: aⁿ × aᵐ = aⁿ⁺ᵐ and scientific notation a × 10ⁿ (with 1 ≤ a < 10).`),
-            fig: (g, w, h) => {
+            fig: (g, w, h, step) => {
               figBase(g, w, h);
               g.fillStyle = '#f5f7fc'; g.strokeStyle = '#cfd5e6'; g.lineWidth = 1.5;
               rrect(g, 32, 28, w - 64, h - 56, 14); g.fill(); g.stroke();
               label(g, __tx('Règles des puissances','Rules of powers'), w / 2, 60, '#1c7ed6', 'center', 15);
               label(g, 'aⁿ × aᵐ = aⁿ⁺ᵐ     ·     (aⁿ)ᵐ = aⁿˣᵐ', w / 2, 102, '#1a2140', 'center', 15);
-              pillText(g, __tx(`Exemple : ${fmt(N)} = a × 10ⁿ`,`Example: ${fmt(N)} = a × 10ⁿ`), w / 2, 152, '#0f8f7a');
+              if (step == null || step === 2) pillText(g, __tx(`${fmt(N)} = a × 10ⁿ`,`${fmt(N)} = a × 10ⁿ`), w / 2, 152, '#0f8f7a');
             },
             steps: [
               {
@@ -173,6 +181,7 @@
           const larg = ri(6, 15), diff = pick([4, 6, 8, 10]);
           const perim = 2 * (larg + (larg + diff));
           return {
+            figSteps: [2],
             story: __tx(`Pour commander la bonne longueur de grillage, résous ces équations du premier degré à une inconnue x.`,`To order the right length of fencing, solve these first-degree equations with one unknown x.`),
             fig: (g, w, h) => {
               figBase(g, w, h);
@@ -1047,7 +1056,7 @@
             steps: [
               {
                 q: __tx(`Calcule la constante de temps τ = R × C du dipôle RC (en secondes).`,`Work out the time constant τ = R × C of the RC circuit (in seconds).`),
-                fields: [F('τ =', tau, 's', 0.015)],
+                fields: [F('τ =', tau, 's', Math.max(tau * 0.02, 0.001))],
                 hint: [
                   __tx(`Convertis : R = ${Rk} × 10³ Ω et C = ${Cuf} × 10⁻⁶ F.`,`Convert: R = ${Rk} × 10³ Ω and C = ${Cuf} × 10⁻⁶ F.`),
                   `τ = ${Rk} × ${Cuf} × 10⁻³ s.`
@@ -1056,7 +1065,7 @@
               },
               {
                 q: __tx(`On estime que le condensateur est totalement chargé au bout de Δt ≈ 5 τ. Quelle est cette durée ?`,`The capacitor is taken to be fully charged after Δt ≈ 5 τ. How long is that?`),
-                fields: [F('5τ =', t5, 's', 0.05)],
+                fields: [F('5τ =', t5, 's', Math.max(t5 * 0.005, 0.005))],
                 hint: [__tx(`Multiplie τ par 5 : 5 × ${fmt(tau)}.`,`Multiply τ by 5: 5 × ${fmt(tau)}.`)],
                 sol: `5τ = 5 × ${fmt(tau)} = ${fmt(t5)} s.`
               },
@@ -1482,7 +1491,7 @@
             steps: [
               {
                 q: __tx(`Calcule la quantité d’électricité Q débitée par la pile (en coulombs, C).`,`Work out the electric charge Q delivered by the cell (in coulombs, C).`),
-                fields: [F('Q =', Q, 'C', 2)],
+                fields: [F('Q =', Q, 'C')],
                 hint: [
                   __tx('Q = I × Δt (I en ampères, Δt en secondes).','Q = I × Δt (I in amperes, Δt in seconds).'),
                   __tx(`Calcule ${fmt(I)} × ${dt}.`,`Work out ${fmt(I)} × ${dt}.`)

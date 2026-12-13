@@ -806,7 +806,9 @@ const lin=(a,b,v='x')=>{let s=a===1?v:a===-1?'−'+v:fmt(a)+v;if(b>0)s+=' + '+fm
 const par=n=>n<0?`(${fmt(n)})`:fmt(n);
 const hm=(h,m)=>h&&m?`${h} h ${m} min`:h?`${h} h`:`${m} min`;
 const isNice=(x,d=1)=>Math.abs(Math.round(x*10**d)-x*10**d)<1e-9;
-const F=(label,ans,unit='',tol)=>({label,ans,unit,tol:tol??Math.max(Math.abs(ans)*0.002,0.051)});
+// tolérance par défaut : une réponse entière doit être exacte ; un décimal ≥ 1 accepte l’arrondi au dixième (±0,05 ou 0,2 %) ;
+// un petit décimal accepte 5 % au plus (0,048 ne doit pas accepter 0 ni 0,09)
+const F=(label,ans,unit='',tol)=>{const a=Math.abs(ans),int=Math.abs(ans-Math.round(ans))<1e-9;return{label,ans,unit,tol:tol??(int?0.051:a>=1?Math.max(a*0.002,0.051):Math.max(a*0.05,0.0005))};};
 
 /* ---- utilitaires de figures ---- */
 function figBase(g,w,h){g.fillStyle='#fff';g.fillRect(0,0,w,h);g.font='13px system-ui,sans-serif';g.textBaseline='middle';}
@@ -816,15 +818,17 @@ function graph(g,w,h,o){
  figBase(g,w,h);const pad={l:40,r:16,t:14,b:30};
  const X=x=>pad.l+(x-o.xmin)/(o.xmax-o.xmin)*(w-pad.l-pad.r),Y=y=>h-pad.b-(y-o.ymin)/(o.ymax-o.ymin)*(h-pad.t-pad.b);
  g.strokeStyle='#e9edf6';g.lineWidth=1;
- for(let x=Math.ceil(o.xmin);x<=o.xmax;x++){g.beginPath();g.moveTo(X(x),Y(o.ymin));g.lineTo(X(x),Y(o.ymax));g.stroke();}
- for(let y=Math.ceil(o.ymin/o.ys)*o.ys;y<=o.ymax;y+=o.ys){g.beginPath();g.moveTo(X(o.xmin),Y(y));g.lineTo(X(o.xmax),Y(y));g.stroke();}
+ const gx=o.xs<1?o.xs:1;for(let n=Math.ceil(o.xmin/gx-1e-9);n*gx<=o.xmax+1e-9;n++){const x=n*gx;g.beginPath();g.moveTo(X(x),Y(o.ymin));g.lineTo(X(x),Y(o.ymax));g.stroke();}
+ for(let n=Math.ceil(o.ymin/o.ys-1e-9);n*o.ys<=o.ymax+1e-9;n++){const y=n*o.ys;g.beginPath();g.moveTo(X(o.xmin),Y(y));g.lineTo(X(o.xmax),Y(y));g.stroke();}
  const ax=clamp(0,o.xmin,o.xmax),ay=clamp(0,o.ymin,o.ymax);
  g.strokeStyle='#1a2140';g.lineWidth=1.6;g.beginPath();g.moveTo(X(o.xmin),Y(ay));g.lineTo(X(o.xmax),Y(ay));g.moveTo(X(ax),Y(o.ymin));g.lineTo(X(ax),Y(o.ymax));g.stroke();
  g.fillStyle='#1a2140';g.beginPath();g.moveTo(X(o.xmax),Y(ay));g.lineTo(X(o.xmax)-8,Y(ay)-4);g.lineTo(X(o.xmax)-8,Y(ay)+4);g.fill();
  g.beginPath();g.moveTo(X(ax),Y(o.ymax));g.lineTo(X(ax)-4,Y(o.ymax)+8);g.lineTo(X(ax)+4,Y(o.ymax)+8);g.fill();
  g.font='11px system-ui,sans-serif';g.fillStyle='#5a6488';g.textAlign='center';
- for(let x=Math.ceil(o.xmin);x<=o.xmax;x+=o.xs)if(x!==0||o.showZeroX)g.fillText(String(x),X(x),Y(ay)+12);
- g.textAlign='right';for(let y=Math.ceil(o.ymin/o.ys)*o.ys;y<=o.ymax;y+=o.ys)if(y!==0)g.fillText(fmt(y),X(ax)-5,Y(y));
+ // graduations calculées par multiples du pas (pas d’erreurs d’arrondi comme 0,30000000000000004)
+ const tk=(lo,hi,st)=>{const r=[];for(let n=Math.ceil(lo/st-1e-9);n*st<=hi+1e-9;n++)r.push(+(n*st).toFixed(6));return r;};
+ for(const x of tk(o.xmin,o.xmax,o.xs))if(x!==0||o.showZeroX)g.fillText(fmt(x),X(x),Y(ay)+12);
+ g.textAlign='right';for(const y of tk(o.ymin,o.ymax,o.ys))if(y!==0)g.fillText(fmt(y),X(ax)-5,Y(y));
  if(o.xl){g.textAlign='right';g.fillStyle='#1a2140';g.font='bold 12px system-ui,sans-serif';g.fillText(o.xl,X(o.xmax)-2,Y(ay)-10);}
  if(o.yl){g.textAlign='left';g.fillStyle='#1a2140';g.font='bold 12px system-ui,sans-serif';g.fillText(o.yl,X(ax)+8,Y(o.ymax)+8);}
  return {X,Y,pad};
@@ -1800,8 +1804,10 @@ function openQuiz(){const g=active.mode==='duel'&&duel?withSeed((duel.seed^Math.
  const timed=Q.m.level>=4||Q.mode==='infinite';
  const tm=$('#qTimer');tm.classList.toggle('hidden',!timed);clearInterval(qTick);if(timed){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
  show('#quiz');drawFig();renderStep();}
-function drawFig(){const c=$('#qFig'),wrap=$('#qFigWrap');if(!Q.g.fig||(Q.step>0&&Q.g.figFirstOnly)){wrap.classList.add('hidden');return;}wrap.classList.remove('hidden');
- const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);c._dpr=d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);Q.g.fig(g,r.width,r.height);}
+// une figure ne s’affiche qu’avec les questions qu’elle illustre (figSteps), ou seulement la 1re (figFirstOnly)
+const figShown=(G,i)=>!!G.fig&&(G.figSteps?G.figSteps.includes(i):!(i>0&&G.figFirstOnly));
+function drawFig(){const c=$('#qFig'),wrap=$('#qFigWrap');if(!figShown(Q.g,Q.step)){wrap.classList.add('hidden');return;}wrap.classList.remove('hidden');
+ const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);c._dpr=d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);Q.g.fig(g,r.width,r.height,Q.step);}
 addEventListener('resize',()=>{if(Q&&!$('#quiz').classList.contains('hidden'))drawFig();});
 function renderStep(){const s=Q.g.steps[Q.step];Q.stepWrong=0;
  $('#qStep').textContent=`${tr('Question','Question')} ${Q.step+1}/${Q.g.steps.length}`;$('#qText').innerHTML=s.q;
@@ -1816,7 +1822,7 @@ $('#qForm').addEventListener('submit',e=>{e.preventDefault();if(!Q||$('#qOk').di
  if(ok){fb.textContent=pick(isEN()?['Well done, that’s right!','Correct!','Perfect!','Very good!']:['Bravo, c’est juste !','Exact !','Parfait !','Très bien !']);fb.className='ok';sfx('ok');$('#qOk').disabled=true;
   s.fields.forEach((f,k)=>$('#qi'+k).readOnly=true);$('#qNext').textContent=Q.step<Q.g.steps.length-1?tr('Question suivante →','Next question →'):tr('Terminer la mission →','Finish the mission →');$('#qNext').classList.remove('hidden');$('#qSol').classList.add('hidden');setTimeout(()=>$('#qNext').focus(),30);}
  else{Q.wrong++;Q.stepWrong++;sfx('ko');fb.className='ko';
-  fb.textContent=Q.stepWrong===1?tr('Pas tout à fait… vérifie ton calcul et tes unités.','Not quite… check your calculation and your units.'):Q.stepWrong===2?tr('Encore raté : voici un indice pour t’aider.','Not yet: here is a hint to help you.'):tr('Ce n’est pas encore ça. Suis l’indice étape par étape.','Still not right. Follow the hint step by step.');
+  fb.textContent=Q.stepWrong===1?(s.fields.some(f=>f.unit)?tr('Pas tout à fait… vérifie ton calcul et tes unités.','Not quite… check your calculation and your units.'):tr('Pas tout à fait… vérifie ton calcul.','Not quite… check your calculation.')):Q.stepWrong===2?tr('Encore raté : voici un indice pour t’aider.','Not yet: here is a hint to help you.'):tr('Ce n’est pas encore ça. Suis l’indice étape par étape.','Still not right. Follow the hint step by step.');
   const Lv=LV(Q.m.level);
   if(Q.stepWrong>=Lv.hintAt){const n=s.hint.length,cnt=Q.stepWrong>=Lv.hintFull?n:Math.max(1,Math.ceil(n/2)),h=$('#qHint');
    h.innerHTML=`<b>💡 ${tr('Indice : la méthode','Hint: the method')}</b><ol>${s.hint.slice(0,cnt).map(x=>`<li>${x}</li>`).join('')}</ol>${cnt<n?`<p style="margin:6px 0 0;font-size:13px;color:#7a6a2a">${tr('La suite de l’indice apparaît si tu te trompes encore.','More of the hint appears if you get it wrong again.')}</p>`:''}`;h.classList.remove('hidden');}
@@ -2154,7 +2160,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
   if(playing&&!overlayOpen()){dayT+=dt;lightT+=dt;updateCar(dt);for(const c of ai)updateAI(c,dt);for(const p of peds)updatePed(p,dt);checkWorld(dt);navVoice(dt);
    if(active){active.time+=dt;const d=PLACES[active.m.dest];if(Math.hypot(d.mx-car.x,d.my-car.y)<70){car.vx*=.3;car.vy*=.3;say('You have arrived.',true);openQuiz();}}
    else if(gpsTarget){const d=PLACES[gpsTarget];if(Math.hypot(d.mx-car.x,d.my-car.y)<55){gpsTarget=null;curRoute=null;toast(tr('Tu es arrivé ! Appuie sur Espace / A pour démarrer.','You have arrived! Press Space / A to start.'));say('You have arrived.',true);}}}
-  render(dt);hudT-=dt;if(hudT<=0){hudT=0.12;$('#spd').textContent=kmh();$('#speed').classList.toggle('rev',!!car.rev);$('#speed').classList.toggle('turbo',!!turboActive);$('#boostBar').style.width=Math.round(boost*100)+'%';updTimeIcon();updTheme();updObjective();updPrompt();if(amb)amb.music.setDrive(playing?Math.min(1,speed()/290):0);}
+  render(dt);hudT-=dt;if(hudT<=0){hudT=0.12;$('#spd').textContent=kmh();$('#speed').classList.toggle('rev',!!car.rev);$('#speed').classList.toggle('turbo',!!turboActive);$('#boostBar').style.width=Math.round(boost*100)+'%';updTimeIcon();updTheme();updObjective();updPrompt();if(amb){amb.music.setDrive(playing?Math.min(1,speed()/290):0);amb.music.setFocus(!$('#quiz').classList.contains('hidden'));}}
   updateEngine();}
  requestAnimationFrame(loop);}
 buildLayer();
