@@ -1,0 +1,14 @@
+name = "ville-idees"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Espace KV où sont rangées les idées : remplacer l'id par celui créé avec
+#   npx wrangler kv namespace create IDEES
+[[kv_namespaces]]
+binding = "IDEES"
+id = "A_REMPLACER"
+
+# Pas de journaux d'appels conservés
+[observability]
+enabled = false

@@ -206,6 +206,12 @@ body[data-theme="5"] #hudL{border-color:rgba(230,180,90,.85)}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .fpill{border:1.5px solid #cfd5e6;background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
 .fpill.on{background:#1a2140;color:#fff;border-color:#1a2140}
+.ideacats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ideacats .fpill{font-size:14px;padding:7px 12px}
+#ideaText{width:100%;box-sizing:border-box;min-height:96px;border:1.5px solid #cfd5e6;border-radius:12px;padding:10px;font:inherit;font-size:15px;resize:vertical}
+#ideaCount{font-size:12px;color:#5a6488;text-align:right}
+.ideanote{font-size:13px;color:#5a6488;background:#f3f5fb;border-radius:10px;padding:8px 10px;margin:6px 0}
+#ideaPreview{font-size:12px;background:#fff8d6;border:1px dashed #e0b800;border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
 .dsteps{display:grid;gap:6px;margin:8px 0}
 .dstep{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d7eee7;border-radius:10px;padding:7px 10px;font-size:13.5px}
 .dstep.ok{background:#e4faf3;border-color:#19c3a6}
@@ -406,11 +412,30 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <button class="btn primary" data-close data-i18n="mResume">Reprendre</button>
    <button class="btn ghost hidden" id="mAbort" data-i18n="mAbort">Abandonner la mission</button>
    <button class="btn ghost" id="mLib">📚 Bibliothèque</button>
+   <button class="btn ghost hidden" id="mIdea">💬 Boîte à idées</button>
    <button class="btn yellow" id="mLevels" data-i18n="mLevels">Départements / Infini</button>
    <button class="btn ghost" id="mFinal" data-i18n="mFinal">Bilan</button>
    <button class="btn ghost" id="mHome" data-i18n="mHome">Écran d’accueil</button>
    <a class="btn ghost" data-i18n="mLab" href="../index.html">← Retour au Labo</a>
   </div>
+ </div>
+</div>
+
+<!-- Boîte à idées : anonyme, lue seulement par les parents -->
+<div id="idea" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+ <div class="card">
+  <p class="kicker" id="iKicker">Boîte à idées</p>
+  <h2 id="iTitle">Une idée pour la ville ?</h2>
+  <p class="ideanote" id="iNote">N’écris pas ton nom ni ton numéro. Ton message est anonyme.</p>
+  <div class="ideacats" id="iCats">
+   <button type="button" class="fpill" data-cat="idee">💡 Idée de jeu</button>
+   <button type="button" class="fpill" data-cat="erreur">❌ Erreur dans un exercice</button>
+   <button type="button" class="fpill" data-cat="ennui">😴 C’est ennuyeux</button>
+  </div>
+  <textarea id="ideaText" maxlength="300" rows="4"></textarea>
+  <div id="ideaCount">0 / 300</div>
+  <div id="ideaPreview" class="hidden"></div>
+  <div class="row"><button class="btn primary" id="iSend">Envoyer</button><button class="btn ghost" data-close id="iCancel">Annuler</button></div>
  </div>
 </div>
 
@@ -433,6 +458,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <script src="english.js"></script>
 <script src="lecons-data.js"></script>
 <script src="ambiance.js"></script>
+<script src="idees-clean.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -1733,6 +1759,46 @@ function showLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l)return;const m=
  if(first&&m&&!isLocked(m)&&save.mode==='story')toast(tr(`🔓 Mission débloquée : ${m.title}`,`🔓 Mission unlocked: ${m.title}`),2600);}
 $('#libBack').addEventListener('click',()=>openLib());
 $('#mLib').addEventListener('click',()=>{hide('#menu');openLib();});
+
+/* Boîte à idées : aucun nom, compte ni adresse. Seuls le type, le texte nettoyé et le quartier partent.
+   IDEES_URL vide = bouton caché ; 'apercu' = envoi simulé (aperçu de test) ; sinon l'adresse du Worker. */
+const IDEES_URL='';
+let ideaCat=null;
+const IDEA_WAIT=60000;
+function ideaUpd(){const n=$('#ideaText').value.length;$('#ideaCount').textContent=`${n} / 300`;$('#iSend').disabled=!ideaCat||$('#ideaText').value.trim().length<3;}
+function openIdea(){
+ ideaCat=null;$('#ideaText').value='';$('#ideaPreview').classList.add('hidden');
+ $('#iKicker').textContent=tr('Boîte à idées','Idea box');
+ $('#iTitle').textContent=tr('Une idée pour la ville ?','An idea for the city?');
+ $('#iNote').textContent=tr('N’écris pas ton nom ni ton numéro. Ton message est anonyme.','Don’t write your name or your number. Your message is anonymous.');
+ const L={idee:['💡 Idée de jeu','💡 Game idea'],erreur:['❌ Erreur dans un exercice','❌ Mistake in an exercise'],ennui:['😴 C’est ennuyeux','😴 It’s boring']};
+ document.querySelectorAll('#iCats [data-cat]').forEach(b=>{b.textContent=tr(...L[b.dataset.cat]);b.classList.remove('on');});
+ $('#ideaText').placeholder=tr('Écris ton idée ici (300 caractères au plus)','Write your idea here (300 characters max)');
+ $('#iSend').textContent=tr('Envoyer','Send');$('#iCancel').textContent=tr('Annuler','Cancel');
+ ideaUpd();show('#idea');setTimeout(()=>$('#ideaText').focus(),50);
+}
+document.querySelectorAll('#iCats [data-cat]').forEach(b=>b.addEventListener('click',()=>{ideaCat=b.dataset.cat;document.querySelectorAll('#iCats [data-cat]').forEach(x=>x.classList.toggle('on',x===b));ideaUpd();}));
+$('#ideaText').addEventListener('input',ideaUpd);
+$('#mIdea').addEventListener('click',()=>{hide('#menu');openIdea();});
+$('#iSend').addEventListener('click',async()=>{
+ const body={cat:ideaCat,text:$('#ideaText').value,district:curDistrict};
+ const rec=window.IdeesClean&&IdeesClean.record(body);
+ if(!rec){toast(tr('Choisis un type et écris au moins quelques mots.','Pick a type and write a few words.'));return;}
+ let last=0;try{last=+localStorage.getItem('villeIdeeT')||0;}catch(e){}
+ if(Date.now()-last<IDEA_WAIT){toast(tr('Merci ! Attends une minute avant d’envoyer une autre idée.','Thanks! Wait a minute before sending another idea.'));return;}
+ const send={cat:rec.cat,text:rec.text,district:rec.district};
+ if(IDEES_URL==='apercu'){
+  const P=$('#ideaPreview');P.textContent=tr('Aperçu : voici exactement ce qui serait enregistré, rien d’autre :\n','Preview: this is exactly what would be stored, nothing else:\n')+JSON.stringify(rec,null,1);P.classList.remove('hidden');
+  toast(tr('Aperçu : rien n’a été envoyé.','Preview: nothing was sent.'),2600);return;
+ }
+ $('#iSend').disabled=true;
+ try{
+  const r=await fetch(IDEES_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(send),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  try{localStorage.setItem('villeIdeeT',String(Date.now()));}catch(e){}
+  hide('#idea');toast(tr('Merci ! Ton idée est bien arrivée. 💬','Thanks! Your idea arrived. 💬'),2600);
+ }catch(e){toast(tr('L’envoi n’a pas marché. Réessaie plus tard.','Sending didn’t work. Try again later.'),2600);ideaUpd();}
+});
 let lockM=null;
 function openLock(m){lockM=m;const p=lockParts(m);if(!p)return;
  $('#lkKicker').textContent=tr('Mission avancée','Advanced mission');$('#lkTitle').textContent=`${m.icon} ${m.title}`;
@@ -1972,6 +2038,7 @@ function openMenu(){
  L.innerHTML=missionsOf(save.level,save.dept).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic} · ${PLACES[m.place].name}</small></span><span class="ms">${isLocked(m)?'🔒':starStr(save.stars[m.id]||0)}</span>${isLocked(m)?`<button class="btn" data-lock="${m.id}" ${active?'disabled':''}>🔒</button>`:`<button class="btn" data-gps="${m.id}" ${active?'disabled':''}>GPS</button>`}</li>`).join('');
  L.querySelectorAll('[data-lock]').forEach(b=>b.addEventListener('click',()=>{const m=MISSIONS.find(x=>x.id===b.dataset.lock);hide('#menu');openLock(m);}));
  $('#mLib').textContent=tr('📚 Bibliothèque','📚 Library');
+ $('#mIdea').textContent=tr('💬 Boîte à idées','💬 Idea box');$('#mIdea').classList.toggle('hidden',!IDEES_URL);
  L.querySelectorAll('[data-gps]').forEach(b=>b.addEventListener('click',()=>{const m=MISSIONS.find(x=>x.id===b.dataset.gps);gpsTarget=m.place;curRoute=null;hide('#menu');toast(`GPS : ${PLACES[m.place].name}`);}));
  $('#mAbort').classList.toggle('hidden',!active);show('#menu');
 }
@@ -2160,7 +2227,7 @@ $('#lvBack').addEventListener('click',()=>{hide('#levels');if(lvFromStart)openSt
 const GAMEKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space'];
 addEventListener('keydown',e=>{
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
- if(overlayOpen()){if(e.key==='Escape'){const o=document.querySelector('.overlay:not(.hidden)');if(o&&(['help','menu','final','intro','lib','lock'].includes(o.id)||(o.id==='levels'&&!lvFromStart)))hide('#'+o.id);}return;}
+ if(overlayOpen()){if(e.key==='Escape'){const o=document.querySelector('.overlay:not(.hidden)');if(o&&(['help','menu','final','intro','lib','lock','idea'].includes(o.id)||(o.id==='levels'&&!lvFromStart)))hide('#'+o.id);}return;}
  if(GAMEKEYS.includes(e.code))e.preventDefault();
  keys[e.code]=true;
  if(!e.repeat&&(e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter'))action();
