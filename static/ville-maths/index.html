@@ -196,6 +196,11 @@ body[data-theme="5"] #hudL{border-color:rgba(230,180,90,.85)}
 .modebox{background:#f5f7fc;border:2px solid #dfe4f2;border-radius:14px;padding:12px;margin:8px 0}
 .modebox.inf{border-color:#7e57c2;background:#f7f3ff}
 .modebox.day{border-color:#19c3a6;background:#eefcf8}
+.modebox.duel{border-color:#ff7a45;background:#fff4ee}
+.modebox .names{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.modebox .names input,.modebox .coderow input{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;border:1px solid #d9def0;font:inherit;font-size:14px}
+.modebox .coderow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.dtable{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.dtable th,.dtable td{border-bottom:1px solid #e3e7f3;padding:6px 4px;text-align:center}.dtable td:first-child,.dtable th:first-child{text-align:left}.dtable tr.tot td{font-weight:800;border-top:2px solid #1a2140}
+.dcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:800;letter-spacing:2px;background:#fff;border:2px dashed #ff7a45;border-radius:10px;padding:4px 12px;display:inline-block}
 .modebox h3{margin:0 0 4px;font-size:16px}
 .modebox p{margin:4px 0;font-size:13.5px;color:#3a4366}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -308,6 +313,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <p data-i18n="hpCity"><b>🏙️ Une vraie ville à explorer :</b> cinq quartiers (Centre-ville, Les Jardins, Les Ateliers, le Campus des sciences, Les Loisirs) et leurs monuments : Tour Horizon, Grande roue, Planétarium, Parc éolien et Chantier de la grue. Respecte les <b>feux tricolores</b> 🚦 : les autres voitures s’y arrêtent aussi !</p>
   <p data-i18n="hpStars"><b>💡 Étoiles du savoir :</b> 20 étoiles sont cachées dans les rues (points jaunes sur la mini-carte). Chacune t’apprend un fait scientifique et rapporte 10 points.</p>
   <p data-i18n="hpFree"><b>Accès libre :</b> les 5 paliers sont ouverts dès le départ. Commence où tu veux et monte quand tu te sens prêt.</p>
+  <p data-i18n="hpDuel"><b>⚔️ Duel :</b> deux pilotes sur le même appareil jouent les mêmes trois missions, avec les mêmes nombres, chacun à son tour. Le meilleur total gagne. Le code du défi (par exemple M3-K7QX) permet à un ami de rejouer exactement les mêmes missions sur son propre appareil.</p>
   <p data-i18n="hpLib"><b>📚 Bibliothèque :</b> près de la Bibliothèque, une balise violette ouvre les fiches de cours (l’idée, la formule et un exemple résolu). Les missions avancées 🔒 s’ouvrent quand tu as lu leur fiche et réussi une mission d’entraînement plus facile. Pendant ces missions, le bouton 💡 Indice rappelle le cours, puis montre la première étape.</p>
   <p data-i18n="hpInf"><b>♾️ Mode Infini &amp; 📅 Défi du jour :</b> le jeu ne se termine jamais ! En Mode Infini, choisis ta matière et ton palier (ou le mode progressif, qui monte tout seul) pour faire grimper ta série 🔥 jusqu’à <b>×2,5</b>.</p>
   <p data-i18n="hpLang"><b>🌐 Anglais &amp; musique :</b> le bouton 🌐 fait passer le jeu du français à l’anglais. En anglais, une voix lit la mission et les directions du GPS (🗣️ pour la couper). 🎵 allume ou coupe la musique douce. Chaque palier a sa saison : printemps, été, automne, hiver et désert doré.</p>
@@ -359,6 +365,16 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 </div>
 
 <!-- Menu / missions -->
+<!-- Duel à deux : tour suivant et tableau final -->
+<div id="duel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+ <div class="card">
+  <p class="kicker" id="dKicker">Duel</p>
+  <h2 id="dTitle"></h2>
+  <div id="dBody"></div>
+  <div class="row" id="dBtns"></div>
+ </div>
+</div>
+
 <!-- Bibliothèque : fiches de cours -->
 <div id="lib" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="libTitle">
  <div class="card">
@@ -1110,6 +1126,8 @@ if(!save.daily||typeof save.daily!=='object')save.daily={date:'',done:[],totalDa
 if(!Array.isArray(save.daily.done))save.daily.done=[];
 if(!Array.isArray(save.know))save.know=[];
 if(!save.read||typeof save.read!=='object')save.read={};
+if(!save.duelCfg||typeof save.duelCfg!=='object')save.duelCfg={};
+save.duelCfg={players:save.duelCfg.players===1?1:2,names:Array.isArray(save.duelCfg.names)?save.duelCfg.names.slice(0,2).map(x=>String(x||'').slice(0,14)):['',''],dept:['all',...DEPT_KEYS].includes(save.duelCfg.dept)?save.duelCfg.dept:'all',level:[1,2,3,4,5].includes(save.duelCfg.level)?save.duelCfg.level:2};
 if(!DEPTS[save.dept])save.dept='maths';
 if(!['story','infinite','daily'].includes(save.mode))save.mode='story';
 if(!['all',...DEPT_KEYS].includes(save.infFilter))save.infFilter='all';
@@ -1609,6 +1627,7 @@ function updHud(){
  $('#hKnow').textContent=`💡 ${save.know.length}/${KSTARS.length}`;
  const D=DEPTS[save.dept]||DEPTS.maths,Lv=LV(save.level);
  if(active&&active.mode==='infinite')$('#hLevel').textContent=`♾️ ${tr('Infini','Infinite')} · 🔥 ${save.infStreak}`;
+ else if(active&&active.mode==='duel'&&duel)$('#hLevel').textContent=`⚔️ ${duelName(duelRP().p)} · ${duelRP().r+1}/${duel.ids.length}`;
  else if(active&&active.mode==='daily')$('#hLevel').textContent=`📅 ${tr('Défi','Challenge')} ${save.daily.done.length}/3`;
  else $('#hLevel').textContent=`${D.icon} ${D.short} · ${Lv.short}`;
 }
@@ -1668,7 +1687,7 @@ $('#lkGps').addEventListener('click',()=>{hide('#lock');gpsTarget='bib';curRoute
 let near=null;
 function updObjective(){const o=$('#obj');
  if(active){const d=PLACES[active.m.dest];const dist=curRoute?curRoute.l:Math.hypot(d.mx-car.x,d.my-car.y);const left=Math.max(0,Math.ceil(active.limit-active.time));
-  const tag=active.mode==='infinite'?`♾️ ${tr('Urgence','Emergency')} (${LV(active.m.level).short} · 🔥 ${save.infStreak} · ×${fmt(infMult(save.infStreak))}) · `:active.mode==='daily'?`📅 ${tr('Défi','Challenge')} (${active.dailyIdx+1}/3 · ${LV(active.m.level).short}) · `:'';
+  const tag=active.mode==='duel'&&duel?`⚔️ ${tr('Duel','Duel')} (${esc(duelName(duelRP().p))} · ${duelRP().r+1}/${duel.ids.length}) · `:active.mode==='infinite'?`♾️ ${tr('Urgence','Emergency')} (${LV(active.m.level).short} · 🔥 ${save.infStreak} · ×${fmt(infMult(save.infStreak))}) · `:active.mode==='daily'?`📅 ${tr('Défi','Challenge')} (${active.dailyIdx+1}/3 · ${LV(active.m.level).short}) · `:'';
   o.innerHTML=`<span class="t">${tag}${active.m.icon} ${active.m.title}</span><br>${tr('Conduis jusqu’à :','Drive to:')} <b>${d.name}</b> · ${Math.round(dist/10)*10} m · ${left>0?'⏱ bonus '+left+' s':tr('bonus de temps épuisé','time bonus used up')}`;}
  else if(gpsTarget){const d=PLACES[gpsTarget];o.innerHTML=`GPS : <b>${d.name}</b> · ${curRoute?Math.round(curRoute.l/10)*10:'…'} m`;}
  else{const D=DEPTS[save.dept]||DEPTS.maths,Lv=LV(save.level),ms=missionsOf(save.level,save.dept);
@@ -1693,7 +1712,7 @@ function startMission(m,opts={}){
  const tight=m.level>=4||(mode==='infinite'&&save.infStreak>=4);
  active={m,mode,dailyIdx:opts.dailyIdx??-1,time:0,limit:tight?Math.round(r.l/145)+10:Math.round(r.l/125)+16};
  updHud();sfx('go');
- const prefix=mode==='infinite'?`🚨 ${tr('Urgence','Emergency')} ${DEPTS[m.dept].short} (${LV(m.level).short})`:mode==='daily'?`📅 ${tr('Défi du jour','Daily challenge')} (${opts.dailyIdx+1}/3 · ${LV(m.level).short})`:tr('Mission lancée','Mission started');
+ const prefix=mode==='infinite'?`🚨 ${tr('Urgence','Emergency')} ${DEPTS[m.dept].short} (${LV(m.level).short})`:mode==='duel'&&duel?`⚔️ ${tr('Duel','Duel')} · ${duelName(duelRP().p)} (${duelRP().r+1}/${duel.ids.length})`:mode==='daily'?`📅 ${tr('Défi du jour','Daily challenge')} (${opts.dailyIdx+1}/3 · ${LV(m.level).short})`:tr('Mission lancée','Mission started');
  toast(tr(`${prefix} : direction ${d.name} !`,`${prefix}: head to the ${d.name}!`),2600);
  say(`${mode==='infinite'?'Emergency call':'New mission'}: ${m.title}. Destination: ${d.name}.`,true);
 }
@@ -1715,11 +1734,67 @@ function dispatchDaily(idx){
  hide('#levels');hide('#start');hide('#result');playing=true;
  startMission(list[idx],{mode:'daily',dailyIdx:idx});
 }
-function abortMission(){active=null;curRoute=null;if(save.mode!=='story'){save.mode='story';persist();}updHud();toast(tr('Mission abandonnée.','Mission abandoned.'));}
+/* ---------------- Duel à deux (même appareil) et code de défi, sans serveur ---------------- */
+const DUEL_ROUNDS=3,DUEL_ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',DUEL_DL={all:'A',maths:'M',physique:'P',chimie:'C'};
+const DUEL_LD={A:'all',M:'maths',P:'physique',C:'chimie'};
+let duel=null;
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+// les nombres d’un exercice dépendent du code : même code, mêmes nombres
+function withSeed(seed,fn){const R=Math.random;Math.random=mulberry(seed);try{return fn();}finally{Math.random=R;}}
+function newDuelCode(dept,level){let c='';for(let i=0;i<4;i++)c+=DUEL_ABC[Math.floor(Math.random()*DUEL_ABC.length)];return `${DUEL_DL[dept]||'A'}${level}-${c}`;}
+function parseDuelCode(t){const m=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^([AMPC])([1-5])([2-9A-HJKMNP-Z]{4})$/);if(!m)return null;return{code:`${m[1]}${m[2]}-${m[3]}`,dept:DUEL_LD[m[1]],level:+m[2]};}
+function duelMissions(code,dept,level){const r=mulberry(hashStr('missions:'+code));
+ const pool=MISSIONS.filter(m=>m.level===level&&(dept==='all'||m.dept===dept));const a=pool.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+ const out=[];for(const m of a){if(out.length>=DUEL_ROUNDS)break;if(!out.some(o=>o.dest===m.dest))out.push(m);}
+ for(const m of a){if(out.length>=DUEL_ROUNDS)break;if(!out.includes(m))out.push(m);}
+ return out;}
+const DUEL_START={x:2*B+W+170,y:3*B+W/2+LANE,a:0};
+const duelName=p=>(duel&&duel.names[p])||tr(`Joueur ${p+1}`,`Player ${p+1}`);
+const duelTotal=p=>duel.scores[p].reduce((s,v)=>s+(v||0),0);
+function startDuel(code,cfg){const pc=parseDuelCode(code);if(!pc){toast(tr('Code invalide : il ressemble à M3-K7QX.','Invalid code: it looks like M3-K7QX.'),2600);return false;}
+ const n=cfg.players===1?1:2,ms=duelMissions(pc.code,pc.dept,pc.level);
+ if(!ms.length){toast(tr('Aucune mission pour ce code.','No missions for this code.'));return false;}
+ duel={code:pc.code,dept:pc.dept,level:pc.level,n,names:cfg.names.slice(0,n).map(x=>String(x||'').trim().slice(0,14)),ids:ms.map(m=>m.id),seed:hashStr('nombres:'+pc.code),turn:0,scores:Array.from({length:n},()=>Array(ms.length).fill(null))};
+ hide('#levels');hide('#start');hide('#result');showDuelTurn();return true;}
+const duelRP=()=>({r:Math.floor(duel.turn/duel.n),p:duel.turn%duel.n});
+function duelTable(){const ms=duel.ids.map(id=>MISSIONS.find(m=>m.id===id));
+ return `<table class="dtable"><tr><th>${tr('Mission','Mission')}</th>${duel.names.map((_,p)=>`<th>${esc(duelName(p))}</th>`).join('')}</tr>`+
+  ms.map((m,r)=>`<tr><td>${m.icon} ${esc(m.title)}</td>${duel.scores.map(sc=>`<td>${sc[r]==null?'·':sc[r]}</td>`).join('')}</tr>`).join('')+
+  `<tr class="tot"><td>${tr('Total','Total')}</td>${duel.scores.map((_,p)=>`<td>${duelTotal(p)}</td>`).join('')}</tr></table>`;}
+function duelButtons(list){const b=$('#dBtns');b.innerHTML=list.map((x,i)=>`<button type="button" class="btn ${x.cls||'ghost'}" data-di="${i}">${x.t}</button>`).join('');
+ b.querySelectorAll('[data-di]').forEach(el=>el.addEventListener('click',()=>list[+el.dataset.di].f()));}
+function showDuelTurn(){const {r,p}=duelRP(),m=MISSIONS.find(x=>x.id===duel.ids[r]);
+ $('#dKicker').textContent=`⚔️ ${tr('Duel','Duel')} · ${tr('code','code')} ${duel.code}`;
+ $('#dTitle').textContent=duel.n>1?tr(`${duelName(p)}, à toi !`,`${duelName(p)}, your turn!`):tr(`Mission ${r+1}/${duel.ids.length}`,`Mission ${r+1}/${duel.ids.length}`);
+ $('#dBody').innerHTML=`<p>${tr(`Mission ${r+1}/${duel.ids.length}`,`Mission ${r+1}/${duel.ids.length}`)} : <b>${m.icon} ${esc(m.title)}</b> (${DEPTS[m.dept].icon} ${DEPTS[m.dept].short} · ${LV(m.level).short}).${duel.n>1?' '+tr(`Passe l’appareil à <b>${esc(duelName(p))}</b>. Tout le monde part du même carrefour.`,`Hand the device to <b>${esc(duelName(p))}</b>. Everyone starts from the same crossroads.`):''}</p>${duelTable()}`;
+ duelButtons([{t:tr('🚗 Je suis prêt','🚗 I’m ready'),cls:'yellow',f:dispatchDuelTurn},{t:tr('Quitter le duel','Leave the duel'),f:quitDuel}]);
+ show('#duel');setTimeout(()=>{const b=$('#dBtns button');b&&b.focus&&b.focus();},30);}
+function dispatchDuelTurn(){const {r}=duelRP(),m=MISSIONS.find(x=>x.id===duel.ids[r]);
+ hide('#duel');hide('#result');playing=true;save.mode='duel';
+ car.x=DUEL_START.x;car.y=DUEL_START.y;car.a=DUEL_START.a;car.vx=car.vy=0;cam.x=car.x;cam.y=car.y;if(v3d&&v3d.snapCamera)v3d.snapCamera(car);
+ startMission(m,{mode:'duel'});}
+function duelRecord(pts){const {r,p}=duelRP();duel.scores[p][r]=pts;duel.turn++;}
+const duelDone=()=>duel.turn>=duel.n*duel.ids.length;
+function showDuelFinal(){active=null;save.mode='story';persist();updHud();
+ const tots=duel.scores.map((_,p)=>duelTotal(p)),best=Math.max(...tots),win=tots.map((t,p)=>t===best?p:-1).filter(p=>p>=0);
+ $('#dKicker').textContent=`⚔️ ${tr('Duel terminé','Duel over')}`;
+ $('#dTitle').textContent=duel.n===1?tr(`${best} points`,`${best} points`):win.length>1?tr(`Égalité à ${best} points !`,`A tie at ${best} points!`):tr(`🏆 ${duelName(win[0])} gagne !`,`🏆 ${duelName(win[0])} wins!`);
+ $('#dBody').innerHTML=duelTable()+`<p>${tr('Code du défi','Challenge code')} : <span class="dcode">${duel.code}</span></p><p style="color:#5a6488;font-size:14px">${tr('Un ami peut entrer ce code dans l’onglet ⚔️ Duel pour jouer exactement les mêmes missions, avec les mêmes nombres, puis comparer son total au vôtre.','A friend can enter this code in the ⚔️ Duel tab to play exactly the same missions, with the same numbers, and then compare totals with yours.')}</p>`;
+ if(v3d)v3d.spawnConfetti(car.x,car.y);sfx('win');
+ const cfg={players:duel.n,names:duel.names};
+ duelButtons([{t:tr('🔁 Revanche (nouvelles missions)','🔁 Rematch (new missions)'),cls:'yellow',f:()=>{hide('#duel');startDuel(newDuelCode(duel.dept,duel.level),cfg);}},
+  {t:tr('🔁 Rejouer ce code','🔁 Replay this code'),f:()=>{hide('#duel');startDuel(duel.code,cfg);}},
+  {t:tr('Terminer','Finish'),cls:'primary',f:()=>{hide('#duel');duel=null;}}]);
+ show('#duel');}
+function quitDuel(){hide('#duel');duel=null;active=null;curRoute=null;save.mode='story';persist();updHud();}
+function abortMission(){const wasDuel=active&&active.mode==='duel'&&duel;if(wasDuel){active=null;curRoute=null;duelRecord(0);toast(tr('Mission abandonnée : 0 point.','Mission abandoned: 0 points.'));if(duelDone())showDuelFinal();else showDuelTurn();return;}
+ active=null;curRoute=null;if(save.mode!=='story'){save.mode='story';persist();}updHud();toast(tr('Mission abandonnée.','Mission abandoned.'));}
 
 /* quiz */
 let Q=null,qTick=0;
-function openQuiz(){const g=active.m.gen();Q={m:active.m,mode:active.mode||'story',dailyIdx:active.dailyIdx??-1,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
+function openQuiz(){const g=active.mode==='duel'&&duel?withSeed((duel.seed^Math.imul(duelRP().r+1,2654435761))>>>0,()=>active.m.gen()):active.m.gen();Q={m:active.m,mode:active.mode||'story',dailyIdx:active.dailyIdx??-1,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
  $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;$('#qLangNote').classList.add('hidden');
  const L=$('#qLegend');L.innerHTML=(g.legend||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
  const timed=Q.m.level>=4||Q.mode==='infinite';
@@ -1762,7 +1837,8 @@ function finishMission(){
  const secs=Math.round((performance.now()-Q.t0)/1000),speedBonus=(lvl>=4||mode==='infinite')?Math.max(0,150-secs):0;
  const stars=Q.wrong===0?3:Q.wrong<=2?2:1,basePts=stars*100+Q.bonus+speedBonus,id=Q.m.id;
  const prevS=save.stars[id]||0,prevP=save.pts[id]||0;
- save.stars[id]=Math.max(prevS,stars);save.pts[id]=Math.max(prevP,basePts);
+ // un duel ne change pas la progression du joueur principal (l’appareil peut être prêté)
+ if(mode!=='duel'){save.stars[id]=Math.max(prevS,stars);save.pts[id]=Math.max(prevP,basePts);}
 
  let modeNote='',kicker=tr('Mission accomplie','Mission complete');
  nextResAction=null;
@@ -1777,6 +1853,14 @@ function finishMission(){
   modeNote=isEN()?(stars>=2?`🔥 Current streak: <b>${save.infStreak}</b> (record: ${save.infBest}) · Multiplier <b>×${mul}</b> (+${earned} Infinite pts)!`:`Streak reset (record: ${save.infBest}) · +${earned} Infinite pts. Take another call!`):(stars>=2?`🔥 Série en cours : <b>${save.infStreak}</b> (record : ${save.infBest}) · Multiplicateur <b>×${fmt(mul)}</b> (+${earned} pts Infini) !`:`Série réinitialisée (record : ${save.infBest}) · +${earned} pts Infini. Relance un appel !`);
   nBtn.textContent=tr('🚨 Appel suivant →','🚨 Next call →');nBtn.classList.remove('hidden');
   nextResAction=()=>dispatchInfinite();
+ }else if(mode==='duel'&&duel){
+  const {p}=duelRP(),nm=duelName(p);
+  kicker=`⚔️ ${tr('Duel','Duel')} · ${nm}`;
+  duelRecord(basePts);
+  modeNote=tr(`⚔️ <b>${basePts} points</b> pour ${esc(nm)} · total ${duelTotal(p)}.`,`⚔️ <b>${basePts} points</b> for ${esc(nm)} · total ${duelTotal(p)}.`);
+  if(duelDone()){nBtn.textContent=tr('🏆 Voir le tableau final →','🏆 See the final scores →');nextResAction=()=>{hide('#result');showDuelFinal();};}
+  else{const q=duelRP();nBtn.textContent=duel.n>1?tr(`⚔️ Au tour de ${duelName(q.p)} →`,`⚔️ ${duelName(q.p)}’s turn →`):tr('⚔️ Mission suivante →','⚔️ Next mission →');nextResAction=()=>{hide('#result');showDuelTurn();};}
+  nBtn.classList.remove('hidden');
  }else if(mode==='daily'){
   ensureDaily();
   kicker=tr('📅 Défi du jour','📅 Daily challenge');
@@ -1809,6 +1893,7 @@ function finishMission(){
   msg+=isEN()?(lvl<LEVELS.length?`✅ Tier <b>${LV(lvl).short} (${DEPTS[dept].short})</b> complete! You can move up to <b>${LV(lvl+1).name}</b>.<br>`:`🏆 Well done! You finished the <b>Grand challenge (${DEPTS[dept].short})</b>!`):(lvl<LEVELS.length?`✅ Palier <b>${LV(lvl).short} (${DEPTS[dept].short})</b> terminé ! Tu peux passer au niveau <b>${LV(lvl+1).name}</b>.<br>`:`🏆 Bravo ! Tu as terminé le <b>Grand défi (${DEPTS[dept].short})</b> !`);
  }
  ub.innerHTML=msg;ub.classList.toggle('hidden',!msg);lb.classList.toggle('hidden',!(mode==='story'&&missionsOf(lvl,dept).every(m=>save.stars[m.id])||mode==='daily'));
+ $('#rOk').classList.toggle('hidden',mode==='duel');
  updHud();if(v3d)v3d.spawnConfetti(car.x,car.y);show('#result');sfx(stars===3?'win':'ok');Q.done=true;
 }
 $('#rNextInf').addEventListener('click',()=>{if(nextResAction)nextResAction();});
@@ -1906,7 +1991,8 @@ function renderDeptTabs(){
  const tb=$('#deptTabs');
  const items=[
   ...DEPT_KEYS.map(dk=>({k:dk,ico:DEPTS[dk].icon,t:DEPTS[dk].short,sub:`★ ${deptStars(dk)}/${deptMax(dk)}`})),
-  {k:'modes',ico:'♾️',t:tr('Infini & Défi','Infinite & Daily'),sub:`🔥 ${save.infBest}`}
+  {k:'modes',ico:'♾️',t:tr('Infini & Défi','Infinite & Daily'),sub:`🔥 ${save.infBest}`},
+  {k:'duel',ico:'⚔️',t:tr('Duel','Duel'),sub:tr('à deux','for two')}
  ];
  tb.innerHTML=items.map(it=>`<button type="button" class="tab${lvTab===it.k?' on':''}" role="tab" aria-selected="${lvTab===it.k}" data-tab="${it.k}"><span>${it.ico} ${it.t}</span><small>${it.sub}</small></button>`).join('');
  tb.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{lvTab=b.dataset.tab;renderLevelsBody();}));
@@ -1915,6 +2001,25 @@ function renderLevelsBody(){
  renderDeptTabs();
  const L=$('#lvList');
  $('#lvInfo').textContent=tr(`${getRank()} · ★ ${totalStars()}/${MAXS} au total · ${totalPts()} points. Les 5 paliers sont en accès libre.`,`${getRank()} · ★ ${totalStars()}/${MAXS} in total · ${totalPts()} points. All 5 tiers are open.`);
+ if(lvTab==='duel'){
+  const C=save.duelCfg,fItems=[{k:'all',t:tr('🌐 Toutes matières','🌐 All subjects')},...DEPT_KEYS.map(dk=>({k:dk,t:`${DEPTS[dk].icon} ${DEPTS[dk].short}`}))];
+  L.innerHTML=`<div class="modebox duel"><h3>⚔️ ${tr('Duel à deux','Duel for two')}</h3>
+   <p>${tr('Deux pilotes sur le même appareil jouent les mêmes trois missions, avec les mêmes nombres, chacun à son tour. Le meilleur total gagne.','Two drivers on the same device play the same three missions, with the same numbers, taking turns. The best total wins.')}</p>
+   <div class="filters">${[1,2].map(n=>`<button type="button" class="fpill${C.players===n?' on':''}" data-dpl="${n}">${n===1?tr('👤 1 pilote (avec un code)','👤 1 driver (with a code)'):tr('👥 2 pilotes','👥 2 drivers')}</button>`).join('')}</div>
+   <div class="names">${Array.from({length:C.players},(_,i)=>`<input type="text" maxlength="14" autocomplete="off" data-dname="${i}" placeholder="${tr('Pseudo du pilote','Driver nickname')} ${i+1}" value="${esc(C.names[i]||'')}" aria-label="${tr('Pseudo du pilote','Driver nickname')} ${i+1}">`).join('')}</div>
+   <div class="filters">${fItems.map(f=>`<button type="button" class="fpill${C.dept===f.k?' on':''}" data-ddept="${f.k}">${f.t}</button>`).join('')}</div>
+   <div class="filters">${LEVELS.map(lv=>`<button type="button" class="fpill${C.level===lv.n?' on':''}" data-dlv="${lv.n}">${lv.icon} ${lv.short}</button>`).join('')}</div>
+   <button type="button" class="btn yellow" id="btnDuelGo" style="margin-top:4px">⚔️ ${tr('Lancer un nouveau duel','Start a new duel')}</button>
+   <div class="coderow"><input type="text" id="duelCode" maxlength="9" autocomplete="off" placeholder="${tr('Code reçu, ex. M3-K7QX','Code you received, e.g. M3-K7QX')}" aria-label="${tr('Code du défi','Challenge code')}"><button type="button" class="btn primary" id="btnDuelCode">🔑 ${tr('Jouer ce code','Play this code')}</button></div>
+   <p style="color:#5a6488;font-size:13px;margin:6px 0 0">${tr('Les pseudos restent sur cet appareil. Utilise un surnom plutôt que ton vrai nom.','Nicknames stay on this device. Use a nickname rather than your real name.')}</p></div>`;
+  const keepNames=()=>{L.querySelectorAll('[data-dname]').forEach(i=>{C.names[+i.dataset.dname]=i.value.trim().slice(0,14);});persist();};
+  L.querySelectorAll('[data-dpl]').forEach(b=>b.addEventListener('click',()=>{keepNames();C.players=+b.dataset.dpl;persist();renderLevelsBody();}));
+  L.querySelectorAll('[data-ddept]').forEach(b=>b.addEventListener('click',()=>{keepNames();C.dept=b.dataset.ddept;persist();renderLevelsBody();}));
+  L.querySelectorAll('[data-dlv]').forEach(b=>b.addEventListener('click',()=>{keepNames();C.level=+b.dataset.dlv;persist();renderLevelsBody();}));
+  $('#btnDuelGo').addEventListener('click',()=>{keepNames();startDuel(newDuelCode(C.dept,C.level),C);});
+  $('#btnDuelCode').addEventListener('click',()=>{keepNames();startDuel($('#duelCode').value,C);});
+  return;
+ }
  if(lvTab==='modes'){
   const dm=dailyMissions(),done=save.daily.done;
   const nextIdx=[0,1,2].find(i=>!done.includes(i));
@@ -1970,7 +2075,7 @@ function renderLevelsBody(){
 function openLevels(fromStart,tab){
  lvFromStart=fromStart;
  if(tab)lvTab=tab;
- else if(!['maths','physique','chimie','modes'].includes(lvTab))lvTab=save.dept;
+ else if(!['maths','physique','chimie','modes','duel'].includes(lvTab))lvTab=save.dept;
  renderLevelsBody();
  $('#lvBack').textContent=fromStart?tr('← Retour à l’accueil','← Back to home'):tr('← Retour au jeu','← Back to the game');
  show('#levels');
