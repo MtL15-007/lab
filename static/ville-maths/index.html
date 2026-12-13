@@ -199,7 +199,7 @@ body[data-theme="5"] #hudL{border-color:rgba(230,180,90,.85)}
 .modebox.duel{border-color:#ff7a45;background:#fff4ee}
 .modebox .names{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.modebox .names input,.modebox .coderow input{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;border:1px solid #d9def0;font:inherit;font-size:14px}
 .modebox .coderow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
-.dtable{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.dtable th,.dtable td{border-bottom:1px solid #e3e7f3;padding:6px 4px;text-align:center}.dtable td:first-child,.dtable th:first-child{text-align:left}.dtable tr.tot td{font-weight:800;border-top:2px solid #1a2140}
+.dtable{width:100%;max-width:460px;border-collapse:collapse;margin:8px 0;font-size:14px;font-variant-numeric:tabular-nums}.dtable tr:nth-child(even) td{background:#f4f6fc}.dtable th.win,.dtable td.win{color:#0b7a4b;font-weight:800}.dsum{font-size:15px;background:#f4f6fc;border-radius:12px;padding:8px 12px}.dtable th,.dtable td{border-bottom:1px solid #e3e7f3;padding:6px 4px;text-align:center}.dtable td:first-child,.dtable th:first-child{text-align:left}.dtable tr.tot td{font-weight:800;border-top:2px solid #1a2140}
 .dhist{margin-top:12px;border-top:1px solid #e3e7f3;padding-top:10px}
 .dhist h3{margin:0 0 6px;font-size:16px}
 .dhist ul{list-style:none;margin:0;padding:0}
@@ -1699,6 +1699,7 @@ function updHud(){
  const D=DEPTS[save.dept]||DEPTS.maths,Lv=LV(save.level);
  if(active&&active.mode==='infinite')$('#hLevel').textContent=`♾️ ${tr('Infini','Infinite')} · 🔥 ${save.infStreak}`;
  else if(active&&active.mode==='duel'&&duel)$('#hLevel').textContent=`⚔️ ${duelName(duelRP().p)} · ${duelRP().r+1}/${duel.ids.length}`;
+ else if(duel&&!active)$('#hLevel').textContent=`⚔️ ${duelSubj(duel)} · ${LV(duel.level).short}`;
  else if(active&&active.mode==='daily')$('#hLevel').textContent=`📅 ${tr('Défi','Challenge')} ${save.daily.done.length}/3`;
  else $('#hLevel').textContent=`${D.icon} ${D.short} · ${Lv.short}`;
 }
@@ -1761,6 +1762,7 @@ function updObjective(){const o=$('#obj');
   const tag=active.mode==='duel'&&duel?`⚔️ ${tr('Duel','Duel')} (${esc(duelName(duelRP().p))} · ${duelRP().r+1}/${duel.ids.length}) · `:active.mode==='infinite'?`♾️ ${tr('Urgence','Emergency')} (${LV(active.m.level).short} · 🔥 ${save.infStreak} · ×${fmt(infMult(save.infStreak))}) · `:active.mode==='daily'?`📅 ${tr('Défi','Challenge')} (${active.dailyIdx+1}/3 · ${LV(active.m.level).short}) · `:'';
   o.innerHTML=`<span class="t">${tag}${active.m.icon} ${active.m.title}</span><br>${tr('Conduis jusqu’à :','Drive to:')} <b>${d.name}</b> · ${Math.round(dist/10)*10} m · ${left>0?'⏱ bonus '+left+' s':tr('bonus de temps épuisé','time bonus used up')}`;}
  else if(gpsTarget){const d=PLACES[gpsTarget];o.innerHTML=`GPS : <b>${d.name}</b> · ${curRoute?Math.round(curRoute.l/10)*10:'…'} m`;}
+ else if(duel){const {r}=duelDone()?{r:duel.ids.length-1}:duelRP();o.innerHTML=`<span class="t">${duelLabel(duel)}</span> · ${tr('code','code')} <b>${duel.code}</b> · ${tr('mission','mission')} ${Math.min(r+1,duel.ids.length)}/${duel.ids.length}`;}
  else{const D=DEPTS[save.dept]||DEPTS.maths,Lv=LV(save.level),ms=missionsOf(save.level,save.dept);
   o.innerHTML=totalStars()===0?tr(`Rejoins une <span class="t">balise lumineuse (${D.icon} ${D.short} · ${Lv.short})</span> et arrête-toi dessus pour lancer une mission.`,`Drive to a <span class="t">glowing beacon (${D.icon} ${D.short} · ${Lv.short})</span> and stop on it to start a mission.`):`<span class="t">${D.icon} ${D.short} · ${Lv.short} · ★ ${lvStars(save.level,save.dept)}/${lvMax(save.level,save.dept)}</span> · ${ms.filter(m=>save.stars[m.id]).length}/${ms.length} missions · <b>M</b> : menu`;}
 }
@@ -1830,13 +1832,15 @@ function startDuel(code,cfg){const pc=parseDuelCode(code);if(!pc){toast(tr('Code
  duel={code:pc.code,dept:pc.dept,level:pc.level,n,names:cfg.names.slice(0,n).map(x=>String(x||'').trim().slice(0,14)),ids:ms.map(m=>m.id),seed:hashStr('nombres:'+pc.code),turn:0,scores:Array.from({length:n},()=>Array(ms.length).fill(null))};
  hide('#levels');hide('#start');hide('#result');showDuelTurn();return true;}
 const duelRP=()=>({r:Math.floor(duel.turn/duel.n),p:duel.turn%duel.n});
-function duelTable(){const ms=duel.ids.map(id=>MISSIONS.find(m=>m.id===id));
- return `<table class="dtable"><tr><th>${tr('Mission','Mission')}</th>${duel.names.map((_,p)=>`<th>${esc(duelName(p))}</th>`).join('')}</tr>`+
-  ms.map((m,r)=>`<tr><td>${m.icon} ${esc(m.title)}</td>${duel.scores.map(sc=>`<td>${sc[r]==null?'·':sc[r]}</td>`).join('')}</tr>`).join('')+
-  `<tr class="tot"><td>${tr('Total','Total')}</td>${duel.scores.map((_,p)=>`<td>${duelTotal(p)}</td>`).join('')}</tr></table>`;}
+function duelTable(win){const ms=duel.ids.map(id=>MISSIONS.find(m=>m.id===id)),w=p=>win&&win.length===1&&win[0]===p?' class="win"':'';
+ return `<table class="dtable"><tr><th>${tr('Mission','Mission')}</th>${duel.names.map((_,p)=>`<th${w(p)}>${w(p)?'🏆 ':''}${esc(duelName(p))}</th>`).join('')}</tr>`+
+  ms.map((m,r)=>`<tr><td>${m.icon} ${esc(m.title)}</td>${duel.scores.map((sc,p)=>`<td${w(p)}>${sc[r]==null?'·':sc[r]}</td>`).join('')}</tr>`).join('')+
+  `<tr class="tot"><td>${tr('Total','Total')}</td>${duel.scores.map((_,p)=>`<td${w(p)}>${duelTotal(p)}</td>`).join('')}</tr></table>`;}
+const duelSubj=d=>d.dept==='all'?tr('🌐 Toutes matières','🌐 All subjects'):`${DEPTS[d.dept].icon} ${DEPTS[d.dept].short}`;
+const duelLabel=d=>`⚔️ ${tr('Duel','Duel')} · ${duelSubj(d)} · ${LV(d.level).short}`;
 function duelButtons(list){const b=$('#dBtns');b.innerHTML=list.map((x,i)=>`<button type="button" class="btn ${x.cls||'ghost'}" data-di="${i}">${x.t}</button>`).join('');
  b.querySelectorAll('[data-di]').forEach(el=>el.addEventListener('click',()=>list[+el.dataset.di].f()));}
-function showDuelTurn(){const {r,p}=duelRP(),m=MISSIONS.find(x=>x.id===duel.ids[r]);
+function showDuelTurn(){const {r,p}=duelRP(),m=MISSIONS.find(x=>x.id===duel.ids[r]);updHud();
  $('#dKicker').textContent=`⚔️ ${tr('Duel','Duel')} · ${tr('code','code')} ${duel.code}`;
  $('#dTitle').textContent=duel.n>1?tr(`${duelName(p)}, à toi !`,`${duelName(p)}, your turn!`):tr(`Mission ${r+1}/${duel.ids.length}`,`Mission ${r+1}/${duel.ids.length}`);
  $('#dBody').innerHTML=`<p>${tr(`Mission ${r+1}/${duel.ids.length}`,`Mission ${r+1}/${duel.ids.length}`)} : <b>${m.icon} ${esc(m.title)}</b> (${DEPTS[m.dept].icon} ${DEPTS[m.dept].short} · ${LV(m.level).short}).${duel.n>1?' '+tr(`Passe l’appareil à <b>${esc(duelName(p))}</b>. Tout le monde part du même carrefour.`,`Hand the device to <b>${esc(duelName(p))}</b>. Everyone starts from the same crossroads.`):''}</p>${duelTable()}`;
@@ -1850,14 +1854,26 @@ function duelRecord(pts){const {r,p}=duelRP();duel.scores[p][r]=pts;duel.turn++;
 const duelDone=()=>duel.turn>=duel.n*duel.ids.length;
 function showDuelFinal(){active=null;save.mode='story';persist();updHud();recordDuelHist();
  const tots=duel.scores.map((_,p)=>duelTotal(p)),best=Math.max(...tots),win=tots.map((t,p)=>t===best?p:-1).filter(p=>p>=0);
- $('#dKicker').textContent=`⚔️ ${tr('Duel terminé','Duel over')}`;
- $('#dTitle').textContent=duel.n===1?tr(`${best} points`,`${best} points`):win.length>1?tr(`Égalité à ${best} points !`,`A tie at ${best} points!`):tr(`🏆 ${duelName(win[0])} gagne !`,`🏆 ${duelName(win[0])} wins!`);
- $('#dBody').innerHTML=duelTable()+`<p>${tr('Code du défi','Challenge code')} : <span class="dcode">${duel.code}</span></p><p style="color:#5a6488;font-size:14px">${tr('Un ami peut entrer ce code dans l’onglet ⚔️ Duel pour jouer exactement les mêmes missions, avec les mêmes nombres, puis comparer son total au vôtre.','A friend can enter this code in the ⚔️ Duel tab to play exactly the same missions, with the same numbers, and then compare totals with yours.')}</p>`;
- if(v3d)v3d.spawnConfetti(car.x,car.y);sfx('win');
+ $('#dKicker').textContent=`⚔️ ${tr('Duel terminé','Duel over')} · ${duelSubj(duel)} · ${LV(duel.level).short}`;
+ let sum;
+ if(duel.n===1){
+  $('#dTitle').textContent=tr(`${duelName(0)} : ${best} points`,`${duelName(0)}: ${best} points`);
+  const prev=duelHist.slice(1).filter(e=>e.code===duel.code);
+  const prevTxt=prev.length?`<br>${tr('Déjà joué sur cet appareil avec ce code','Already played on this device with this code')} : ${prev.slice(0,4).map(e=>e.names.map((_,p)=>`<b>${esc(dhName(e,p))}</b> ${dhTot(e,p)}`).join(', ')).join(' · ')}.`:'';
+  sum=tr(`Tu as joué seul. Pour savoir qui gagne, ton ami joue le même code <b>${duel.code}</b> sur son appareil, puis vous comparez vos deux totaux : le plus grand total gagne.`,`You played alone. To find out who wins, your friend plays the same code <b>${duel.code}</b> on their device, then you compare your two totals: the bigger total wins.`)+prevTxt;
+ }else if(win.length>1){
+  $('#dTitle').textContent=tr(`Égalité à ${best} points !`,`A tie at ${best} points!`);
+  sum=tr(`${duel.names.map((_,p)=>`<b>${esc(duelName(p))}</b> ${tots[p]}`).join(' · ')}. Même total : personne ne gagne cette fois.`,`${duel.names.map((_,p)=>`<b>${esc(duelName(p))}</b> ${tots[p]}`).join(' · ')}. Same total: nobody wins this time.`);
+ }else{
+  const w=win[0],l=1-w,gap=tots[w]-tots[l];
+  $('#dTitle').textContent=tr(`🏆 ${duelName(w)} gagne !`,`🏆 ${duelName(w)} wins!`);
+  sum=tr(`<b>${esc(duelName(w))}</b> ${tots[w]} points · <b>${esc(duelName(l))}</b> ${tots[l]} points. ${esc(duelName(w))} gagne avec ${gap} point${gap>1?'s':''} d’avance.`,`<b>${esc(duelName(w))}</b> ${tots[w]} points · <b>${esc(duelName(l))}</b> ${tots[l]} points. ${esc(duelName(w))} wins by ${gap} point${gap>1?'s':''}.`);
+ }
+ $('#dBody').innerHTML=`<p class="dsum">${sum}</p>`+duelTable(duel.n>1?win:null)+`<p>${tr('Code du défi','Challenge code')} : <span class="dcode">${duel.code}</span></p><p style="color:#5a6488;font-size:14px">${tr('Un ami peut entrer ce code dans l’onglet ⚔️ Duel pour jouer exactement les mêmes missions, avec les mêmes nombres, puis comparer son total au vôtre. Le résultat est aussi gardé dans l’historique des duels.','A friend can enter this code in the ⚔️ Duel tab to play exactly the same missions, with the same numbers, and then compare totals with yours. The result is also kept in the duel history.')}</p>`;
  const cfg={players:duel.n,names:duel.names};
  duelButtons([{t:tr('🔁 Revanche (nouvelles missions)','🔁 Rematch (new missions)'),cls:'yellow',f:()=>{hide('#duel');startDuel(newDuelCode(duel.dept,duel.level),cfg);}},
   {t:tr('🔁 Rejouer ce code','🔁 Replay this code'),f:()=>{hide('#duel');startDuel(duel.code,cfg);}},
-  {t:tr('Terminer','Finish'),cls:'primary',f:()=>{hide('#duel');duel=null;}}]);
+  {t:tr('Terminer','Finish'),cls:'primary',f:()=>{hide('#duel');duel=null;updHud();}}]);
  show('#duel');}
 /* Historique des duels : seulement sur cet appareil (localStorage), jamais envoyé ailleurs */
 const DHKEY='villeMathsDuelsV1',DH_MAX=30;
