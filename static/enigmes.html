@@ -32,7 +32,11 @@ button.found[aria-pressed=true]{background:var(--facile);border-color:var(--faci
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .hint{background:#FBF7EE;border-left:3px solid var(--moyen);border-radius:8px;padding:8px 12px;margin:10px 0 0}
 .lock{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#FBF7EE}
-.eq{font-family:Georgia,serif;font-size:22px;font-weight:700;margin:4px 0 8px}
+.eq{font-family:Georgia,serif;font-size:22px;font-weight:700;margin:4px 0 8px;line-height:1.3}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.9em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lock input{font:inherit;font-size:18px;width:110px;min-height:44px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:10px}
 .fb{min-height:1.4em;margin:8px 0 0;font-weight:600}
 .fb.bad{color:var(--diff)}
@@ -46,7 +50,7 @@ footer{margin-top:30px;text-align:center;color:var(--muted);font-size:14px}
 <nav class="mono crumb" aria-label="Fil d'Ariane" data-en-aria-label="Breadcrumb"><a href="/">Le Labo</a> / <span data-en="the riddle corner">le coin des énigmes</span></nav>
 <h1 data-en="The Riddle Corner">Le coin des énigmes</h1>
 <p class="intro" data-en="Five great logic classics. Read, think, unlock the hints one by one… and only look at the answer once you’ve really tried.">Cinq grands classiques de la logique. Lis, réfléchis, débloque les indices un par un… et ne regarde la solution que quand tu as vraiment essayé.</p>
-<div class="how" data-en="&lt;strong&gt;How it works:&lt;/strong&gt; each riddle hides three hints that get stronger and a locked answer: to open it, you have to solve a small equation. When you’ve found it on your own, click “I got it!” to tick the riddle."><strong>Comment ça marche :</strong> chaque énigme cache trois indices progressifs et une solution verrouillée : pour l'ouvrir, il faut résoudre une petite équation. Quand tu as trouvé tout seul, clique « J'ai trouvé ! » pour cocher l'énigme.</div>
+<div class="how" data-en="&lt;strong&gt;How it works:&lt;/strong&gt; each riddle hides three hints that get stronger and a locked answer: to open it, you have to solve an equation, and the harder the riddle, the tougher the equation. When you’ve found it on your own, click “I got it!” to tick the riddle."><strong>Comment ça marche :</strong> chaque énigme cache trois indices progressifs et une solution verrouillée : pour l'ouvrir, il faut résoudre une équation, d'autant plus corsée que l'énigme est difficile. Quand tu as trouvé tout seul, clique « J'ai trouvé ! » pour cocher l'énigme.</div>
 <p class="count" aria-live="polite"><span data-en="Riddles solved:">Énigmes résolues :</span> <span id="n">0</span> / 5</p>
 <div id="list"></div>
 <footer data-en="The Riddle Corner · a Le Labo workshop · prototype. No data is sent: your ticks stay in your browser.">Le coin des énigmes · un atelier du Labo · prototype — aucune donnée n'est envoyée, les coches restent dans ton navigateur.</footer>
@@ -92,7 +96,32 @@ var K="labo-enigmes-v1",st;try{st=JSON.parse(localStorage.getItem(K))||{}}catch(
 st.found=st.found||{};st.open=st.open||{};
 function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
-function eq(){var a=rnd(2,9),x=rnd(2,12),b=rnd(1,30);return{a:a,b:b,c:a*x+b,x:x}}
+// Équations de déverrouillage : plus l'énigme est difficile, plus l'équation est corsée.
+// Chaque forme part de la solution x (entier positif) et construit les nombres autour : la réponse tombe toujours juste.
+var MI='−';
+function cx(k){return(k===1?'':k)+'x'}
+function frac(n,d){return{h:'<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>',t:(n==='x'?n:'('+n+')')+'/'+d}}
+function mk(parts,x,tip){var h='',t='';parts.forEach(function(p){if(typeof p==='string'){h+=p;t+=p}else{h+=p.h;t+=p.t}});return{h:h,t:t,x:x,tip:tip}}
+function gcd(a,b){return b?gcd(b,a%b):a}
+var FORMS={
+ FACILE:[
+  function(){var a=rnd(2,9),x=rnd(2,12),b=rnd(1,30);return mk([cx(a)+' + '+b+' = '+(a*x+b)],x,['Enlève d\'abord '+b+' des deux côtés, puis divise par '+a+'.','First take away '+b+' from both sides, then divide by '+a+'.'])},
+  function(){var a=rnd(2,9),x=rnd(3,12),b=rnd(1,Math.min(30,a*x-1));return mk([cx(a)+' '+MI+' '+b+' = '+(a*x-b)],x,['Ajoute d\'abord '+b+' des deux côtés, puis divise par '+a+'.','First add '+b+' to both sides, then divide by '+a+'.'])}],
+ MOYEN:[
+  function(){var a=rnd(2,6),b=rnd(1,9),x=rnd(2,12);return mk([a+'(x + '+b+') = '+a*(x+b)],x,['Divise d\'abord les deux côtés par '+a+'.','First divide both sides by '+a+'.'])},
+  function(){var a=rnd(3,9),c=rnd(1,a-1),x=rnd(2,12),b=rnd(1,20);return mk([cx(a)+' + '+b+' = '+cx(c)+' + '+((a-c)*x+b)],x,['Regroupe les x d\'un côté en enlevant '+cx(c)+' des deux côtés.','Put the x terms on one side by taking away '+cx(c)+' from both sides.'])},
+  function(){var a=rnd(2,6),x=rnd(3,12),b=rnd(1,Math.min(6,x-1)),c=rnd(1,20);return mk([a+'(x '+MI+' '+b+') + '+c+' = '+(a*(x-b)+c)],x,['Enlève d\'abord '+c+' des deux côtés, puis divise par '+a+'.','First take away '+c+' from both sides, then divide by '+a+'.'])}],
+ DIFFICILE:[
+  function(){var a=rnd(2,6),q=rnd(2,9),b=rnd(1,9),plus=Math.random()<.5,x=plus?a*q-b:a*q+b;if(x<2||x>30)return null;var c=rnd(1,15);
+   return mk([frac('x '+(plus?'+':MI)+' '+b,a),' + '+c+' = '+(q+c)],x,['Enlève d\'abord '+c+' des deux côtés, puis multiplie les deux côtés par '+a+'.','First take away '+c+' from both sides, then multiply both sides by '+a+'.'])},
+  function(){var a=rnd(2,5),c=rnd(a+1,a+4),b=rnd(1,6),x=rnd(2,15),n=(c-a)*x-a*b;if(n<c||n%c)return null;var d=n/c;
+   return mk([a+'(x + '+b+') = '+c+'(x '+MI+' '+d+')'],x,['Développe les deux parenthèses, puis mets les x d\'un côté et les nombres de l\'autre.','Expand both brackets, then put the x terms on one side and the numbers on the other.'])},
+  function(){var a=rnd(3,7),c=rnd(1,a-1),x=rnd(3,12),b=rnd(1,6),d=rnd(1,Math.min(6,x-1));
+   return mk([a+'(x + '+b+') '+MI+' '+(c===1?'':c)+'(x '+MI+' '+d+') = '+(a*(x+b)-c*(x-d))],x,['Développe les deux parenthèses. Attention : le signe '+MI+' devant la deuxième change les deux signes à l\'intérieur.','Expand both brackets. Careful: the '+MI+' sign in front of the second one changes both signs inside it.'])},
+  function(){var P=[[2,3],[2,4],[2,5],[3,4],[2,6],[3,6],[4,6]],p=P[rnd(0,P.length-1)],a=p[0],b=p[1],m=a*b/gcd(a,b),x=m*rnd(1,Math.floor(36/m));
+   return mk([frac('x',a),' + ',frac('x',b),' = '+(x/a+x/b)],x,['Multiplie tout par '+m+' pour faire disparaître les fractions.','Multiply everything by '+m+' to get rid of the fractions.'])}]};
+function eq(d){var f=FORMS[d]||FORMS.FACILE,e;do{e=f[rnd(0,f.length-1)]()}while(!e);return e}
+var LV={FACILE:L('équation facile','easy equation'),MOYEN:L('équation moyenne','medium equation'),DIFFICILE:L('équation difficile','hard equation')};
 function count(){var n=0;for(var k in st.found)if(st.found[k])n++;document.getElementById('n').textContent=n}
 var list=document.getElementById('list');
 R.forEach(function(r,i){
@@ -105,12 +134,12 @@ R.forEach(function(r,i){
  bs.onclick=function(){
   if(st.open[id]){showSol();return}
   if(lz.querySelector('.lock')){lz.innerHTML='';bs.setAttribute('aria-expanded','false');return}
-  var e=eq();bs.setAttribute('aria-expanded','true');
-  lz.innerHTML='<form class="lock"><p style="margin:0">'+L('🔒 Pour ouvrir la solution, trouve <strong>x</strong> :','🔒 To open the answer, find <strong>x</strong>:')+'</p><p class="eq"></p><label>x = <input type="number" inputmode="numeric" required aria-label="'+L('Valeur de x','Value of x')+'"></label> <button type="submit">'+L('Déverrouiller','Unlock')+'</button><p class="fb" role="status"></p></form>';
+  var e=eq(r.d);bs.setAttribute('aria-expanded','true');
+  lz.innerHTML='<form class="lock"><p style="margin:0">'+L('🔒 Pour ouvrir la solution, trouve <strong>x</strong> ('+LV[r.d]+') :','🔒 To open the answer, find <strong>x</strong> ('+LV[r.d]+'):')+'</p><p class="eq"></p><label>x = <input type="number" inputmode="numeric" required aria-label="'+L('Valeur de x','Value of x')+'"></label> <button type="submit">'+L('Déverrouiller','Unlock')+'</button><p class="fb" role="status"></p></form>';
   var f=lz.querySelector('form'),q=f.querySelector('.eq'),inp=f.querySelector('input'),fb=f.querySelector('.fb');
-  function put(){q.textContent=e.a+'x + '+e.b+' = '+e.c}put();inp.focus();
+  function put(){q.innerHTML='<span aria-hidden="true">'+e.h+'</span><span class="sr">'+e.t+'</span>'}put();inp.focus();
   f.onsubmit=function(ev){ev.preventDefault();if(parseInt(inp.value,10)===e.x){st.open[id]=1;save();showSol();lz.querySelector('.sol').focus()}
-   else{e=eq();put();inp.value='';fb.className='fb bad';fb.textContent=L('Pas tout à fait ! Pas de souci, voici une nouvelle équation. Astuce : enlève d\'abord '+e.b+' des deux côtés.','Not quite! No worries, here’s a new equation. Tip: first take away '+e.b+' from both sides.');inp.focus()}};
+   else{e=eq(r.d);put();inp.value='';fb.className='fb bad';fb.textContent=L('Pas tout à fait ! Pas de souci, voici une nouvelle équation. Astuce : '+e.tip[0].charAt(0).toLowerCase()+e.tip[0].slice(1),'Not quite! No worries, here’s a new equation. Tip: '+e.tip[1]);inp.focus()}};
  };
  function paint(){var on=!!st.found[id];bf.setAttribute('aria-pressed',on);bf.textContent=on?L('✓ Trouvé !','✓ Solved!'):L('J\'ai trouvé !','I got it!');c.classList.toggle('solved',on)}
  bf.onclick=function(){st.found[id]=!st.found[id];save();paint();count()};paint();
