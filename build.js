@@ -102,5 +102,5 @@ fs.writeFileSync('_site/etude/index.html',page('Espace privé',ETUDE_BODY,'../',
 // --- sitemap.xml et robots.txt : seules les pages publiées y figurent
 const urls=['','echecs.html','sciences.html','art.html','gaming.html','enigmes.html','echecs/marshall-1912.html','sciences/physique.html','sciences/mots-fleches/','ville-maths/',...posts.map(p=>`articles/${p.slug}.html`)];
 fs.writeFileSync('_site/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync('_site/robots.txt',`User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
+fs.writeFileSync('_site/robots.txt',`User-agent: *\nAllow: /\nDisallow: /etude/\nSitemap: ${SITE}sitemap.xml\n`);
 console.log('Built',posts.length,'posts');

@@ -40,3 +40,9 @@
 .et-gbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 0}
 .et-gt{flex:1}
 .et-frame{display:block;width:100%;height:calc(100dvh - 190px);min-height:520px;border:2px solid var(--ink);background:#fff}
+.et-count{font:12px ui-monospace,monospace;color:var(--mut);margin-inline-start:10px;font-weight:400}
+.et-grp{border-top:1px solid #0002;padding:0 0 4px}.et-grp>summary{cursor:pointer;font-weight:700;padding:10px 0}
+.et-grp.biof>summary{color:var(--blue)}
+.et-grp:focus-within{outline:0}
+.et-sec-h{list-style:none;font:700 12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:12px 0 2px;margin-inline-start:-26px}
+.et-ltitle[dir=rtl]{text-align:start}

@@ -55,9 +55,18 @@
     if (view === 'game') return renderGame(app);
     renderHome(app);
   }
+  // Titre d'une leçon : français d'abord (arabe en petit dessous), ou l'inverse en mode arabe
+  function lessonLabel(l) {
+    if (lang() === 'ar') return l.ar ? { main: l.ar, lang: 'ar', dir: 'rtl', sub: null } : { main: l.fr, lang: 'fr', dir: 'ltr', sub: null };
+    if (l.fr) return { main: l.fr, lang: 'fr', dir: 'ltr', sub: l.ar || null };
+    return { main: l.ar, lang: 'ar', dir: 'rtl', sub: null };
+  }
+  // Garde les matières / listes ouvertes quand on change l'état d'une leçon
+  function openState() { var o = []; document.querySelectorAll('#etApp details').forEach(function (d, i) { if (d.open) o.push(i); }); return { o: o, y: window.scrollY }; }
+  function restoreState(st) { var ds = document.querySelectorAll('#etApp details'); for (var i = 0; i < ds.length; i++) ds[i].open = st.o.indexOf(i) >= 0; window.scrollTo(0, st.y); }
   function renderHome(app) {
     var C = DATA.content, prog = loadProg();
-    var allLessons = []; C.subjects.forEach(function (s) { (s.groups || []).forEach(function (g) { g.lessons.forEach(function (l) { allLessons.push(l); }); }); });
+    var allLessons = []; C.subjects.forEach(function (s) { (s.groups || []).forEach(function (g) { if (g.track !== 'biof') g.lessons.forEach(function (l) { allLessons.push(l); }); }); });
     var mastered = allLessons.filter(function (l) { return prog.l[l.id] === 2; }).length;
 
     var head = el('header', 'et-head');
@@ -87,27 +96,32 @@
     var ls = el('section', 'et-sec'); ls.append(el('h2', 'et-h2', '📚 ' + tr(M.lessons)));
     C.subjects.forEach(function (s, si) {
       var d = el('details', 'et-subj'); if (si === 0) d.open = true;
-      var sm = el('summary', null); sm.append(el('span', 'et-ico-s', s.icon || '📘'), document.createTextNode(' ' + tr(s.name))); d.append(sm);
+      var sm = el('summary', null); sm.append(el('span', 'et-ico-s', s.icon || '📘'), document.createTextNode(' ' + tr(s.name)));
+      var cnt = 0; (s.groups || []).forEach(function (g) { if (g.track !== 'biof') cnt += g.lessons.length; });
+      if (cnt) sm.append(el('span', 'et-count', cnt + ' ' + tr(M.lessonsN)));
+      d.append(sm);
       if (!s.groups || !s.groups.length) { d.append(el('p', 'et-small et-todo', tr(M.todo))); ls.append(d); return; }
-      s.groups.forEach(function (grp) {
-        d.append(el('h3', 'et-h3', tr(grp.name)));
-        if (!grp.lessons.length) { d.append(el('p', 'et-small et-todo', tr(M.todo))); return; }
-        var ul = el('ol', 'et-lessons');
+      s.groups.forEach(function (grp, gi) {
+        var gd = el('details', 'et-grp' + (grp.track === 'biof' ? ' biof' : '')); if (si === 0 && gi === 0) gd.open = true;
+        var gsum = el('summary', null, tr(grp.name)); gsum.append(el('span', 'et-count', grp.lessons.length + ' ' + tr(M.lessonsN))); gd.append(gsum);
+        if (grp.note) gd.append(el('p', 'et-small', tr(grp.note)));
+        if (!grp.lessons.length) { gd.append(el('p', 'et-small et-todo', tr(M.todo))); d.append(gd); return; }
+        var ul = el('ol', 'et-lessons'), lastSec = null;
         grp.lessons.forEach(function (l) {
+          if (l.sec && tr(l.sec) !== lastSec) { lastSec = tr(l.sec); var sh = el('li', 'et-sec-h', lastSec); sh.setAttribute('role', 'presentation'); ul.append(sh); }
           var li = el('li', 'et-lesson'), tt = el('div', 'et-lt');
-          tt.append(el('span', 'et-ltitle', tr(l.title)));
-          if (l.ar && lang() !== 'ar') { var a = el('span', 'et-lar', l.ar); a.lang = 'ar'; a.dir = 'rtl'; tt.append(a); }
+          var lab = lessonLabel(l), mt = el('span', 'et-ltitle', lab.main); mt.setAttribute('data-l', lab.lang); mt.dir = lab.dir; tt.append(mt);
+          if (lab.sub) { var a = el('span', 'et-lar', lab.sub); a.setAttribute('data-l', 'ar'); a.dir = 'rtl'; tt.append(a); }
           li.append(tt);
           var g = l.game && C.games.filter(function (x) { return x.id === l.game; })[0];
           if (g) { var pg = el('button', 'et-btn small', '🎮 ' + tr(M.play)); pg.type = 'button'; pg.onclick = function () { openGame(g); }; li.append(pg); }
           var sb = el('button', 'et-status s' + (prog.l[l.id] || 0)); sb.type = 'button';
-          var labels = M.status;
-          sb.textContent = tr(labels[prog.l[l.id] || 0]);
-          sb.setAttribute('aria-label', tr(M.statusFor) + ' ' + tr(l.title) + ' : ' + sb.textContent);
-          sb.onclick = function () { var p = loadProg(); p.l[l.id] = ((p.l[l.id] || 0) + 1) % 3; saveProg(p); render(); };
+          sb.textContent = tr(M.status[prog.l[l.id] || 0]);
+          sb.setAttribute('aria-label', tr(M.statusFor) + ' ' + lab.main + ' : ' + sb.textContent);
+          sb.onclick = function () { var p = loadProg(); p.l[l.id] = ((p.l[l.id] || 0) + 1) % 3; saveProg(p); var open = openState(); render(); restoreState(open); };
           li.append(sb); ul.append(li);
         });
-        d.append(ul);
+        gd.append(ul); d.append(gd);
       });
       ls.append(d);
     });

@@ -12,6 +12,7 @@ window.ETUDE_CFG = {
     games: { fr: 'Jeux de révision', ar: 'ألعاب المراجعة' },
     gamesNote: { fr: 'Ta progression dans les jeux est gardée seulement sur cet appareil.', ar: 'يُحفظ تقدّمك في الألعاب على هذا الجهاز فقط.' },
     lessons: { fr: 'Mes leçons', ar: 'دروسي' },
+    lessonsN: { fr: 'leçons', ar: 'درساً' },
     levels: { fr: 'niveaux', ar: 'مستويات' },
     play: { fr: 'Jouer', ar: 'العب' },
     resume: { fr: 'Continuer', ar: 'تابع' },
