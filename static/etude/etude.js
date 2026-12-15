@@ -64,6 +64,39 @@
   // Garde les matières / listes ouvertes quand on change l'état d'une leçon
   function openState() { var o = []; document.querySelectorAll('#etApp details').forEach(function (d, i) { if (d.open) o.push(i); }); return { o: o, y: window.scrollY }; }
   function restoreState(st) { var ds = document.querySelectorAll('#etApp details'); for (var i = 0; i < ds.length; i++) ds[i].open = st.o.indexOf(i) >= 0; window.scrollTo(0, st.y); }
+
+  function safeUrl(u) { return /^https:\/\//i.test(String(u || '')) ? u : null; }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function resList(list) {
+    var ul = el('ul', 'et-res');
+    (list || []).forEach(function (r) {
+      var u = safeUrl(r.u); if (!u) return;
+      var li = el('li'), a = el('a', null, r.t);
+      a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      if (r.l) a.hreflang = r.l;
+      li.append(a);
+      var h = hostOf(u); if (h) li.append(el('span', 'et-host', ' · ' + h));
+      ul.append(li);
+    });
+    return ul;
+  }
+  function equivLines(box, item) {
+    if (item.fr) { var p = el('p', 'et-eq'); p.append(el('strong', null, tr(M.frEq) + ' '), document.createTextNode(item.fr)); box.append(p); }
+    if (item.qc) { var q = el('p', 'et-eq'); q.append(el('strong', null, tr(M.qcEq) + ' '), document.createTextNode(item.qc)); box.append(q); }
+  }
+  function plusBlock(items) {
+    var d = el('details', 'et-plus');
+    d.append(el('summary', null, '🔎 ' + tr(M.plus)));
+    d.append(el('p', 'et-small et-ext', tr(M.external)));
+    items.forEach(function (it) {
+      var box = el('div', 'et-plus-item');
+      if (it.label) { var lb = el('p', 'et-plus-label', it.label); lb.dir = 'auto'; box.append(lb); }
+      equivLines(box, it);
+      if (it.res && it.res.length) box.append(resList(it.res));
+      d.append(box);
+    });
+    return d;
+  }
   function renderHome(app) {
     var C = DATA.content, prog = loadProg();
     var allLessons = []; C.subjects.forEach(function (s) { (s.groups || []).forEach(function (g) { if (g.track !== 'biof') g.lessons.forEach(function (l) { allLessons.push(l); }); }); });
@@ -119,13 +152,35 @@
           sb.textContent = tr(M.status[prog.l[l.id] || 0]);
           sb.setAttribute('aria-label', tr(M.statusFor) + ' ' + lab.main + ' : ' + sb.textContent);
           sb.onclick = function () { var p = loadProg(); p.l[l.id] = ((p.l[l.id] || 0) + 1) % 3; saveProg(p); var open = openState(); render(); restoreState(open); };
-          li.append(sb); ul.append(li);
+          li.append(sb);
+          if (l.plus && l.plus.length) li.append(plusBlock(l.plus));
+          ul.append(li);
         });
         gd.append(ul); d.append(gd);
       });
       ls.append(d);
     });
     app.append(ls);
+
+
+    if (C.discoveries && C.discoveries.length) {
+      var ds = el('section', 'et-sec et-disc');
+      ds.append(el('h2', 'et-h2', '✨ ' + tr(M.discoveries)));
+      ds.append(el('p', 'et-small et-ext', tr(M.discIntro)));
+      var names = {}; (C.subjects || []).forEach(function (s) { names[s.id] = s.name; });
+      C.discoveries.forEach(function (t, i) {
+        var card = el('details', 'et-topic');
+        var sm = el('summary', null);
+        var topic = tr(t.topic);
+        sm.append(el('span', 'et-ord', String(i + 1)), document.createTextNode(' ' + topic));
+        if (t.subject && names[t.subject]) sm.append(el('span', 'et-count', tr(names[t.subject])));
+        card.append(sm);
+        equivLines(card, t);
+        if (t.res && t.res.length) card.append(resList(t.res));
+        ds.append(card);
+      });
+      app.append(ds);
+    }
 
     var rs = el('p', 'et-small et-reset'); var rb = el('button', 'et-btn ghost small', '↺ ' + tr(M.reset)); rb.type = 'button';
     rb.onclick = function () { if (confirm(tr(M.resetAsk))) { try { localStorage.removeItem(PROG_KEY); C.games.forEach(function (g) { localStorage.removeItem(g.key); }); } catch (e) { } render(); } };
