@@ -60,3 +60,33 @@
 .et-topic>summary{cursor:pointer;font-weight:700;padding:12px 0}
 .et-ord{display:inline-block;min-width:1.6em;font:700 12px ui-monospace,monospace;color:var(--mut)}
 .et-plus>summary:focus-visible,.et-topic>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* Quiz de progression */
+.et-btn.ok{background:#bfe5c8;color:var(--ink)}
+.et-btn.locked,.et-btn.locked:hover{background:#f1f1f1;color:var(--mut);border-color:#bbb;cursor:not-allowed}
+.et-status.fixed{cursor:default}
+.et-exam{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px dashed var(--ink);padding:10px 12px;margin:0 0 14px;background:#fffdf5}
+.et-exam.ok{background:#eaf6ed}
+.et-exam .et-small{flex:1;min-width:180px}
+.et-quiz{background:#fff;border:1px solid var(--ink);padding:20px;max-width:760px;margin:0 0 32px}
+.et-qn{margin-bottom:6px}
+.et-qtext{font-size:20px;font-weight:700;margin:14px 0;line-height:1.5}
+.et-qtext:focus{outline:0}
+.et-qopts{display:flex;flex-direction:column;gap:8px}
+.et-qopt{display:flex;gap:10px;align-items:center;border:1px solid var(--ink);padding:10px 12px;cursor:pointer;min-height:48px;font-size:17px;background:#fff}
+.et-qopt:hover{background:#fffaf0}
+.et-qopt input{width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.et-qopt.right,.et-qnum.right{background:#bfe5c8}.et-qopt.wrong,.et-qnum.wrong{background:#f6c9c4}
+.et-qnum{font:20px ui-monospace,monospace;padding:10px;border:2px solid var(--ink);width:100%;max-width:260px;background:#fff;color:var(--ink)}
+.et-qnum:focus-visible,.et-qopt:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.et-qwarn{color:#b3261e;font-weight:700;min-height:1.3em;margin:8px 0 0}
+.et-qfb{margin:10px 0 0;padding:12px 14px;border-inline-start:4px solid var(--acc);background:#fffaf0}
+.et-qfb.ok{border-color:#2e7d32}.et-qfb.ko{border-color:#b3261e}
+.et-qfb p{margin:4px 0}.et-qres{font-weight:700}
+.et-qact{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.et-qscore{font-size:52px;font-weight:800;margin:0;line-height:1}
+.et-qscore:focus{outline:0}
+.et-qpass{color:#1b5e20;font-weight:700;font-size:18px}.et-qfail{color:#b3261e;font-weight:700;font-size:18px}
+.et-backup{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}
+.et-msg{font-weight:700;min-height:1.3em;margin:6px 0;color:#1b5e20}.et-msg.bad{color:#b3261e}
+@media (max-width:480px){.et-quiz{padding:14px}.et-qtext{font-size:18px}.et-qact .et-btn{flex:1}.et-lesson .et-qbtn{flex:1 1 auto}}
