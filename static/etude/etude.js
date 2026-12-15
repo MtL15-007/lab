@@ -58,6 +58,7 @@
     $('etGate').hidden = true; app.hidden = false;
     if (view === 'game') return renderGame(app);
     if (view === 'quiz' && QZ) return renderQuiz(app);
+    if (view === 'english') return renderEnglish(app);   // ANGLAIS
     renderHome(app);
   }
   // Titre d'une leçon : français d'abord (arabe en petit dessous), ou l'inverse en mode arabe
@@ -113,7 +114,7 @@
     var note = el('p', 'et-made', '🎁 ' + tr(C.madeBy)); head.append(note);
     var bar = el('div', 'et-row');
     bar.append(el('span', 'et-chip', '✅ ' + mastered + ' / ' + allLessons.length + ' ' + tr(M.mastered)));
-    var lock = el('button', 'et-btn ghost', '🔒 ' + tr(M.lock)); lock.type = 'button'; lock.onclick = function () { try { sessionStorage.removeItem(SS_KEY); } catch (e) { } DATA = null; app.hidden = true; app.replaceChildren(); $('etGate').hidden = false; $('etCode').value = ''; $('etCode').focus(); };
+    var lock = el('button', 'et-btn ghost', '🔒 ' + tr(M.lock)); lock.type = 'button'; lock.onclick = function () { enLock(); try { sessionStorage.removeItem(SS_KEY); } catch (e) { } DATA = null; app.hidden = true; app.replaceChildren(); $('etGate').hidden = false; $('etCode').value = ''; $('etCode').focus(); };
     bar.append(lock); head.append(bar); app.append(head);
 
     // Jeux
@@ -129,6 +130,7 @@
       var b = el('button', 'et-btn', '▶ ' + tr(st.done ? M.resume : M.play)); b.type = 'button'; b.onclick = function () { openGame(g); }; card.append(b);
       grid.append(card);
     });
+    enCard(grid);   // ANGLAIS
     gs.append(grid); gs.append(el('p', 'et-small', tr(M.gamesNote))); app.append(gs);
 
     // Matières
@@ -415,6 +417,43 @@
     }, fail);
   }
 
+  /* ---------- ANGLAIS : jeu « TOEFL Junior Quest » chiffré à part (english.enc.json), ouvert dans un cadre isolé ----------
+     Fichier et clé indépendants de data.enc.json (même code, autre clé de contenu) : on peut rechiffrer data.enc.json sans toucher à celui-ci. */
+  var SS_EN = P + '-ke', EN = { url: null };
+  var EN_T = {
+    title: 'English – TOEFL Junior Quest',
+    blurb: { fr: 'Entraînement à l’anglais : écoute, grammaire, lecture et expression orale (niveau B1–B2). Questions originales ; ce n’est pas une note officielle.', ar: 'تدريب على الإنجليزية: استماع وقواعد وقراءة وتحدّث (مستوى B1–B2). أسئلة أصلية، وليست نتيجة رسمية.' },
+    note: { fr: 'Pratique libre', ar: 'تدريب حرّ' }
+  };
+  function enKey() { try { return sessionStorage.getItem(SS_EN); } catch (e) { return null; } }
+  function enLock() { try { sessionStorage.removeItem(SS_EN); } catch (e) { } if (EN.url) { URL.revokeObjectURL(EN.url); EN.url = null; } }
+  function enFetch() { return fetch('english.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); }); }
+  function enUnwrap(code) {
+    return enFetch().then(function (b) { return unwrap(code, b); }).then(function (raw) { if (raw) { try { sessionStorage.setItem(SS_EN, b64e(raw)); } catch (e) { } } }).catch(function () { });
+  }
+  function enXp() { try { var s = JSON.parse(localStorage.getItem('tjq-v2')), id = Object.keys(s.p)[0]; return s.p[id].xp | 0; } catch (e) { return 0; } }
+  function enCard(grid) {
+    if (!enKey()) return;
+    var xp = enXp(), card = el('article', 'et-card');
+    card.append(el('div', 'et-ico', '🇬🇧'), el('h3', 'et-h3', EN_T.title), el('p', 'et-small', tr(EN_T.blurb)), el('p', 'et-small et-for', '📘 ' + tr(EN_T.note) + (xp ? ' · ⭐ ' + xp + ' XP' : '')));
+    var b = el('button', 'et-btn', '▶ ' + tr(xp ? M.resume : M.play)); b.type = 'button'; b.onclick = function () { view = 'english'; render(); window.scrollTo(0, 0); };
+    card.append(b); grid.append(card);
+  }
+  function renderEnglish(app) {
+    var bar = el('div', 'et-gbar'), back = el('button', 'et-btn ghost small', '← ' + tr(M.back)); back.type = 'button';
+    back.onclick = function () { if (EN.url) { URL.revokeObjectURL(EN.url); EN.url = null; } view = 'home'; render(); };
+    bar.append(back, el('strong', 'et-gt', EN_T.title), el('span', 'et-small', tr(M.preparedBy)));
+    var f = el('iframe', 'et-frame'); f.title = EN_T.title;
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-modals allow-downloads'); f.setAttribute('allow', 'microphone');
+    var st = el('p', 'et-small', '…'); app.append(bar, st, f);
+    var raw = enKey(); if (!raw) { st.textContent = tr(M.fail); return; }
+    enFetch().then(function (b) { return openBundle(b64d(raw), b); }).then(function (d) {
+      if (view !== 'english' || !f.isConnected) return;
+      if (EN.url) URL.revokeObjectURL(EN.url);
+      EN.url = URL.createObjectURL(new Blob([d.html], { type: 'text/html' })); f.src = EN.url; st.hidden = true;
+    }).catch(function () { st.textContent = tr(M.fail); });
+  }
+
   /* ---------- porte ---------- */
   var fails = 0, busy = false, bundle = null;
   function loadBundle() { return bundle ? Promise.resolve(bundle) : fetch('data.enc.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); }).then(function (b) { bundle = b; return b; }); }
@@ -427,7 +466,7 @@
     loadBundle().then(function (b) { return unwrap(code, b); }).then(function (raw) {
       if (!raw) return null;
       try { sessionStorage.setItem(SS_KEY, b64e(raw)); } catch (x) { }
-      return unlockWith(raw).then(function () { return true; });
+      return enUnwrap(code).then(function () { return unlockWith(raw); }).then(function () { return true; });   // ANGLAIS : ouvre aussi english.enc.json
     }).then(function (ok) {
       if (!ok) { fails++; var delay = Math.min(8000, 800 * fails * fails); setErr(M.bad); return new Promise(function (r) { setTimeout(r, delay); }); }
     }).catch(function () { setErr(M.fail); }).then(function () { busy = false; $('etBtn').disabled = false; $('etWait').hidden = true; $('etCode').value = ''; });
