@@ -26,3 +26,5 @@ Outils interactifs : `static/outils/` (carnet de dessin sur la page Art numériq
 Favicon (`static/favicon.svg`, `apple-touch-icon.png`), image de partage (`static/og-image.png`, 1200×630), `sitemap.xml` et `robots.txt` sont générés/copiés au build.
 Aperçu local : `node build.js` puis ouvrir `_site/index.html`.
 Confidentialité : pas de vrai nom, âge, école, ville ni photo.
+
+Hors ligne : `static/sw.js` garde le site sur le téléphone après une première visite (la liste des fichiers est remplie par `build.js`). Consignes pour les assistants : voir `AGENTS.md`.
