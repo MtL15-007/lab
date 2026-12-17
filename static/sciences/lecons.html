@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Leçons interactives — Maths, Physique &amp; Chimie · Le Labo</title>
+<style>
+:root{
+  --bg:#F6F8FC; --card:#FFFFFF; --soft:#EEF3FA; --ink:#162033; --muted:#56647D;
+  --border:#DCE4F0; --accent:#2563EB; --accent-soft:rgba(37,99,235,.1);
+  --teal:#0F766E; --teal-soft:rgba(15,118,110,.12);
+  --ok:#0F9D58; --ok-soft:rgba(15,157,88,.12);
+  --err:#DC2626; --err-soft:rgba(220,38,38,.12);
+  --warn:#D97706; --warn-soft:rgba(217,119,6,.13);
+  --shadow:0 8px 24px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0D1320; --card:#141C2E; --soft:#1B263D; --ink:#F1F5F9; --muted:#94A3B8;
+    --border:rgba(148,163,184,.18); --accent:#3B82F6; --accent-soft:rgba(59,130,246,.16);
+    --teal:#2DD4BF; --teal-soft:rgba(45,212,191,.16);
+    --ok:#10B981; --ok-soft:rgba(16,185,129,.16);
+    --err:#F87171; --err-soft:rgba(248,113,113,.16);
+    --warn:#FBBF24; --warn-soft:rgba(251,191,36,.16);
+    --shadow:0 12px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;line-height:1.65}
+.wrap{max-width:980px;margin:0 auto;padding:1.1rem 1rem 3.5rem}
+.rtl{direction:rtl;unicode-bidi:isolate;text-align:right}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:1.2rem 1.3rem;margin:1rem 0}
+
+/* Catalogue & filtres */
+.cat-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.85rem}
+.cat-title{margin:0;font-size:1.15rem}
+.cat-search{font:inherit;font-size:.92rem;padding:.45rem .8rem;border-radius:10px;border:1px solid var(--border);background:var(--soft);color:var(--ink);min-width:210px}
+.filters{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.85rem}
+.fbtn{font:inherit;font-size:.86rem;font-weight:700;padding:.4rem .85rem;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--ink);cursor:pointer}
+.fbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.strip{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.45rem;scrollbar-width:thin}
+.lbtn{flex:none;display:inline-flex;align-items:center;gap:.45rem;font:inherit;font-size:.88rem;font-weight:700;padding:.48rem .85rem;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.lbtn:hover{border-color:var(--accent)}
+.lbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lbtn.done:not(.on){background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+
+/* En-tête de leçon + barre de progression */
+.hero{border-top:5px solid var(--accent)}
+.badges{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem}
+.tags{display:flex;flex-wrap:wrap;gap:.45rem}
+.tag{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.lvl{background:var(--teal-soft);color:var(--teal)}
+.pct{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:.92rem;color:var(--accent);background:var(--accent-soft);padding:.18rem .65rem;border-radius:999px}
+.hero h1{margin:.2rem 0 .85rem;font-size:clamp(1.4rem,3.4vw,2.05rem)}
+.prog-track{height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--border);overflow:hidden}
+.prog-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--accent));transition:width .3s}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.45rem;font-size:.86rem;color:var(--muted)}
+.prog-score{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--ok)}
+
+/* Sections */
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:.95rem}
+.sec-head h2{margin:0;font-size:1.18rem;display:flex;align-items:center;gap:.5rem}
+.sec-sub{margin:.15rem 0 0;font-size:.86rem;color:var(--muted)}
+.num{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:9px;background:var(--accent);color:#fff;font-size:.84rem;font-weight:800;flex:none}
+.btn{font:inherit;font-size:.9rem;font-weight:700;padding:.5rem 1rem;border-radius:11px;border:1px solid var(--border);background:var(--soft);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* Vidéo & Scénario */
+.vbox{position:relative;width:100%;aspect-ratio:16/9;max-height:290px;border-radius:14px;border:2px dashed var(--border);background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.2rem;gap:.55rem;overflow:hidden}
+.vbox[hidden]{display:none}
+.vbox.has-media{border-style:solid;padding:0;background:#080B14;max-height:none}
+.vbox iframe,.vbox video{width:100%;height:100%;border:0;display:block}
+.play-ico{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:1.35rem}
+.vbox p{margin:0;max-width:480px;font-size:.9rem;color:var(--muted)}
+.script-box{margin-top:.95rem;background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.95rem}
+.script-box[hidden]{display:none}
+.script-list{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.script-item{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:.7rem .85rem;font-size:.93rem}
+.stime{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:.78rem;font-weight:800;background:var(--accent-soft);color:var(--accent);padding:.08rem .45rem;border-radius:6px;margin-right:.45rem}
+
+/* Règles + Lexique */
+.rules{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.rule{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.45rem}
+.rule-k{font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.rule-t{margin:0;font-weight:700;font-size:.96rem}
+.rule-ex{margin:auto 0 0;padding:.45rem .65rem;border-radius:9px;background:var(--card);border-left:4px solid var(--teal);font-size:.88rem;color:var(--muted)}
+
+.gloss-wrap{margin-top:1.15rem;padding-top:1.05rem;border-top:1px solid var(--border)}
+.gloss-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;margin-bottom:.7rem}
+.gloss-head h3{margin:0;font-size:1.02rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.85rem}
+.chip{font:inherit;font-size:.88rem;font-weight:700;padding:.38rem .8rem;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer}
+.chip:hover,.chip:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.gloss-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;padding:.9rem 1rem;border-radius:14px;background:var(--soft);border:1px solid var(--border)}
+.glbl{display:block;font-size:.74rem;font-weight:700;color:var(--muted)}
+.gval{font-size:1.05rem;font-weight:800}
+.gval.ar{color:var(--accent);font-size:1.15rem}
+
+/* Simulateur interactif Parabole / Discriminant */
+.sim-card[hidden]{display:none}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:1rem;align-items:center}
+@media (max-width:720px){.sim-grid{grid-template-columns:1fr}}
+.svg-box{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.5rem}
+.svg-box svg{display:block;width:100%;height:auto}
+.sim-panel{display:grid;gap:.75rem}
+.readout{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem}
+.eq-big{font-family:ui-monospace,Consolas,monospace;font-size:1.08rem;font-weight:800;color:var(--ink)}
+.delta-val{font-family:ui-monospace,Consolas,monospace;font-size:1.45rem;font-weight:800;color:var(--accent);margin:.25rem 0}
+.roots-txt{font-size:.88rem;color:var(--muted)}
+.sl-box{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.75rem .9rem;display:grid;gap:.5rem}
+.sl-row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:.5rem;font-size:.86rem;font-weight:700}
+.sl-row input{width:100%;accent-color:var(--accent)}
+
+/* Quiz */
+.dots{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.85rem}
+.dot{min-width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+.dot.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.dot.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.dot.no{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+.qcard{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:1rem}
+.qkicker{font-size:.8rem;font-weight:800;color:var(--accent);margin:0 0 .3rem}
+.qtext{font-size:1.06rem;font-weight:800;margin:0 0 .85rem}
+.opts{display:grid;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.opt{display:flex;align-items:center;gap:.55rem;font:inherit;font-weight:700;text-align:left;padding:.72rem .9rem;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer;min-height:46px}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:default}
+.olet{width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:.82rem;font-weight:800;flex:none}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opt.right .olet{background:var(--ok);color:#fff}
+.opt.wrong{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+.opt.wrong .olet{background:var(--err);color:#fff}
+.fb{margin-top:.85rem;padding:.72rem .95rem;border-radius:11px;font-weight:700;font-size:.92rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--ok-soft);color:var(--ok);border-left:4px solid var(--ok)}
+.fb.no{background:var(--err-soft);color:var(--err);border-left:4px solid var(--err)}
+.qnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.95rem}
+.res{margin-top:1rem;padding:1.15rem;border-radius:14px;border:2px solid var(--warn);background:var(--warn-soft);text-align:center}
+.res[hidden]{display:none}
+.res-score{font-family:ui-monospace,Consolas,monospace;font-size:2rem;font-weight:800;color:var(--accent)}
+.res-msg{font-weight:700;margin:.3rem 0 .85rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <div class="cat-top">
+      <div>
+        <h2 class="cat-title">📚 Leçons interactives de Le Labo (<span id="catCount">26</span> fiches)</h2>
+        <p class="sec-sub">Toutes les fiches de Maths, Physique et Chimie de la plateforme avec résumé, lexique FR/AR/EN, simulateur et quiz.</p>
+      </div>
+      <input id="catSearch" class="cat-search" type="search" placeholder="Rechercher une leçon…">
+    </div>
+    <div id="catFilters" class="filters"></div>
+    <div id="catStrip" class="strip" role="listbox" aria-label="Choisir une leçon"></div>
+  </section>
+
+  <!-- En-tête + Barre de progression -->
+  <section class="card hero">
+    <div class="badges">
+      <div class="tags">
+        <span id="lSubj" class="tag"></span>
+        <span id="lLevel" class="tag lvl"></span>
+      </div>
+      <span id="lPct" class="pct">0%</span>
+    </div>
+    <h1 id="lTitle"></h1>
+    <div class="prog-track" aria-label="Progression"><div id="lBar" class="prog-fill"></div></div>
+    <div class="prog-meta">
+      <span id="lStatus"></span>
+      <span id="lScore" class="prog-score"></span>
+    </div>
+  </section>
+
+  <!-- 1. Vidéo & Scénario -->
+  <section class="card">
+    <div class="sec-head">
+      <div>
+        <h2><span class="num">1</span>Vidéo &amp; Explication guidée</h2>
+        <p class="sec-sub">Espace vidéo prêt (YouTube/MP4) + scénario étape par étape tiré de la fiche de cours.</p>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button id="toggleScript" type="button" class="btn" aria-expanded="false">Afficher le scénario ▼</button>
+        <a id="cityLink" class="btn primary" href="../ville-maths/">🏙️ Pratiquer en 3D →</a>
+      </div>
+    </div>
+    <div id="videoBox" class="vbox"></div>
+    <div id="scriptPanel" class="script-box" hidden>
+      <ul id="scriptList" class="script-list"></ul>
+    </div>
+  </section>
+
+  <!-- 2. Résumé & Lexique FR -> AR / EN -->
+  <section class="card">
+    <div class="sec-head">
+      <div>
+        <h2><span class="num">2</span>Résumé des règles &amp; Lexique interactif</h2>
+        <p class="sec-sub">Idée clé, formules, exemple résolu pas à pas et vocabulaire scientifique traduit (FR → AR / EN).</p>
+      </div>
+    </div>
+    <div id="rulesGrid" class="rules"></div>
+    <div class="gloss-wrap">
+      <div class="gloss-head">
+        <h3>📖 Lexique interactif (FR → AR · EN)</h3>
+        <span class="sec-sub rtl">مرّر المؤشر أو انقر على المصطلح الفرنسي لعرض ترجمته بالعربية والإنجليزية</span>
+      </div>
+      <div id="glossChips" class="chips"></div>
+      <div class="gloss-card">
+        <div><span class="glbl">Français</span><div id="gFr" class="gval"></div></div>
+        <div class="rtl"><span class="glbl">العربية</span><div id="gAr" class="gval ar"></div></div>
+        <div><span class="glbl">English</span><div id="gEn" class="gval"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Laboratoire interactif (Parabole & Discriminant Δ) -->
+  <section id="simCard" class="card sim-card" hidden>
+    <div class="sec-head">
+      <div>
+        <h2><span class="num">3</span>Laboratoire interactif : Parabole &amp; Discriminant Δ</h2>
+        <p class="sec-sub">Fais varier a, b et c pour observer le signe de Δ = b² − 4ac, le sommet et les racines en direct.</p>
+      </div>
+    </div>
+    <div class="sim-grid">
+      <div class="svg-box">
+        <svg id="paraSvg" viewBox="0 0 360 240" role="img" aria-label="Courbe de f(x) = ax² + bx + c">
+          <g id="paraGrid" stroke="rgba(148,163,184,.28)" stroke-width="1"></g>
+          <line x1="15" y1="120" x2="345" y2="120" stroke="currentColor" stroke-opacity=".55" stroke-width="1.6"/>
+          <line x1="180" y1="12" x2="180" y2="228" stroke="currentColor" stroke-opacity=".55" stroke-width="1.6"/>
+          <path id="paraPath" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+          <circle id="paraVertex" r="5.5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+          <circle id="paraR1" r="5.5" fill="#DC2626" stroke="#fff" stroke-width="2" visibility="hidden"/>
+          <circle id="paraR2" r="5.5" fill="#DC2626" stroke="#fff" stroke-width="2" visibility="hidden"/>
+        </svg>
+      </div>
+      <div class="sim-panel">
+        <div class="readout">
+          <div id="simEq" class="eq-big">f(x) = x² − 5x + 6</div>
+          <div id="simDelta" class="delta-val">Δ = 1</div>
+          <div id="simRoots" class="roots-txt"></div>
+          <div id="simVertex" class="roots-txt" style="margin-top:.25rem"></div>
+        </div>
+        <div class="sl-box">
+          <label class="sl-row"><span>a = <b id="valA">1</b></span><input id="slA" type="range" min="-3" max="3" step="0.5" value="1"></label>
+          <label class="sl-row"><span>b = <b id="valB">-5</b></span><input id="slB" type="range" min="-6" max="6" step="1" value="-5"></label>
+          <label class="sl-row"><span>c = <b id="valC">6</b></span><input id="slC" type="range" min="-6" max="6" step="1" value="6"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Quiz interactif -->
+  <section class="card">
+    <div class="sec-head">
+      <div>
+        <h2><span class="num">4</span>Exercices interactifs</h2>
+        <p class="sec-sub">Correction instantanée (vert / rouge) et explication détaillée pour chaque question.</p>
+      </div>
+    </div>
+    <div id="qDots" class="dots"></div>
+    <div class="qcard">
+      <p id="qKicker" class="qkicker"></p>
+      <p id="qText" class="qtext"></p>
+      <div id="qOpts" class="opts"></div>
+      <div id="qFb" class="fb" role="status" aria-live="polite"></div>
+    </div>
+    <div class="qnav">
+      <button id="prevQ" type="button" class="btn">← Précédent</button>
+      <button id="nextQ" type="button" class="btn primary">Suivant →</button>
+    </div>
+    <div id="qRes" class="res" hidden>
+      <div id="resScore" class="res-score"></div>
+      <p id="resMsg" class="res-msg"></p>
+      <button id="restartQ" type="button" class="btn ok">🔄 Recommencer</button>
+    </div>
+  </section>
+</main>
+
+<script src="../ville-maths/lecons-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DONE_KEY = 'labo.taha.lecons.done.v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+
+  var GLOSSARY_BANK = {
+    mtc1: [
+      { fr: 'Discriminant (Δ)', ar: 'المميّز', en: 'Discriminant' },
+      { fr: 'Équation du 2nd degré', ar: 'معادلة من الدرجة الثانية', en: 'Quadratic equation' },
+      { fr: 'Solution / Racine', ar: 'حلّ / جذر المعادلة', en: 'Root / Solution' },
+      { fr: 'Coefficient', ar: 'مُعامل', en: 'Coefficient' }
+    ],
+    mtc2: [
+      { fr: 'Vecteur', ar: 'متجهة', en: 'Vector' },
+      { fr: 'Norme', ar: 'منظم المتجهة', en: 'Magnitude / Norm' },
+      { fr: 'Colinéaire', ar: 'مستقيمي / متوازي الاتجاه', en: 'Collinear' },
+      { fr: 'Coordonnées', ar: 'إحداثيات', en: 'Coordinates' }
+    ],
+    mtc3: [
+      { fr: 'Parabole', ar: 'شلجم', en: 'Parabola' },
+      { fr: 'Sommet', ar: 'رأس الشلجم', en: 'Vertex' },
+      { fr: 'Forme canonique', ar: 'الشكل القانوني', en: 'Vertex form' },
+      { fr: 'Axe de symétrie', ar: 'محور التماثل', en: 'Axis of symmetry' }
+    ],
+    m1b1: [
+      { fr: 'Suite arithmétique', ar: 'متتالية حسابية', en: 'Arithmetic sequence' },
+      { fr: 'Suite géométrique', ar: 'متتالية هندسية', en: 'Geometric sequence' },
+      { fr: 'Raison (r ou q)', ar: 'الأساس', en: 'Common difference / ratio' },
+      { fr: 'Somme des termes', ar: 'مجموع الحدود', en: 'Sum of terms' }
+    ],
+    m1b2: [
+      { fr: 'Nombre dérivé', ar: 'العدد المشتق', en: 'Derivative' },
+      { fr: 'Tangente', ar: 'المماس', en: 'Tangent line' },
+      { fr: 'Pente', ar: 'الميل', en: 'Slope' },
+      { fr: 'Extremum', ar: 'قيمة قصوى أو دنيا', en: 'Extremum' }
+    ],
+    m1b3: [
+      { fr: 'Produit scalaire', ar: 'الجداء السلمي', en: 'Dot product' },
+      { fr: 'Orthogonaux', ar: 'متعامدان', en: 'Perpendicular / Orthogonal' },
+      { fr: 'Cosinus', ar: 'جيب التمام', en: 'Cosine' }
+    ],
+    m2b1: [
+      { fr: 'Logarithme népérien (ln)', ar: 'اللوغاريتم النيبيري', en: 'Natural logarithm' },
+      { fr: 'Exponentielle (exp)', ar: 'الدالة الأسّية', en: 'Exponential function' },
+      { fr: 'Temps de doublement', ar: 'زمن التضاعف', en: 'Doubling time' }
+    ],
+    m2b2: [
+      { fr: 'Primitive', ar: 'دالة أصلية', en: 'Antiderivative' },
+      { fr: 'Intégrale', ar: 'التكامل', en: 'Definite integral' },
+      { fr: 'Aire sous la courbe', ar: 'المساحة تحت المنحنى', en: 'Area under the curve' }
+    ],
+    m2b3: [
+      { fr: 'Nombre complexe', ar: 'عدد عقدي', en: 'Complex number' },
+      { fr: 'Module', ar: 'معيار العدد العقدي', en: 'Modulus' },
+      { fr: 'Probabilité', ar: 'احتمال', en: 'Probability' }
+    ],
+    p3: [
+      { fr: 'Masse volumique (ρ)', ar: 'الكتلة الحجمية', en: 'Density' },
+      { fr: 'Volume déplacé', ar: 'الحجم المزاح', en: 'Displaced volume' },
+      { fr: 'Masse (m)', ar: 'الكتلة', en: 'Mass' }
+    ],
+    ptc1: [
+      { fr: 'Équilibre', ar: 'التوازن', en: 'Equilibrium' },
+      { fr: 'Tension du ressort', ar: 'توتر النابض', en: 'Spring tension' },
+      { fr: 'Raideur (k)', ar: 'صلابة النابض', en: 'Spring constant' },
+      { fr: 'Allongement (Δl)', ar: 'الإطالة', en: 'Extension' }
+    ],
+    ptc2: [
+      { fr: 'Pression (P)', ar: 'الضغط', en: 'Pressure' },
+      { fr: 'Surface (S)', ar: 'المساحة', en: 'Area' },
+      { fr: 'Compression', ar: 'انضغاط', en: 'Compression' }
+    ],
+    p5: [
+      { fr: 'Énergie cinétique (Ec)', ar: 'الطاقة الحركية', en: 'Kinetic energy' },
+      { fr: 'Distance d’arrêt', ar: 'مسافة التوقف', en: 'Stopping distance' },
+      { fr: 'Temps de réaction', ar: 'مدة رد الفعل', en: 'Reaction time' }
+    ],
+    p6: [
+      { fr: 'Rendement (η)', ar: 'المردود الطاقي', en: 'Efficiency' },
+      { fr: 'Puissance utile', ar: 'القدرة النافعة', en: 'Useful power' },
+      { fr: 'Énergie (kWh)', ar: 'الطاقة الكهربائية', en: 'Energy' }
+    ],
+    p1b1: [
+      { fr: 'Travail d’une force', ar: 'شغل قوة', en: 'Work of a force' },
+      { fr: 'Énergie potentielle', ar: 'طاقة الوضع الثقالية', en: 'Potential energy' },
+      { fr: 'Énergie mécanique', ar: 'الطاقة الميكانيكية', en: 'Mechanical energy' }
+    ],
+    p2b1: [
+      { fr: 'Condensateur', ar: 'مكثّف', en: 'Capacitor' },
+      { fr: 'Constante de temps (τ)', ar: 'ثابتة الزمن', en: 'Time constant' },
+      { fr: 'Capacité (C)', ar: 'السعة', en: 'Capacitance' }
+    ],
+    p2b2: [
+      { fr: 'Demi-vie (t₁/₂)', ar: 'عمر النصف', en: 'Half-life' },
+      { fr: 'Désintégration', ar: 'التفتّت الإشعاعي', en: 'Radioactive decay' },
+      { fr: 'Noyau radioactif', ar: 'نواة مشعّة', en: 'Radioactive nucleus' }
+    ],
+    p2b3: [
+      { fr: 'Accélération (a)', ar: 'التسارع', en: 'Acceleration' },
+      { fr: 'Longueur d’onde (λ)', ar: 'طول الموجة', en: 'Wavelength' },
+      { fr: 'Fréquence (f)', ar: 'التردد', en: 'Frequency' }
+    ],
+    c4: [
+      { fr: 'Dilution', ar: 'التخفيف', en: 'Dilution' },
+      { fr: 'Facteur de dilution (F)', ar: 'معامل التخفيف', en: 'Dilution factor' },
+      { fr: 'Soluté', ar: 'المذاب', en: 'Solute' }
+    ],
+    c7: [
+      { fr: 'Mole (mol)', ar: 'المول', en: 'Mole' },
+      { fr: 'Masse molaire (M)', ar: 'الكتلة المولية', en: 'Molar mass' },
+      { fr: 'Quantité de matière (n)', ar: 'كمية المادة', en: 'Amount of substance' }
+    ],
+    c8: [
+      { fr: 'Concentration molaire (C)', ar: 'التركيز المولي', en: 'Molar concentration' },
+      { fr: 'Solution', ar: 'محلول', en: 'Solution' },
+      { fr: 'Dissolution', ar: 'الإذابة', en: 'Dissolution' }
+    ],
+    c9: [
+      { fr: 'Réactif limitant', ar: 'المتفاعل المحدّ', en: 'Limiting reactant' },
+      { fr: 'Avancement maximal (x_max)', ar: 'التقدّم الأقصى', en: 'Maximum extent' },
+      { fr: 'Réactif en excès', ar: 'متفاعل وفير', en: 'Excess reactant' }
+    ],
+    c1b1: [
+      { fr: 'Conductance (G)', ar: 'المواصلة', en: 'Conductance' },
+      { fr: 'Conductivité (σ)', ar: 'الموصلية', en: 'Conductivity' },
+      { fr: 'Ion', ar: 'أيون', en: 'Ion' }
+    ],
+    c1b2: [
+      { fr: 'Titrage', ar: 'المعايرة', en: 'Titration' },
+      { fr: 'Équivalence', ar: 'التكافؤ', en: 'Equivalence point' },
+      { fr: 'Volume équivalent', ar: 'الحجم عند التكافؤ', en: 'Equivalence volume' }
+    ],
+    c2b1: [
+      { fr: 'Vitesse de réaction', ar: 'سرعة التفاعل', en: 'Reaction rate' },
+      { fr: 'Temps de demi-réaction', ar: 'زمن نصف التفاعل', en: 'Half-reaction time' }
+    ],
+    c2b2: [
+      { fr: 'pH', ar: 'الأس الهيدروجيني', en: 'pH' },
+      { fr: 'Taux d’avancement (τ)', ar: 'نسبة التقدم النهائي', en: 'Extent ratio' },
+      { fr: 'Acide faible', ar: 'حمض ضعيف', en: 'Weak acid' }
+    ],
+    c2b3: [
+      { fr: 'Pile électrochimique', ar: 'عمود كهروكيميائي', en: 'Electrochemical cell' },
+      { fr: 'Quantité d’électricité (Q)', ar: 'كمية الكهرباء', en: 'Electric charge' },
+      { fr: 'Constante de Faraday (F)', ar: 'ثابتة فاراداي', en: 'Faraday constant' }
+    ]
+  };
+
+  function inferSubject(id) {
+    if (/^m/.test(id)) return 'Maths';
+    if (/^p/.test(id)) return 'Physique';
+    return 'Chimie';
+  }
+  function inferLevel(id) {
+    if (/2b/.test(id)) return '2ème Bac';
+    if (/1b/.test(id)) return '1ère Bac';
+    if (/tc/.test(id)) return 'Tronc Commun';
+    return 'Collège · Le Labo';
+  }
+
+  function buildQuizForVille(vl, all) {
+    var fr = vl.fr;
+    var others = all.filter(function (x) { return x.id !== vl.id; });
+    var sameCat = others.filter(function (x) { return inferSubject(x.id) === inferSubject(vl.id); });
+    var pool = sameCat.length >= 3 ? sameCat : others;
+    var f0 = fr.f.split('·')[0].trim();
+    var wrongFormulas = pool.slice(0, 3).map(function (x) { return x.fr.f.split('·')[0].trim(); });
+    var q1Opts = [f0].concat(wrongFormulas).sort();
+
+    var finalStep = fr.ex.s[fr.ex.s.length - 1];
+    var wrongSteps = pool.slice(0, 3).map(function (x) { return x.fr.ex.s[x.fr.ex.s.length - 1]; });
+    var q2Opts = [finalStep].concat(wrongSteps).sort();
+
+    var wrongTips = pool.slice(1, 4).map(function (x) { return x.fr.tip; });
+    while (wrongTips.length < 3 && others.length) wrongTips.push(others[wrongTips.length].fr.tip);
+    var q3Opts = [fr.tip].concat(wrongTips.slice(0, 3)).sort();
+
+    return [
+      {
+        question: 'Quelle formule essentielle correspond à la leçon « ' + fr.t + ' » ?',
+        options: q1Opts,
+        answer: f0,
+        feedback: 'Exact ! Formule complète : ' + fr.f
+      },
+      {
+        question: 'Exemple résolu — ' + fr.ex.q + ' Quelle est la conclusion correcte ?',
+        options: q2Opts,
+        answer: finalStep,
+        feedback: 'Très bien ! Étapes : ' + fr.ex.s.join(' → ')
+      },
+      {
+        question: 'Quel réflexe / astuce faut-il retenir pour « ' + fr.t + ' » ?',
+        options: q3Opts,
+        answer: fr.tip,
+        feedback: 'Bravo ! ' + fr.idea
+      }
+    ];
+  }
+
+  var VIDEO_BANK = {
+    mtc1: { url: 'media/discriminant-taha.mp4', poster: 'media/discriminant-taha-poster.jpg' }
+  };
+
+  function adaptVilleLesson(vl, all) {
+    var subj = inferSubject(vl.id);
+    var lvl = inferLevel(vl.id);
+    var hasParaSim = (vl.id === 'mtc1' || vl.id === 'mtc3' || vl.id === 'm1b2');
+    var media = VIDEO_BANK[vl.id] || null;
+    return {
+      id: vl.id,
+      icon: vl.icon || '📘',
+      title: vl.fr.t,
+      subject: subj,
+      level: lvl,
+      videoUrl: media ? media.url : '',
+      videoPoster: media ? media.poster : '',
+      interactiveTool: hasParaSim ? 'parabola' : null,
+      script: [
+        { time: '00:00', text: 'Idée clé : ' + vl.fr.idea },
+        { time: '00:35', text: 'Formules à connaître : ' + vl.fr.f },
+        { time: '01:10', text: 'Exemple guidé : ' + vl.fr.ex.q + ' → ' + vl.fr.ex.s.join(' ') },
+        { time: '01:55', text: 'Astuce à retenir : ' + vl.fr.tip }
+      ],
+      summary: [
+        { label: 'Idée clé', rule: vl.fr.idea, example: vl.en ? ('In English: ' + vl.en.idea) : '' },
+        { label: 'Formule essentielle', rule: vl.fr.f, example: 'Astuce : ' + vl.fr.tip },
+        { label: 'Exemple résolu', rule: vl.fr.ex.q, example: vl.fr.ex.s.join('  •  ') }
+      ],
+      glossary: GLOSSARY_BANK[vl.id] || [
+        { fr: vl.fr.t, ar: 'عنوان الدرس', en: (vl.en && vl.en.t) || vl.fr.t }
+      ],
+      quiz: buildQuizForVille(vl, all)
+    };
+  }
+
+  var ALL_LESSONS = [];
+  var current = null;
+  var filterCat = 'Toutes';
+  var searchQuery = '';
+  var state = { answers: {}, qIndex: 0, scriptOpen: false };
+
+  function loadDone() {
+    try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveDone(id) {
+    var d = loadDone(); d[id] = true;
+    try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {}
+  }
+
+  function renderCatalog() {
+    var cats = ['Toutes', 'Maths', 'Physique', 'Chimie'];
+    var fWrap = $('catFilters');
+    fWrap.replaceChildren();
+    cats.forEach(function (c) {
+      var count = c === 'Toutes' ? ALL_LESSONS.length : ALL_LESSONS.filter(function (l) { return l.subject === c; }).length;
+      var b = el('button', 'fbtn' + (filterCat === c ? ' on' : ''), c + ' (' + count + ')');
+      b.type = 'button';
+      b.addEventListener('click', function () { filterCat = c; renderCatalog(); });
+      fWrap.appendChild(b);
+    });
+
+    var strip = $('catStrip');
+    strip.replaceChildren();
+    var done = loadDone();
+    var q = searchQuery.trim().toLowerCase();
+    var list = ALL_LESSONS.filter(function (l) {
+      if (filterCat !== 'Toutes' && l.subject !== filterCat) return false;
+      if (q && (l.title + ' ' + l.subject + ' ' + l.level).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    $('catCount').textContent = String(ALL_LESSONS.length);
+    list.forEach(function (l) {
+      var btn = el('button', 'lbtn' + (l === current ? ' on' : '') + (done[l.id] ? ' done' : ''));
+      btn.type = 'button';
+      btn.textContent = (done[l.id] ? '✓ ' : (l.icon + ' ')) + l.title;
+      btn.addEventListener('click', function () { selectLesson(l, true); });
+      strip.appendChild(btn);
+    });
+  }
+
+  function updateProgress() {
+    var total = (current.quiz || []).length;
+    var answered = Object.keys(state.answers).length;
+    var correct = 0;
+    Object.keys(state.answers).forEach(function (k) { if (state.answers[k].ok) correct++; });
+    var pct = total ? Math.round((answered / total) * 100) : 0;
+    $('lPct').textContent = pct + '%';
+    $('lBar').style.width = pct + '%';
+    $('lScore').textContent = answered ? (correct + ' / ' + total + ' ✓') : '';
+    $('lStatus').textContent = answered === 0
+      ? 'Réponds aux exercices ci-dessous pour valider cette fiche'
+      : answered < total
+        ? (answered + ' question(s) sur ' + total + ' complétée(s)')
+        : ('Fiche terminée ! Score : ' + correct + ' / ' + total);
+    if (total && answered === total) {
+      saveDone(current.id);
+      renderCatalog();
+    }
+  }
+
+  function renderLesson() {
+    $('lSubj').textContent = (current.icon || '📘') + ' ' + current.subject;
+    $('lLevel').textContent = '🎓 ' + current.level;
+    $('lTitle').textContent = current.title;
+    updateProgress();
+
+    // Vidéo + Scénario
+    var vb = $('videoBox');
+    vb.replaceChildren();
+    vb.classList.remove('has-media');
+    if (current.videoUrl) {
+      vb.hidden = false;
+      vb.classList.add('has-media');
+      var yt = current.videoUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (yt) {
+        var ifr = document.createElement('iframe');
+        ifr.src = 'https://www.youtube-nocookie.com/embed/' + yt[1];
+        ifr.referrerPolicy = 'strict-origin-when-cross-origin';
+        ifr.allowFullscreen = true;
+        vb.appendChild(ifr);
+      } else {
+        var v = document.createElement('video');
+        v.controls = true;
+        v.playsInline = true;
+        v.preload = 'metadata';
+        if (current.videoPoster) v.poster = current.videoPoster;
+        v.src = current.videoUrl;
+        v.addEventListener('error', function () { vb.hidden = true; });
+        vb.appendChild(v);
+      }
+    } else {
+      vb.hidden = true;
+    }
+    var sl = $('scriptList');
+    sl.replaceChildren();
+    (current.script || []).forEach(function (s) {
+      var li = el('li', 'script-item');
+      li.appendChild(el('span', 'stime', s.time));
+      li.appendChild(document.createTextNode(s.text));
+      sl.appendChild(li);
+    });
+    state.scriptOpen = false;
+    $('scriptPanel').hidden = true;
+    $('toggleScript').textContent = 'Afficher le scénario ▼';
+    $('toggleScript').setAttribute('aria-expanded', 'false');
+
+    // Règles
+    var rg = $('rulesGrid');
+    rg.replaceChildren();
+    (current.summary || []).forEach(function (item, idx) {
+      var c = el('article', 'rule');
+      c.appendChild(el('span', 'rule-k', item.label || ('Règle ' + (idx + 1))));
+      c.appendChild(el('p', 'rule-t', item.rule));
+      if (item.example) c.appendChild(el('p', 'rule-ex', item.example));
+      rg.appendChild(c);
+    });
+
+    // Lexique
+    var gc = $('glossChips');
+    gc.replaceChildren();
+    var terms = current.glossary || [];
+    function showTerm(i) {
+      var g = terms[i]; if (!g) return;
+      $('gFr').textContent = g.fr;
+      $('gAr').textContent = g.ar || '—';
+      $('gEn').textContent = g.en || '—';
+      var all = gc.querySelectorAll('.chip');
+      for (var k = 0; k < all.length; k++) all[k].classList.toggle('on', k === i);
+    }
+    terms.forEach(function (g, i) {
+      var ch = el('button', 'chip', g.fr);
+      ch.type = 'button';
+      ch.addEventListener('click', function () { showTerm(i); });
+      ch.addEventListener('mouseenter', function () { showTerm(i); });
+      ch.addEventListener('focus', function () { showTerm(i); });
+      gc.appendChild(ch);
+    });
+    if (terms.length) showTerm(0);
+
+    // Simulateur parabole
+    $('simCard').hidden = current.interactiveTool !== 'parabola';
+    if (!($('simCard').hidden)) drawParabola();
+
+    renderQuiz();
+  }
+
+  function renderQuiz() {
+    var quiz = current.quiz || [];
+    var dots = $('qDots');
+    dots.replaceChildren();
+    quiz.forEach(function (_, idx) {
+      var a = state.answers[idx];
+      var b = el('button', 'dot' + (idx === state.qIndex ? ' on' : '') + (a ? (a.ok ? ' ok' : ' no') : ''), String(idx + 1));
+      b.type = 'button';
+      b.addEventListener('click', function () { state.qIndex = idx; renderQuiz(); });
+      dots.appendChild(b);
+    });
+    var q = quiz[state.qIndex]; if (!q) return;
+    $('qKicker').textContent = 'Question ' + (state.qIndex + 1) + ' / ' + quiz.length;
+    $('qText').textContent = q.question;
+    var ow = $('qOpts'); ow.replaceChildren();
+    var existing = state.answers[state.qIndex];
+    var lets = ['A', 'B', 'C', 'D'];
+    q.options.forEach(function (opt, idx) {
+      var btn = el('button', 'opt'); btn.type = 'button';
+      btn.appendChild(el('span', 'olet', lets[idx] || String(idx + 1)));
+      btn.appendChild(el('span', null, opt));
+      if (existing) {
+        btn.disabled = true;
+        if (opt === q.answer) btn.classList.add('right');
+        else if (opt === existing.choice) btn.classList.add('wrong');
+      } else {
+        btn.addEventListener('click', function () {
+          state.answers[state.qIndex] = { choice: opt, ok: opt === q.answer };
+          renderQuiz(); updateProgress();
+        });
+      }
+      ow.appendChild(btn);
+    });
+    var fb = $('qFb');
+    if (existing) {
+      fb.className = 'fb show ' + (existing.ok ? 'ok' : 'no');
+      fb.textContent = (existing.ok ? '✅ ' : '❌ Bonne réponse : ' + q.answer + ' — ') + (q.feedback || '');
+    } else { fb.className = 'fb'; fb.textContent = ''; }
+
+    $('prevQ').disabled = state.qIndex === 0;
+    $('nextQ').disabled = state.qIndex >= quiz.length - 1;
+    var allDone = quiz.length && Object.keys(state.answers).length === quiz.length;
+    var res = $('qRes');
+    if (allDone) {
+      var sc = 0; Object.keys(state.answers).forEach(function (k) { if (state.answers[k].ok) sc++; });
+      $('resScore').textContent = sc + ' / ' + quiz.length;
+      $('resMsg').textContent = sc === quiz.length
+        ? '🎉 Parfait ! Tu maîtrises cette leçon.'
+        : '👏 Bien joué ! Relis le résumé si besoin et recommence pour viser 100 %.';
+      res.hidden = false;
+    } else res.hidden = true;
+  }
+
+  /* ---------- Simulateur Parabole & Discriminant ---------- */
+  function initGrid() {
+    var g = $('paraGrid'), ns = 'http://www.w3.org/2000/svg';
+    if (!g || g.childNodes.length) return;
+    for (var x = 30; x <= 330; x += 30) {
+      var l = document.createElementNS(ns, 'line');
+      l.setAttribute('x1', x); l.setAttribute('y1', 12); l.setAttribute('x2', x); l.setAttribute('y2', 228);
+      g.appendChild(l);
+    }
+    for (var y = 30; y <= 210; y += 30) {
+      var h = document.createElementNS(ns, 'line');
+      h.setAttribute('x1', 15); h.setAttribute('y1', y); h.setAttribute('x2', 345); h.setAttribute('y2', y);
+      g.appendChild(h);
+    }
+  }
+  function drawParabola() {
+    initGrid();
+    var a = Number($('slA').value);
+    if (a === 0) a = 0.5;
+    var b = Number($('slB').value);
+    var c = Number($('slC').value);
+    $('valA').textContent = String(a);
+    $('valB').textContent = String(b);
+    $('valC').textContent = String(c);
+
+    var fmtTerm = function (k, sym) { return (k >= 0 ? ' + ' : ' − ') + Math.abs(k) + sym; };
+    $('simEq').textContent = 'f(x) = ' + a + 'x²' + fmtTerm(b, 'x') + fmtTerm(c, '');
+
+    var delta = b * b - 4 * a * c;
+    $('simDelta').textContent = 'Δ = b² − 4ac = ' + (Math.round(delta * 100) / 100);
+
+    var sx = function (x) { return 180 + x * 24; };
+    var sy = function (y) { return 120 - y * 14; };
+    var pts = [];
+    for (var x = -6.8; x <= 6.8; x += 0.12) {
+      var y = a * x * x + b * x + c;
+      var py = sy(y);
+      if (py >= -40 && py <= 280) pts.push((pts.length ? 'L ' : 'M ') + sx(x).toFixed(1) + ' ' + py.toFixed(1));
+    }
+    $('paraPath').setAttribute('d', pts.join(' '));
+
+    var vx = -b / (2 * a);
+    var vy = a * vx * vx + b * vx + c;
+    $('paraVertex').setAttribute('cx', sx(vx).toFixed(1));
+    $('paraVertex').setAttribute('cy', Math.max(8, Math.min(232, sy(vy))).toFixed(1));
+    $('simVertex').textContent = 'Sommet S(' + vx.toFixed(2) + ' ; ' + vy.toFixed(2) + ')';
+
+    var r1 = $('paraR1'), r2 = $('paraR2');
+    if (delta > 0) {
+      var x1 = (-b - Math.sqrt(delta)) / (2 * a);
+      var x2 = (-b + Math.sqrt(delta)) / (2 * a);
+      r1.setAttribute('cx', sx(x1).toFixed(1)); r1.setAttribute('cy', '120'); r1.setAttribute('visibility', 'visible');
+      r2.setAttribute('cx', sx(x2).toFixed(1)); r2.setAttribute('cy', '120'); r2.setAttribute('visibility', 'visible');
+      $('simRoots').textContent = 'Δ > 0 → 2 racines réelles : x₁ ≈ ' + x1.toFixed(2) + ' et x₂ ≈ ' + x2.toFixed(2);
+    } else if (delta === 0) {
+      var x0 = -b / (2 * a);
+      r1.setAttribute('cx', sx(x0).toFixed(1)); r1.setAttribute('cy', '120'); r1.setAttribute('visibility', 'visible');
+      r2.setAttribute('visibility', 'hidden');
+      $('simRoots').textContent = 'Δ = 0 → 1 racine double : x₀ = ' + x0.toFixed(2);
+    } else {
+      r1.setAttribute('visibility', 'hidden');
+      r2.setAttribute('visibility', 'hidden');
+      $('simRoots').textContent = 'Δ < 0 → aucune racine réelle (la courbe ne coupe pas l’axe des abscisses).';
+    }
+  }
+
+  function selectLesson(l, pushHash) {
+    current = l;
+    state.answers = {};
+    state.qIndex = 0;
+    if (pushHash && l.id) { try { history.replaceState(null, '', '#' + l.id); } catch (e) {} }
+    renderCatalog();
+    renderLesson();
+  }
+
+  function boot(extra) {
+    var ville = Array.isArray(window.VILLE_LESSONS) ? window.VILLE_LESSONS : [];
+    var adapted = ville.map(function (vl) { return adaptVilleLesson(vl, ville); });
+    var custom = Array.isArray(extra) ? extra : [];
+    ALL_LESSONS = custom.concat(adapted);
+    var hashId = (location.hash || '').replace(/^#/, '');
+    var first = ALL_LESSONS.find(function (l) { return l.id === hashId; }) || ALL_LESSONS[0];
+    if (first) selectLesson(first, false);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    $('toggleScript').addEventListener('click', function () {
+      state.scriptOpen = !state.scriptOpen;
+      $('scriptPanel').hidden = !state.scriptOpen;
+      this.textContent = state.scriptOpen ? 'Masquer le scénario ▲' : 'Afficher le scénario ▼';
+      this.setAttribute('aria-expanded', state.scriptOpen ? 'true' : 'false');
+    });
+    $('catSearch').addEventListener('input', function () { searchQuery = this.value; renderCatalog(); });
+    $('prevQ').addEventListener('click', function () { if (state.qIndex > 0) { state.qIndex--; renderQuiz(); } });
+    $('nextQ').addEventListener('click', function () { if (current && state.qIndex < current.quiz.length - 1) { state.qIndex++; renderQuiz(); } });
+    $('restartQ').addEventListener('click', function () { state.answers = {}; state.qIndex = 0; renderQuiz(); updateProgress(); });
+    ['slA', 'slB', 'slC'].forEach(function (id) { $(id).addEventListener('input', drawParabola); });
+
+    fetch('lecons-catalogue.json')
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(boot)
+      .catch(function () { boot([]); });
+  });
+})();
+</script>
+</body>
+</html>
