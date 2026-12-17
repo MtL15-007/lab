@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soft skills · 6 situations · Le Labo</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  :root{
+    --ss-ink:#141414;
+    --ss-paper:#fffdf8;
+    --ss-cream:#f6f1e6;
+    --ss-amber:#e8a33d;
+    --ss-amber-soft:#fef3d6;
+    --ss-cobalt:#1f3fbf;
+    --ss-cobalt-soft:#e9eeff;
+    --ss-slate:#4b5563;
+  }
+
+  .ss-wrap{max-width:640px;margin:0 auto;padding:16px 4.5vw 40px;overflow-x:clip}
+
+  /* En-tête compact (mobile d'abord) */
+  .ss-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+  .ss-head-left{min-width:0}
+  .ss-kicker{margin:0;font:700 11.5px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+  .ss-title{margin:2px 0 0;font-size:clamp(24px,6.2vw,36px);line-height:1.05;letter-spacing:-.025em}
+  .ss-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .ss-step-pill{padding:5px 10px;border:1.5px solid var(--ss-ink);background:#fff;font:700 12px ui-monospace,monospace}
+  .ss-snd{min-width:38px;min-height:38px;border:1.5px solid var(--ss-ink);background:#fff;color:var(--ss-ink);font-size:16px;cursor:pointer;display:grid;place-items:center}
+  .ss-snd:focus-visible{outline:3px solid var(--ss-amber);outline-offset:2px}
+
+  /* Rail des 6 cartes / tampons de règles */
+  .ss-rail{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 16px}
+  .ss-pip{position:relative;height:10px;border:1.5px solid var(--ss-ink);background:#fff;cursor:pointer;padding:0;transition:background .18s,transform .15s}
+  .ss-pip.active{background:var(--ss-amber);transform:translateY(-1px)}
+  .ss-pip.done{background:var(--ss-ink)}
+  .ss-pip:disabled{cursor:default}
+  .ss-pip:focus-visible{outline:2px solid var(--ss-cobalt);outline-offset:2px}
+
+  /* Pile tactile de cartes (effet paquet physique) */
+  .ss-deck{position:relative;padding-bottom:10px}
+  .ss-ghost{position:absolute;inset:0;border:2px solid var(--ss-ink);background:var(--ss-cream);pointer-events:none;transition:transform .25s ease,opacity .25s ease}
+  .ss-ghost-1{transform:translate(6px,7px);z-index:1;opacity:.85}
+  .ss-ghost-2{transform:translate(11px,13px);z-index:0;opacity:.45}
+
+  .ss-card{
+    position:relative;z-index:2;
+    background:var(--ss-paper);
+    border:2px solid var(--ss-ink);
+    box-shadow:5px 5px 0 var(--ss-ink);
+    overflow:hidden;
+    touch-action:pan-y;
+    user-select:none;
+    will-change:transform;
+    transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease;
+  }
+  .ss-card.dragging{transition:none;cursor:grabbing;box-shadow:10px 12px 0 rgba(20,20,20,.28)}
+  .ss-card.snap-left{transform:translateX(-22px) rotate(-2.2deg)}
+  .ss-card.snap-right{transform:translateX(22px) rotate(2.2deg)}
+
+  /* Bandeau thématique + micro-illustration SVG animée */
+  .ss-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 15px;
+    background:var(--ss-cream);
+    border-bottom:1.5px solid var(--ss-ink);
+  }
+  .ss-theme{margin:0;font:800 12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ss-ink)}
+  .ss-num{display:inline-block;margin-right:6px;padding:1px 6px;background:var(--ss-ink);color:#fff}
+  .ss-illus{width:76px;height:36px;flex-shrink:0;display:block}
+  .ss-illus .anim-pulse{transition:transform .35s ease,opacity .35s ease;transform-origin:center}
+  .ss-card.is-revealed .ss-illus .anim-pulse{transform:scale(1.08)}
+
+  /* Rubans dynamiques pendant le glissement (swipe) */
+  .ss-swipe-ribbon{
+    position:absolute;top:56px;z-index:5;
+    padding:6px 12px;border:2px solid var(--ss-ink);
+    font:800 12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;
+    pointer-events:none;opacity:0;transition:opacity .08s;
+  }
+  .ss-swipe-ribbon.left{right:14px;background:var(--ss-cobalt-soft);color:var(--ss-cobalt);border-color:var(--ss-cobalt);transform:rotate(5deg)}
+  .ss-swipe-ribbon.right{left:14px;background:var(--ss-amber-soft);color:#7c4a03;border-color:#9a5b04;transform:rotate(-5deg)}
+
+  /* Corps de la situation */
+  .ss-body{padding:18px 16px 16px}
+  .ss-sit{margin:0 0 14px;font-size:clamp(18px,4.8vw,21px);line-height:1.4;font-weight:700;color:var(--ss-ink)}
+  .ss-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font:600 11.5px ui-monospace,monospace;color:var(--mut)}
+
+  /* Deux cartes-choix strictement équivalentes (aucune bonne réponse signalée) */
+  .ss-choices{display:grid;grid-template-columns:1fr;gap:10px}
+  .ss-choice{
+    position:relative;appearance:none;width:100%;text-align:left;
+    padding:13px 14px 13px 46px;min-height:58px;
+    border:2px solid var(--ss-ink);background:#fff;color:var(--ss-ink);
+    font:600 15.5px/1.38 system-ui,-apple-system,"Segoe UI",sans-serif;
+    cursor:pointer;box-shadow:3px 3px 0 var(--ss-ink);
+    transition:transform .1s ease,box-shadow .1s ease,background .14s ease,border-color .14s ease;
+  }
+  .ss-choice:hover{background:var(--ss-cream);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ss-ink)}
+  .ss-choice:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ss-ink)}
+  .ss-choice:focus-visible{outline:3px solid var(--ss-amber);outline-offset:2px}
+  .ss-choice-badge{
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:24px;height:24px;border:1.5px solid var(--ss-ink);background:var(--ss-cream);
+    display:grid;place-items:center;font:800 12px ui-monospace,monospace;color:var(--ss-ink);
+  }
+  .ss-choice.is-hot-left{background:var(--ss-cobalt-soft);border-color:var(--ss-cobalt)}
+  .ss-choice.is-hot-right{background:var(--ss-amber-soft);border-color:#9a5b04}
+
+  /* Phase 2 : Explorateur de conséquences parallèles + Carte Règle */
+  .ss-outcome{animation:ssFadeUp .24s ease both}
+  @keyframes ssFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .ss-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--ss-ink);margin:0 0 12px;background:var(--ss-cream)}
+  .ss-tab{
+    appearance:none;border:0;background:transparent;color:var(--mut);
+    padding:10px 8px;min-height:42px;cursor:pointer;
+    font:800 12px ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;
+    transition:background .14s,color .14s;
+  }
+  .ss-tab:first-child{border-right:1.5px solid var(--ss-ink)}
+  .ss-tab[aria-selected="true"]{background:var(--ss-ink);color:#fff}
+  .ss-tab:focus-visible{outline:3px solid var(--ss-amber);outline-offset:-3px}
+
+  .ss-picked-line{margin:0 0 8px;padding:9px 12px;background:var(--ss-cream);border-left:3.5px solid var(--ss-ink);font-size:14px;line-height:1.38;color:#333}
+  .ss-picked-line strong{font:800 11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:2px;color:var(--mut)}
+
+  .ss-cons{margin:0 0 14px;font-size:16.5px;line-height:1.48;color:var(--ss-ink);font-weight:500}
+
+  /* Carte Règle tamponnée */
+  .ss-rule-card{
+    position:relative;
+    padding:13px 15px;
+    background:var(--ss-amber-soft);
+    border:2px solid var(--ss-ink);
+    box-shadow:3px 3px 0 var(--ss-ink);
+    animation:ssStamp .32s cubic-bezier(.18,.9,.32,1.15) both;
+  }
+  @keyframes ssStamp{from{opacity:0;transform:scale(.96) rotate(-.6deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+  .ss-rule-kicker{margin:0 0 4px;font:800 11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7c4a03}
+  .ss-rule-txt{margin:0;font-size:16.5px;line-height:1.38;font-weight:800;color:var(--ss-ink)}
+
+  .ss-foot-row{display:flex;gap:10px;margin:14px 0 0}
+  .ss-next{
+    flex:1;appearance:none;min-height:50px;padding:12px 16px;
+    border:2px solid var(--ss-ink);background:var(--ss-ink);color:#fff;
+    font:800 15.5px system-ui,-apple-system,"Segoe UI",sans-serif;
+    cursor:pointer;box-shadow:3px 3px 0 var(--ss-amber);
+    transition:transform .08s,box-shadow .08s;
+  }
+  .ss-next:hover{background:#262626}
+  .ss-next:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ss-amber)}
+  .ss-next:focus-visible{outline:3px solid var(--ss-amber);outline-offset:2px}
+
+  /* Écran final : Carnet des 6 règles (sans note, sans morale) */
+  .ss-carnet{background:var(--ss-paper);border:2px solid var(--ss-ink);box-shadow:5px 5px 0 var(--ss-ink);padding:20px 18px}
+  .ss-carnet-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:2px solid var(--ss-ink);margin-bottom:14px}
+  .ss-carnet-head h2{margin:0;font-size:clamp(22px,5.5vw,28px);line-height:1.1}
+  .ss-carnet-sub{margin:0 0 14px;font:600 13px ui-monospace,monospace;color:var(--mut)}
+
+  .ss-rules-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .ss-rule-item{
+    border:1.5px solid var(--ss-ink);background:#fff;padding:11px 13px;
+    display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left;width:100%;
+    transition:background .12s,transform .1s;
+  }
+  .ss-rule-item:hover{background:var(--ss-amber-soft);transform:translateX(2px)}
+  .ss-rule-item:focus-visible{outline:3px solid var(--ss-amber);outline-offset:2px}
+  .ss-rule-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .ss-rule-item strong{font-size:15.5px;line-height:1.35;color:var(--ss-ink)}
+
+  .ss-carnet-actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin:16px 0 0}
+  .ss-copy-btn{
+    appearance:none;min-height:48px;padding:10px 16px;
+    border:2px solid var(--ss-ink);background:var(--ss-amber);color:var(--ss-ink);
+    font:800 15px system-ui,-apple-system,"Segoe UI",sans-serif;
+    cursor:pointer;box-shadow:3px 3px 0 var(--ss-ink);
+  }
+  .ss-copy-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ss-ink)}
+  .ss-replay-btn{
+    appearance:none;min-height:48px;padding:10px 16px;
+    border:2px solid var(--ss-ink);background:#fff;color:var(--ss-ink);
+    font:700 15px system-ui,-apple-system,"Segoe UI",sans-serif;
+    cursor:pointer;box-shadow:3px 3px 0 var(--ss-ink);
+  }
+  .ss-copy-msg{margin:8px 0 0;font:700 12.5px ui-monospace,monospace;color:#15803d;min-height:18px}
+
+  @media(min-width:600px){
+    .ss-wrap{padding:24px 5vw 48px}
+    .ss-body{padding:22px 22px 20px}
+    .ss-choices{grid-template-columns:1fr 1fr;gap:12px}
+    .ss-choice{padding:16px 14px 16px 14px;display:flex;flex-direction:column;gap:8px;min-height:126px}
+    .ss-choice-badge{position:static;transform:none}
+  }
+  @media(max-width:420px){
+    .ss-carnet-actions{grid-template-columns:1fr}
+    .ss-ghost-2{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .ss-card,.ss-outcome,.ss-rule-card,.ss-pip{animation:none;transition:none}
+  }
+</style>
+</head>
+<body>
+<main id="main" class="ss-wrap">
+  <header class="ss-head">
+    <div class="ss-head-left">
+      <p class="ss-kicker">Soft skills · 6 situations</p>
+      <h1 class="ss-title">Que fais-tu&nbsp;?</h1>
+    </div>
+    <div class="ss-tools">
+      <span class="ss-step-pill" id="ssStepPill" aria-live="polite">1 / 6</span>
+      <button type="button" class="ss-snd" id="ssSnd" aria-pressed="true" aria-label="Couper les effets sonores" title="Effets sonores">🔊</button>
+    </div>
+  </header>
+
+  <nav class="ss-rail" id="ssRail" aria-label="Progression dans les 6 situations"></nav>
+
+  <noscript>
+    <div class="ss-card"><div class="ss-body"><p>Cette expérience interactive a besoin de JavaScript.</p></div></div>
+  </noscript>
+
+  <section class="ss-deck" id="ssStage" aria-label="Situation en cours" hidden>
+    <div class="ss-ghost ss-ghost-2" id="ssGhost2" aria-hidden="true"></div>
+    <div class="ss-ghost ss-ghost-1" id="ssGhost1" aria-hidden="true"></div>
+
+    <article class="ss-card" id="ssCard">
+      <div class="ss-swipe-ribbon left" id="ssRibbonL" aria-hidden="true">← Piste 1</div>
+      <div class="ss-swipe-ribbon right" id="ssRibbonR" aria-hidden="true">Piste 2 →</div>
+
+      <div class="ss-banner">
+        <p class="ss-theme"><span class="ss-num" id="ssNum">01</span><span id="ssTheme"></span></p>
+        <div id="ssIllusWrap" aria-hidden="true"></div>
+      </div>
+
+      <div class="ss-body">
+        <p class="ss-sit" id="ssSit"></p>
+
+        <div id="ssPickZone">
+          <div class="ss-hint">
+            <span>Choisis une piste</span>
+            <span>← Glisse ou appuie →</span>
+          </div>
+          <div class="ss-choices" id="ssChoices" role="group" aria-label="Deux choix possibles"></div>
+        </div>
+
+        <div id="ssOutcome" class="ss-outcome" hidden>
+          <div class="ss-tabs" role="tablist" aria-label="Comparer les conséquences">
+            <button type="button" class="ss-tab" role="tab" id="ssTabMine" aria-selected="true">Ton choix</button>
+            <button type="button" class="ss-tab" role="tab" id="ssTabOther" aria-selected="false">Et l’autre piste&nbsp;?</button>
+          </div>
+          <p class="ss-picked-line" id="ssPickedLine"></p>
+          <p class="ss-cons" id="ssCons" aria-live="polite"></p>
+          <aside class="ss-rule-card" aria-label="Règle à retenir">
+            <p class="ss-rule-kicker">Règle</p>
+            <p class="ss-rule-txt" id="ssRule"></p>
+          </aside>
+          <div class="ss-foot-row">
+            <button type="button" class="ss-next" id="ssNext">Situation suivante →</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="ssCarnet" class="ss-carnet" aria-label="Carnet des 6 règles" hidden>
+    <div class="ss-carnet-head">
+      <h2>Carnet des 6 règles</h2>
+      <span class="ss-step-pill">6 / 6</span>
+    </div>
+    <p class="ss-carnet-sub">Appuie sur une règle pour rouvrir sa situation et comparer les deux pistes.</p>
+    <div class="ss-rules-list" id="ssRulesList"></div>
+    <div class="ss-carnet-actions">
+      <button type="button" class="ss-copy-btn" id="ssCopyBtn">Copier les 6 règles</button>
+      <button type="button" class="ss-replay-btn" id="ssReplayBtn">Recommencer</button>
+    </div>
+    <p class="ss-copy-msg" id="ssCopyMsg" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Le Labo · Site supervisé par un parent</span>
+  <a href="../index.html" style="color:#fff">← Retour au Labo</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var SITUATIONS = [
+    {
+      num: '01',
+      theme: 'Le conflit avec un ami',
+      situation: "Un ami a raconté à toute la classe ce que tu lui avais confié. Tu l'apprends à midi.",
+      options: [
+        {
+          id: 'A',
+          text: 'Tu lui écris tout de suite, à chaud.',
+          consequence: 'Tu dis des choses que tu ne penses pas à moitié. Il se défend, le groupe prend parti, et la vraie question — la confiance — se perd.'
+        },
+        {
+          id: 'B',
+          text: "Tu attends le soir et tu lui dis trois phrases en face : ce qui s'est passé, ce que ça t'a fait, ce que tu attends de lui.",
+          consequence: "C'est plus dur et ça prend deux minutes, mais il ne peut pas se cacher derrière un écran. Et tu apprends à nommer."
+        }
+      ],
+      rule: "À chaud, on ne dit pas ce qu'on pense. On dit ce qu'on regrettera.",
+      svg: '<svg class="ss-illus" viewBox="0 0 76 36" fill="none"><rect x="3" y="5" width="32" height="18" rx="4" fill="#fff" stroke="#141414" stroke-width="2"/><path d="M11 11h16M11 16h10" stroke="#141414" stroke-width="2" stroke-linecap="round"/><g class="anim-pulse"><rect x="41" y="12" width="32" height="18" rx="4" fill="#e8a33d" stroke="#141414" stroke-width="2"/><path d="M49 18h16M49 23h11" stroke="#141414" stroke-width="2" stroke-linecap="round"/></g></svg>'
+    },
+    {
+      num: '02',
+      theme: 'Le travail en équipe',
+      situation: 'Un exposé à quatre. Deux travaillent, deux ne font rien. La veille, tout le monde panique.',
+      options: [
+        {
+          id: 'A',
+          text: 'Tu fais tout toi-même, en silence, et tu le leur reproches après la note.',
+          consequence: 'Tu livres, tu es épuisé, et tu passes pour celui qui contrôle tout. La prochaine fois sera identique.'
+        },
+        {
+          id: 'B',
+          text: 'Le premier jour, vous écrivez sur une page qui fait quoi et pour quand.',
+          consequence: 'Certains ne feront pas leur part. Mais la conversation aura eu lieu avant la panique, pas pendant.'
+        }
+      ],
+      rule: 'Un désaccord sur la tâche se règle le premier jour, jamais la veille.',
+      svg: '<svg class="ss-illus" viewBox="0 0 76 36" fill="none"><rect x="4" y="6" width="14" height="24" rx="2" fill="#141414"/><rect x="22" y="6" width="14" height="24" rx="2" fill="#e8a33d" stroke="#141414" stroke-width="2"/><g class="anim-pulse"><rect x="40" y="6" width="14" height="24" rx="2" fill="#fff" stroke="#141414" stroke-width="2" stroke-dasharray="3 2"/><rect x="58" y="6" width="14" height="24" rx="2" fill="#fff" stroke="#141414" stroke-width="2" stroke-dasharray="3 2"/></g></svg>'
+    },
+    {
+      num: '03',
+      theme: 'Le temps',
+      situation: 'Un contrôle dans six jours, et une série à finir ce soir.',
+      options: [
+        {
+          id: 'A',
+          text: 'Tu travailles la veille, de 22 h à 2 h.',
+          consequence: 'Tu retiens pour le contrôle de demain, pas pour dans un mois. Et tu arrives fatigué.'
+        },
+        {
+          id: 'B',
+          text: 'Trois fois vingt minutes dans la semaine, téléphone dans une autre pièce.',
+          consequence: "Ça paraît peu. C'est ce qui reste en mémoire trois semaines plus tard."
+        }
+      ],
+      rule: 'Le travail qui compte est court et répété, pas long et tardif.',
+      svg: '<svg class="ss-illus" viewBox="0 0 76 36" fill="none"><circle cx="18" cy="18" r="13" fill="#fff" stroke="#141414" stroke-width="2"/><path d="M18 11v7l5 3" stroke="#141414" stroke-width="2" stroke-linecap="round"/><g class="anim-pulse"><rect x="38" y="13" width="9" height="16" rx="1.5" fill="#e8a33d" stroke="#141414" stroke-width="1.8"/><rect x="51" y="13" width="9" height="16" rx="1.5" fill="#e8a33d" stroke="#141414" stroke-width="1.8"/><rect x="64" y="13" width="9" height="16" rx="1.5" fill="#e8a33d" stroke="#141414" stroke-width="1.8"/></g></svg>'
+    },
+    {
+      num: '04',
+      theme: "Demander de l'aide",
+      situation: 'Bloqué sur un exercice depuis quarante minutes.',
+      options: [
+        {
+          id: 'A',
+          text: "Tu continues seul, parce que demander c'est avouer.",
+          consequence: 'Tu perds la soirée, et tu retiens surtout que bloquer est honteux.'
+        },
+        {
+          id: 'B',
+          text: 'Tu écris la phrase exacte où tu bloques, et tu la montres.',
+          consequence: 'La réponse arrive en trente secondes. Une question précise a une réponse.'
+        }
+      ],
+      rule: "Demander de l'aide, ce n'est pas dire « je ne sais pas ». C'est dire où.",
+      svg: '<svg class="ss-illus" viewBox="0 0 76 36" fill="none"><path d="M6 25C14 8 24 8 30 22c5 11 13-13 21-4" stroke="#141414" stroke-width="2" stroke-linecap="round"/><g class="anim-pulse"><circle cx="59" cy="18" r="10" fill="#e8a33d" stroke="#141414" stroke-width="2"/><circle cx="59" cy="18" r="3" fill="#141414"/></g></svg>'
+    },
+    {
+      num: '05',
+      theme: "L'excuse",
+      situation: 'Tu as dit quelque chose de blessant, et tu le sais.',
+      options: [
+        {
+          id: 'A',
+          text: "« C'était une blague, il exagère. »",
+          consequence: "Tu défends ton intention au lieu d'entendre son effet. L'autre comprend qu'il ne sera pas écouté."
+        },
+        {
+          id: 'B',
+          text: "« Ce que j'ai dit était blessant. Ce n'est pas ce que je voulais dire. »",
+          consequence: 'Trois secondes désagréables, et une relation qui tient.'
+        }
+      ],
+      rule: "Une excuse parle de l'effet, pas de l'intention.",
+      svg: '<svg class="ss-illus" viewBox="0 0 76 36" fill="none"><path d="M8 26h24M44 26h24" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/><g class="anim-pulse"><path d="M22 26c4-15 28-15 32 0" stroke="#e8a33d" stroke-width="3.5" stroke-linecap="round"/><circle cx="38" cy="14" r="3" fill="#141414"/></g></svg>'
+    },
+    {
+      num: '06',
+      theme: 'Parler devant les autres',
+      situation: 'Un exposé de cinq minutes devant la classe.',
+      options: [
+        {
+          id: 'A',
+          text: 'Tu apprends ton texte par cœur.',
+          consequence: "Au premier trou, tout s'arrête. Le silence devient plus grand que l'exposé."
+        },
+        {
+          id: 'B',
+          text: 'Tu retiens trois idées, et une phrase pour chacune.',
+          consequence: 'Tu peux le dire mal, et ça tient quand même.'
+        }
+      ],
+      rule: 'On ne retient pas un texte. On retient un ordre.',
+      svg: '<svg class="ss-illus" viewBox="0 0 76 36" fill="none"><g class="anim-pulse"><rect x="6" y="8" width="18" height="22" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/><rect x="29" y="6" width="18" height="22" rx="2" fill="#e8a33d" stroke="#141414" stroke-width="2"/><rect x="52" y="8" width="18" height="22" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/><text x="15" y="23" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="800" fill="#141414">1</text><text x="38" y="21" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="800" fill="#141414">2</text><text x="61" y="23" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="800" fill="#141414">3</text></g></svg>'
+    }
+  ];
+
+  /* Mélange équilibré de l'ordre d'affichage des deux choix pour éviter tout réflexe mécanique A/B */
+  var orderMap = [];
+  function buildOrders() {
+    orderMap = SITUATIONS.map(function (_, i) {
+      return Math.random() < 0.5 ? [0, 1] : [1, 0];
+    });
+    var sumFirst = orderMap.reduce(function (a, b) { return a + b[0]; }, 0);
+    if (sumFirst === 0 || sumFirst === SITUATIONS.length) {
+      orderMap[1] = [1, 0];
+      orderMap[4] = [0, 1];
+    }
+  }
+
+  var idx = 0;
+  var picked = []; /* index dans options (0 ou 1) ou undefined */
+  var viewingOther = false;
+  var soundOn = true;
+  var audioCtx = null;
+
+  var elPill = document.getElementById('ssStepPill');
+  var elSnd = document.getElementById('ssSnd');
+  var elRail = document.getElementById('ssRail');
+  var elStage = document.getElementById('ssStage');
+  var elCard = document.getElementById('ssCard');
+  var elGhost1 = document.getElementById('ssGhost1');
+  var elGhost2 = document.getElementById('ssGhost2');
+  var elRibbonL = document.getElementById('ssRibbonL');
+  var elRibbonR = document.getElementById('ssRibbonR');
+  var elNum = document.getElementById('ssNum');
+  var elTheme = document.getElementById('ssTheme');
+  var elIllusWrap = document.getElementById('ssIllusWrap');
+  var elSit = document.getElementById('ssSit');
+  var elPickZone = document.getElementById('ssPickZone');
+  var elChoices = document.getElementById('ssChoices');
+  var elOutcome = document.getElementById('ssOutcome');
+  var tabMine = document.getElementById('ssTabMine');
+  var tabOther = document.getElementById('ssTabOther');
+  var elPickedLine = document.getElementById('ssPickedLine');
+  var elCons = document.getElementById('ssCons');
+  var elRule = document.getElementById('ssRule');
+  var btnNext = document.getElementById('ssNext');
+  var elCarnet = document.getElementById('ssCarnet');
+  var elRulesList = document.getElementById('ssRulesList');
+  var btnCopy = document.getElementById('ssCopyBtn');
+  var btnReplay = document.getElementById('ssReplayBtn');
+  var elCopyMsg = document.getElementById('ssCopyMsg');
+
+  function playTone(kind) {
+    if (!soundOn) return;
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (kind === 'pick') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (kind === 'flip') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(390, now + 0.06);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (kind === 'done') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      }
+    } catch (e) {}
+  }
+
+  function renderRail() {
+    elRail.innerHTML = '';
+    for (var i = 0; i < SITUATIONS.length; i++) {
+      (function (k) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ss-pip';
+        var isDone = picked[k] !== undefined;
+        if (!elStage.hidden && k === idx) b.className += ' active';
+        else if (isDone) b.className += ' done';
+        b.setAttribute('aria-label', 'Situation ' + (k + 1) + ' : ' + SITUATIONS[k].theme);
+        b.disabled = !isDone && k !== idx;
+        b.addEventListener('click', function () {
+          if (picked[k] !== undefined || k === idx) {
+            idx = k;
+            renderSituation();
+          }
+        });
+        elRail.appendChild(b);
+      })(i);
+    }
+  }
+
+  function updateStackDepth() {
+    var rem = SITUATIONS.length - 1 - idx;
+    elGhost1.style.opacity = rem >= 1 ? '.85' : '0';
+    elGhost2.style.opacity = rem >= 2 ? '.45' : '0';
+  }
+
+  function renderOutcome() {
+    var s = SITUATIONS[idx];
+    var myOptIdx = picked[idx];
+    var otherOptIdx = myOptIdx === 0 ? 1 : 0;
+    var shown = viewingOther ? s.options[otherOptIdx] : s.options[myOptIdx];
+
+    tabMine.setAttribute('aria-selected', viewingOther ? 'false' : 'true');
+    tabOther.setAttribute('aria-selected', viewingOther ? 'true' : 'false');
+
+    elPickedLine.innerHTML = '';
+    var lbl = document.createElement('strong');
+    lbl.textContent = viewingOther ? "Si tu avais choisi l'autre piste" : 'Ton choix';
+    elPickedLine.appendChild(lbl);
+    elPickedLine.appendChild(document.createTextNode(shown.text));
+
+    elCons.textContent = shown.consequence;
+    elRule.textContent = s.rule;
+
+    var allDone = picked.filter(function (v) { return v !== undefined; }).length === SITUATIONS.length;
+    btnNext.textContent = (idx === SITUATIONS.length - 1 || allDone)
+      ? 'Ouvrir le carnet des 6 règles →'
+      : 'Situation suivante →';
+  }
+
+  function renderSituation() {
+    var s = SITUATIONS[idx];
+    var ord = orderMap[idx];
+    elCarnet.hidden = true;
+    elStage.hidden = false;
+    elCard.style.transform = '';
+    elCard.classList.remove('dragging', 'snap-left', 'snap-right');
+    elRibbonL.style.opacity = '0';
+    elRibbonR.style.opacity = '0';
+
+    elPill.textContent = (idx + 1) + ' / ' + SITUATIONS.length;
+    elNum.textContent = s.num;
+    elTheme.textContent = s.theme;
+    elIllusWrap.innerHTML = s.svg;
+    elSit.textContent = s.situation;
+    updateStackDepth();
+
+    if (picked[idx] === undefined) {
+      elCard.classList.remove('is-revealed');
+      elPickZone.hidden = false;
+      elOutcome.hidden = true;
+      elChoices.innerHTML = '';
+
+      ord.forEach(function (optIdx, slot) {
+        var opt = s.options[optIdx];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ss-choice';
+        btn.setAttribute('data-slot', String(slot));
+        btn.setAttribute('data-opt', String(optIdx));
+
+        var badge = document.createElement('span');
+        badge.className = 'ss-choice-badge';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.textContent = slot === 0 ? '←' : '→';
+        btn.appendChild(badge);
+        btn.appendChild(document.createTextNode(opt.text));
+
+        btn.addEventListener('click', function () {
+          chooseOption(optIdx, slot === 0 ? 'left' : 'right');
+        });
+        elChoices.appendChild(btn);
+      });
+    } else {
+      elCard.classList.add('is-revealed');
+      elPickZone.hidden = true;
+      elOutcome.hidden = false;
+      viewingOther = false;
+      renderOutcome();
+    }
+    renderRail();
+  }
+
+  function chooseOption(optIdx, dir) {
+    if (picked[idx] !== undefined) return;
+    picked[idx] = optIdx;
+    viewingOther = false;
+    playTone('pick');
+
+    elCard.classList.add(dir === 'left' ? 'snap-left' : 'snap-right');
+    setTimeout(function () {
+      elCard.classList.remove('snap-left', 'snap-right');
+      elCard.style.transform = '';
+      elRibbonL.style.opacity = '0';
+      elRibbonR.style.opacity = '0';
+      elCard.classList.add('is-revealed');
+      elPickZone.hidden = true;
+      elOutcome.hidden = false;
+      renderOutcome();
+      renderRail();
+      btnNext.focus({ preventScroll: true });
+    }, 150);
+  }
+
+  function showCarnet() {
+    elStage.hidden = true;
+    elCarnet.hidden = false;
+    elPill.textContent = 'Carnet';
+    elCopyMsg.textContent = '';
+    elRulesList.innerHTML = '';
+    playTone('done');
+
+    SITUATIONS.forEach(function (s, i) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'ss-rule-item';
+
+      var meta = document.createElement('span');
+      meta.className = 'ss-rule-meta';
+      var t1 = document.createElement('span');
+      t1.textContent = s.num + ' · ' + s.theme;
+      var t2 = document.createElement('span');
+      t2.textContent = 'Relire →';
+      meta.appendChild(t1);
+      meta.appendChild(t2);
+
+      var ruleEl = document.createElement('strong');
+      ruleEl.textContent = s.rule;
+
+      item.appendChild(meta);
+      item.appendChild(ruleEl);
+      item.addEventListener('click', function () {
+        idx = i;
+        renderSituation();
+      });
+      elRulesList.appendChild(item);
+    });
+    renderRail();
+  }
+
+  /* Glissement tactile (swipe gauche = Piste 1, droite = Piste 2) */
+  var drag = { active: false, startX: 0, startY: 0, dx: 0, locked: false, id: null };
+  elCard.addEventListener('pointerdown', function (e) {
+    if (picked[idx] !== undefined || elStage.hidden) return;
+    if (e.target.closest('button')) return;
+    drag.active = true;
+    drag.locked = false;
+    drag.startX = e.clientX;
+    drag.startY = e.clientY;
+    drag.dx = 0;
+    drag.id = e.pointerId;
+  });
+
+  elCard.addEventListener('pointermove', function (e) {
+    if (!drag.active || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.startX;
+    var dy = e.clientY - drag.startY;
+    if (!drag.locked) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+        drag.active = false;
+        return;
+      }
+      if (Math.abs(dx) > 10) {
+        drag.locked = true;
+        elCard.classList.add('dragging');
+        try { elCard.setPointerCapture(drag.id); } catch (err) {}
+      } else {
+        return;
+      }
+    }
+    drag.dx = Math.max(-140, Math.min(140, dx));
+    var rot = drag.dx * 0.045;
+    elCard.style.transform = 'translateX(' + drag.dx + 'px) rotate(' + rot.toFixed(2) + 'deg)';
+    var ratio = Math.min(1, Math.abs(drag.dx) / 72);
+    elRibbonL.style.opacity = drag.dx < -14 ? String(ratio) : '0';
+    elRibbonR.style.opacity = drag.dx > 14 ? String(ratio) : '0';
+
+    var btns = elChoices.querySelectorAll('.ss-choice');
+    if (btns.length === 2) {
+      btns[0].classList.toggle('is-hot-left', drag.dx < -35);
+      btns[1].classList.toggle('is-hot-right', drag.dx > 35);
+    }
+  });
+
+  function endDrag() {
+    if (!drag.active) return;
+    var dx = drag.dx;
+    drag.active = false;
+    elCard.classList.remove('dragging');
+    var btns = elChoices.querySelectorAll('.ss-choice');
+    btns.forEach(function (b) { b.classList.remove('is-hot-left', 'is-hot-right'); });
+
+    if (drag.locked && Math.abs(dx) >= 72) {
+      var slot = dx < 0 ? 0 : 1;
+      var optIdx = orderMap[idx][slot];
+      chooseOption(optIdx, slot === 0 ? 'left' : 'right');
+    } else {
+      elCard.style.transform = '';
+      elRibbonL.style.opacity = '0';
+      elRibbonR.style.opacity = '0';
+    }
+  }
+  elCard.addEventListener('pointerup', endDrag);
+  elCard.addEventListener('pointercancel', endDrag);
+
+  tabMine.addEventListener('click', function () {
+    if (!viewingOther) return;
+    viewingOther = false;
+    playTone('flip');
+    renderOutcome();
+  });
+  tabOther.addEventListener('click', function () {
+    if (viewingOther) return;
+    viewingOther = true;
+    playTone('flip');
+    renderOutcome();
+  });
+
+  btnNext.addEventListener('click', function () {
+    var nextUnpicked = -1;
+    for (var i = idx + 1; i < SITUATIONS.length; i++) {
+      if (picked[i] === undefined) { nextUnpicked = i; break; }
+    }
+    if (nextUnpicked !== -1) {
+      idx = nextUnpicked;
+      renderSituation();
+    } else if (idx < SITUATIONS.length - 1 && picked.filter(function (v) { return v !== undefined; }).length < SITUATIONS.length) {
+      idx++;
+      renderSituation();
+    } else {
+      showCarnet();
+    }
+  });
+
+  btnCopy.addEventListener('click', function () {
+    var lines = ['Soft skills — Les 6 règles (Le Labo)'];
+    SITUATIONS.forEach(function (s, i) {
+      lines.push((i + 1) + '. ' + s.theme + ' : ' + s.rule);
+    });
+    lines.push('https://lab.laatigue.com/soft-skills/');
+    var text = lines.join('\n');
+
+    function fallback(t) {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { elCopyMsg.textContent = 'Les 6 règles sont copiées.'; },
+        function () { elCopyMsg.textContent = fallback(text) ? 'Les 6 règles sont copiées.' : 'Copie impossible sur ce navigateur.'; }
+      );
+    } else {
+      elCopyMsg.textContent = fallback(text) ? 'Les 6 règles sont copiées.' : 'Copie impossible sur ce navigateur.';
+    }
+  });
+
+  btnReplay.addEventListener('click', function () {
+    idx = 0;
+    picked = [];
+    buildOrders();
+    renderSituation();
+  });
+
+  elSnd.addEventListener('click', function () {
+    soundOn = !soundOn;
+    elSnd.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    elSnd.textContent = soundOn ? '🔊' : '🔇';
+    elSnd.setAttribute('aria-label', soundOn ? 'Couper les effets sonores' : 'Activer les effets sonores');
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (elStage.hidden) return;
+    if (picked[idx] === undefined) {
+      if (e.key === 'ArrowLeft' || e.key === '1') {
+        chooseOption(orderMap[idx][0], 'left');
+      } else if (e.key === 'ArrowRight' || e.key === '2') {
+        chooseOption(orderMap[idx][1], 'right');
+      }
+    } else {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        viewingOther = !viewingOther;
+        playTone('flip');
+        renderOutcome();
+      } else if (e.key === 'Enter') {
+        if (document.activeElement !== btnNext) btnNext.click();
+      }
+    }
+  });
+
+  buildOrders();
+  renderSituation();
+})();
+</script>
+</body>
+</html>
