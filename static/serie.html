@@ -17,6 +17,15 @@
 .serie .sl a:hover{opacity:.85}
 .serie .sl a:focus-visible{outline:3px solid #2f5d50;outline-offset:2px}
 @media(max-width:430px){.serie .sl a{flex:1 1 100%;text-align:center}}
+.serie .splayer{position:relative;aspect-ratio:16/9;background:#0d1220;border-radius:10px;overflow:hidden;margin:0 0 12px}
+.serie .splay{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#0d1220;cursor:pointer}
+.serie .splay img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s}
+.serie .splay:hover img{opacity:.88}
+.serie .splay .tri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);pointer-events:none}
+.serie .splay:focus-visible{outline:3px solid #2f5d50;outline-offset:-3px}
+.serie .siframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.serie .syt{margin:10px 0 0;font-size:13.5px}
+.serie .syt a{color:#2f5d50;font-weight:600}
 </style>
 </head>
 <body>
@@ -40,16 +49,46 @@
   if (!list || !S.length) return;
   var h = '';
   S.forEach(function (e) {
+    var t = esc(e.t), id = encodeURIComponent(e.yt);
     h += '<li>'
+      + '<div class="splayer" data-yt="' + esc(e.yt) + '" data-t="' + t + '">'
+      + '<button type="button" class="splay" aria-label="' + esc(L('Lire la vidéo : ', 'Play the video: ') + e.t) + '">'
+      + '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'
+      + '<span class="tri" aria-hidden="true">▶</span>'
+      + '</button></div>'
       + '<p class="sn">' + L('Short', 'Short') + ' ' + e.n + '</p>'
-      + '<h2>' + esc(e.t) + '</h2>'
+      + '<h2>' + t + '</h2>'
       + '<p class="sl">'
-      + '<a href="https://youtu.be/' + encodeURIComponent(e.yt) + '" rel="noopener">▶ ' + L('Voir la vidéo', 'Watch the video') + '</a>'
       + '<a href="ville-maths/?m=' + encodeURIComponent(e.id) + '">▶ ' + L('Jouer la mission', 'Play the mission') + '</a>'
       + '<a href="sciences/lecons.html#' + encodeURIComponent(e.id) + '">📖 ' + L('La fiche de cours', 'The lesson sheet') + '</a>'
-      + '</p></li>';
+      + '</p>'
+      + '<p class="syt"><a href="https://youtu.be/' + id + '" rel="noopener">' + L('Ouvrir sur YouTube ↗', 'Open on YouTube ↗') + '</a></p>'
+      + '</li>';
   });
   list.innerHTML = h;
+
+  /* La vignette vient de YouTube ; si elle ne charge pas, on essaie la petite, puis on garde le ▶ seul. */
+  Array.prototype.forEach.call(list.querySelectorAll('.splay'), function (btn) {
+    var img = btn.querySelector('img'), wrap = btn.parentNode;
+    if (img) img.addEventListener('error', function () {
+      if (img.getAttribute('data-step') === '1') { img.parentNode.removeChild(img); return; }
+      img.setAttribute('data-step', '1');
+      img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '/mqdefault.jpg';
+    });
+    /* Un clic remplace la vignette par le lecteur, sur place, et lance la lecture. Aucun script YouTube n'est chargé avant. */
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.className = 'siframe';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '?rel=0&autoplay=1';
+      f.title = wrap.getAttribute('data-t') || '';
+      f.loading = 'lazy';
+      f.setAttribute('allow', 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      wrap.innerHTML = '';
+      wrap.appendChild(f);
+    });
+  });
 })();
 </script>
 </body>

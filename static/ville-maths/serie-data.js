@@ -11,20 +11,25 @@
   'use strict';
 
   window.VILLE_SERIE = [
-    { n: 1, id: 'mtc1', yt: 'vpYikCOnEJQ', t: 'Équation du 2nd degré (Δ)' },
-    { n: 2, id: 'mtc2', yt: 'l96ZPp0rH18', t: 'Vecteurs et colinéarité' },
+    { n: 1, id: 'mtc1', yt: 'vpYikCOnEJQ', t: 'Équation du 2nd degré (Δ)',
+      code: 'S-7QK4ZM', reward: { k: 'mission', v: 'mtc1' } },
+    { n: 2, id: 'mtc2', yt: 'l96ZPp0rH18', t: 'Vecteurs et colinéarité',
+      code: 'S-9XH2PT', reward: { k: 'mission', v: 'mtc2' } },
     { n: 3, id: 'mtc3', yt: 'tQ9gG0HcA7A', t: 'Étude d’une fonction parabole' },
     { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', t: 'Suites arithmétiques et géométriques' }
   ];
 
-  /* Codes des shorts, lus par la case « J’ai un code » de l’écran d’accueil.
-   * c : le code montré à la fin du short (S- puis 6 caractères, jamais de 0 ni de 1)
-   * k : 'veh' (véhicule) ou 'mission' (ouvre une mission)
-   * v : clé du véhicule, ou identifiant de la mission
-   * Un code n’ajoute pas d’étoiles : les étoiles restent le résultat du travail.
+  /* Codes : un short peut porter un code (champ code + reward ci-dessus) ; la liste ci-dessous
+   * ne sert qu'aux codes qui ne sont liés à aucun short (cadeau, jeu concours, etc.).
+   * k : 'veh' (véhicule) ou 'mission' (ouvre une mission). v : clé du véhicule ou id de la mission.
+   * Un code n'ajoute pas d'étoiles : les étoiles restent le résultat du travail.
    */
-  window.VILLE_CODES = [
-    { c: 'S-7QK4ZM', k: 'veh', v: 'labo' },
-    { c: 'S-9XH2PT', k: 'mission', v: 'mtc1' }
+  var EXTRA_CODES = [
+    { c: 'S-LABOVN', k: 'veh', v: 'labo' }
   ];
+
+  window.VILLE_CODES = window.VILLE_SERIE
+    .filter(function (e) { return e.code && e.reward; })
+    .map(function (e) { return { c: e.code, k: e.reward.k, v: e.reward.v }; })
+    .concat(EXTRA_CODES);
 })();

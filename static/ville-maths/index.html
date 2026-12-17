@@ -2146,34 +2146,48 @@ $('#bReset').addEventListener('click',()=>{if(confirm(tr('Effacer toute la progr
 function renderCodeBox(){const box=$('#stCodeBox');if(!box)return;
  box.innerHTML=`<form class="coderow" id="stCodeForm" autocomplete="off" style="margin-top:10px"><label for="stCodeIn" style="font-weight:700;font-size:13.5px">${tr('🔑 J’ai un code','🔑 I have a code')}</label><input id="stCodeIn" type="text" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="S-XXXXXX" aria-label="${tr('Code affiché à la fin du short','Code shown at the end of the short')}"><button class="btn ghost" type="submit">OK</button></form>`;
  $('#stCodeForm').addEventListener('submit',e=>{e.preventDefault();applyCode($('#stCodeIn').value);});}
-function applyCode(raw){
- const c=normCode(raw);if(!c)return;
+const CODE_MSG={unknown:()=>tr('Ce code n’existe pas. Vérifie les lettres et les chiffres du short.','That code does not exist. Check the letters and digits in the short.'),used:()=>tr('Ce code est déjà utilisé sur cet appareil.','This code is already used on this device.')};
+function applyCode(raw,opts){
+ const quiet=!!(opts&&opts.quiet);
+ const c=normCode(raw);
+ if(!c)return{st:'empty'};
  const hit=CODES.find(x=>normCode(x.c)===c);
- if(!hit){toast(tr('Ce code n’existe pas. Vérifie les lettres et les chiffres du short.','That code does not exist. Check the letters and digits in the short.'),3400);return;}
- if(save.codes[c]){toast(tr('Ce code est déjà utilisé sur cet appareil.','This code is already used on this device.'),3200);return;}
+ if(!hit){if(!quiet)toast(CODE_MSG.unknown(),3400);return{st:'unknown'};}
+ if(save.codes[c]){if(!quiet)toast(CODE_MSG.used(),3200);return{st:'used'};}
  let msg='';
  if(hit.k==='veh'&&VEH[hit.v]){
   if(save.gifts.indexOf(hit.v)<0)save.gifts.push(hit.v);
   msg=tr(`🚗 Véhicule débloqué : <b>${VEH[hit.v].name}</b> !`,`🚗 Vehicle unlocked: <b>${VEH[hit.v].name}</b>!`);
  }else if(hit.k==='mission'){
   const m=MISSIONS.find(x=>x.id===hit.v);
-  if(!m){toast(tr('Ce code n’existe pas.','That code does not exist.'),3000);return;}
+  if(!m){if(!quiet)toast(CODE_MSG.unknown(),3200);return{st:'unknown'};}
   save.unlocked[m.id]=1;
   msg=tr(`🔓 Mission ouverte : <b>${m.icon} ${esc(m.title)}</b>`,`🔓 Mission unlocked: <b>${m.icon} ${esc(m.title)}</b>`);
- }else{toast(tr('Ce code n’existe pas.','That code does not exist.'),3000);return;}
- save.codes[c]=1;persist();openStart();toast(msg,3800);sfx&&sfx('ok');}
+ }else{if(!quiet)toast(CODE_MSG.unknown(),3200);return{st:'unknown'};}
+ save.codes[c]=1;persist();
+ if(!quiet){openStart();toast(msg,3800);sfx&&sfx('ok');}
+ return{st:'ok',msg};}
 
-/* ---- Lien d’un short : ville-maths/?m=mtc1 ou ?m=3 ---- */
+/* ---- Lien d’un short : ville-maths/?m=mtc1&c=S-7QK4ZM (ou ?m=3, ou ?c= seul) ---- */
 function openFromLink(){
- let ref='';try{ref=new URLSearchParams(location.search).get('m')||'';}catch(e){}
- if(!ref)return;
- const m=missionByRef(ref);
- if(!m){toast(tr('Mission introuvable dans ce lien.','No mission in that link.'),3200);return;}
+ let q=null;try{q=new URLSearchParams(location.search);}catch(e){}
+ const ref=q?(q.get('m')||''):'';
+ const raw=q?(q.get('c')||''):'';
+ if(!ref&&!raw)return;
+ const res=raw?applyCode(raw,{quiet:true}):null;
+ const m=ref?missionByRef(ref):null;
+ if(!m){
+  if(res&&res.st==='ok'){openStart();toast(res.msg,3800);sfx&&sfx('ok');}
+  else if(res&&res.st!=='empty')toast(CODE_MSG[res.st](),3400);
+  else if(ref)toast(tr('Mission introuvable dans ce lien.','No mission in that link.'),3200);
+  return;}
  save.dept=m.dept;save.level=m.level;save.mode='story';persist();
  hide('#start');playing=true;updHud();
  /* la mission du short s’ouvre même si elle est « avancée » : c’est la vidéo qui sert de leçon.
     Pour remettre le verrou sur les liens, remplacer la ligne suivante par : if(isLocked(m))openLock(m);else openIntro(m); */
- openIntro(m);}
+ openIntro(m);
+ if(res&&res.st==='ok')toast(res.msg,3800);
+ else if(res&&res.st!=='empty')toast(CODE_MSG[res.st](),3400);}
 
 /* écran d'accueil */
 function openStart(){

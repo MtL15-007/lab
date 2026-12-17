@@ -89,7 +89,8 @@ const STATIC_PAGES=[
  {file:'sciences/physique.html',root:'../',active:'sciences',titleEn:'Physics for fun: gravity, light and the pendulum · Le Labo',path:'sciences/physique.html',desc:'Physique en s’amusant : gravité, lumière et couleurs, pendule. Trois mini-expériences interactives avec quiz.'},
  {file:'sciences/lecons.html',root:'../',active:'lecons',titleEn:'Interactive Lessons (26) — Maths, Physics & Chemistry · Le Labo',path:'sciences/lecons.html',desc:'Les 26 fiches interactives de Maths, Physique et Chimie de Le Labo : vidéo 1080p Le discriminant Δ, résumé des règles, lexique FR/AR/EN, simulateur de parabole et quiz.'},
  {file:'ville-maths/index.html',root:'../',active:null,path:'ville-maths/',desc:'Ville des Maths 3D : 3 départements (Maths, Physique, Chimie), 54 missions sur 5 paliers de difficulté, Défi du jour et Mode Infini.'},
- {file:'serie.html',root:'',active:'gaming',titleEn:'The Le Labo video series · Le Labo',path:'serie.html',desc:'La série de shorts du Labo, dans l’ordre : chaque vidéo avec sa mission dans le jeu 3D Ville des Maths et sa fiche de cours.'}
+ {file:'serie.html',root:'',active:'gaming',titleEn:'The Le Labo video series · Le Labo',path:'serie.html',desc:'La série de shorts du Labo, dans l’ordre : chaque vidéo avec sa mission dans le jeu 3D Ville des Maths et sa fiche de cours.'},
+ {file:'outils/qr-shorts.html',root:'../',active:'outils',path:'outils/qr-shorts.html',titleEn:'Short QR codes · Le Labo',desc:'Page outil : un QR par short, à scanner pour ouvrir la mission avec le code déjà appliqué. Hors menu et hors sitemap.'}
 ];
 for(const sp of STATIC_PAGES){const f='_site/'+sp.file;let h=fs.readFileSync(f,'utf8');
  if(sp.active!==null){h=h.replace(/<meta charset="utf-8"\s*\/?>/i,m=>m+LANG_JS(sp.root));if(sp.titleEn)h=h.replace(/<html lang="fr"/,`<html lang="fr" data-title-en="${attr(sp.titleEn)}"`);}
