@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maths &amp; Physique de la ville intelligente · Le Labo</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .vi-wrap{max-width:1060px;margin:0 auto;padding:24px 5vw 48px}
+  .vi-crumb{font:13px ui-monospace,monospace;color:var(--mut);margin:0 0 12px}
+  .vi-crumb a{color:var(--ink)}
+  .vi-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}
+  .vi-head h1{font-size:clamp(30px,5vw,52px);margin:.15em 0 .25em;line-height:1.08}
+  .vi-head .ar-sub{margin:0 0 10px;font-size:18px;font-weight:700;color:var(--mut)}
+  .vi-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .vi-tabs a{display:inline-block;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;text-decoration:none}
+  .vi-tabs a:hover{background:var(--acc)}
+  .vi-lab{background:#fff;border:1px solid var(--line);padding:22px;margin:0 0 32px}
+  .vi-lab h2{font-size:clamp(22px,3.2vw,30px);margin:.2em 0 .2em}
+  .vi-lab .ar-h{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--mut)}
+  .vi-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .vi-btn{min-height:42px;padding:8px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;cursor:pointer}
+  .vi-btn:hover{background:var(--bg)}
+  .vi-btn.active{background:var(--ink);color:#fff}
+  .vi-btn.red.active{background:#dc2626;border-color:#dc2626;color:#fff}
+  .vi-btn.green.active{background:#059669;border-color:#059669;color:#fff}
+  .vi-btn.blue.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  .vi-slider{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);font:700 13px ui-monospace,monospace}
+  .vi-stage{background:#0f172a;border:2px solid var(--ink);overflow:hidden;margin:10px 0}
+  .vi-stage canvas{display:block;width:100%;height:auto}
+  .vi-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 18px}
+  .vi-m{border:1px solid var(--line);background:var(--bg);padding:10px 12px}
+  .vi-m small{display:block;font:700 11px ui-monospace,monospace;color:var(--mut);text-transform:uppercase}
+  .vi-m strong{display:block;font-size:22px;margin-top:2px;color:var(--ink)}
+  .vi-quiz{border-top:1px dashed var(--line);padding-top:16px;margin-top:16px}
+  .vi-quiz h3{font-size:17px;margin:0 0 10px}
+  .vi-opts{display:flex;flex-wrap:wrap;gap:8px}
+  .vi-opt{min-height:40px;padding:7px 13px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
+  .vi-opt.ok{background:#dcfce7;border-color:#15803d;color:#14532d}
+  .vi-opt.ko{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+  .vi-fb{margin:8px 0 0;font-size:14px;font-weight:600;min-height:20px}
+  .vi-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:12px 0}
+  .vi-bar-card{border:1px solid var(--line);background:var(--bg);padding:12px 14px}
+  .vi-bar-track{height:28px;background:#cbd5e1;border:1px solid var(--ink);display:flex;overflow:hidden;margin:8px 0}
+  .vi-bar-seg{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,monospace;color:#fff}
+</style>
+</head>
+<body>
+<main id="main" class="vi-wrap">
+  <p class="vi-crumb"><a href="../sciences.html" data-en="← Back to Maths &amp; Physics">← Retour à Maths &amp; Physique</a></p>
+
+  <header class="vi-head">
+    <p class="kicker" data-en="Interactive Lab · Maths &amp; Physics of the Smart City">Laboratoire interactif · Maths &amp; Physique de la ville intelligente</p>
+    <h1 data-en="Smart City Lab · Interactive Simulators">Smart City Lab : simulateurs interactifs</h1>
+    <p class="ar-sub" dir="rtl" lang="ar">محاكيات تفاعلية لرياضيات وفيزياء المدينة الذكية — جرّب بنفسك!</p>
+    <p class="lead" data-en="Two hands-on experiments built exclusively for Le Labo: test 32 vs. 8 intersection conflict points, then trigger regenerative braking on an electric car.">Deux expériences interactives exclusives au Labo : compare en direct les 32 points de conflit d’un feu rouge aux 8 d’un rond-point, puis déclenche le freinage régénératif d’une voiture électrique.</p>
+    <nav class="vi-tabs" aria-label="Accès rapide">
+      <a href="#ep01" data-en="🚦 Simulator 1 · Traffic Lights vs. Roundabout">🚦 Simulateur 1 · Feux vs Rond-point (32 → 8)</a>
+      <a href="#ep02" data-en="⚡ Simulator 2 · Electric vs. Thermal (25% vs. 88%)">⚡ Simulateur 2 · Électrique vs Thermique</a>
+    </nav>
+  </header>
+
+  <!-- ==================== SIMULATEUR 1 : FEUX VS ROND-POINT ==================== -->
+  <section class="vi-lab" id="ep01" aria-labelledby="tEp01">
+    <p class="kicker" data-en="Experiment 01 · Intersection Geometry &amp; Flow">Expérience 01 · Géométrie des intersections &amp; flux routier</p>
+    <h2 id="tEp01" data-en="Traffic Lights vs. Roundabout (32 → 8 conflict points)">Feux rouges vs Rond-point : 32 points de conflit contre 8</h2>
+    <p class="ar-h" dir="rtl" lang="ar">بدّل بين التقاطع الرباعي والدوّار وفعّل نقاط التصادم لترى الفرق العلمي بنفسك</p>
+
+    <div class="vi-controls" role="group" aria-label="Contrôles du simulateur de trafic">
+      <button type="button" class="vi-btn red active" id="btnModeCross" data-en="🚦 4-Way Traffic Lights">🚦 Carrefour à feux (32)</button>
+      <button type="button" class="vi-btn green" id="btnModeRound" data-en="🔄 Roundabout (8)">🔄 Rond-point (8)</button>
+      <button type="button" class="vi-btn blue active" id="btnShowPts" data-en="🔴 Conflict Points: ON">🔴 Points de conflit : OUI</button>
+      <label class="vi-slider"><span data-en="Traffic:">Trafic :</span><input type="range" id="rngDensity" min="1" max="3" step="1" value="2"><span id="lblDensity">Moyen</span></label>
+    </div>
+
+    <div class="vi-stage">
+      <canvas id="cvsTraffic" width="840" height="420" aria-label="Simulateur interactif carrefour à feux et rond-point"></canvas>
+    </div>
+
+    <div class="vi-metrics" id="metTraffic">
+      <div class="vi-m"><small data-en="Conflict points">Points de conflit</small><strong id="mConflicts">32</strong></div>
+      <div class="vi-m"><small data-en="Direct crossings (90°)">Croisements directs (90°)</small><strong id="mCross">16</strong></div>
+      <div class="vi-m"><small data-en="Severe crash risk">Risque d’accident grave</small><strong id="mRisk">Référence (100%)</strong></div>
+      <div class="vi-m"><small data-en="Stopped cars right now">Voitures à l’arrêt</small><strong id="mStopped">0</strong></div>
+    </div>
+
+    <div class="vi-quiz">
+      <h3 data-en="Quick check: why does a single-lane roundabout cut fatal crashes by up to 90%?">Quiz rapide : pourquoi un rond-point réduit-il les accidents graves jusqu’à −90 % ?</h3>
+      <div class="vi-opts" data-q="q1">
+        <button type="button" class="vi-opt" data-ok="0" data-en="Because cars drive faster">Parce que les voitures roulent plus vite</button>
+        <button type="button" class="vi-opt" data-ok="1" data-en="0 direct crossings (8 points vs 32) + calmer speed (25–30 km/h)">0 croisement direct (8 points vs 32) + vitesse réduite (25–30 km/h)</button>
+        <button type="button" class="vi-opt" data-ok="0" data-en="Because traffic lights are brighter">Parce que les feux sont plus lumineux</button>
+      </div>
+      <p class="vi-fb" id="fb-q1" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ==================== SIMULATEUR 2 : ÉLECTRIQUE VS THERMIQUE ==================== -->
+  <section class="vi-lab" id="ep02" aria-labelledby="tEp02">
+    <p class="kicker" data-en="Experiment 02 · Energy Efficiency &amp; Regenerative Braking">Expérience 02 · Physique de l’énergie &amp; freinage régénératif</p>
+    <h2 id="tEp02" data-en="Electric vs. Thermal Car (25% vs. 88% efficiency)">Voiture électrique vs thermique : rendement ×3 et freinage régénératif</h2>
+    <p class="ar-h" dir="rtl" lang="ar">اضغط على زر الإشارة الحمراء وشاهد كيف يسترجع المحرك الكهربائي طاقة الكبح إلى البطارية!</p>
+
+    <div class="vi-bars">
+      <div class="vi-bar-card">
+        <strong data-en="⛽ Thermal Engine (ICE) — 100% Fuel">⛽ Moteur thermique (essence) — 100 % carburant</strong>
+        <div class="vi-bar-track">
+          <div class="vi-bar-seg" style="width:75%;background:#dc2626">75% chaleur</div>
+          <div class="vi-bar-seg" style="width:25%;background:#d97706">25% roues</div>
+        </div>
+        <small style="color:var(--mut)" data-en="Three-quarters of fuel energy escapes as heat and noise.">Les 3/4 de l’énergie partent en chaleur et en bruit.</small>
+      </div>
+      <div class="vi-bar-card">
+        <strong data-en="⚡ Electric Motor (EV) — 100% Battery">⚡ Moteur électrique (EV) — 100 % batterie</strong>
+        <div class="vi-bar-track">
+          <div class="vi-bar-seg" style="width:88%;background:#059669">88% mouvement</div>
+          <div class="vi-bar-seg" style="width:12%;background:#475569">12%</div>
+        </div>
+        <small style="color:var(--mut)" data-en="Almost 90% goes straight to motion, plus braking recovery!">Près de 90 % deviennent du mouvement, avec récupération au freinage !</small>
+      </div>
+    </div>
+
+    <div class="vi-controls" role="group" aria-label="Contrôles du simulateur électrique">
+      <button type="button" class="vi-btn red" id="btnEvBrake" data-en="🚦 Red Light: BRAKE!">🚦 Passer au feu ROUGE (Freiner !)</button>
+      <label class="vi-slider"><span data-en="City trip:">Trajet ville :</span><input type="range" id="rngKm" min="10" max="100" step="10" value="40"><span id="lblKm">40 km</span></label>
+    </div>
+
+    <div class="vi-stage">
+      <canvas id="cvsEv" width="840" height="320" aria-label="Simulateur interactif freinage régénératif voiture électrique vs essence"></canvas>
+    </div>
+
+    <div class="vi-metrics">
+      <div class="vi-m"><small data-en="EV Battery (Regen)">Batterie EV (Régén.)</small><strong id="mSoc">76.0 %</strong></div>
+      <div class="vi-m"><small data-en="ICE energy wasted as heat">Énergie perdue (thermique)</small><strong id="mHeat">21.0 kWh</strong></div>
+      <div class="vi-m"><small data-en="EV energy used">Énergie utilisée (EV)</small><strong id="mEvKwh">6.4 kWh</strong></div>
+      <div class="vi-m"><small data-en="Local tailpipe CO₂ saved">CO₂ local évité</small><strong id="mCo2">6.0 kg</strong></div>
+    </div>
+
+    <div class="vi-quiz">
+      <h3 data-en="Quick check: what happens inside an electric motor when the car slows down before a red light?">Quiz rapide : que fait le moteur électrique lorsque la voiture ralentit devant un feu rouge ?</h3>
+      <div class="vi-opts" data-q="q2">
+        <button type="button" class="vi-opt" data-ok="0" data-en="It turns all kinetic energy into brake heat">Il transforme toute l’énergie en chaleur dans les freins</button>
+        <button type="button" class="vi-opt" data-ok="1" data-en="It reverses into a generator and recharges the battery">Il fonctionne en générateur et recharge la batterie</button>
+        <button type="button" class="vi-opt" data-ok="0" data-en="It shuts down completely">Il s’éteint complètement</button>
+      </div>
+      <p class="vi-fb" id="fb-q2" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <p><a href="../sciences.html" data-en="← Back to Maths &amp; Physics">← Retour à Maths &amp; Physique</a> · <a href="../ville-maths/" data-en="Open Maths City 3D →">Ouvrir Ville des Maths 3D →</a></p>
+</main>
+
+<script>
+(function(){
+  // ==================== 1. TRAFFIC LIGHTS VS ROUNDABOUT SIMULATOR ====================
+  const tCvs = document.getElementById('cvsTraffic');
+  const tCtx = tCvs.getContext('2d');
+  let mode = 'cross'; // 'cross' | 'round'
+  let showPts = true;
+  let density = 2; // 1..3
+  let tTick = 0;
+
+  const COLORS = ['#38bdf8','#fb7185','#fbbf24','#f8fafc','#34d399','#a78bfa'];
+  const crossStreams = [[],[],[],[]];
+  const roundCars = [];
+
+  function resetTraffic(){
+    const perLane = density === 1 ? 3 : density === 2 ? 5 : 7;
+    for(let d=0; d<4; d++){
+      crossStreams[d] = [];
+      for(let k=0; k<perLane; k++){
+        crossStreams[d].push({ s: -0.95 + k*(1.8/perLane), v: 0.24, col: COLORS[(d*3+k)%COLORS.length] });
+      }
+    }
+    roundCars.length = 0;
+    const nR = density === 1 ? 8 : density === 2 ? 12 : 16;
+    for(let i=0; i<nR; i++){
+      const arm = i%4, dEx = 1+(i%3), onRing = i < Math.ceil(nR/2);
+      roundCars.push({ arm, exitArm:(arm+dEx)%4, phase: onRing?'ring':'in', dist: onRing?0:0.55+(i%4)*0.12, ang:(i/Math.max(1,Math.ceil(nR/2)))*Math.PI*2, tr:(i%3)*0.6, target:dEx*Math.PI/2, v:0.25, col:COLORS[i%COLORS.length] });
+    }
+  }
+  resetTraffic();
+
+  const PTS32 = [];
+  for(let ix=-1.5; ix<=1.5; ix+=1) for(let iy=-1.5; iy<=1.5; iy+=1) PTS32.push({x:ix*0.055,y:iy*0.055,cross:true});
+  for(let a=0;a<4;a++){
+    const ang=a*Math.PI/2, ca=Math.cos(ang), sa=Math.sin(ang);
+    PTS32.push({x:ca*0.16-sa*0.055,y:sa*0.16+ca*0.055,cross:false});
+    PTS32.push({x:ca*0.16+sa*0.055,y:sa*0.16-ca*0.055,cross:false});
+    PTS32.push({x:ca*0.21-sa*0.055,y:sa*0.21+ca*0.055,cross:false});
+    PTS32.push({x:ca*0.21+sa*0.055,y:sa*0.21-ca*0.055,cross:false});
+  }
+  const PTS8 = [];
+  for(let a=0;a<4;a++){
+    const ang=a*Math.PI/2;
+    PTS8.push({x:Math.cos(ang-0.24)*0.34,y:Math.sin(ang-0.24)*0.34});
+    PTS8.push({x:Math.cos(ang+0.24)*0.34,y:Math.sin(ang+0.24)*0.34});
+  }
+
+  function drawMiniCar(ctx, x, y, rot, col, brake){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-13,-7,26,14,4); ctx.fill();
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(-5,-5,11,10,2); ctx.fill();
+    if(brake){ ctx.fillStyle='#ef4444'; ctx.fillRect(-14,-6,3,4); ctx.fillRect(-14,2,3,4); }
+    ctx.restore();
+  }
+
+  function updateTrafficUI(){
+    document.getElementById('btnModeCross').classList.toggle('active', mode==='cross');
+    document.getElementById('btnModeRound').classList.toggle('active', mode==='round');
+    document.getElementById('btnShowPts').classList.toggle('active', showPts);
+    document.getElementById('btnShowPts').textContent = showPts ? '🔴 Points de conflit : OUI' : '⚪ Points de conflit : NON';
+    document.getElementById('mConflicts').textContent = mode==='cross' ? '32' : '8 (−75%)';
+    document.getElementById('mCross').textContent = mode==='cross' ? '16 (à 90°)' : '0 (aucun !)';
+    document.getElementById('mRisk').textContent = mode==='cross' ? 'Élevé (100%)' : '−90% graves';
+    document.getElementById('lblDensity').textContent = density===1 ? 'Fluide' : density===2 ? 'Moyen' : 'Dense';
+  }
+  updateTrafficUI();
+
+  document.getElementById('btnModeCross').addEventListener('click', ()=>{ mode='cross'; updateTrafficUI(); });
+  document.getElementById('btnModeRound').addEventListener('click', ()=>{ mode='round'; updateTrafficUI(); });
+  document.getElementById('btnShowPts').addEventListener('click', ()=>{ showPts=!showPts; updateTrafficUI(); });
+  document.getElementById('rngDensity').addEventListener('input', e=>{ density=Number(e.target.value); resetTraffic(); updateTrafficUI(); });
+
+  // ==================== 2. EV VS THERMAL + REGEN BRAKING SIMULATOR ====================
+  const eCvs = document.getElementById('cvsEv');
+  const eCtx = eCvs.getContext('2d');
+  let evRed = false;
+  let evCarX = 110;
+  let evSpeed = 42;
+  let evSoc = 76.0;
+  let tripKm = 40;
+
+  function updateEvMetrics(){
+    document.getElementById('lblKm').textContent = tripKm + ' km';
+    document.getElementById('mSoc').textContent = evSoc.toFixed(1) + ' %';
+    document.getElementById('mHeat').textContent = (tripKm * 0.525).toFixed(1) + ' kWh';
+    document.getElementById('mEvKwh').textContent = (tripKm * 0.16).toFixed(1) + ' kWh';
+    document.getElementById('mCo2').textContent = (tripKm * 0.15).toFixed(1) + ' kg';
+    const b = document.getElementById('btnEvBrake');
+    b.classList.toggle('active', evRed);
+    b.textContent = evRed ? '🟢 Repasser au VERT (Accélérer)' : '🚦 Passer au feu ROUGE (Freiner !)';
+  }
+  updateEvMetrics();
+
+  document.getElementById('btnEvBrake').addEventListener('click', ()=>{ evRed = !evRed; updateEvMetrics(); });
+  document.getElementById('rngKm').addEventListener('input', e=>{ tripKm = Number(e.target.value); updateEvMetrics(); });
+
+  function drawSideCar(ctx, x, y, col, isEV, braking, t){
+    ctx.save(); ctx.translate(x,y);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-48,-8,96,24,7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-28,-8); ctx.quadraticCurveTo(-18,-26,-4,-26); ctx.lineTo(16,-26); ctx.quadraticCurveTo(28,-26,35,-8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(-20,-21,42,13,3); ctx.fill();
+    if(isEV){
+      ctx.fillStyle = braking ? '#10b981' : '#38bdf8';
+      ctx.beginPath(); ctx.roundRect(-24,4,48,8,3); ctx.fill();
+      if(braking){
+        for(let k=0;k<3;k++){
+          const p = (t*0.06 + k*0.33)%1;
+          ctx.fillStyle = '#34d399';
+          ctx.beginPath(); ctx.arc(28 - p*34, 14 - Math.sin(p*Math.PI)*8, 3.5, 0, Math.PI*2); ctx.fill();
+        }
+      }
+    } else {
+      ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.roundRect(18,-4,22,14,3); ctx.fill();
+      for(let k=0;k<3;k++){
+        const p = (t*0.04 + k*0.33)%1;
+        ctx.fillStyle = `rgba(148,163,184,${(1-p)*0.6})`;
+        ctx.beginPath(); ctx.arc(-54 - p*45, 10 - p*14, 4+p*7, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    for(const wx of [-28,28]){
+      ctx.fillStyle='#020617'; ctx.beginPath(); ctx.arc(wx,16,11,0,Math.PI*2); ctx.fill();
+      if(braking){ ctx.strokeStyle=isEV?'#10b981':'#ef4444'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(wx,16,13.5,0,Math.PI*2); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  function step(){
+    tTick++;
+    const dt = 1/30;
+    // ---- Draw Traffic Sim ----
+    const W = tCvs.width, H = tCvs.height, cx = W/2, cy = H/2, R = 190;
+    tCtx.fillStyle = '#132038'; tCtx.fillRect(0,0,W,H);
+    let stoppedCount = 0;
+
+    if(mode === 'cross'){
+      const m = (tTick/30)%10;
+      const nsG = m < 4.4, ewG = m >= 5.0 && m < 9.4;
+      const rh = 34;
+      tCtx.fillStyle = '#273042';
+      tCtx.fillRect(cx-rh, 0, rh*2, H); tCtx.fillRect(0, cy-rh, W, rh*2);
+      tCtx.strokeStyle='rgba(255,255,255,0.4)'; tCtx.lineWidth=2; tCtx.setLineDash([12,10]);
+      tCtx.beginPath(); tCtx.moveTo(cx,0); tCtx.lineTo(cx,cy-rh-10); tCtx.moveTo(cx,cy+rh+10); tCtx.lineTo(cx,H);
+      tCtx.moveTo(0,cy); tCtx.lineTo(cx-rh-10,cy); tCtx.moveTo(cx+rh+10,cy); tCtx.lineTo(W,cy); tCtx.stroke(); tCtx.setLineDash([]);
+
+      for(let d=0; d<4; d++){
+        const green = d<2 ? nsG : ewG;
+        const arr = crossStreams[d]; arr.sort((a,b)=>b.s-a.s);
+        for(let i=0; i<arr.length; i++){
+          const c = arr[i]; let tv = 0.28;
+          if(!green && c.s < -0.24 && c.s > -0.62) tv = Math.min(tv, Math.max(0, (-0.24-c.s-0.02)*1.6));
+          if(i>0 && arr[i-1].s - c.s < 0.28) tv = Math.min(tv, Math.max(0, (arr[i-1].s - c.s - 0.15)*2.2));
+          c.v = Math.max(0, c.v + Math.max(-0.6*dt, Math.min(0.45*dt, tv-c.v)));
+          c.s += c.v*dt;
+          if(c.s > 1.15) c.s = Math.min(-1.05, Math.min(...arr.map(x=>x.s))-0.25);
+          const brk = c.v < 0.04; if(brk) stoppedCount++;
+          const lo = 16;
+          let x=cx, y=cy, rot=0;
+          if(d===0){ x=cx-lo; y=cy+c.s*R; rot=Math.PI/2; }
+          else if(d===1){ x=cx+lo; y=cy-c.s*R; rot=-Math.PI/2; }
+          else if(d===2){ x=cx+c.s*R*1.8; y=cy+lo; rot=0; }
+          else { x=cx-c.s*R*1.8; y=cy-lo; rot=Math.PI; }
+          drawMiniCar(tCtx, x, y, rot, c.col, brk);
+        }
+      }
+      // Signals
+      const scNS = nsG ? '#10b981' : '#ef4444', scEW = ewG ? '#10b981' : '#ef4444';
+      [[cx-44,cy-44,scNS],[cx+44,cy+44,scNS],[cx+44,cy-44,scEW],[cx-44,cy+44,scEW]].forEach(([lx,ly,col])=>{
+        tCtx.fillStyle=col; tCtx.beginPath(); tCtx.arc(lx,ly,8,0,Math.PI*2); tCtx.fill();
+      });
+      if(showPts){
+        for(const p of PTS32){
+          tCtx.fillStyle = p.cross ? '#ef4444' : '#f59e0b';
+          tCtx.beginPath(); tCtx.arc(cx+p.x*R, cy+p.y*R, p.cross?5.2:4, 0, Math.PI*2); tCtx.fill();
+        }
+      }
+    } else {
+      const rh = 28, ringR = 66;
+      tCtx.fillStyle = '#273042';
+      tCtx.fillRect(cx-rh, 0, rh*2, H); tCtx.fillRect(0, cy-rh, W, rh*2);
+      tCtx.beginPath(); tCtx.arc(cx,cy,ringR+26,0,Math.PI*2); tCtx.fill();
+      tCtx.fillStyle = '#10b981'; tCtx.beginPath(); tCtx.arc(cx,cy,ringR-24,0,Math.PI*2); tCtx.fill();
+      tCtx.strokeStyle='rgba(255,255,255,0.45)'; tCtx.lineWidth=2; tCtx.setLineDash([10,10]);
+      tCtx.beginPath(); tCtx.arc(cx,cy,ringR,0,Math.PI*2); tCtx.stroke(); tCtx.setLineDash([]);
+      const ARM = [Math.PI/2, 0, -Math.PI/2, Math.PI];
+      for(const c of roundCars){
+        if(c.phase==='in'){
+          const ea = ARM[c.arm]-0.2; let blk=false;
+          if(c.dist < 0.56 && c.dist > 0.36){
+            for(const o of roundCars) if(o!==c && o.phase==='ring' && (((o.ang-ea)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))<0.7){ blk=true; break; }
+          }
+          c.v += Math.max(-0.6*dt, Math.min(0.45*dt, (blk?0.03:0.25)-c.v));
+          if(c.v < 0.05) stoppedCount++;
+          c.dist -= c.v*dt;
+          if(c.dist <= 0.35){ c.phase='ring'; c.ang=ea; c.tr=0; }
+        } else if(c.phase==='ring'){
+          c.ang -= 0.78*dt; c.tr += 0.78*dt;
+          if(c.tr >= c.target){ c.phase='out'; c.dist=0.35; }
+        } else {
+          c.dist += 0.3*dt;
+          if(c.dist > 1.25){ c.arm=(c.arm+1)%4; const dEx=1+(Math.floor(tTick)%3); c.exitArm=(c.arm+dEx)%4; c.target=dEx*Math.PI/2; c.phase='in'; c.dist=1.15; }
+        }
+        let x=cx, y=cy, rot=0;
+        if(c.phase==='in'){ const a=ARM[c.arm]; x=cx+Math.cos(a)*c.dist*R - Math.sin(a)*14; y=cy+Math.sin(a)*c.dist*R + Math.cos(a)*14; rot=a+Math.PI; }
+        else if(c.phase==='ring'){ x=cx+Math.cos(c.ang)*ringR; y=cy+Math.sin(c.ang)*ringR; rot=c.ang-Math.PI/2; }
+        else { const a=ARM[c.exitArm]; x=cx+Math.cos(a)*c.dist*R + Math.sin(a)*14; y=cy+Math.sin(a)*c.dist*R - Math.cos(a)*14; rot=a; }
+        drawMiniCar(tCtx, x, y, rot, c.col, false);
+      }
+      if(showPts){
+        for(const p of PTS8){
+          tCtx.fillStyle='#10b981'; tCtx.beginPath(); tCtx.arc(cx+p.x*R, cy+p.y*R, 6, 0, Math.PI*2); tCtx.fill();
+        }
+      }
+    }
+    if(tTick%12===0) document.getElementById('mStopped').textContent = String(stoppedCount);
+
+    // ---- Draw EV vs Thermal Sim ----
+    const EW = eCvs.width, EH = eCvs.height;
+    const stopX = 640;
+    const braking = evRed && evCarX > 160 && evCarX < stopX - 30;
+    const targetV = (evRed && evCarX >= stopX - 58 && evCarX <= stopX + 10) ? 0 : (braking ? 8 : 42);
+    evSpeed += (targetV - evSpeed) * 0.09;
+    if(evSpeed < 0.4 && targetV === 0) evSpeed = 0;
+    evCarX += evSpeed * 0.085;
+    if(evCarX > EW + 60) evCarX = -60;
+    if(braking && evSpeed > 3) evSoc = Math.min(84.0, evSoc + 0.025);
+    else if(evSpeed > 15) evSoc = Math.max(68.0, evSoc - 0.004);
+    if(tTick%12===0) document.getElementById('mSoc').textContent = evSoc.toFixed(1) + ' %';
+
+    eCtx.fillStyle='#132038'; eCtx.fillRect(0,0,EW,EH);
+    eCtx.fillStyle='#273042'; eCtx.fillRect(0,48,EW,92); eCtx.fillRect(0,180,EW,92);
+    eCtx.fillStyle='#f8fafc'; eCtx.fillRect(stopX,48,6,92); eCtx.fillRect(stopX,180,6,92);
+    // Signal post
+    eCtx.fillStyle='#020617'; eCtx.beginPath(); eCtx.roundRect(720,96,46,120,10); eCtx.fill();
+    eCtx.fillStyle = evRed ? '#ef4444' : '#334155'; eCtx.beginPath(); eCtx.arc(743,128,13,0,Math.PI*2); eCtx.fill();
+    eCtx.fillStyle = !evRed ? '#10b981' : '#334155'; eCtx.beginPath(); eCtx.arc(743,184,13,0,Math.PI*2); eCtx.fill();
+    // Labels
+    eCtx.fillStyle='#fda4af'; eCtx.font='bold 13px ui-monospace,monospace'; eCtx.fillText('⛽ THERMIQUE (25% — chaleur perdue)', 18, 36);
+    eCtx.fillStyle='#6ee7b7'; eCtx.fillText(braking ? '⚡ ÉLECTRIQUE (88% — FREINAGE RÉGÉNÉRATIF ACTIF +🔋)' : '⚡ ÉLECTRIQUE (88% — mouvement direct)', 18, 168);
+
+    drawSideCar(eCtx, evCarX, 96, '#fb7185', false, braking || (evRed && evSpeed===0), tTick);
+    drawSideCar(eCtx, evCarX, 228, '#38bdf8', true, braking, tTick);
+
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+
+  // ==================== 3. INSTANT QUIZZES ====================
+  document.querySelectorAll('.vi-opts').forEach(box=>{
+    const qid = box.getAttribute('data-q');
+    const fb = document.getElementById('fb-' + qid);
+    box.querySelectorAll('.vi-opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        box.querySelectorAll('.vi-opt').forEach(b=>b.classList.remove('ok','ko'));
+        const ok = btn.getAttribute('data-ok') === '1';
+        btn.classList.add(ok ? 'ok' : 'ko');
+        if(fb){
+          fb.style.color = ok ? '#15803d' : '#b91c1c';
+          fb.textContent = ok
+            ? (qid==='q1' ? '✅ Exact ! 8 points de fusion/sortie seulement, aucun croisement à 90° et vitesse réduite.' : '✅ Bravo ! Au freinage, le moteur électrique agit comme une dynamo et recharge la batterie.')
+            : '❌ Essaie encore : observe les indicateurs du simulateur juste au-dessus !';
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
