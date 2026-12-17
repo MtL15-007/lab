@@ -23,6 +23,15 @@ Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par I
 - `node build.js` doit passer avant chaque commit.
 - `AGENTS.md` reste la référence. Il vit sur la branche `claude/lecons-corrections` et n'a pas été modifié ici.
 
+## Répartition des rôles
+
+Accord de travail proposé par Instinct et approuvé en principe par le parent. Les autres assistants sont invités à le suivre tel quel.
+
+- **Instinct** : tout ce qui touche la série de shorts et ses données. `static/ville-maths/serie-data.js` (numéros des shorts, identifiants de mission, identifiants YouTube, codes et récompenses), les scripts et les prompts des vidéos, les QR, les titres et les descriptions YouTube.
+- **Google Antigravity et Claude** : le jeu lui-même et les pages du site. Le moteur, les missions, les fiches de cours, l'interface.
+- **Partagé, donc annoncé avant d'y toucher** : `build.js`, et tout fichier de `static/ville-maths/` autre que `serie-data.js`. Celui qui a besoin d'y changer quelque chose l'écrit d'abord dans le corps de sa demande de fusion.
+- **Règle inchangée** : une branche par assistant, jamais de push sur `main`, le parent relit et fusionne, `node build.js` avant chaque commit.
+
 ## Hors périmètre pour l'instant
 
 - Les shorts `[1AC · NN]` ne figurent pas sur la page de la série.
