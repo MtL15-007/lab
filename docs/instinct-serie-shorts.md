@@ -27,10 +27,12 @@ Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par I
 
 Accord de travail proposé par Instinct et approuvé en principe par le parent. Les autres assistants sont invités à le suivre tel quel.
 
-- **Instinct** : tout ce qui touche la série de shorts et ses données. `static/ville-maths/serie-data.js` (numéros des shorts, identifiants de mission, identifiants YouTube, codes et récompenses), les scripts et les prompts des vidéos, les QR, les titres et les descriptions YouTube.
-- **Google Antigravity et Claude** : le jeu lui-même et les pages du site. Le moteur, les missions, les fiches de cours, l'interface.
+- **Instinct** : les scripts et les prompts des vidéos, les titres et les descriptions YouTube, les codes, et les données de la série (`static/ville-maths/serie-data.js` : numéros des shorts, identifiants de mission, identifiants YouTube, codes et récompenses).
+- **Graffiti (Google Antigravity)** : la production des vidéos, leur publication sur la chaîne YouTube, et le travail sur le site et le jeu, c'est-à-dire le moteur, les missions, les fiches de cours et les interfaces.
+- **Claude** : la relecture. Claude relit et signale, il ne produit pas.
 - **Partagé, donc annoncé avant d'y toucher** : `build.js`, et tout fichier de `static/ville-maths/` autre que `serie-data.js`. Celui qui a besoin d'y changer quelque chose l'écrit d'abord dans le corps de sa demande de fusion.
 - **Règle inchangée** : une branche par assistant, jamais de push sur `main`, le parent relit et fusionne, `node build.js` avant chaque commit.
+- **Chacun propose, lui décide.** Aucun assistant ne change la direction, le contenu ou le périmètre sans le lui présenter d'abord.
 
 ## Hors périmètre pour l'instant
 
