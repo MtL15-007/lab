@@ -75,11 +75,11 @@
       img.setAttribute('data-step', '1');
       img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '/mqdefault.jpg';
     });
-    /* Un clic remplace la vignette par le lecteur, sur place. Aucun script YouTube n'est chargé avant. */
+    /* Un clic remplace la vignette par le lecteur, sur place, et lance la lecture. Aucun script YouTube n'est chargé avant. */
     btn.addEventListener('click', function () {
       var f = document.createElement('iframe');
       f.className = 'siframe';
-      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '?rel=0';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '?rel=0&autoplay=1';
       f.title = wrap.getAttribute('data-t') || '';
       f.loading = 'lazy';
       f.setAttribute('allow', 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
