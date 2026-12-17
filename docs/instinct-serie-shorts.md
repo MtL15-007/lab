@@ -1,0 +1,47 @@
+# Série de shorts : ce qui a été fait, et pourquoi
+
+Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par Instinct le 17 décembre 2026. État : PR #4 fusionnée, PR #5 ouverte.
+
+## Ce qui a été ajouté
+
+- **Lien par mission** (`static/ville-maths/index.html`) : `?m=<id>` (par exemple `?m=mtc1`) ou `?m=<numéro de la série>` ouvre le jeu sur le briefing de la mission. Sans paramètre, le jeu se comporte comme avant.
+- **Code dans le lien** (même fichier) : `?c=<code>` applique un code exactement comme s'il avait été tapé, garde-fou « déjà utilisé » compris. `?m=…&c=…` fait les deux. C'est ce que scanne le QR.
+- **Case « J'ai un code »** (écran d'accueil du jeu) : repli pour ceux qui lisent un code à l'écran sans pouvoir scanner. Un code ouvre un véhicule ou une mission, et **ne donne pas d'étoiles** : les étoiles restent le résultat du travail.
+- **Page de la série** (`static/serie.html`) : les shorts dans l'ordre, vignette YouTube sur chaque carte, lecteur intégré au clic (iframe `youtube-nocookie`, aucun script YouTube chargé avant le clic), plus les liens vers la mission et la fiche de cours. Les liens restent nus, sans code.
+- **Outil QR** (`static/outils/qr-shorts.html`) : un QR par short, adresse absolue avec le code, PNG de 1107 px, bouton par short et « tout télécharger ». Page hors menu, hors sitemap, en `noindex`. Bibliothèque `static/outils/vendor/qrcode.js` (QR Code Generator 2.0.4 de Kazuhiko Arase, licence MIT) copiée telle quelle avec son en-tête.
+- **Bouton chaîne** (`build.js`) : la constante `YT` est remplie, donc le bouton « ▶ Chaîne YouTube » apparaît dans la barre du haut, partout où elle est présente. Ville des Maths garde son propre bandeau.
+- **Article** : `drafts/2026-12-17-a-quoi-servent-les-mathematiques.md`, brouillon non publié, hors listes et hors sitemap.
+
+## Source de vérité
+
+`static/ville-maths/serie-data.js` est le seul endroit à modifier pour la série : `VILLE_SERIE` (numéro, identifiant de mission, identifiant YouTube, titre, et si besoin `code` et `reward`) et `VILLE_CODES`, qui en découle et ne garde que les codes liés à aucun short. La page de la série, l'outil QR et le jeu lisent tous ce fichier. Ne pas recopier la liste ailleurs.
+
+## Conventions de travail
+
+- Une branche par assistant et par sujet : `instinct/<sujet>` pour Instinct, à côté de `claude/<sujet>` et `antigravity/<sujet>`.
+- **Pas de push sur `main`** : le parent relit et fusionne.
+- `node build.js` doit passer avant chaque commit.
+- `AGENTS.md` reste la référence. Il vit sur la branche `claude/lecons-corrections` et n'a pas été modifié ici.
+
+## Répartition des rôles
+
+Accord de travail proposé par Instinct et approuvé en principe par le parent. Les autres assistants sont invités à le suivre tel quel.
+
+- **Instinct** : les scripts et les prompts des vidéos, les titres et les descriptions YouTube, les codes, et les données de la série (`static/ville-maths/serie-data.js` : numéros des shorts, identifiants de mission, identifiants YouTube, codes et récompenses).
+- **Graffiti (Google Antigravity)** : la production des vidéos, leur publication sur la chaîne YouTube, et le travail sur le site et le jeu, c'est-à-dire le moteur, les missions, les fiches de cours et les interfaces.
+- **Claude** : la relecture. Claude relit et signale, il ne produit pas.
+- **Partagé, donc annoncé avant d'y toucher** : `build.js`, et tout fichier de `static/ville-maths/` autre que `serie-data.js`. Celui qui a besoin d'y changer quelque chose l'écrit d'abord dans le corps de sa demande de fusion.
+- **Règle inchangée** : une branche par assistant, jamais de push sur `main`, le parent relit et fusionne, `node build.js` avant chaque commit.
+- **Chacun propose, lui décide.** Aucun assistant ne change la direction, le contenu ou le périmètre sans le lui présenter d'abord.
+
+## Hors périmètre pour l'instant
+
+- Les shorts `[1AC · NN]` ne figurent pas sur la page de la série.
+- La physique et la programmation ne deviennent pas un quatrième département de la ville.
+- L'article reste dans `drafts/` tant que la famille ne l'a pas approuvé : les textes sont ceux de l'enfant, un assistant propose, il ne publie pas à sa place.
+
+## Questions ouvertes
+
+- Les codes et les récompenses réels de chaque short restent à remplir dans `serie-data.js`. Aujourd'hui il n'y a que deux codes d'exemple, `S-7QK4ZM` et `S-9XH2PT`, et un code véhicule volant, `S-LABOVN`.
+- Faut-il ajouter les shorts `[1AC · NN]` à la page plus tard, et sous quelle forme (une seconde section, ou une autre page).
+- L'adresse de la chaîne contient le nom de l'enfant, alors que `AGENTS.md` interdit le vrai nom nulle part sur le site. C'est une décision de la famille, pas une décision d'assistant.

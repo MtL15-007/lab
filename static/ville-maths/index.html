@@ -287,6 +287,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <button data-i18n="bReset" class="btn ghost hidden" id="bReset">Nouvelle partie</button>
    <a class="btn ghost" data-i18n="stBack" href="../index.html">← Retour au Labo</a>
   </div>
+  <div id="stCodeBox"></div>
   <p data-i18n="stCtrls" class="ctrls">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner / reculer · <kbd>←</kbd> <kbd>→</kbd> tourner · <kbd>Shift</kbd> Turbo ⚡ · <kbd>V</kbd> conduite Douce/Sport · <kbd>C</kbd> caméra 3D/2D · <kbd>T</kbd> jour/nuit · <kbd>H</kbd> klaxon. Sur tactile : joystick, <b>⚡</b> Turbo, <b>Frein</b> et <b>R</b>.</p>
   <p class="credit" data-i18n="stCredit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.</p>
  </div>
@@ -447,6 +448,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <script>function __tx(f,e){try{return window.__vEN&&window.__vEN()?e:f}catch(_){return f}}</script>
 <script src="sciences-data.js"></script>
 <script src="paliers-data.js"></script>
+<script src="serie-data.js"></script>
 <script src="english.js"></script>
 <script src="lecons-data.js"></script>
 <script src="ambiance.js"></script>
@@ -1182,6 +1184,16 @@ if(window.createLyceeMissions){
  if(lyc&&lyc.EXTRA_MISSIONS)MISSIONS.push(...lyc.EXTRA_MISSIONS);
 }
 
+/* ---------------- Série de shorts : mêmes données que la page serie.html ---------------- */
+const SERIE=Array.isArray(window.VILLE_SERIE)?window.VILLE_SERIE:[];
+const CODES=Array.isArray(window.VILLE_CODES)?window.VILLE_CODES:[];
+const normCode=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+/* ?m= accepte l’identifiant de la mission (mtc1) ou son numéro dans la série (3) */
+function missionByRef(ref){const r=String(ref||'').trim();if(!r)return null;
+ const byId=MISSIONS.find(m=>m.id===r);if(byId)return byId;
+ if(/^\d+$/.test(r)){const e=SERIE.find(x=>x.n===+r);if(e)return MISSIONS.find(m=>m.id===e.id)||null;}
+ return null;}
+
 const DEPTS={
  maths:{key:'maths',name:'Mathématiques',short:'Maths',icon:'📐',col:'#2f7cf6',hex:'#ffd23f',rgb:[1.0,0.82,0.22],desc:'Des premiers calculs au grand défi : équations, fonctions, Δ, vecteurs, suites, dérivation, ln/exp, intégrales & complexes'},
  physique:{key:'physique',name:'Physique',short:'Physique',icon:'⚡',col:'#ff6b35',hex:'#ff8a3d',rgb:[1.0,0.48,0.22],desc:'Des premiers calculs au grand défi : optique, circuits, vitesse, loi d’Ohm, Hooke, Boyle-Mariotte, énergie, RC, radioactivité & Newton'},
@@ -1198,13 +1210,16 @@ const LEVELS=[
 
 /* ---------------- Sauvegarde ---------------- */
 const SKEY='villeDesMaths.v1';
-let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,dept:'maths',drive:'cool',mode:'story',infFilter:'all',infLevel:0,infStreak:0,infBest:0,infCount:0,infPts:0,know:[],lang:'fr',music:true,voice:true,daily:{date:'',done:[],totalDays:0},read:{}};
+let save={stars:{},pts:{},veh:'taxi',sound:false,finalSeen:false,level:1,dept:'maths',drive:'cool',mode:'story',infFilter:'all',infLevel:0,infStreak:0,infBest:0,infCount:0,infPts:0,know:[],lang:'fr',music:true,voice:true,daily:{date:'',done:[],totalDays:0},read:{},gifts:[],unlocked:{},codes:{}};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object')save={...save,...s};}catch(e){}
 if(!save.stars||typeof save.stars!=='object')save.stars={};if(!save.pts||typeof save.pts!=='object')save.pts={};
 if(!save.daily||typeof save.daily!=='object')save.daily={date:'',done:[],totalDays:0};
 if(!Array.isArray(save.daily.done))save.daily.done=[];
 if(!Array.isArray(save.know))save.know=[];
 if(!save.read||typeof save.read!=='object')save.read={};
+if(!Array.isArray(save.gifts))save.gifts=[];
+if(!save.unlocked||typeof save.unlocked!=='object')save.unlocked={};
+if(!save.codes||typeof save.codes!=='object')save.codes={};
 if(!save.duelCfg||typeof save.duelCfg!=='object')save.duelCfg={};
 save.duelCfg={players:save.duelCfg.players===1?1:2,names:Array.isArray(save.duelCfg.names)?save.duelCfg.names.slice(0,2).map(x=>String(x||'').slice(0,14)):['',''],dept:['all',...DEPT_KEYS].includes(save.duelCfg.dept)?save.duelCfg.dept:'all',level:[1,2,3,4,5].includes(save.duelCfg.level)?save.duelCfg.level:2};
 if(!DEPTS[save.dept])save.dept='maths';
@@ -1230,7 +1245,7 @@ const lvMax=(n,d=save.dept)=>missionsOf(n,d).length*3;
 // Accès libre aux 5 paliers de difficulté
 const lvUnlocked=(n,d=save.dept)=>n>=1&&n<=LEVELS.length;
 const allDeptsStarted=()=>DEPT_KEYS.every(d=>deptStars(d)>=1);
-const vehUnlocked=k=>k==='taxi'?true:k==='bus'?totalStars()>=4:k==='ev'?totalStars()>=10:k==='labo'?(totalStars()>=15&&allDeptsStarted()):false;
+const vehUnlocked=k=>(save.gifts&&save.gifts.indexOf(k)>=0)?true:k==='taxi'?true:k==='bus'?totalStars()>=4:k==='ev'?totalStars()>=10:k==='labo'?(totalStars()>=15&&allDeptsStarted()):false; // un code de short peut débloquer un véhicule
 const vehReqText=k=>k==='bus'?'🔒 4 ★':k==='ev'?'🔒 10 ★':k==='labo'?tr('🔒 15 ★ + 3 dép.','🔒 15 ★ + 3 dept.'):'';
 const getRank=()=>{const r=getRank0();return isEN()&&EN.ranks[r]||r;};const getRank0=()=>{const s=totalStars();if(s>=120)return '👑 Lauréat des Sciences';if(s>=80)return '🔬 Grand chercheur';if(s>=40)return '⚙️ Ingénieur de la ville';if(s>=15)return '🧭 Explorateur';return '🌱 Apprenti chercheur';};
 if(![1,2,3,4,5].includes(save.level))save.level=1;
@@ -1725,7 +1740,11 @@ const lessonTxt=l=>isEN()&&l.en?l.en:l.fr;
 const practiceOf=l=>l&&MISSIONS.find(m=>m.id===l.practice);
 const lockParts=m=>{const l=lessonFor(m);if(!l)return null;const pm=practiceOf(l);return{l,pm,read:!!save.read[l.id],trained:!pm||!!save.stars[pm.id]};};
 // verrou : seulement en mode histoire, seulement pour les missions qui ont une fiche, jamais si la mission a déjà été réussie
-function isLocked(m){if(!m||save.mode!=='story'||save.stars[m.id])return false;const p=lockParts(m);return !!p&&!(p.read&&p.trained);}
+// Un code de short (VILLE_CODES) ouvre sa mission sans donner d’étoiles : pour revenir au verrou seul, supprimer la ligne « save.unlocked ».
+function isLocked(m){
+ if(!m||save.mode!=='story'||save.stars[m.id])return false;
+ if(save.unlocked&&save.unlocked[m.id])return false;
+ const p=lockParts(m);return !!p&&!(p.read&&p.trained);}
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function lessonHTML(l,full){const T=lessonTxt(l);
  return `<h3 style="margin:2px 0 6px">${l.icon} ${esc(T.t)}</h3><p style="margin:0">${esc(T.idea)}</p><div class="lf">${esc(T.f).replace(/ · /g,'<br>')}</div>`+
@@ -2123,6 +2142,53 @@ function resetProgress(){
 $('#fReset').addEventListener('click',()=>{if(confirm(tr('Effacer toute la progression ?','Erase all your progress?'))){resetProgress();hide('#final');toast(tr('Nouvelle partie !','New game!'));}});
 $('#bReset').addEventListener('click',()=>{if(confirm(tr('Effacer toute la progression ?','Erase all your progress?'))){resetProgress();openStart();}});
 
+/* ---- Case « J’ai un code » : un code de short ouvre un véhicule ou une mission ---- */
+function renderCodeBox(){const box=$('#stCodeBox');if(!box)return;
+ box.innerHTML=`<form class="coderow" id="stCodeForm" autocomplete="off" style="margin-top:10px"><label for="stCodeIn" style="font-weight:700;font-size:13.5px">${tr('🔑 J’ai un code','🔑 I have a code')}</label><input id="stCodeIn" type="text" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="S-XXXXXX" aria-label="${tr('Code affiché à la fin du short','Code shown at the end of the short')}"><button class="btn ghost" type="submit">OK</button></form>`;
+ $('#stCodeForm').addEventListener('submit',e=>{e.preventDefault();applyCode($('#stCodeIn').value);});}
+const CODE_MSG={unknown:()=>tr('Ce code n’existe pas. Vérifie les lettres et les chiffres du short.','That code does not exist. Check the letters and digits in the short.'),used:()=>tr('Ce code est déjà utilisé sur cet appareil.','This code is already used on this device.')};
+function applyCode(raw,opts){
+ const quiet=!!(opts&&opts.quiet);
+ const c=normCode(raw);
+ if(!c)return{st:'empty'};
+ const hit=CODES.find(x=>normCode(x.c)===c);
+ if(!hit){if(!quiet)toast(CODE_MSG.unknown(),3400);return{st:'unknown'};}
+ if(save.codes[c]){if(!quiet)toast(CODE_MSG.used(),3200);return{st:'used'};}
+ let msg='';
+ if(hit.k==='veh'&&VEH[hit.v]){
+  if(save.gifts.indexOf(hit.v)<0)save.gifts.push(hit.v);
+  msg=tr(`🚗 Véhicule débloqué : <b>${VEH[hit.v].name}</b> !`,`🚗 Vehicle unlocked: <b>${VEH[hit.v].name}</b>!`);
+ }else if(hit.k==='mission'){
+  const m=MISSIONS.find(x=>x.id===hit.v);
+  if(!m){if(!quiet)toast(CODE_MSG.unknown(),3200);return{st:'unknown'};}
+  save.unlocked[m.id]=1;
+  msg=tr(`🔓 Mission ouverte : <b>${m.icon} ${esc(m.title)}</b>`,`🔓 Mission unlocked: <b>${m.icon} ${esc(m.title)}</b>`);
+ }else{if(!quiet)toast(CODE_MSG.unknown(),3200);return{st:'unknown'};}
+ save.codes[c]=1;persist();
+ if(!quiet){openStart();toast(msg,3800);sfx&&sfx('ok');}
+ return{st:'ok',msg};}
+
+/* ---- Lien d’un short : ville-maths/?m=mtc1&c=S-7QK4ZM (ou ?m=3, ou ?c= seul) ---- */
+function openFromLink(){
+ let q=null;try{q=new URLSearchParams(location.search);}catch(e){}
+ const ref=q?(q.get('m')||''):'';
+ const raw=q?(q.get('c')||''):'';
+ if(!ref&&!raw)return;
+ const res=raw?applyCode(raw,{quiet:true}):null;
+ const m=ref?missionByRef(ref):null;
+ if(!m){
+  if(res&&res.st==='ok'){openStart();toast(res.msg,3800);sfx&&sfx('ok');}
+  else if(res&&res.st!=='empty')toast(CODE_MSG[res.st](),3400);
+  else if(ref)toast(tr('Mission introuvable dans ce lien.','No mission in that link.'),3200);
+  return;}
+ save.dept=m.dept;save.level=m.level;save.mode='story';persist();
+ hide('#start');playing=true;updHud();
+ /* la mission du short s’ouvre même si elle est « avancée » : c’est la vidéo qui sert de leçon.
+    Pour remettre le verrou sur les liens, remplacer la ligne suivante par : if(isLocked(m))openLock(m);else openIntro(m); */
+ openIntro(m);
+ if(res&&res.st==='ok')toast(res.msg,3800);
+ else if(res&&res.st!=='empty')toast(CODE_MSG[res.st](),3400);}
+
 /* écran d'accueil */
 function openStart(){
  playing=false;
@@ -2137,6 +2203,7 @@ function openStart(){
   b.addEventListener('click',()=>{if(!vehUnlocked(k))return;save.veh=k;persist();car.type=k;car.col=VEH[k].col;vp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
   vp.appendChild(b);
  }
+ renderCodeBox();
  show('#start');
 }
 $('#bPlay').addEventListener('click',()=>{hide('#start');if(save.sound){initAudio();AC&&AC.resume&&AC.resume();}openLevels(true);});
@@ -2320,7 +2387,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
 buildLayer();
 if(window.createVille3D){try{v3d=window.createVille3D(cv3,{WW,WH,buildings,trees,lamps,statics,props,lights:LIGHTS,car,groundCanvas:groundLayer});}catch(e){console.warn('3D fallback to 2D:',e);v3d=null;}}
 if(!v3d)camMode='2d';
-resize();setSoundBtn();updCamBtn();updDriveBtn();updTimeIcon();updHud();applyLang();openStart();requestAnimationFrame(loop);
+resize();setSoundBtn();updCamBtn();updDriveBtn();updTimeIcon();updHud();applyLang();openStart();openFromLink();requestAnimationFrame(loop);
 $('#bMusic').addEventListener('click',e=>{e.currentTarget.blur();toggleMusic();});
 $('#stMusic').addEventListener('click',toggleMusic);$('#mMusic').addEventListener('click',toggleMusic);
 $('#stLang').addEventListener('click',toggleLang);$('#mLang').addEventListener('click',toggleLang);$('#mVoice').addEventListener('click',toggleVoice);

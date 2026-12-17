@@ -1,0 +1,35 @@
+/* Ville des Maths : la série de shorts « Le Labo ».
+ * Un seul endroit à modifier quand un short sort : ajouter une ligne à VILLE_SERIE.
+ * 100 % local, aucune donnée envoyée.
+ *
+ * n   : numéro annoncé dans la vidéo (« Mission n ») et accepté par ?m=n
+ * id  : identifiant de la mission dans le jeu (voir MISSIONS dans index.html)
+ * yt  : identifiant YouTube du short (la partie après youtu.be/)
+ * t   : titre affiché sur la page serie.html
+ */
+(function () {
+  'use strict';
+
+  window.VILLE_SERIE = [
+    { n: 1, id: 'mtc1', yt: 'vpYikCOnEJQ', t: 'Équation du 2nd degré (Δ)',
+      code: 'S-7QK4ZM', reward: { k: 'mission', v: 'mtc1' } },
+    { n: 2, id: 'mtc2', yt: 'l96ZPp0rH18', t: 'Vecteurs et colinéarité',
+      code: 'S-9XH2PT', reward: { k: 'mission', v: 'mtc2' } },
+    { n: 3, id: 'mtc3', yt: 'tQ9gG0HcA7A', t: 'Étude d’une fonction parabole' },
+    { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', t: 'Suites arithmétiques et géométriques' }
+  ];
+
+  /* Codes : un short peut porter un code (champ code + reward ci-dessus) ; la liste ci-dessous
+   * ne sert qu'aux codes qui ne sont liés à aucun short (cadeau, jeu concours, etc.).
+   * k : 'veh' (véhicule) ou 'mission' (ouvre une mission). v : clé du véhicule ou id de la mission.
+   * Un code n'ajoute pas d'étoiles : les étoiles restent le résultat du travail.
+   */
+  var EXTRA_CODES = [
+    { c: 'S-LABOVN', k: 'veh', v: 'labo' }
+  ];
+
+  window.VILLE_CODES = window.VILLE_SERIE
+    .filter(function (e) { return e.code && e.reward; })
+    .map(function (e) { return { c: e.code, k: e.reward.k, v: e.reward.v }; })
+    .concat(EXTRA_CODES);
+})();
