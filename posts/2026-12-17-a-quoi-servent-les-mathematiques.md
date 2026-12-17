@@ -1,5 +1,5 @@
 ---
-title: À quoi servent les mathématiques ?
+title: À quoi servent les mathématiques ?
 category: sciences
 date: 2026-12-17
 ---
