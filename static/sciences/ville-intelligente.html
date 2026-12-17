@@ -11,13 +11,12 @@
   .vi-crumb a{color:var(--ink)}
   .vi-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}
   .vi-head h1{font-size:clamp(30px,5vw,52px);margin:.15em 0 .25em;line-height:1.08}
-  .vi-head .ar-sub{margin:0 0 10px;font-size:18px;font-weight:700;color:var(--mut)}
   .vi-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
   .vi-tabs a{display:inline-block;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;text-decoration:none}
   .vi-tabs a:hover{background:var(--acc)}
   .vi-lab{background:#fff;border:1px solid var(--line);padding:22px;margin:0 0 32px}
-  .vi-lab h2{font-size:clamp(22px,3.2vw,30px);margin:.2em 0 .2em}
-  .vi-lab .ar-h{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--mut)}
+  .vi-lab h2{font-size:clamp(22px,3.2vw,30px);margin:.2em 0 .35em}
+  .vi-src{margin:0 0 12px;font-size:14px;color:var(--mut)}
   .vi-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
   .vi-btn{min-height:42px;padding:8px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;cursor:pointer}
   .vi-btn:hover{background:var(--bg)}
@@ -52,23 +51,22 @@
   <header class="vi-head">
     <p class="kicker" data-en="Interactive Lab · Maths &amp; Physics of the Smart City">Laboratoire interactif · Maths &amp; Physique de la ville intelligente</p>
     <h1 data-en="Smart City Lab · Interactive Simulators">Smart City Lab : simulateurs interactifs</h1>
-    <p class="ar-sub" dir="rtl" lang="ar">محاكيات تفاعلية لرياضيات وفيزياء المدينة الذكية — جرّب بنفسك!</p>
-    <p class="lead" data-en="Two hands-on experiments built exclusively for Le Labo: test 32 vs. 8 intersection conflict points, then trigger regenerative braking on an electric car.">Deux expériences interactives exclusives au Labo : compare en direct les 32 points de conflit d’un feu rouge aux 8 d’un rond-point, puis déclenche le freinage régénératif d’une voiture électrique.</p>
+    <p class="lead" data-en="Two interactive experiments built for Le Labo: compare a signalized junction with a roundabout, then trigger regenerative braking on an electric car.">Deux expériences interactives dédiées au Labo : compare en direct un carrefour à feux et un rond-point, puis déclenche le freinage régénératif d’une voiture électrique.</p>
     <nav class="vi-tabs" aria-label="Accès rapide">
-      <a href="#ep01" data-en="🚦 Simulator 1 · Traffic Lights vs. Roundabout">🚦 Simulateur 1 · Feux vs Rond-point (32 → 8)</a>
-      <a href="#ep02" data-en="⚡ Simulator 2 · Electric vs. Thermal (25% vs. 88%)">⚡ Simulateur 2 · Électrique vs Thermique</a>
+      <a href="#ep01" data-en="🚦 Simulator 1 · Traffic Lights vs. Roundabout">🚦 Simulateur 1 · Feux rouges vs Rond-point</a>
+      <a href="#ep02" data-en="⚡ Simulator 2 · Electric vs. Thermal">⚡ Simulateur 2 · Électrique vs Thermique</a>
     </nav>
   </header>
 
   <!-- ==================== SIMULATEUR 1 : FEUX VS ROND-POINT ==================== -->
   <section class="vi-lab" id="ep01" aria-labelledby="tEp01">
     <p class="kicker" data-en="Experiment 01 · Intersection Geometry &amp; Flow">Expérience 01 · Géométrie des intersections &amp; flux routier</p>
-    <h2 id="tEp01" data-en="Traffic Lights vs. Roundabout (32 → 8 conflict points)">Feux rouges vs Rond-point : 32 points de conflit contre 8</h2>
-    <p class="ar-h" dir="rtl" lang="ar">بدّل بين التقاطع الرباعي والدوّار وفعّل نقاط التصادم لترى الفرق العلمي بنفسك</p>
+    <h2 id="tEp01" data-en="Traffic Lights vs. Roundabout">Feux rouges vs Rond-point</h2>
+    <p class="vi-src" data-en="A standard 4-way junction has 32 vehicle conflict points versus 8 in a single-lane roundabout (FHWA). At intersections converted to roundabouts, the IIHS records about 90% fewer deaths.">Un carrefour classique à 4 branches compte 32 points de conflit contre 8 pour un rond-point à une voie (source : FHWA). Sur les carrefours transformés en rond-point, l’IIHS relève environ 90 % de tués en moins.</p>
 
     <div class="vi-controls" role="group" aria-label="Contrôles du simulateur de trafic">
-      <button type="button" class="vi-btn red active" id="btnModeCross" data-en="🚦 4-Way Traffic Lights">🚦 Carrefour à feux (32)</button>
-      <button type="button" class="vi-btn green" id="btnModeRound" data-en="🔄 Roundabout (8)">🔄 Rond-point (8)</button>
+      <button type="button" class="vi-btn red active" id="btnModeCross" data-en="🚦 4-Way Traffic Lights">🚦 Carrefour à feux</button>
+      <button type="button" class="vi-btn green" id="btnModeRound" data-en="🔄 Roundabout">🔄 Rond-point</button>
       <button type="button" class="vi-btn blue active" id="btnShowPts" data-en="🔴 Conflict Points: ON">🔴 Points de conflit : OUI</button>
       <label class="vi-slider"><span data-en="Traffic:">Trafic :</span><input type="range" id="rngDensity" min="1" max="3" step="1" value="2"><span id="lblDensity">Moyen</span></label>
     </div>
@@ -78,17 +76,17 @@
     </div>
 
     <div class="vi-metrics" id="metTraffic">
-      <div class="vi-m"><small data-en="Conflict points">Points de conflit</small><strong id="mConflicts">32</strong></div>
-      <div class="vi-m"><small data-en="Direct crossings (90°)">Croisements directs (90°)</small><strong id="mCross">16</strong></div>
-      <div class="vi-m"><small data-en="Severe crash risk">Risque d’accident grave</small><strong id="mRisk">Référence (100%)</strong></div>
+      <div class="vi-m"><small data-en="Conflict points (FHWA)">Points de conflit</small><strong id="mConflicts">32</strong></div>
+      <div class="vi-m"><small data-en="Direct 90° crossings">Croisements à 90°</small><strong id="mCross">16</strong></div>
+      <div class="vi-m"><small data-en="Flow mode">Circulation</small><strong id="mRisk">Alternée (feux)</strong></div>
       <div class="vi-m"><small data-en="Stopped cars right now">Voitures à l’arrêt</small><strong id="mStopped">0</strong></div>
     </div>
 
     <div class="vi-quiz">
-      <h3 data-en="Quick check: why does a single-lane roundabout cut fatal crashes by up to 90%?">Quiz rapide : pourquoi un rond-point réduit-il les accidents graves jusqu’à −90 % ?</h3>
+      <h3 data-en="Quick check: why is a roundabout much safer than a 4-way signalized junction?">Quiz rapide : pourquoi un rond-point est-il beaucoup plus sûr qu’un carrefour à feux ?</h3>
       <div class="vi-opts" data-q="q1">
         <button type="button" class="vi-opt" data-ok="0" data-en="Because cars drive faster">Parce que les voitures roulent plus vite</button>
-        <button type="button" class="vi-opt" data-ok="1" data-en="0 direct crossings (8 points vs 32) + calmer speed (25–30 km/h)">0 croisement direct (8 points vs 32) + vitesse réduite (25–30 km/h)</button>
+        <button type="button" class="vi-opt" data-ok="1" data-en="No 90° crossings, fewer conflict points, and lower entry speeds">Aucun croisement à 90°, beaucoup moins de points de conflit et vitesse réduite</button>
         <button type="button" class="vi-opt" data-ok="0" data-en="Because traffic lights are brighter">Parce que les feux sont plus lumineux</button>
       </div>
       <p class="vi-fb" id="fb-q1" aria-live="polite"></p>
@@ -98,25 +96,25 @@
   <!-- ==================== SIMULATEUR 2 : ÉLECTRIQUE VS THERMIQUE ==================== -->
   <section class="vi-lab" id="ep02" aria-labelledby="tEp02">
     <p class="kicker" data-en="Experiment 02 · Energy Efficiency &amp; Regenerative Braking">Expérience 02 · Physique de l’énergie &amp; freinage régénératif</p>
-    <h2 id="tEp02" data-en="Electric vs. Thermal Car (25% vs. 88% efficiency)">Voiture électrique vs thermique : rendement ×3 et freinage régénératif</h2>
-    <p class="ar-h" dir="rtl" lang="ar">اضغط على زر الإشارة الحمراء وشاهد كيف يسترجع المحرك الكهربائي طاقة الكبح إلى البطارية!</p>
+    <h2 id="tEp02" data-en="Electric vs. Thermal Car">Voiture électrique vs thermique</h2>
+    <p class="vi-src" data-en="An electric vehicle converts 87 to 91% of its energy into motion (including regenerative braking), compared with about 30% for a gasoline vehicle (source: US Department of Energy, FOTW #1360).">Une voiture électrique convertit 87 à 91 % de son énergie en mouvement (freinage régénératif inclus), contre environ 30 % pour une voiture thermique (source : US Department of Energy, FOTW #1360).</p>
 
     <div class="vi-bars">
       <div class="vi-bar-card">
-        <strong data-en="⛽ Thermal Engine (ICE) — 100% Fuel">⛽ Moteur thermique (essence) — 100 % carburant</strong>
+        <strong data-en="⛽ Thermal Engine (Petrol)">⛽ Moteur thermique (essence)</strong>
         <div class="vi-bar-track">
-          <div class="vi-bar-seg" style="width:75%;background:#dc2626">75% chaleur</div>
-          <div class="vi-bar-seg" style="width:25%;background:#d97706">25% roues</div>
+          <div class="vi-bar-seg" style="width:70%;background:#dc2626">≈70 % pertes</div>
+          <div class="vi-bar-seg" style="width:30%;background:#d97706">≈30 % roues</div>
         </div>
-        <small style="color:var(--mut)" data-en="Three-quarters of fuel energy escapes as heat and noise.">Les 3/4 de l’énergie partent en chaleur et en bruit.</small>
+        <small style="color:var(--mut)" data-en="Most of the fuel energy escapes as heat and friction.">La majeure partie de l’énergie du carburant part en chaleur et frottements.</small>
       </div>
       <div class="vi-bar-card">
-        <strong data-en="⚡ Electric Motor (EV) — 100% Battery">⚡ Moteur électrique (EV) — 100 % batterie</strong>
+        <strong data-en="⚡ Electric Motor (EV)">⚡ Moteur électrique (EV)</strong>
         <div class="vi-bar-track">
-          <div class="vi-bar-seg" style="width:88%;background:#059669">88% mouvement</div>
-          <div class="vi-bar-seg" style="width:12%;background:#475569">12%</div>
+          <div class="vi-bar-seg" style="width:89%;background:#059669">87–91 % mouvement</div>
+          <div class="vi-bar-seg" style="width:11%;background:#475569">pertes</div>
         </div>
-        <small style="color:var(--mut)" data-en="Almost 90% goes straight to motion, plus braking recovery!">Près de 90 % deviennent du mouvement, avec récupération au freinage !</small>
+        <small style="color:var(--mut)" data-en="Direct electric drive plus energy recaptured during braking.">Transmission électrique directe et récupération d’énergie au freinage.</small>
       </div>
     </div>
 
@@ -131,9 +129,9 @@
 
     <div class="vi-metrics">
       <div class="vi-m"><small data-en="EV Battery (Regen)">Batterie EV (Régén.)</small><strong id="mSoc">76.0 %</strong></div>
-      <div class="vi-m"><small data-en="ICE energy wasted as heat">Énergie perdue (thermique)</small><strong id="mHeat">21.0 kWh</strong></div>
-      <div class="vi-m"><small data-en="EV energy used">Énergie utilisée (EV)</small><strong id="mEvKwh">6.4 kWh</strong></div>
-      <div class="vi-m"><small data-en="Local tailpipe CO₂ saved">CO₂ local évité</small><strong id="mCo2">6.0 kg</strong></div>
+      <div class="vi-m"><small data-en="Estimated thermal heat loss">Pertes chaleur estimées (therm.)</small><strong id="mHeat">18.2 kWh</strong></div>
+      <div class="vi-m"><small data-en="Estimated EV energy">Énergie estimée (EV)</small><strong id="mEvKwh">6.4 kWh</strong></div>
+      <div class="vi-m"><small data-en="Local exhaust">Échappement local (EV)</small><strong id="mCo2">0 g/km</strong></div>
     </div>
 
     <div class="vi-quiz">
@@ -210,9 +208,9 @@
     document.getElementById('btnModeRound').classList.toggle('active', mode==='round');
     document.getElementById('btnShowPts').classList.toggle('active', showPts);
     document.getElementById('btnShowPts').textContent = showPts ? '🔴 Points de conflit : OUI' : '⚪ Points de conflit : NON';
-    document.getElementById('mConflicts').textContent = mode==='cross' ? '32' : '8 (−75%)';
-    document.getElementById('mCross').textContent = mode==='cross' ? '16 (à 90°)' : '0 (aucun !)';
-    document.getElementById('mRisk').textContent = mode==='cross' ? 'Élevé (100%)' : '−90% graves';
+    document.getElementById('mConflicts').textContent = mode==='cross' ? '32' : '8';
+    document.getElementById('mCross').textContent = mode==='cross' ? '16' : '0';
+    document.getElementById('mRisk').textContent = mode==='cross' ? 'Alternée (feux)' : 'Continue (céder)';
     document.getElementById('lblDensity').textContent = density===1 ? 'Fluide' : density===2 ? 'Moyen' : 'Dense';
   }
   updateTrafficUI();
@@ -234,9 +232,9 @@
   function updateEvMetrics(){
     document.getElementById('lblKm').textContent = tripKm + ' km';
     document.getElementById('mSoc').textContent = evSoc.toFixed(1) + ' %';
-    document.getElementById('mHeat').textContent = (tripKm * 0.525).toFixed(1) + ' kWh';
+    document.getElementById('mHeat').textContent = (tripKm * 0.455).toFixed(1) + ' kWh';
     document.getElementById('mEvKwh').textContent = (tripKm * 0.16).toFixed(1) + ' kWh';
-    document.getElementById('mCo2').textContent = (tripKm * 0.15).toFixed(1) + ' kg';
+    document.getElementById('mCo2').textContent = '0 g/km';
     const b = document.getElementById('btnEvBrake');
     b.classList.toggle('active', evRed);
     b.textContent = evRed ? '🟢 Repasser au VERT (Accélérer)' : '🚦 Passer au feu ROUGE (Freiner !)';
@@ -386,8 +384,8 @@
     eCtx.fillStyle = evRed ? '#ef4444' : '#334155'; eCtx.beginPath(); eCtx.arc(743,128,13,0,Math.PI*2); eCtx.fill();
     eCtx.fillStyle = !evRed ? '#10b981' : '#334155'; eCtx.beginPath(); eCtx.arc(743,184,13,0,Math.PI*2); eCtx.fill();
     // Labels
-    eCtx.fillStyle='#fda4af'; eCtx.font='bold 13px ui-monospace,monospace'; eCtx.fillText('⛽ THERMIQUE (25% — chaleur perdue)', 18, 36);
-    eCtx.fillStyle='#6ee7b7'; eCtx.fillText(braking ? '⚡ ÉLECTRIQUE (88% — FREINAGE RÉGÉNÉRATIF ACTIF +🔋)' : '⚡ ÉLECTRIQUE (88% — mouvement direct)', 18, 168);
+    eCtx.fillStyle='#fda4af'; eCtx.font='bold 13px ui-monospace,monospace'; eCtx.fillText('⛽ THERMIQUE (≈30 % aux roues — chaleur perdue)', 18, 36);
+    eCtx.fillStyle='#6ee7b7'; eCtx.fillText(braking ? '⚡ ÉLECTRIQUE (87–91 % — FREINAGE RÉGÉNÉRATIF ACTIF +🔋)' : '⚡ ÉLECTRIQUE (87–91 % — mouvement direct)', 18, 168);
 
     drawSideCar(eCtx, evCarX, 96, '#fb7185', false, braking || (evRed && evSpeed===0), tTick);
     drawSideCar(eCtx, evCarX, 228, '#38bdf8', true, braking, tTick);
