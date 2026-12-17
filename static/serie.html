@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La série vidéo — Le Labo</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.serie{list-style:none;padding:0;margin:18px 0 0}
+.serie li{background:#fff;border:1px solid #ddd3c2;border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.serie .sn{margin:0;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b655b;font-weight:700}
+.serie h2{margin:2px 0 12px;font-size:19px;line-height:1.25}
+.serie .sl{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.serie .sl a{display:inline-block;padding:11px 14px;min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #2f5d50;color:#2f5d50;text-decoration:none;font-weight:700;font-size:14px;line-height:20px}
+.serie .sl a:first-child{background:#2f5d50;color:#fff}
+.serie .sl a:hover{opacity:.85}
+.serie .sl a:focus-visible{outline:3px solid #2f5d50;outline-offset:2px}
+@media(max-width:430px){.serie .sl a{flex:1 1 100%;text-align:center}}
+</style>
+</head>
+<body>
+<main id="main">
+<section class="sec">
+<p class="crumb" style="margin:0 0 6px"><a href="gaming.html" data-en="← Gaming &amp; Videos">← Gaming &amp; Vidéos</a></p>
+<h1 data-en="The Le Labo video series">La série vidéo du Labo</h1>
+<p data-en="Every short, in order, with its mission in the 3D game and its lesson sheet.">Chaque short, dans l’ordre, avec sa mission dans le jeu 3D et sa fiche de cours.</p>
+<ol class="serie" id="serieList"></ol>
+<noscript><p>La liste a besoin de JavaScript. Les vidéos sont sur la chaîne YouTube Le Labo, et le jeu sur <a href="ville-maths/">Ville des Maths 3D</a>.</p></noscript>
+</section>
+</main>
+<script src="ville-maths/serie-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = (window.LABO && window.LABO.L) ? window.LABO.L : function (f) { return f; };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  var list = document.getElementById('serieList');
+  var S = Array.isArray(window.VILLE_SERIE) ? window.VILLE_SERIE : [];
+  if (!list || !S.length) return;
+  var h = '';
+  S.forEach(function (e) {
+    h += '<li>'
+      + '<p class="sn">' + L('Short', 'Short') + ' ' + e.n + '</p>'
+      + '<h2>' + esc(e.t) + '</h2>'
+      + '<p class="sl">'
+      + '<a href="https://youtu.be/' + encodeURIComponent(e.yt) + '" rel="noopener">▶ ' + L('Voir la vidéo', 'Watch the video') + '</a>'
+      + '<a href="ville-maths/?m=' + encodeURIComponent(e.id) + '">▶ ' + L('Jouer la mission', 'Play the mission') + '</a>'
+      + '<a href="sciences/lecons.html#' + encodeURIComponent(e.id) + '">📖 ' + L('La fiche de cours', 'The lesson sheet') + '</a>'
+      + '</p></li>';
+  });
+  list.innerHTML = h;
+})();
+</script>
+</body>
+</html>
