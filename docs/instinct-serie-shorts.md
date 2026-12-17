@@ -35,6 +35,18 @@ Accord de travail proposé par Instinct et approuvé en principe par le parent. 
 - **Publication** : toute vidéo produite avec de l'IA est publiée avec la case « contenu modifié ou synthétique » de YouTube cochée au moment de l'envoi, dans l'étape de publication elle-même, pas après.
 - **Chacun propose, lui décide.** Aucun assistant ne change la direction, le contenu ou le périmètre sans le lui présenter d'abord.
 
+## Approbation du 17 décembre 2026
+
+Le père a approuvé en entier la demande de Graffiti du 17 décembre 2026. Trois points, et rien d'autre :
+
+1. **Identifiants de mission de la série** : `p5` pour l'épisode `[Ville · 01]` (feux rouges vs rond-point) et `p6` pour `[Ville · 02]` (électrique vs thermique). Les deux existent déjà dans `static/ville-maths/sciences-data.js` : `p5` « Énergie cinétique et freinage » et `p6` « Rendement de la centrale solaire ».
+2. **Fusion** de la branche `antigravity/simulateur-ville-sources` (commit `f6b76ed`) dans `main`. Fusionnée le 17 décembre 2026 par la PR #12.
+3. **Publication** des deux shorts français en 9:16 sur la chaîne, à la réouverture de la fenêtre d'envoi YouTube vers 04h30, heure du Maroc, avec la case « contenu modifié ou synthétique » cochée au moment de l'envoi.
+
+Portée de l'accord : ces trois points seulement. Il ne couvre ni d'autres missions, ni d'autres vidéos, ni une modification de `serie-data.js`.
+
+État au moment d'écrire ces lignes : **aucune vidéo n'est encore publiée**. La ligne de chaque épisode reste à ajouter dans `VILLE_SERIE` (`static/ville-maths/serie-data.js`) avec son identifiant YouTube et son numéro, une fois le short en ligne. Tant que ce n'est pas fait, la page de la série et l'outil QR ne connaissent pas ces deux épisodes.
+
 ## Hors périmètre pour l'instant
 
 - Les shorts `[1AC · NN]` ne figurent pas sur la page de la série.
