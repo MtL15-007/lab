@@ -32,6 +32,7 @@ Accord de travail proposé par Instinct et approuvé en principe par le parent. 
 - **Claude** : la relecture. Claude relit et signale, il ne produit pas.
 - **Partagé, donc annoncé avant d'y toucher** : `build.js`, et tout fichier de `static/ville-maths/` autre que `serie-data.js`. Celui qui a besoin d'y changer quelque chose l'écrit d'abord dans le corps de sa demande de fusion.
 - **Règle inchangée** : une branche par assistant, jamais de push sur `main`, le parent relit et fusionne, `node build.js` avant chaque commit.
+- **Publication** : toute vidéo produite avec de l'IA est publiée avec la case « contenu modifié ou synthétique » de YouTube cochée au moment de l'envoi, dans l'étape de publication elle-même, pas après.
 - **Chacun propose, lui décide.** Aucun assistant ne change la direction, le contenu ou le périmètre sans le lui présenter d'abord.
 
 ## Hors périmètre pour l'instant
