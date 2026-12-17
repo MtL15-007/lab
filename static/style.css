@@ -55,3 +55,22 @@ a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .galerie h3{margin:0 0 .15em;font-size:20px}
 .galerie time{color:var(--mut);font-size:14px}
 .galerie figcaption p{color:var(--mut);margin:.5em 0 0;max-width:52ch}
+/* Série Smart City Lab (Le Labo · Maths & Physique uniquement) */
+.sc-sec{margin:28px 0 36px;padding:22px;border:1px solid var(--line);background:#fff}
+.sc-sec h2{font-size:28px;margin:.2em 0 .35em}
+.sc-sec>.sc-lead{color:var(--mut);max-width:62ch;margin:0 0 18px}
+.sc-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.sc-card{border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column}
+.sc-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--line)}
+.sc-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.sc-tag{display:inline-block;align-self:flex-start;background:var(--ink);color:#fff;font:700 11px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px}
+.sc-tag.ev{background:var(--blue)}
+.sc-card h3{margin:2px 0 0;font-size:20px;line-height:1.25}
+.sc-ar{margin:0;font-size:15px;font-weight:700;color:var(--mut);line-height:1.45}
+.sc-card p.sc-txt{margin:0;font-size:14px;color:var(--mut)}
+.sc-kpis{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.sc-kpis span{font:700 12px ui-monospace,monospace;padding:3px 8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.sc-links{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.sc-links a{font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink)}
+.sc-links a:hover{color:var(--blue);border-color:var(--blue)}
+
