@@ -38,6 +38,8 @@ Décisions du père du 18 décembre 2026. Elles passent avant tout autre documen
 
 ## 4. Carte du contenu (approuvée par le père le 18 décembre 2026)
 
+Cette carte dit où chaque sujet doit vivre. Elle ne décrit pas l'état actuel des sites : les écarts connus sont listés dans la section 9 de chaque dépôt.
+
 Chaque sujet a un seul site. Avant d'ajouter une page, vérifier que le sujet n'existe pas déjà sur l'autre site ; s'il existe, mettre un lien.
 
 | Le Labo (Taha) | YayaCode (Ghaith) |
@@ -51,19 +53,21 @@ Chaque sujet a un seul site. Avant d'ajouter une page, vérifier que le sujet n'
 | Les compétences de vie : argent, arnaques, soft skills | |
 | | Ses projets, dont le défi Arduino du feu intelligent, qui reste son projet à lui avec un lien vers la série |
 
-- **Leçons** : un seul catalogue, sur Le Labo. YayaCode y renvoie par un lien.
+- **Leçons** : un seul catalogue, sur Le Labo. YayaCode doit y renvoyer par un lien qui mène au catalogue lui-même, pas à la page d'accueil du Labo.
 - **Compétences de vie** (argent, arnaques, soft skills) : sur Le Labo seulement (confirmé par le père le 18 décembre 2026). Les deux pages sur l'argent du Labo sont à regrouper.
 - **Chaîne YouTube** : un seul lien sur YayaCode, dans le pied de page. L'adresse de la chaîne garde le prénom de Taha (décision du père).
 - **Le Labo** : un menu qui montre les vraies rubriques, une page d'accueil plus légère, et du contenu pour les échecs, l'art et Gaming avant toute nouvelle leçon.
 - **Les déplacements de pages viennent plus tard**, chacun dans sa propre demande de fusion, après l'accord du père et de l'enfant dont le site change.
 
-## 5. Pas de niveau scolaire
+## 5. Pas de nom de classe scolaire
 
-Aucun niveau ni aucune classe scolaire sur les deux sites : pas de « 1AC », « Collège », « Tronc commun », « 1ère Bac », « 2ème Bac », « Parcours international » ni rien d'équivalent dans le catalogue des leçons, les badges, les titres, les étiquettes et les textes de présentation.
+Le problème est le mot, pas l'endroit : un nom de classe ou de cycle scolaire révèle la classe de l'enfant, et donc son âge, partout où il apparaît, dans le titre d'une page comme dans le catalogue. Règle : aucun nom de classe ou de cycle scolaire sur les deux sites, nulle part. Pas de « 1AC », « 2AC », « 3AC », « Collège », « Lycée », « Tronc commun », « 1ère Bac », « 2ème Bac », « Parcours international » ni rien d'équivalent : ni dans le catalogue des leçons, ni dans les badges, les titres, les étiquettes, les textes de présentation ou les descriptions des pages.
 
 Cette règle **ne touche pas aux niveaux des jeux** : les cinq niveaux et les 54 missions de Ville des Maths, les niveaux des Nombres fléchés, du robot et des autres jeux restent tels quels.
 
-Le retrait des niveaux scolaires déjà en ligne se fera dans une demande de fusion à part, après la relecture de ce fichier.
+Les paliers de Ville des Maths **gardent leurs noms actuels** : « Échauffement », « Apprenti pilote », « Pilote confirmé », « Pilote expert », « Grand défi ». Personne ne les renomme, ne les renumérote ni ne les retire au nom de cette règle : ce sont des niveaux de jeu, pas des classes.
+
+Les deux sites contiennent encore des noms de classe (état actuel en section 9). Leur retrait se fera dans une demande de fusion à part, après la relecture de ce fichier.
 
 ## 6. Code et leçons en double
 
@@ -114,13 +118,23 @@ Tant qu'un doublon n'est pas réglé, toute correction faite dans une copie est 
 - La liste des fichiers gardés est **remplie automatiquement par `build.js`** (entre `PRECACHE:START` et `PRECACHE:END`, version = empreinte du contenu). Ne pas l'écrire à la main.
 - Ne marchent pas sans Internet : les vidéos (`.mp4`), la boîte à idées (envoi) et les liens externes.
 
+### État actuel du site (relevé le 18 décembre 2026)
+
+Ces lignes décrivent le site tel qu'il est aujourd'hui, pas tel qu'il doit devenir. Ce ne sont pas des règles : les règles sont aux sections 1 à 8.
+
+- **Noms de classe** (section 5) : le catalogue des leçons (`static/sciences/lecons.html`) affiche encore sur chaque fiche un badge de classe déduit de son identifiant : « 2ème Bac », « 1ère Bac », « Tronc Commun » ou « Collège · Le Labo ».
+
+### À faire
+
+1. Retirer ce badge du catalogue, dans sa propre demande de fusion (section 5). Les paliers de Ville des Maths n'en font pas partie.
+
 ### Travaux en cours
 
 Mettre ce tableau à jour en début et en fin de travail.
 
 | Branche | Assistant | Sujet | État |
 |---|---|---|---|
-| `claude/regles-communes` | Claude | Ce fichier, partie commune aux deux dépôts | À relire par le père |
-| `claude/lecons-corrections` | Claude | Corrections de la page des leçons de main (quiz, sections, labo de la tangente, nombre de fiches) + mode hors ligne et boîte à idées masquée | À relire par le père. Porte ce même fichier. En conflit avec `main` dans `build.js` et `static/ville-maths/index.html`, à régler avant sa fusion |
+| `claude/regles-communes` | Claude | Ce fichier, partie commune aux deux dépôts | Demande de fusion n° 27, à relire par le père |
+| `claude/lecons-corrections` | Claude | Corrections de la page des leçons de main (quiz, sections, labo de la tangente, nombre de fiches) + mode hors ligne et boîte à idées masquée | Demande de fusion n° 28, à relire par le père. Porte ce même fichier. Mise à jour avec `main` le 18 décembre 2026, sans conflit |
 | `claude/hors-ligne-et-lecons` | Claude | Mode hors ligne, page des leçons, codes résultat du duel, boîte à idées (masquée) | Repris dans `claude/lecons-corrections` (sa page des leçons est remplacée par celle de main) |
 | `boite-idees` | | Boîte à idées | Non fusionnée |
