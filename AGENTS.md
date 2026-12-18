@@ -117,6 +117,7 @@ Tant qu'un doublon n'est pas réglé, toute correction faite dans une copie est 
 - `static/sw.js` + `static/manifest.webmanifest`. Pages et `.json` : réseau d'abord, copie en cache sinon. Fichiers fixes : cache d'abord, mise à jour en arrière-plan.
 - La liste des fichiers gardés est **remplie automatiquement par `build.js`** (entre `PRECACHE:START` et `PRECACHE:END`, version = empreinte du contenu). Ne pas l'écrire à la main.
 - Ne marchent pas sans Internet : les vidéos (`.mp4`), la boîte à idées (envoi) et les liens externes.
+- **C'est un changement de comportement du site, pas une simple page de plus** : dès la première visite, le navigateur installe le service worker et garde une copie du site, et il reste installé ensuite. Pour le retirer de tous les appareils : mettre `const OFF = true` dans `static/sw.js`, construire et publier. À la visite suivante, les copies sont effacées et le service worker se désinscrit.
 
 ### État actuel du site (relevé le 18 décembre 2026)
 
