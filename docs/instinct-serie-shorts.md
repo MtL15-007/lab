@@ -1,6 +1,6 @@
 # Série de shorts : ce qui a été fait, et pourquoi
 
-Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par Instinct le 17 décembre 2026. État au 18 décembre 2026 : toutes les demandes de fusion de ce chantier sont fusionnées sur `main` (la dernière est la PR #22). Aucun short de la série `[Ville · NN]` n'est encore publié.
+Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par Instinct le 17 décembre 2026, état mis à jour le 18 décembre 2026. Toutes les demandes de fusion de ce chantier sont fusionnées sur `main` : la dernière est la PR #25, après la #23 et la #24. Les deux shorts de la série `[Ville · NN]` sont publiés : `[Ville · 01]` (mission `p5`, identifiant YouTube `91KT-Ai-ckw`) et `[Ville · 02]` (mission `p6`, identifiant YouTube `gZL3DYxxMg4`).
 
 ## Ce qui a été ajouté
 
@@ -10,11 +10,11 @@ Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par I
 - **Page de la série** (`static/serie.html`) : les shorts dans l'ordre, vignette YouTube sur chaque carte, lecteur intégré au clic (iframe `youtube-nocookie`, aucun script YouTube chargé avant le clic), plus les liens vers la mission et la fiche de cours. Les liens restent nus, sans code.
 - **Outil QR** (`static/outils/qr-shorts.html`) : un QR par short, adresse absolue avec le code, PNG de 1107 px, bouton par short et « tout télécharger ». Page hors menu, hors sitemap, en `noindex`. Bibliothèque `static/outils/vendor/qrcode.js` (QR Code Generator 2.0.4 de Kazuhiko Arase, licence MIT) copiée telle quelle avec son en-tête.
 - **Bouton chaîne** (`build.js`) : la constante `YT` est remplie, donc le bouton « ▶ Chaîne YouTube » apparaît dans la barre du haut, partout où elle est présente. Ville des Maths garde son propre bandeau.
-- **Article** : `drafts/2026-12-17-a-quoi-servent-les-mathematiques.md`, brouillon non publié, hors listes et hors sitemap.
+- **Article** : `posts/2026-12-17-a-quoi-servent-les-mathematiques.md`, publié. Il était encore dans `drafts/` quand ce document a été écrit ; il est depuis dans `posts/`, donc sur la page d'accueil et dans `sitemap.xml`.
 
 ## Source de vérité
 
-`static/ville-maths/serie-data.js` est le seul endroit à modifier pour la série : `VILLE_SERIE` (numéro, identifiant de mission, identifiant YouTube, titre, et si besoin `code` et `reward`) et `VILLE_CODES`, qui en découle et ne garde que les codes liés à aucun short. La page de la série, l'outil QR et le jeu lisent tous ce fichier. Ne pas recopier la liste ailleurs.
+`static/ville-maths/serie-data.js` est le seul endroit à modifier pour la série : `VILLE_SERIE` (numéro, identifiant de mission, identifiant YouTube, titre, et si besoin `label` pour l'étiquette affichée à la place de « Short n », `code` et `reward`) et `VILLE_CODES`, qui en découle et ne garde que les codes liés à aucun short. La page de la série, l'outil QR et le jeu lisent tous ce fichier. Ne pas recopier la liste ailleurs.
 
 ## Règle du code, pour chaque nouveau short
 
@@ -57,7 +57,7 @@ Le père a approuvé en entier la demande de Graffiti du 17 décembre 2026. Troi
 
 Portée de l'accord : ces trois points seulement. Il ne couvre ni d'autres missions, ni d'autres vidéos, ni une modification de `serie-data.js`.
 
-État au moment d'écrire ces lignes : **aucune vidéo n'est encore publiée**. La ligne de chaque épisode reste à ajouter dans `VILLE_SERIE` (`static/ville-maths/serie-data.js`) avec son identifiant YouTube et son numéro, une fois le short en ligne. Tant que ce n'est pas fait, la page de la série et l'outil QR ne connaissent pas ces deux épisodes.
+État au moment d'écrire ces lignes : **aucune vidéo n'était encore publiée**. Depuis, les deux épisodes sont en ligne et leurs lignes sont dans `VILLE_SERIE` (`static/ville-maths/serie-data.js`) : `[Ville · 01]` avec la mission `p5` et l'identifiant YouTube `91KT-Ai-ckw`, `[Ville · 02]` avec la mission `p6` et l'identifiant YouTube `gZL3DYxxMg4`. La page de la série et l'outil QR les connaissent donc. Les deux étiquettes `Ville · 01` et `Ville · 02` viennent du champ `label`, ajouté par la PR #25.
 
 ## Hors périmètre pour l'instant
 
