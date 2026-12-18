@@ -4,70 +4,200 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Animations — Le Labo</title>
+<title>L’atelier des plans — Le Labo</title>
 <style>
 :root{--bg:#F6F0E3;--card:#fff;--ink:#22201C;--muted:#6B655B;--line:#DDD3C2;--accent:#2F5D50;--amber:#C9681B}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
-.wrap{max-width:820px;margin:0 auto;padding:20px 16px 56px}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 56px}
 .crumb{margin:0 0 18px;font-size:15px}
 .crumb a{color:var(--accent);text-decoration:none;font-weight:700}
 .crumb a:hover{text-decoration:underline}
 .kicker{margin:0 0 6px;font:700 12px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 h1{margin:0 0 10px;font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.15}
-.lead{margin:0 0 26px;color:var(--muted);font-size:17px;max-width:60ch}
-.clips{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:20px}
-@media(min-width:640px){.clips{grid-template-columns:repeat(3,1fr)}}
-.clip{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
-.clip video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#1a1a1a;object-fit:cover}
-.clip .body{padding:12px 14px 16px}
-.clip h2{margin:0 0 4px;font-size:17px}
-.clip p{margin:0;color:var(--muted);font-size:14px}
+.lead{margin:0 0 8px;color:var(--muted);font-size:17px;max-width:62ch}
+.meta{margin:0 0 26px;font:600 13px ui-monospace,monospace;color:var(--muted)}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px}
+section{margin:0 0 34px}
+.demo{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:720px){.demo{grid-template-columns:minmax(240px,320px) 1fr}}
+.film{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#1a1a1a;box-shadow:0 1px 0 var(--line)}
+.film video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.film .play{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;background:transparent;cursor:pointer}
+.film .play span{width:66px;height:66px;border-radius:50%;background:rgba(20,20,20,.55);border:2px solid rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.35);transition:background .15s ease,transform .15s ease}
+.film .play:hover span,.film .play:focus-visible span{background:rgba(20,20,20,.78);transform:scale(1.04)}
+.film .play svg{width:24px;height:24px;fill:#fff;margin-left:4px}
+.film .play:focus-visible{outline:3px solid var(--amber);outline-offset:-6px}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.prompt h3{margin:0 0 8px}
+.prompt pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.55 ui-monospace,monospace;color:var(--ink)}
+.prompt .note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.prompt .tools{margin:12px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink);color:#fff}
+.copied{font:600 13px ui-monospace,monospace;color:var(--accent)}
+.points{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.points li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:10px 14px}
+.points b{display:block;font-size:15px}
+.points span{color:var(--muted);font-size:14px}
+.template{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.template ol{margin:8px 0 0;padding-left:22px}
+.template li{margin:4px 0;color:var(--muted)}
+.template pre{margin:10px 0 0;white-space:pre-wrap;word-break:break-word;font:14px/1.55 ui-monospace,monospace;background:#fbf7ee;border:1px dashed var(--line);border-radius:10px;padding:12px}
+.slots{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.slots{grid-template-columns:repeat(2,1fr)}}
+.slot-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
 .slot{aspect-ratio:16/11;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#efe7d7,#efe7d7 10px,#f6f0e3 10px,#f6f0e3 20px);color:var(--muted)}
 .slot span{font:700 12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:var(--bg);padding:6px 10px;border:1px dashed var(--line);border-radius:999px}
-.meta{margin:0 0 22px;font:600 13px ui-monospace,monospace;color:var(--muted)}
-.note{margin:26px 0 0;color:var(--muted);font-size:15px;max-width:62ch}
+.slot-card .body{padding:12px 14px 16px}
+.slot-card p{margin:0;color:var(--muted);font-size:14px}
 footer{margin-top:34px;border-top:1px solid var(--line);padding-top:14px;font:12px ui-monospace,monospace;color:var(--muted)}
 </style>
 </head>
 <body>
 <main class="wrap" id="main">
   <p class="crumb"><a href="index.html" data-en="← Le Labo">← Le Labo</a></p>
-  <p class="kicker" data-en="Animations">Animations</p>
-  <h1 data-en="Short shots, almost films">Des plans courts, presque des films</h1>
-  <p class="lead" data-en="Five-second vertical shots, made in Google Flow. No text, no logo, no music: the light, the pieces, and the shadow that moves across the squares.">Des plans de cinq secondes, verticaux, faits dans Google Flow. Sans texte, sans logo, sans musique : la lumière, les pièces, et l’ombre qui glisse sur les cases.</p>
+  <p class="kicker" data-en="Animations · Workshop">Animations · Atelier</p>
+  <h1 data-en="The shot workshop">L’atelier des plans</h1>
+  <p class="lead" data-en="A clip, the words that made it, and how to write your own. Five seconds, vertical, no text: the light does the talking.">Un plan, les mots qui l’ont fait, et de quoi écrire le tien. Cinq secondes, vertical, sans texte : c’est la lumière qui parle.</p>
   <p class="meta" data-en="Five seconds · vertical 720 × 1280 · sound">Cinq secondes · vertical 720 × 1280 · avec son</p>
 
-  <ul class="clips">
-    <li class="clip">
-      <video controls playsinline preload="metadata" poster="animations/knight-poster.jpg" width="720" height="1280" aria-label="Le cavalier, cinq secondes" data-en-aria-label="The knight, five seconds">
-        <source src="animations/lelabo-echecs-knight-5s.mp4" type="video/mp4">
-        <span data-en="Your browser cannot play this video. ">Ton navigateur ne peut pas lire cette vidéo. </span><a href="animations/lelabo-echecs-knight-5s.mp4" data-en="Download it">Télécharge-la</a>.
-      </video>
-      <div class="body">
-        <h2 data-en="The knight">Le cavalier</h2>
-        <p data-en="A black knight under a beam of amber light, its shadow creeping across the board.">Un cavalier noir sous un rayon de lumière ambrée, son ombre qui rampe sur l’échiquier.</p>
+  <section>
+    <h2 data-en="The knight, and the prompt behind it">Le cavalier, et le prompt derrière</h2>
+    <div class="demo">
+      <div class="film">
+        <video playsinline preload="metadata" poster="animations/knight-poster.jpg" width="720" height="1280" aria-label="Le cavalier, cinq secondes" data-en-aria-label="The knight, five seconds">
+          <source src="animations/lelabo-echecs-knight-5s.mp4" type="video/mp4">
+          <span data-en="Your browser cannot play this video. ">Ton navigateur ne peut pas lire cette vidéo. </span><a href="animations/lelabo-echecs-knight-5s.mp4" data-en="Download it">Télécharge-la</a>.
+        </video>
+        <button type="button" class="play" aria-label="Lire le film" data-en-aria-label="Play the film"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5v17l14-8.5z"/></svg></span></button>
       </div>
-    </li>
-    <li class="clip">
-      <div class="slot" aria-hidden="true"><span data-en="Coming">À venir</span></div>
-      <div class="body">
-        <h2 data-en="The bishop">Le fou</h2>
-        <p data-en="Same register, same length, same framing.">Même registre, même durée, même cadrage.</p>
+      <div class="prompt">
+        <h3 data-en="The prompt, word for word">Le prompt, mot pour mot</h3>
+        <pre id="promptKnight">Vertical 9:16, 5 seconds, an animated short in a hand-painted 2D style with soft cel shading and a fine paper grain: a single black chess knight stands alone at the centre of a dark walnut chessboard, and its long shadow turns slowly across the squares like the hand of a sundial, as if the board itself were keeping time. One narrow shaft of warm amber late-afternoon light rakes in from the upper left, dust motes drifting through it, rest of the frame falling into deep ink-blue shadow. Camera: a slow, steady macro push-in from a low three-quarter angle, rising a few degrees as it advances, shallow depth of field, no cuts, no camera shake. Muted palette of ink black, walnut brown and one amber highlight. Quiet and contemplative, no text, no logos, no people.</pre>
+        <p class="note lb-fr">C’est le prompt qui a servi, tel qu’il a été tapé. Dans Flow, les mots du début (« Vertical 9:16, 5 seconds ») ne sont pas dans le texte : ce sont des réglages, le format et la durée, à choisir à côté du champ.</p>
+        <p class="note lb-en" lang="en">This is the prompt that was used, exactly as typed. In Flow, the opening words (“Vertical 9:16, 5 seconds”) are not part of the text: they are settings, the format and the length, chosen next to the field.</p>
+        <div class="tools">
+          <button type="button" class="btn" data-copy="promptKnight" data-en="Copy the prompt">Copier le prompt</button>
+          <span class="copied" id="copyKnight" role="status" aria-live="polite"></span>
+        </div>
       </div>
-    </li>
-    <li class="clip">
-      <div class="slot" aria-hidden="true"><span data-en="Coming">À venir</span></div>
-      <div class="body">
-        <h2 data-en="The rook">La tour</h2>
-        <p data-en="Same register, same length, same framing.">Même registre, même durée, même cadrage.</p>
-      </div>
-    </li>
-  </ul>
+    </div>
 
-  <p class="note" data-en="Two other shots are in preparation, in the same register as the knight: one piece, one light, five seconds, and the shadow that tells the story. Each one will take its place here.">Deux autres plans sont en préparation, dans le même registre que le cavalier : une pièce, une lumière, cinq secondes, et l’ombre qui raconte. Chacun prendra sa place ici.</p>
+    <h3 style="margin-top:24px" data-en="Why this shot works">Pourquoi ce plan marche</h3>
+    <ul class="points">
+      <li><b data-en="One light, and you know where to look">Une seule lumière, et on sait où regarder</b><span class="lb-fr">Un rayon ambré entre par le haut à gauche ; tout le reste tombe dans un bleu d’encre. Il n’y a pas deux endroits où poser l’œil.</span><span class="lb-en" lang="en">One amber shaft comes in from the upper left; everything else falls into ink blue. There is no second place for the eye to go.</span></li>
+      <li><b data-en="The shadow moves, not the piece">C’est l’ombre qui bouge, pas la pièce</b><span class="lb-fr">Le cavalier reste immobile et son ombre tourne sur les cases comme l’aiguille d’un cadran solaire. Le plan raconte le temps sans un mot.</span><span class="lb-en" lang="en">The knight stays still and its shadow turns across the squares like the hand of a sundial. The shot tells time without a word.</span></li>
+      <li><b data-en="A camera you do not notice">Une caméra qu’on ne remarque pas</b><span class="lb-fr">Une avancée macro très lente, depuis un angle de trois quarts bas, qui monte de quelques degrés en avançant. Aucune coupe, aucun tremblement : c’est ce qui donne l’impression d’un film et pas d’une photo qui s’agite.</span><span class="lb-en" lang="en">A very slow macro push-in from a low three-quarter angle, rising a few degrees as it advances. No cuts, no shake: that is what makes it feel like a film and not a photo waving about.</span></li>
+      <li><b data-en="Vertical, and nothing written in the frame">Vertical, et rien d’écrit dans l’image</b><span class="lb-fr">Le 9:16 est le format du téléphone, celui où le plan sera regardé. Et il n’y a ni texte ni logo : un mot dans l’image oblige à le relire, alors qu’ici c’est l’ombre qui parle.</span><span class="lb-en" lang="en">9:16 is the phone’s shape, the one the shot will be watched in. And there is no text and no logo: a word in the frame forces you to re-read it, while here the shadow does the talking.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 data-en="Now yours">À toi maintenant</h2>
+    <div class="template">
+      <h3 data-en="Four things to fill in">Quatre choses à remplir</h3>
+      <ol class="lb-fr">
+        <li><b>Le sujet</b> : une seule chose, au centre. Une pièce, un objet, un fruit.</li>
+        <li><b>La lumière</b> : d’où elle vient, et de quelle couleur. Une seule direction.</li>
+        <li><b>L’ombre</b> : ce qu’elle fait pendant les cinq secondes. C’est souvent elle, l’histoire.</li>
+        <li><b>La caméra</b> : un seul mouvement, très lent, et rien d’autre.</li>
+      </ol>
+      <ol class="lb-en" lang="en">
+        <li><b>The subject</b>: one thing, in the centre. A chess piece, an object, a fruit.</li>
+        <li><b>The light</b>: where it comes from, and what colour. One direction only.</li>
+        <li><b>The shadow</b>: what it does during the five seconds. It is often the story.</li>
+        <li><b>The camera</b>: one movement, very slow, and nothing else.</li>
+      </ol>
+
+      <h3 style="margin-top:16px" data-en="The template to copy">Le modèle à recopier</h3>
+      <pre id="promptTemplate" class="lb-fr">Un plan vertical de 5 secondes, dans un style peint à la main avec un léger grain de papier : [ton sujet] posé seul au centre de [ton décor], et son ombre qui [ce que fait l’ombre]. Une lumière [couleur] de fin d’après-midi entre par [la gauche / la droite / le haut] et traverse la poussière en suspension, le reste de l’image tombant dans un [couleur sombre]. Caméra : [un seul mouvement très lent], sans coupe et sans tremblement. Sans texte, sans logo, sans personne.</pre>
+      <pre id="promptTemplateEn" class="lb-en" lang="en">A vertical 5-second shot, in a hand-painted style with a fine paper grain: [your subject] alone at the centre of [your setting], and its shadow [what the shadow does]. A [colour] late-afternoon light comes in from [the left / the right / above] and drifts through the dust, the rest of the frame falling into [a dark colour]. Camera: [one very slow movement], no cuts, no shake. No text, no logos, no people.</pre>
+      <div class="tools">
+        <button type="button" class="btn lb-fr" data-copy="promptTemplate">Copier le modèle</button>
+        <button type="button" class="btn lb-en" data-copy="promptTemplateEn" lang="en">Copy the template</button>
+        <span class="copied" id="copyTemplate" role="status" aria-live="polite"></span>
+      </div>
+
+      <h3 style="margin-top:20px" data-en="One example, filled in">Un exemple rempli</h3>
+      <pre id="promptExample" class="lb-fr">Un plan vertical de 5 secondes, dans un style peint à la main avec un léger grain de papier : un petit pendule de laiton posé seul au centre d’une table de bois sombre, et son ombre qui se balance sur le bois comme une aiguille qui hésite. Une lumière ambrée de fin d’après-midi entre par la gauche et traverse la poussière en suspension, le reste de l’image tombant dans un bleu d’encre. Caméra : une avancée macro très lente, à hauteur de table, qui monte de quelques degrés en avançant. Sans texte, sans logo, sans personne.</pre>
+      <pre id="promptExampleEn" class="lb-en" lang="en">A vertical 5-second shot, in a hand-painted style with a fine paper grain: a small brass pendulum alone at the centre of a dark wooden table, and its shadow swinging on the wood like a needle that cannot decide. An amber late-afternoon light comes in from the left and drifts through the dust, the rest of the frame falling into ink blue. Camera: a very slow macro push-in at table height, rising a few degrees as it advances. No text, no logos, no people.</pre>
+      <div class="tools">
+        <button type="button" class="btn lb-fr" data-copy="promptExample">Copier l’exemple</button>
+        <button type="button" class="btn lb-en" data-copy="promptExampleEn" lang="en">Copy the example</button>
+        <span class="copied" id="copyExample" role="status" aria-live="polite"></span>
+      </div>
+      <p class="note lb-fr" style="margin:12px 0 0;font-size:14px;color:var(--muted)">Le pendule n’est pas là pour être copié : il montre seulement qu’on peut changer de sujet et garder la même recette.</p>
+      <p class="note lb-en" lang="en" style="margin:12px 0 0;font-size:14px;color:var(--muted)">The pendulum is not there to be copied: it only shows that you can change the subject and keep the same recipe.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-en="Two more shots are coming">Deux autres plans arrivent</h2>
+    <ul class="slots">
+      <li class="slot-card">
+        <div class="slot" aria-hidden="true"><span data-en="Coming">À venir</span></div>
+        <div class="body">
+          <h3 data-en="The bishop">Le fou</h3>
+          <p data-en="Same register, same length, same framing. Its prompt will sit next to it.">Même registre, même durée, même cadrage. Son prompt viendra à côté.</p>
+        </div>
+      </li>
+      <li class="slot-card">
+        <div class="slot" aria-hidden="true"><span data-en="Coming">À venir</span></div>
+        <div class="body">
+          <h3 data-en="The rook">La tour</h3>
+          <p data-en="Same register, same length, same framing. Its prompt will sit next to it.">Même registre, même durée, même cadrage. Son prompt viendra à côté.</p>
+        </div>
+      </li>
+    </ul>
+  </section>
 
   <footer><span data-en="© 2026 Le Labo · Site supervised by a parent">© 2026 Le Labo · Site supervisé par un parent</span></footer>
 </main>
+<script>
+(function () {
+  // Le film : pas de commandes du navigateur. L'image d'attente reste, le film part sur un geste.
+  var film = document.querySelector('.film');
+  if (film) {
+    var v = film.querySelector('video'), btn = film.querySelector('.play');
+    if (v && btn) {
+      btn.addEventListener('click', function () {
+        btn.hidden = true;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () { btn.hidden = false; });
+      });
+      v.addEventListener('ended', function () { v.load(); btn.hidden = false; });
+      v.addEventListener('pause', function () { if (v.currentTime > 0 && !v.ended) btn.hidden = false; });
+      v.addEventListener('play', function () { btn.hidden = true; });
+    }
+  }
+
+  // Boutons « Copier » : le texte de la cible, rien d'autre.
+  var isEn = function () { return document.documentElement.className.indexOf('lb-lang-en') >= 0; };
+  function flash(el, text) { if (!el) return; el.textContent = text; setTimeout(function () { el.textContent = ''; }, 2200); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var src = document.getElementById(b.getAttribute('data-copy'));
+      if (!src) return;
+      var text = src.textContent;
+      var status = b.parentNode.querySelector('.copied');
+      var done = function () { flash(status, isEn() ? 'Copied.' : 'Copié.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { selectAndCopy(src, done); });
+      } else selectAndCopy(src, done);
+    });
+  });
+  function selectAndCopy(el, done) {
+    try {
+      var r = document.createRange(); r.selectNodeContents(el);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      if (document.execCommand('copy')) done();
+    } catch (e) {}
+  }
+})();
+</script>
 </body>
 </html>
