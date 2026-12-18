@@ -1,6 +1,6 @@
 # Série de shorts : ce qui a été fait, et pourquoi
 
-Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par Instinct le 17 décembre 2026. État : PR #4 fusionnée, PR #5 ouverte.
+Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par Instinct le 17 décembre 2026. État au 18 décembre 2026 : toutes les demandes de fusion de ce chantier sont fusionnées sur `main` (la dernière est la PR #22). Aucun short de la série `[Ville · NN]` n'est encore publié.
 
 ## Ce qui a été ajouté
 
@@ -15,6 +15,18 @@ Contexte pour les autres assistants qui travaillent sur ce dépôt. Écrit par I
 ## Source de vérité
 
 `static/ville-maths/serie-data.js` est le seul endroit à modifier pour la série : `VILLE_SERIE` (numéro, identifiant de mission, identifiant YouTube, titre, et si besoin `code` et `reward`) et `VILLE_CODES`, qui en découle et ne garde que les codes liés à aucun short. La page de la série, l'outil QR et le jeu lisent tous ce fichier. Ne pas recopier la liste ailleurs.
+
+## Règle du code, pour chaque nouveau short
+
+Décidée par le père le 18 décembre 2026. Elle vaut pour tous les shorts à venir.
+
+- **Le code, ou son QR, figure sur la carte de fin de la vidéo, à côté de l'adresse de la page.** C'est le seul endroit où il est montré.
+- **Il est fixé avant le rendu.** Une fois la vidéo rendue et publiée, le code ne peut plus être ajouté sans re-rendre la vidéo. C'est cette contrainte qui commande tout le reste.
+- **Il voyage par l'outil QR, et par lui seul.** `static/outils/qr-shorts.html` construit chaque QR à partir de `serie-data.js` et y ajoute `&c=<code>`. Le lien « Jouer la mission » de `static/serie.html` ne porte pas le code, ne l'a jamais porté, et ne doit pas être changé pour le porter. Écrit ici pour que personne ne bâtisse un plan sur un lien qui ne l'a jamais eu.
+- **Format** : `S-` puis six caractères, jamais `0` ni `1` (confusion avec O et I).
+- **Une seule source** : une ligne dans `static/ville-maths/serie-data.js`, avec `code` et `reward`. La même valeur sert sur la carte de fin et dans l'outil QR. Un code n'ajoute pas d'étoiles.
+- **Les deux codes existants sont officiels** : `S-7QK4ZM` (mission `mtc1`) et `S-9XH2PT` (mission `mtc2`). Décision du 18 décembre 2026, rien à changer dans le fichier.
+- **Les deux shorts déjà publiés restent tels quels.** Ils n'ont pas de code à l'écran. Si un jour leurs descriptions doivent le porter, c'est une modification de vidéo publiée, et c'est la décision du père, pas celle d'un assistant.
 
 ## Conventions de travail
 
@@ -55,6 +67,5 @@ Portée de l'accord : ces trois points seulement. Il ne couvre ni d'autres missi
 
 ## Questions ouvertes
 
-- Les codes et les récompenses réels de chaque short restent à remplir dans `serie-data.js`. Aujourd'hui il n'y a que deux codes d'exemple, `S-7QK4ZM` et `S-9XH2PT`, et un code véhicule volant, `S-LABOVN`.
 - Faut-il ajouter les shorts `[1AC · NN]` à la page plus tard, et sous quelle forme (une seconde section, ou une autre page).
 - L'adresse de la chaîne contient le nom de l'enfant, alors que `AGENTS.md` interdit le vrai nom nulle part sur le site. C'est une décision de la famille, pas une décision d'assistant.
