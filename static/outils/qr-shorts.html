@@ -87,7 +87,7 @@
   S.forEach(function (e, i) {
     html += '<article class="qrcard">'
       + '<canvas id="qr' + i + '" role="img" aria-label="' + esc('QR ' + e.id) + '"></canvas>'
-      + '<p class="qrnum">' + L('Short', 'Short') + ' ' + e.n + '</p>'
+      + '<p class="qrnum">' + esc(e.label || (L('Short', 'Short') + ' ' + e.n)) + '</p>'
       + '<h2>' + esc(e.t) + '</h2>'
       + '<p class="qrurl">' + esc(urlFor(e)) + '</p>'
       + '<button type="button" class="qrbtn" data-i="' + i + '">' + L('Télécharger le PNG', 'Download the PNG') + '</button>'
