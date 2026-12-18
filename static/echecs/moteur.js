@@ -181,7 +181,9 @@
   function status(s) {
     var moves = legal(s), chk = inCheck(s);
     if (!moves.length) return chk ? { over: true, result: s.turn === 'w' ? 'b' : 'w', reason: 'mat' } : { over: true, result: 'draw', reason: 'pat' };
-    if (s.half >= 100) return { over: true, result: 'draw', reason: 'cinquante' };
+    // FIDE 9.6.2 : la nulle est automatique à 75 coups sans prise ni poussée de pion (150 demi-coups).
+    // À 50 coups (100 demi-coups) c'est une réclamation, que la page propose au joueur.
+    if (s.half >= 150) return { over: true, result: 'draw', reason: 'cinquante' };
     if (insufficient(s)) return { over: true, result: 'draw', reason: 'materiel' };
     return { over: false, check: chk, moves: moves.length };
   }
