@@ -6,6 +6,9 @@
    La liste PRECACHE et la VERSION sont écrites par build.js à chaque construction du site :
    toutes les pages, jeux, grilles, leçons et l'espace d'étude (chiffré) sont gardés dès la première visite. */
 const VERSION = 'le-labo-dev';
+/* INTERRUPTEUR : passer OFF à true, puis construire et publier, retire le mode hors-ligne de tous les appareils
+   à leur prochaine visite : copies effacées, service worker désinscrit, le site redevient un site normal. */
+const OFF = false;
 const PRECACHE = [
   /* PRECACHE:START (rempli par build.js) */
   './',
@@ -14,6 +17,7 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', event => {
+  if (OFF) { self.skipWaiting(); return; }
   event.waitUntil(
     caches.open(VERSION)
       .then(cache => Promise.allSettled(PRECACHE.map(u => cache.add(new Request(u, { cache: 'reload' })))))
@@ -22,6 +26,14 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
+  if (OFF) {
+    event.waitUntil(
+      caches.keys()
+        .then(keys => Promise.all(keys.filter(k => k.startsWith('le-labo-')).map(k => caches.delete(k))))
+        .then(() => self.registration.unregister())
+    );
+    return;
+  }
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k.startsWith('le-labo-') && k !== VERSION).map(k => caches.delete(k))))
@@ -38,6 +50,7 @@ function keep(req, res) {
 }
 
 self.addEventListener('fetch', event => {
+  if (OFF) return;
   const req = event.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);

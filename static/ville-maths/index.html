@@ -1891,7 +1891,9 @@ function dispatchDaily(idx){
  startMission(list[idx],{mode:'daily',dailyIdx:idx});
 }
 /* ---------------- Duel à deux (même appareil) et code de défi, sans serveur ---------------- */
-const {DUEL_ROUNDS,DUEL_ABC,DUEL_DL,DUEL_LD,mulberry,hashStr,withSeed,newDuelCode,parseDuelCode,encodeResultCode,decodeResultCode}=window.VilleDuelCodes;
+/* duel-save.js peut ne pas se charger (hors ligne, fichier bloqué) : le jeu doit continuer sans le Duel. */
+const DUEL_OK=!!(window.VilleDuelCodes&&typeof window.VilleDuelCodes.parseDuelCode==='function');
+const {DUEL_ROUNDS,DUEL_ABC,DUEL_DL,DUEL_LD,mulberry,hashStr,withSeed,newDuelCode,parseDuelCode,encodeResultCode,decodeResultCode}=DUEL_OK?window.VilleDuelCodes:{DUEL_ROUNDS:3,DUEL_ABC:'',DUEL_DL:{},DUEL_LD:{},mulberry:()=>Math.random,hashStr:()=>0,withSeed:(s,fn)=>fn(),newDuelCode:()=>'',parseDuelCode:()=>null,encodeResultCode:()=>'',decodeResultCode:()=>null};
 let duel=null;
 function copyTxt(t,okMsg){
  if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1910,7 +1912,7 @@ function duelMissions(code,dept,level){const r=mulberry(hashStr('missions:'+code
 const DUEL_START={x:2*B+W+170,y:3*B+W/2+LANE,a:0};
 const duelName=p=>(duel&&duel.names[p])||tr(`Joueur ${p+1}`,`Player ${p+1}`);
 const duelTotal=p=>duel.scores[p].reduce((s,v)=>s+(v||0),0);
-function startDuel(code,cfg){const pc=parseDuelCode(code);if(!pc){toast(tr('Ce code n’existe pas. Les codes sont créés par le jeu (ex. M3-K7QX, sans 0 ni 1) : demande-le à ton ami.','This code does not exist. Codes are made by the game (e.g. M3-K7QX, no 0 or 1): ask your friend for it.'),4200);return false;}
+function startDuel(code,cfg){if(!DUEL_OK){toast(tr('Le Duel n’a pas pu se charger. Recharge la page pour jouer à deux.','The Duel could not load. Reload the page to play with two.'),3600);return false;}const pc=parseDuelCode(code);if(!pc){toast(tr('Ce code n’existe pas. Les codes sont créés par le jeu (ex. M3-K7QX, sans 0 ni 1) : demande-le à ton ami.','This code does not exist. Codes are made by the game (e.g. M3-K7QX, no 0 or 1): ask your friend for it.'),4200);return false;}
  const n=cfg.players===1?1:2,ms=duelMissions(pc.code,pc.dept,pc.level);
  if(!ms.length){toast(tr('Aucune mission pour ce code.','No missions for this code.'));return false;}
  duel={code:pc.code,dept:pc.dept,level:pc.level,n,names:cfg.names.slice(0,n).map(x=>String(x||'').trim().slice(0,14)),ids:ms.map(m=>m.id),seed:hashStr('nombres:'+pc.code),turn:0,scores:Array.from({length:n},()=>Array(ms.length).fill(null))};
