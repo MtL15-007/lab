@@ -6,6 +6,9 @@
  * id  : identifiant de la mission dans le jeu (voir MISSIONS dans index.html)
  * yt  : identifiant YouTube du short (la partie après youtu.be/)
  * t   : titre affiché sur la page serie.html
+ * code : code montré sur la carte de fin de la vidéo (S- puis 6 caractères, jamais 0 ni 1).
+ *        Il est fixé AVANT le rendu : après publication, on ne peut plus l'ajouter sans re-rendre.
+ *        Il ne voyage que par l'outil QR (outils/qr-shorts.html), jamais par le lien de serie.html.
  */
 (function () {
   'use strict';
