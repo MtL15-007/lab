@@ -6,12 +6,12 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
 <link rel="manifest" href="../manifest.webmanifest" />
-<meta name="description" content="Jouer aux échecs contre le robot du Labo, ou à deux sur le même écran. Gratuit, sans compte, sur téléphone comme sur ordinateur." />
+<meta name="description" content="Jouer aux échecs contre le robot du Labo, avec cinq niveaux et une revue de la partie à la fin. Gratuit, sans compte, sur téléphone comme sur ordinateur." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Le Labo" />
 <meta property="og:locale" content="fr_FR" />
 <meta property="og:title" content="Jouer aux échecs contre le robot · Le Labo" />
-<meta property="og:description" content="Jouer aux échecs contre le robot du Labo, ou à deux sur le même écran." />
+<meta property="og:description" content="Jouer aux échecs contre le robot du Labo, avec cinq niveaux et une revue de la partie à la fin." />
 <meta property="og:url" content="https://lab.laatigue.com/echecs/robot.html" />
 <meta property="og:image" content="https://lab.laatigue.com/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -70,10 +70,7 @@
   .ctrls button:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
   .ctrls button.primary{background:var(--ink);color:#fff}
   .ctrls button:disabled{opacity:.45;cursor:not-allowed}
-  .modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-  .modes label{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;background:#fff;font-weight:700;cursor:pointer}
-  .modes input{width:18px;height:18px;margin:0}
-  .modes label.on{background:var(--acc)}
+  .timer{margin-left:auto;font:700 14px ui-monospace,monospace;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
   .lvl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
   .lvl .field{display:flex;flex-direction:column;gap:4px}
   .lvl label{font-weight:700;font-size:14px}
@@ -124,12 +121,7 @@
   <p class="crumb"><a href="../echecs.html" data-en="← Le Labo · Chess workshop">← Le Labo · Atelier Échecs</a></p>
 
   <h1 data-en="Play against the robot">Jouer contre le robot</h1>
-  <p class="lede" data-en="Pick a side and play. The robot answers on its own, or you play a friend on the same screen, one after the other.">Choisis ton camp et joue. Le robot répond tout seul, ou tu joues contre un ami sur le même écran, chacun son tour.</p>
-
-  <div class="modes" role="group" aria-label="Mode de jeu" data-en-aria-label="Game mode">
-    <label id="mRobot" class="on"><input type="radio" name="mode" value="robot" checked /> <span data-en="Against the robot">Contre le robot</span></label>
-    <label id="mTwo"><input type="radio" name="mode" value="two" /> <span data-en="Friends, same screen">Entre amis</span></label>
-  </div>
+  <p class="lede" data-en="Pick a side, pick a level, and play. The robot answers on its own.">Choisis ton camp, ton niveau, et joue. Le robot répond tout seul.</p>
 
   <p class="role" id="role"></p>
 
@@ -150,7 +142,7 @@
   </div>
 
   <div class="panel">
-    <div class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Aux blancs</span></div>
+    <div class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Aux blancs</span><span class="timer" id="roundTimer" aria-label="Durée de la partie" data-en-aria-label="Length of the game">0:00</span></div>
     <div class="boardwrap" id="boardwrap">
       <div class="board-grid">
         <div class="ranks" id="ranksLbl" aria-hidden="true"></div>
@@ -180,6 +172,7 @@
   <section class="card" id="reviewCard" hidden aria-live="polite">
     <h2 data-en="Game review">Revue de la partie</h2>
     <p class="verdict" id="verdict"></p>
+    <p class="revline" id="revTime"></p>
     <p class="revline" id="revMaterial"></p>
     <p class="revline" id="revCaptures"></p>
     <ul class="revblunders" id="revBlunders"></ul>
@@ -229,7 +222,9 @@
   var revBlunders = document.getElementById('revBlunders'), revMoves = document.getElementById('revMoves');
   var notes = document.getElementById('notes'), btnCopy = document.getElementById('btnCopy'), btnClear = document.getElementById('btnClear'), copyMsg = document.getElementById('copyMsg');
 
-  var state, history, lastMove, selected, busy, over, mode, level, human, flipped, pending, log, queue, notesTimer, gamePly, keys, claimedDraw;
+  var state, history, lastMove, selected, busy, over, level, human, flipped, pending, log, queue, notesTimer, gamePly, keys, claimedDraw;
+  var roundEl = document.getElementById('roundTimer'), revTime = document.getElementById('revTime');
+  var roundMs = 0, roundStart = 0, roundOn = false, roundTicker = null;
   var cells = [];
   for (var i = 0; i < 64; i++) {
     var b = document.createElement('button');
@@ -267,13 +262,44 @@
     return out + '|' + st.turn + '|' + cast + '|' + epKey(st);
   }
 
+  // Minuteur de la partie : il part au premier coup, tourne pendant toute la partie, s'arrête à la fin.
+  function fmtRound(ms) {
+    var t = Math.max(0, Math.round(ms / 1000)), m = Math.floor(t / 60), s = t % 60;
+    if (!m) return s + ' s';
+    return m + ' min' + (s ? ' ' + (s < 10 ? '0' : '') + s + ' s' : '');
+  }
+  function renderRound() {
+    var t = Math.round(roundMs / 1000), m = Math.floor(t / 60), s = t % 60;
+    roundEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function stopRound() {
+    if (!roundOn) return;
+    roundMs = Date.now() - roundStart;
+    roundOn = false;
+    if (roundTicker) { clearInterval(roundTicker); roundTicker = null; }
+    renderRound();
+  }
+  function startRound() {
+    if (roundOn) return;
+    roundOn = true;
+    roundStart = Date.now() - roundMs;
+    if (roundTicker) clearInterval(roundTicker);
+    roundTicker = setInterval(function () { roundMs = Date.now() - roundStart; renderRound(); }, 500);
+  }
+  function resetRound() {
+    if (roundTicker) { clearInterval(roundTicker); roundTicker = null; }
+    roundOn = false; roundMs = 0; roundStart = 0;
+    renderRound();
+  }
+
   function reset() {
     state = E.parseFen(E.START);
     history = []; lastMove = null; selected = null; busy = false; over = false; pending = null;
     log = []; queue = []; gamePly = 0; keys = [posKey(state)]; claimedDraw = false;
     promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
+    resetRound();
     render(); updateStatus();
-    if (mode === 'robot' && state.turn !== human) scheduleRobot();
+    if (state.turn !== human) scheduleRobot();
   }
   function viewIndex(pos) { return flipped ? 63 - pos : pos; }
 
@@ -311,7 +337,7 @@
     var repDraw = !st.over && keys.length > 1 && repetitionCount() >= 3;
     var claimDraw = !st.over && !repDraw && claimedDraw;
     over = st.over || repDraw || claimDraw;
-    btnClaim.hidden = !(!over && state.half >= 100 && (mode === 'two' || state.turn === human));
+    btnClaim.hidden = !(!over && state.half >= 100 && state.turn === human);
     dot.className = 'dot' + (state.turn === 'b' ? ' b' : '');
     if (over) {
       if (repDraw) statusText.textContent = L('Partie nulle : la même position s’est répétée trois fois.', 'Draw: the same position occurred three times.');
@@ -320,20 +346,20 @@
       else if (st.reason === 'pat') statusText.textContent = L('Pat : partie nulle.', 'Stalemate: draw.');
       else if (st.reason === 'cinquante') statusText.textContent = L('Partie nulle : soixante-quinze coups sans prise ni poussée de pion.', 'Draw: seventy-five moves without a capture or a pawn move.');
       else statusText.textContent = L('Partie nulle : matériel insuffisant.', 'Draw: insufficient material.');
+      stopRound();
       buildReview(repDraw ? 'repetition' : (claimDraw ? 'cinquante-claim' : null));
       updateRole();
       return;
     }
     var turn;
-    if (mode === 'robot') turn = state.turn !== human ? L('Le robot réfléchit…', 'The robot is thinking…') : L('À toi de jouer.', 'Your turn.');
-    else turn = state.turn === 'w' ? L('Aux Blancs de jouer.', 'White to move.') : L('Aux Noirs de jouer.', 'Black to move.');
+    turn = state.turn !== human ? L('Le robot réfléchit…', 'The robot is thinking…') : L('À toi de jouer.', 'Your turn.');
     if (st.check) turn += L(' Échec !', ' Check!');
     statusText.textContent = turn;
     updateRole();
   }
 
   function scheduleRobot() {
-    if (over || mode !== 'robot' || state.turn === human) return;
+    if (over || state.turn === human) return;
     busy = true; selected = null; render(); updateStatus();
     setTimeout(function () {
       var m = E.think(state, level);
@@ -353,7 +379,8 @@
     queue.push(log[log.length - 1]);
     setTimeout(drain, 20);
     render(); updateStatus();
-    if (!over && mode === 'robot' && state.turn !== human) scheduleRobot();
+    if (!over && !roundOn) startRound();
+    if (!over && state.turn !== human) scheduleRobot();
   }
 
   function notation(before, m) {
@@ -418,6 +445,7 @@
                 ' The costliest: move ' + Math.ceil(worst.ply / 2) + ', ' + worst.text + ', ' + lossText(worst) + '.');
     }
     verdict.textContent = head + ' ' + tail;
+    if (revTime) revTime.textContent = L('Partie de ' + fmtRound(roundMs) + '.', 'Game of ' + fmtRound(roundMs) + '.');
     revMaterial.textContent = L('Matériel restant : ', 'Material left: ') + (diff === 0 ? L('égalité', 'level') : (diff > 0 ? L('blancs +' + diff, 'White +' + diff) : L('noirs +' + (-diff), 'Black +' + (-diff))));
     var cw = log.filter(function (e) { return e.color === 'w' && e.cap; }).map(function (e) { return L(NAME[e.cap.toUpperCase()][0], NAME[e.cap.toUpperCase()][1]); });
     var cb = log.filter(function (e) { return e.color === 'b' && e.cap; }).map(function (e) { return L(NAME[e.cap.toUpperCase()][0], NAME[e.cap.toUpperCase()][1]); });
@@ -443,7 +471,7 @@
   function onSquare(pos) {
     if (busy || over || pending) return;
     var p = state.b[pos];
-    var mine = p && E.colorOf(p) === state.turn && (mode === 'two' || state.turn === human);
+    var mine = p && E.colorOf(p) === state.turn && state.turn === human;
     if (selected === null) { if (mine) { selected = pos; render(); } return; }
     if (pos === selected) { selected = null; render(); return; }
     if (mine) { selected = pos; render(); return; }
@@ -482,7 +510,7 @@
   btnUndo.addEventListener('click', function () {
     if (busy || !history.length) return;
     state = history.pop().state;
-    while (mode === 'robot' && state.turn !== human && history.length) state = history.pop().state;
+    while (state.turn !== human && history.length) state = history.pop().state;
     lastMove = history.length ? history[history.length - 1].move : null;
     log = log.filter(function (e) { return e.ply <= history.length; });
     queue = log.filter(function (e) { return e.loss === null; });
@@ -491,7 +519,7 @@
     claimedDraw = false;
     selected = null; over = false; pending = null; promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
     render(); updateStatus();
-    if (mode === 'robot' && !over && state.turn !== human) scheduleRobot();
+    if (!over && state.turn !== human) scheduleRobot();
   });
   btnFlip.addEventListener('click', function () { flipped = !flipped; render(); });
 
@@ -499,28 +527,12 @@
   sideSel.addEventListener('change', function () { human = sideSel.value === 'b' ? 'b' : 'w'; flipped = human === 'b'; reset(); });
 
   function updateRole() {
-    if (mode === 'robot') {
-      var n = LEVEL_NAMES[level] || LEVEL_NAMES[1];
-      role.textContent = L('Tu joues les ' + (human === 'w' ? 'Blancs' : 'Noirs') + ' contre le robot · niveau ' + level + ' (' + n[0] + ')',
-                           'You play ' + (human === 'w' ? 'White' : 'Black') + ' against the robot · level ' + level + ' (' + n[1] + ')');
-      role.hidden = false;
-    } else {
-      role.textContent = L('Deux joueurs sur le même écran, chacun son tour.', 'Two players on the same screen, taking turns.');
-      role.hidden = false;
-    }
-    hintLevel.hidden = mode !== 'robot';
+    var n = LEVEL_NAMES[level] || LEVEL_NAMES[1];
+    role.textContent = L('Tu joues les ' + (human === 'w' ? 'Blancs' : 'Noirs') + ' contre le robot · niveau ' + level + ' (' + n[0] + ')',
+                         'You play ' + (human === 'w' ? 'White' : 'Black') + ' against the robot · level ' + level + ' (' + n[1] + ')');
+    role.hidden = false;
+    hintLevel.hidden = false;
   }
-  document.querySelectorAll('input[name="mode"]').forEach(function (r) {
-    r.addEventListener('change', function () {
-      mode = r.value;
-      document.getElementById('mRobot').classList.toggle('on', mode === 'robot');
-      document.getElementById('mTwo').classList.toggle('on', mode === 'two');
-      levels.hidden = mode !== 'robot';
-      updateStatus();
-      updateRole();
-      if (mode === 'robot' && !over && state.turn !== human) scheduleRobot();
-    });
-  });
 
   // ---------- notes : dans le navigateur, jamais envoyées ----------
   var NKEY = 'labo.echecs.notes';
@@ -558,7 +570,7 @@
     updateStatus();
   });
 
-  mode = 'robot'; level = 1; human = 'w'; flipped = false;
+  level = 1; human = 'w'; flipped = false;
   lvlSel.value = '1'; sideSel.value = 'w';
   loadNotes();
   reset();
