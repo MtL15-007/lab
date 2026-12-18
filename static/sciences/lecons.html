@@ -75,6 +75,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 .vbox[hidden]{display:none}
 .vbox.has-media{border-style:solid;padding:0;background:#080B14;max-height:none}
 .vbox iframe,.vbox video{width:100%;height:100%;border:0;display:block}
+.vplay{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#080B14;cursor:pointer}
+.vplay img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s}
+.vplay:hover img{opacity:.88}
+.vplay .vtri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:46px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);pointer-events:none}
+.vplay:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .play-ico{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:1.35rem}
 .vbox p{margin:0;max-width:480px;font-size:.9rem;color:var(--muted)}
 .script-box{margin-top:.95rem;background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.95rem}
@@ -647,11 +652,42 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
       vb.classList.add('has-media');
       var yt = current.videoUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       if (yt) {
-        var ifr = document.createElement('iframe');
-        ifr.src = 'https://www.youtube-nocookie.com/embed/' + yt[1];
-        ifr.referrerPolicy = 'strict-origin-when-cross-origin';
-        ifr.allowFullscreen = true;
-        vb.appendChild(ifr);
+        /* Vignette d'abord : le lecteur YouTube n'est créé qu'au clic, sur le domaine nocookie.
+           Rien n'est demandé à YouTube avant ce clic, sauf l'image de la vignette. */
+        var ytid = encodeURIComponent(yt[1]);
+        var play = document.createElement('button');
+        play.type = 'button';
+        play.className = 'vplay';
+        play.setAttribute('aria-label', 'Lire la vidéo : ' + current.title);
+        var im = document.createElement('img');
+        im.src = 'https://i.ytimg.com/vi/' + ytid + '/hqdefault.jpg';
+        im.alt = '';
+        im.width = 480;
+        im.height = 360;
+        im.loading = 'lazy';
+        im.decoding = 'async';
+        im.addEventListener('error', function () {
+          if (im.getAttribute('data-step') === '1') { if (im.parentNode) im.parentNode.removeChild(im); return; }
+          im.setAttribute('data-step', '1');
+          im.src = 'https://i.ytimg.com/vi/' + ytid + '/mqdefault.jpg';
+        });
+        var tri = document.createElement('span');
+        tri.className = 'vtri';
+        tri.setAttribute('aria-hidden', 'true');
+        tri.textContent = '▶';
+        play.appendChild(im);
+        play.appendChild(tri);
+        play.addEventListener('click', function () {
+          var ifr = document.createElement('iframe');
+          ifr.src = 'https://www.youtube-nocookie.com/embed/' + ytid + '?rel=0&autoplay=1';
+          ifr.title = current.title || '';
+          ifr.loading = 'lazy';
+          ifr.setAttribute('allow', 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+          ifr.setAttribute('allowfullscreen', '');
+          ifr.referrerPolicy = 'strict-origin-when-cross-origin';
+          vb.replaceChildren(ifr);
+        });
+        vb.replaceChildren(play);
       } else {
         var v = document.createElement('video');
         v.controls = true;
