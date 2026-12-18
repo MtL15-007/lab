@@ -53,6 +53,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 .tags{display:flex;flex-wrap:wrap;gap:.45rem}
 .tag{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .tag.lvl{background:var(--teal-soft);color:var(--teal)}
+  .lvl-line{font-size:.85rem;font-weight:600;color:#475569}
 .pct{font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:.92rem;color:var(--accent);background:var(--accent-soft);padding:.18rem .65rem;border-radius:999px}
 .hero h1{margin:.2rem 0 .85rem;font-size:clamp(1.4rem,3.4vw,2.05rem)}
 .prog-track{height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--border);overflow:hidden}
@@ -192,7 +193,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     <div class="badges">
       <div class="tags">
         <span id="lSubj" class="tag"></span>
-        <span id="lLevel" class="tag lvl"></span>
+        <span id="lLevel" class="lvl-line"></span>
       </div>
       <span id="lPct" class="pct">0%</span>
     </div>
@@ -635,7 +636,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 
   function renderLesson() {
     $('lSubj').textContent = (current.icon || '📘') + ' ' + current.subject;
-    $('lLevel').textContent = '🎓 ' + current.level;
+    $('lLevel').textContent = current.level;
     $('lTitle').textContent = current.title;
     updateProgress();
 
