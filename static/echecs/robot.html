@@ -59,7 +59,12 @@
   .sq .tgt{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(31,63,191,.45)}
   .sq.cap .tgt{width:82%;height:82%;border-radius:50%;background:transparent;border:4px solid rgba(31,63,191,.55)}
   .sq:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;z-index:2}
-  .coords{display:flex;justify-content:space-between;font:11px ui-monospace,monospace;color:var(--mut);margin:6px 2px 0}
+  .board-grid{display:grid;grid-template-columns:1.15em minmax(0,1fr);grid-template-rows:minmax(0,1fr) 1.15em;gap:3px}
+  .ranks{display:grid;grid-template-rows:repeat(8,1fr)}
+  .ranks span,.files span{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,monospace;color:var(--mut)}
+  .files{display:grid;grid-template-columns:repeat(8,1fr)}
+  .claim{width:100%;margin:0 0 10px;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:9px;font-weight:700;font:inherit;font-weight:700}
+  .promo .cancel{width:100%;height:40px;margin-top:10px;font-size:15px;font-weight:700}
   .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .ctrls button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px;font-weight:700;box-shadow:0 2px 0 var(--ink)}
   .ctrls button:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
@@ -147,15 +152,21 @@
   <div class="panel">
     <div class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Aux blancs</span></div>
     <div class="boardwrap" id="boardwrap">
-      <div class="board" id="board" role="grid" aria-label="Échiquier" data-en-aria-label="Chessboard"></div>
+      <div class="board-grid">
+        <div class="ranks" id="ranksLbl" aria-hidden="true"></div>
+        <div class="board" id="board" role="grid" aria-label="Échiquier" data-en-aria-label="Chessboard"></div>
+        <div aria-hidden="true"></div>
+        <div class="files" id="filesLbl" aria-hidden="true"></div>
+      </div>
       <div class="promo" id="promo" hidden>
         <div class="box">
           <p data-en="Promote to:">Promouvoir en :</p>
           <div class="row" id="promoRow"></div>
+          <button type="button" class="cancel" id="promoCancel" data-en="Cancel">Annuler</button>
         </div>
       </div>
     </div>
-    <div class="coords"><span id="filesLbl">a b c d e f g h</span><span id="turnLbl"></span></div>
+    <button type="button" class="claim" id="btnClaim" hidden data-en="Claim the draw (fifty-move rule)">Réclamer la nulle (règle des cinquante coups)</button>
     <div class="ctrls">
       <button type="button" class="primary" id="btnNew" data-en="New game">Nouvelle partie</button>
       <button type="button" id="btnUndo" data-en="↶ Undo my move">↶ Annuler mon coup</button>
@@ -209,7 +220,8 @@
   var statusText = document.getElementById('statusText'), dot = document.getElementById('dot');
   var promo = document.getElementById('promo'), promoRow = document.getElementById('promoRow');
   var btnNew = document.getElementById('btnNew'), btnUndo = document.getElementById('btnUndo'), btnFlip = document.getElementById('btnFlip'), btnSide = document.getElementById('btnSide');
-  var levels = document.getElementById('levels'), filesLbl = document.getElementById('filesLbl');
+  var levels = document.getElementById('levels'), filesLbl = document.getElementById('filesLbl'), ranksLbl = document.getElementById('ranksLbl');
+  var btnClaim = document.getElementById('btnClaim'), promoCancel = document.getElementById('promoCancel');
   var lvlSel = document.getElementById('lvlSel'), sideSel = document.getElementById('sideSel'), role = document.getElementById('role'), hintLevel = document.getElementById('hintLevel');
   var LEVEL_NAMES = [null, ['Débutant', 'Beginner'], ['Facile', 'Easy'], ['Moyen', 'Medium'], ['Fort', 'Strong'], ['Expert', 'Expert']];
   var reviewCard = document.getElementById('reviewCard'), verdict = document.getElementById('verdict');
@@ -217,7 +229,7 @@
   var revBlunders = document.getElementById('revBlunders'), revMoves = document.getElementById('revMoves');
   var notes = document.getElementById('notes'), btnCopy = document.getElementById('btnCopy'), btnClear = document.getElementById('btnClear'), copyMsg = document.getElementById('copyMsg');
 
-  var state, history, lastMove, selected, busy, over, mode, level, human, flipped, pending, log, queue, notesTimer, gamePly;
+  var state, history, lastMove, selected, busy, over, mode, level, human, flipped, pending, log, queue, notesTimer, gamePly, keys, claimedDraw;
   var cells = [];
   for (var i = 0; i < 64; i++) {
     var b = document.createElement('button');
@@ -227,11 +239,39 @@
     cells.push(b);
   }
 
+  var rankEls = [], fileEls = [];
+  for (var r0 = 0; r0 < 8; r0++) { var rs = document.createElement('span'); ranksLbl.appendChild(rs); rankEls.push(rs); }
+  for (var f0 = 0; f0 < 8; f0++) { var fs = document.createElement('span'); filesLbl.appendChild(fs); fileEls.push(fs); }
+  function renderCoords() {
+    for (var r = 0; r < 8; r++) rankEls[r].textContent = String(flipped ? r + 1 : 8 - r);
+    var letters = flipped ? 'hgfedcba' : 'abcdefgh';
+    for (var f = 0; f < 8; f++) fileEls[f].textContent = letters.charAt(f);
+  }
+  // Clé de position pour le triple répétition : pièces, trait, droits de roque, et prise en passant
+  // seulement si un pion peut réellement la prendre (FIDE 9.2.2).
+  function epKey(st) {
+    if (st.ep == null) return '-';
+    var pushed = st.turn === 'w' ? st.ep + 8 : st.ep - 8;
+    var pr = pushed >> 3, pc = pushed & 7, want = st.turn === 'w' ? 'P' : 'p';
+    for (var k = -1; k <= 1; k += 2) {
+      var c = pc + k;
+      if (c < 0 || c > 7) continue;
+      if (st.b[pr * 8 + c] === want) return String(st.ep);
+    }
+    return '-';
+  }
+  function posKey(st) {
+    var cast = st.cast ? (['wK', 'wQ', 'bK', 'bQ'].map(function (k) { return st.cast[k] ? '1' : '0'; }).join('')) : '----';
+    var out = '';
+    for (var i = 0; i < 64; i++) out += st.b[i] || '.';   // boucle : map saute les cases vides du plateau
+    return out + '|' + st.turn + '|' + cast + '|' + epKey(st);
+  }
+
   function reset() {
     state = E.parseFen(E.START);
     history = []; lastMove = null; selected = null; busy = false; over = false; pending = null;
-    log = []; queue = []; gamePly = 0;
-    promo.hidden = true; reviewCard.hidden = true;
+    log = []; queue = []; gamePly = 0; keys = [posKey(state)]; claimedDraw = false;
+    promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
     render(); updateStatus();
     if (mode === 'robot' && state.turn !== human) scheduleRobot();
   }
@@ -256,24 +296,36 @@
       var label = E.idxToSq(pos) + (p ? ', ' + (E.colorOf(p) === 'w' ? L('blanc', 'white') : L('noir', 'black')) + ' ' + L(NAME[p.toUpperCase()][0], NAME[p.toUpperCase()][1]) : ', ' + L('case vide', 'empty square'));
       cell.setAttribute('aria-label', label);
     }
-    filesLbl.textContent = flipped ? 'h g f e d c b a' : 'a b c d e f g h';
+    renderCoords();
     btnUndo.disabled = !history.length || busy;
+  }
+
+  function repetitionCount() {
+    var k = keys[keys.length - 1], n = 0;
+    for (var i = 0; i < keys.length; i++) if (keys[i] === k) n++;
+    return n;
   }
 
   function updateStatus() {
     var st = E.status(state);
-    over = st.over;
+    var repDraw = !st.over && keys.length > 1 && repetitionCount() >= 3;
+    var claimDraw = !st.over && !repDraw && claimedDraw;
+    over = st.over || repDraw || claimDraw;
+    btnClaim.hidden = !(!over && state.half >= 100 && (mode === 'two' || state.turn === human));
     dot.className = 'dot' + (state.turn === 'b' ? ' b' : '');
-    if (st.over) {
-      if (st.reason === 'mat') statusText.textContent = st.result === 'w' ? L('Échec et mat : les blancs gagnent.', 'Checkmate: White wins.') : L('Échec et mat : les noirs gagnent.', 'Checkmate: Black wins.');
+    if (over) {
+      if (repDraw) statusText.textContent = L('Partie nulle : la même position s’est répétée trois fois.', 'Draw: the same position occurred three times.');
+      else if (claimDraw) statusText.textContent = L('Partie nulle réclamée : cinquante coups sans prise ni poussée de pion.', 'Draw claimed: fifty moves without a capture or a pawn move.');
+      else if (st.reason === 'mat') statusText.textContent = st.result === 'w' ? L('Échec et mat : les blancs gagnent.', 'Checkmate: White wins.') : L('Échec et mat : les noirs gagnent.', 'Checkmate: Black wins.');
       else if (st.reason === 'pat') statusText.textContent = L('Pat : partie nulle.', 'Stalemate: draw.');
-      else if (st.reason === 'cinquante') statusText.textContent = L('Partie nulle : règle des cinquante coups.', 'Draw: fifty-move rule.');
+      else if (st.reason === 'cinquante') statusText.textContent = L('Partie nulle : soixante-quinze coups sans prise ni poussée de pion.', 'Draw: seventy-five moves without a capture or a pawn move.');
       else statusText.textContent = L('Partie nulle : matériel insuffisant.', 'Draw: insufficient material.');
-      buildReview();
+      buildReview(repDraw ? 'repetition' : (claimDraw ? 'cinquante-claim' : null));
+      updateRole();
       return;
     }
     var turn;
-    if (mode === 'robot') turn = busy ? L('Le robot réfléchit…', 'The robot is thinking…') : L('À toi de jouer.', 'Your turn.');
+    if (mode === 'robot') turn = state.turn !== human ? L('Le robot réfléchit…', 'The robot is thinking…') : L('À toi de jouer.', 'Your turn.');
     else turn = state.turn === 'w' ? L('Aux Blancs de jouer.', 'White to move.') : L('Aux Noirs de jouer.', 'Black to move.');
     if (st.check) turn += L(' Échec !', ' Check!');
     statusText.textContent = turn;
@@ -296,11 +348,10 @@
     state = E.play(state, m);
     gamePly++;
     lastMove = m; selected = null; pending = null; promo.hidden = true;
-    if (mode === 'two' || mover === human) {
-      log.push({ ply: gamePly, color: mover, prev: before, move: m, text: notation(before, m), cap: m.cap || '', loss: null });
-      queue.push(log[log.length - 1]);
-      setTimeout(drain, 20);
-    }
+    keys.push(posKey(state));
+    log.push({ ply: gamePly, color: mover, prev: before, move: m, text: notation(before, m), cap: m.cap || '', loss: null });
+    queue.push(log[log.length - 1]);
+    setTimeout(drain, 20);
     render(); updateStatus();
     if (!over && mode === 'robot' && state.turn !== human) scheduleRobot();
   }
@@ -340,7 +391,7 @@
     return L((e.loss / 100).toFixed(1) + ' points perdus', (e.loss / 100).toFixed(1) + ' points lost');
   }
 
-  function buildReview() {
+  function buildReview(drawReason) {
     for (var i = 0; i < log.length; i++) if (log[i].loss === null) measure(log[i]);
     var w = 0, k = 0, j, p, v;
     for (j = 0; j < 64; j++) { p = state.b[j]; if (!p) continue; v = VAL[p.toUpperCase()]; if (E.colorOf(p) === 'w') w += v; else k += v; }
@@ -350,9 +401,11 @@
     var bb = flagged.filter(function (e) { return e.color === 'b'; });
     var moves = Math.ceil(log.length / 2);
     var head;
-    if (st.over && st.reason === 'mat') head = st.result === 'w' ? L('Échec et mat : les blancs gagnent', 'Checkmate: White wins') : L('Échec et mat : les noirs gagnent', 'Checkmate: Black wins');
+    if (drawReason === 'repetition') head = L('Partie nulle : la même position s’est répétée trois fois', 'Draw: the same position occurred three times');
+    else if (drawReason === 'cinquante-claim') head = L('Partie nulle réclamée : cinquante coups sans prise ni poussée de pion', 'Draw claimed: fifty moves without a capture or a pawn move');
+    else if (st.over && st.reason === 'mat') head = st.result === 'w' ? L('Échec et mat : les blancs gagnent', 'Checkmate: White wins') : L('Échec et mat : les noirs gagnent', 'Checkmate: Black wins');
     else if (st.over && st.reason === 'pat') head = L('Pat : partie nulle', 'Stalemate: draw');
-    else if (st.over && st.reason === 'cinquante') head = L('Partie nulle : cinquante coups', 'Draw: fifty moves');
+    else if (st.over && st.reason === 'cinquante') head = L('Partie nulle : soixante-quinze coups sans prise ni poussée de pion', 'Draw: seventy-five moves without a capture or a pawn move');
     else if (st.over) head = L('Partie nulle : matériel insuffisant', 'Draw: insufficient material');
     else head = L('Partie arrêtée', 'Game stopped');
     head += L(' en ' + moves + ' coups.', ' in ' + moves + ' moves.');
@@ -417,6 +470,10 @@
     promo.hidden = false;
   }
 
+  promoCancel.addEventListener('click', function () {
+    pending = null; promo.hidden = true; selected = null; render();
+  });
+
   board.addEventListener('click', function (e) {
     var c = e.target.closest ? e.target.closest('.sq') : null;
     if (c) onSquare(+c.dataset.sq);
@@ -425,18 +482,21 @@
   btnUndo.addEventListener('click', function () {
     if (busy || !history.length) return;
     state = history.pop().state;
-    if (mode === 'robot' && state.turn !== human && history.length) state = history.pop().state;
+    while (mode === 'robot' && state.turn !== human && history.length) state = history.pop().state;
     lastMove = history.length ? history[history.length - 1].move : null;
     log = log.filter(function (e) { return e.ply <= history.length; });
     queue = log.filter(function (e) { return e.loss === null; });
     gamePly = history.length;
-    selected = null; over = false; pending = null; promo.hidden = true; reviewCard.hidden = true;
+    keys.length = history.length + 1;
+    claimedDraw = false;
+    selected = null; over = false; pending = null; promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
     render(); updateStatus();
+    if (mode === 'robot' && !over && state.turn !== human) scheduleRobot();
   });
   btnFlip.addEventListener('click', function () { flipped = !flipped; render(); });
 
   lvlSel.addEventListener('change', function () { level = +lvlSel.value; updateRole(); });
-  sideSel.addEventListener('change', function () { human = sideSel.value === 'b' ? 'b' : 'w'; reset(); });
+  sideSel.addEventListener('change', function () { human = sideSel.value === 'b' ? 'b' : 'w'; flipped = human === 'b'; reset(); });
 
   function updateRole() {
     if (mode === 'robot') {
@@ -457,6 +517,7 @@
       document.getElementById('mTwo').classList.toggle('on', mode === 'two');
       levels.hidden = mode !== 'robot';
       updateStatus();
+      updateRole();
       if (mode === 'robot' && !over && state.turn !== human) scheduleRobot();
     });
   });
@@ -477,11 +538,24 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { notes.select(); });
     else { notes.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
   });
+  var clearArm = null;
   btnClear.addEventListener('click', function () {
+    if (!clearArm) {
+      btnClear.textContent = L('Confirmer ?', 'Confirm?');
+      clearArm = setTimeout(function () { clearArm = null; btnClear.textContent = L('Effacer', 'Clear'); }, 4000);
+      return;
+    }
+    clearTimeout(clearArm); clearArm = null; btnClear.textContent = L('Effacer', 'Clear');
     notes.value = '';
     try { localStorage.removeItem(NKEY); } catch (e) {}
     copyMsg.textContent = L('Effacé.', 'Cleared.');
     setTimeout(function () { copyMsg.textContent = ''; }, 2000);
+  });
+
+  btnClaim.addEventListener('click', function () {
+    if (over) return;
+    claimedDraw = true;
+    updateStatus();
   });
 
   mode = 'robot'; level = 1; human = 'w'; flipped = false;

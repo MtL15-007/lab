@@ -27,7 +27,7 @@ CASES.forEach(function (c) {
   console.log((same ? 'OK  ' : 'FAUX') + ' ' + c[0] + ' : ' + got.join(', ') + ' (attendu ' + c[2].join(', ') + ')');
 });
 
-// mat du berger : la partie doit être terminée
+// mat de l'imbécile (fool's mate, en deux coups) : la partie doit être terminée
 var s = E.parseFen(E.START);
 ['f2f3', 'e7e5', 'g2g4', 'd8h4'].forEach(function (mv) {
   var m = E.legal(s).filter(function (x) { return E.idxToSq(x.f) + E.idxToSq(x.t) === mv; })[0];
@@ -36,6 +36,6 @@ var s = E.parseFen(E.START);
 var st = E.status(s);
 var mat = st.over && st.reason === 'mat' && st.result === 'b';
 if (!mat) ok = false;
-console.log((mat ? 'OK  ' : 'FAUX') + ' mat du berger détecté : ' + JSON.stringify(st));
+console.log((mat ? 'OK  ' : 'FAUX') + " mat de l'imbécile détecté : " + JSON.stringify(st));
 
 process.exit(ok ? 0 : 1);
