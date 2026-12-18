@@ -216,7 +216,10 @@
     return moves;
   }
 
+  var deadline = Infinity, stop = false, nodes = 0;
   function search(s, depth, alpha, beta) {
+    if (stop) return 0;
+    if ((++nodes & 1023) === 0 && Date.now() > deadline) { stop = true; return 0; }
     var st = status(s);
     if (st.over) {
       if (st.reason === 'mat') return -100000 - depth * 100; // mat : le plus rapide est le meilleur
@@ -233,24 +236,57 @@
     return best;
   }
 
-  // Niveau 1 : débutant (profondeur 1 + hasard) ; 2 : normal (profondeur 2) ; 3 : solide (profondeur 3)
-  function bestMove(s, level) {
-    var depth = level >= 3 ? 3 : level === 2 ? 2 : 1;
-    var moves = order(s, legal(s));
-    if (!moves.length) return null;
-    var scored = [];
-    for (var i = 0; i < moves.length; i++) {
-      var v = -search(play(s, moves[i]), depth - 1, -Infinity, Infinity);
-      scored.push({ m: moves[i], v: v + (level === 1 ? Math.random() * 120 : Math.random() * 6) });
-    }
-    scored.sort(function (a, b) { return b.v - a.v; });
-    return scored[0].m;
-  }
+  /* Cinq niveaux, comme le salon : profondeur, budget de temps, bruit sur l'évaluation,
+     et une part de coups au hasard aux deux premiers niveaux. */
+  var LEVELS = [null,
+    { d: 1, ms: 400, noise: 220, blunder: 0.25 },
+    { d: 2, ms: 600, noise: 90, blunder: 0.08 },
+    { d: 3, ms: 900, noise: 30, blunder: 0 },
+    { d: 3, ms: 1200, noise: 0, blunder: 0 },
+    { d: 64, ms: 2600, noise: 0, blunder: 0 }
+  ];
+  var MATE_LIMIT = 90000;
 
-  function score(s, depth) { return search(s, depth, -Infinity, Infinity); }
+  function think(s, level) {
+    var L = LEVELS[level] || LEVELS[3];
+    var moves = legal(s);
+    if (!moves.length) return null;
+    if (moves.length === 1) return moves[0];
+    nodes = 0; stop = false; deadline = Date.now() + L.ms;
+    if (L.blunder && Math.random() < L.blunder) return moves[Math.floor(Math.random() * moves.length)];
+    var i, v, best, bs;
+    if (L.noise >= 20) {
+      best = moves[0]; bs = -Infinity;
+      for (i = 0; i < moves.length; i++) {
+        v = -search(play(s, moves[i]), L.d - 1, -Infinity, Infinity);
+        if (stop) break;
+        if (Math.abs(v) < MATE_LIMIT) v += Math.round((Math.random() * 2 - 1) * L.noise);
+        if (v > bs) { bs = v; best = moves[i]; }
+      }
+      stop = false;
+      return best;
+    }
+    var bestM = moves[0];
+    for (var d = 1; d <= L.d; d++) {
+      var list = order(s, moves.slice()), bm = null, bv = -Infinity;
+      for (i = 0; i < list.length; i++) {
+        v = -search(play(s, list[i]), d - 1, -Infinity, Infinity);
+        if (stop) break;
+        if (v > bv) { bv = v; bm = list[i]; }
+      }
+      if (stop) break;                 // profondeur interrompue : on garde le meilleur de la profondeur terminée
+      if (bm) bestM = bm;
+      if (Math.abs(bv) > MATE_LIMIT) break;
+    }
+    stop = false;
+    return bestM;
+  }
+  function bestMove(s, level) { return think(s, level); }
+
+  function score(s, depth) { var d0 = deadline, s0 = stop; deadline = Infinity; stop = false; var v = search(s, depth, -Infinity, Infinity); deadline = d0; stop = s0; return v; }
 
   var API = { START: START, parseFen: parseFen, clone: clone, play: play, legal: legal, status: status, score: score,
-              inCheck: inCheck, bestMove: bestMove, evaluate: evaluate, idxToSq: idxToSq, sqToIdx: sqToIdx,
+              inCheck: inCheck, bestMove: bestMove, think: think, LEVELS: LEVELS, evaluate: evaluate, idxToSq: idxToSq, sqToIdx: sqToIdx,
               row: row, col: col, idx: idx, colorOf: colorOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.ECHECS = API;

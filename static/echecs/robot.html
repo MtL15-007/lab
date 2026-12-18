@@ -46,9 +46,14 @@
          border:2px solid var(--ink);border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none}
   .sq{position:relative;display:grid;place-items:center;border:0;padding:0;background:var(--light);min-height:0;line-height:1}
   .sq.d{background:var(--dark)}
-  .sq .pc{font-size:clamp(26px,9.2vw,44px);line-height:1;pointer-events:none}
-  .sq.w .pc{color:#fff;text-shadow:0 0 1px #000,0 1px 0 #000,1px 0 0 #000,0 -1px 0 #000,-1px 0 0 #000}
-  .sq.b .pc{color:#141414;text-shadow:0 0 1px #fff}
+
+  .sq .pc{width:78%;height:78%;display:flex;align-items:center;justify-content:center}
+  .sq .pc svg{width:100%;height:100%;display:block;fill:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:3}
+  .sq.w .pc svg{color:#fff;stroke:#141414}
+  .sq.b .pc svg{color:#1a1a1a;stroke:#f3efe6}
+  .promo button svg{width:34px;height:34px;display:block;margin:0 auto;fill:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:3}
+  .promo button.w svg{color:#fff;stroke:#141414}
+  .promo button.b svg{color:#1a1a1a;stroke:#f3efe6}
   .sq.last{box-shadow:inset 0 0 0 4px var(--last)}
   .sq.sel{box-shadow:inset 0 0 0 4px var(--blue)}
   .sq .tgt{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(31,63,191,.45)}
@@ -64,9 +69,11 @@
   .modes label{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;background:#fff;font-weight:700;cursor:pointer}
   .modes input{width:18px;height:18px;margin:0}
   .modes label.on{background:var(--acc)}
-  .lvl{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
-  .lvl button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;min-height:40px}
-  .lvl button.on{background:var(--ink);color:#fff}
+  .lvl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+  .lvl .field{display:flex;flex-direction:column;gap:4px}
+  .lvl label{font-weight:700;font-size:14px}
+  .lvl select{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;min-height:44px;width:100%}
+  .role{font-weight:700;margin:0 0 12px;color:var(--ink)}
   .note{color:var(--mut);font-size:14px;margin:16px 0 0}
   .promo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(243,239,230,.92);border-radius:8px;z-index:5}
   .promo .box{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;box-shadow:0 4px 0 var(--ink);text-align:center}
@@ -94,6 +101,16 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="p-P" viewBox="0 0 100 100"><circle cx="50" cy="34" r="13"/><path d="M38 47h24l4 21H34z"/><path d="M28 68h44v11H28z"/></symbol>
+    <symbol id="p-R" viewBox="0 0 100 100"><path d="M30 24h8v-8h8v8h8v-8h8v8h8v12H30z"/><path d="M36 36h28l3 30H33z"/><path d="M29 66h42v13H29z"/></symbol>
+    <symbol id="p-N" viewBox="0 0 100 100"><path d="M64 70V50c0-8-4-15-11-19l-7-4-3-10-6 7-9 3c-6 3-9 9-9 15v6l9 3c3 1 4 3 4 6v13z"/><path d="M27 68h40v12H27z"/><circle cx="45" cy="33" r="2.4" fill="#141414" stroke="none"/></symbol>
+    <symbol id="p-B" viewBox="0 0 100 100"><circle cx="50" cy="16" r="6"/><path d="M50 25c-9 9-17 20-17 29 0 7 6 11 12 13h10c6-2 12-6 12-13 0-9-8-20-17-29z"/><path d="M50 38l7 17" fill="none"/><path d="M34 66h32v13H34z"/></symbol>
+    <symbol id="p-Q" viewBox="0 0 100 100"><path d="M26 28l6 18h36l6-18-12 10-6-14-6 14-6-14-6 14z"/><circle cx="26" cy="26" r="4"/><circle cx="38" cy="34" r="3.4"/><circle cx="50" cy="24" r="3.4"/><circle cx="62" cy="34" r="3.4"/><circle cx="74" cy="26" r="4"/><path d="M36 46h28l4 20H32z"/><path d="M29 66h42v13H29z"/></symbol>
+    <symbol id="p-K" viewBox="0 0 100 100"><path d="M44 8h12v10h10v12H56v10H44V30H34V18h10z"/><path d="M33 40h34l-3 26H36z"/><path d="M29 66h42v13H29z"/></symbol>
+  </defs>
+</svg>
 <main class="wrap" id="main">
   <div class="top">
     <a class="logo" href="../index.html">LE LABO · ÉCHECS</a>
@@ -106,13 +123,25 @@
 
   <div class="modes" role="group" aria-label="Mode de jeu" data-en-aria-label="Game mode">
     <label id="mRobot" class="on"><input type="radio" name="mode" value="robot" checked /> <span data-en="Against the robot">Contre le robot</span></label>
-    <label id="mTwo"><input type="radio" name="mode" value="two" /> <span data-en="Two players, one screen">Deux joueurs, un écran</span></label>
+    <label id="mTwo"><input type="radio" name="mode" value="two" /> <span data-en="Friends, same screen">Entre amis</span></label>
   </div>
 
-  <div class="lvl" id="levels" role="group" aria-label="Niveau du robot" data-en-aria-label="Robot level">
-    <button type="button" data-lvl="1" data-en="Easy">Facile</button>
-    <button type="button" data-lvl="2" class="on" data-en="Normal">Normal</button>
-    <button type="button" data-lvl="3" data-en="Strong">Solide</button>
+  <p class="role" id="role"></p>
+
+  <div class="lvl" id="levels">
+    <div class="field"><label for="lvlSel" data-en="Level">Niveau</label>
+    <select id="lvlSel">
+      <option value="1" data-en="1 · Beginner">1 · Débutant</option>
+      <option value="2" data-en="2 · Easy">2 · Facile</option>
+      <option value="3" data-en="3 · Medium">3 · Moyen</option>
+      <option value="4" data-en="4 · Strong">4 · Fort</option>
+      <option value="5" data-en="5 · Expert">5 · Expert</option>
+    </select></div>
+    <div class="field"><label for="sideSel" data-en="My pieces">Mes pièces</label>
+    <select id="sideSel">
+      <option value="w" data-en="White">Blancs</option>
+      <option value="b" data-en="Black">Noirs</option>
+    </select></div>
   </div>
 
   <div class="panel">
@@ -129,13 +158,13 @@
     <div class="coords"><span id="filesLbl">a b c d e f g h</span><span id="turnLbl"></span></div>
     <div class="ctrls">
       <button type="button" class="primary" id="btnNew" data-en="New game">Nouvelle partie</button>
-      <button type="button" id="btnUndo" data-en="Undo">Annuler le coup</button>
-      <button type="button" id="btnFlip" data-en="Flip the board">Retourner l’échiquier</button>
-      <button type="button" id="btnSide" data-en="Play as Black">Jouer les noirs</button>
+      <button type="button" id="btnUndo" data-en="↶ Undo my move">↶ Annuler mon coup</button>
+      <button type="button" id="btnFlip" data-en="Turn the board">Tourner l’échiquier</button>
+      <button type="button" id="btnSide" hidden data-en="Play as Black">Jouer les noirs</button>
     </div>
   </div>
 
-  <p class="note" data-en="Tap a piece, then tap where you want it to go. Legal squares are marked with a dot. This page needs no account and sends nothing.">Touche une pièce, puis touche la case où tu veux l’emmener. Les cases possibles sont marquées d’un point. Cette page ne demande aucun compte et n’envoie rien.</p>
+  <p class="note" id="hint"><span data-en="Click a piece, then its destination square. Only legal moves are accepted.">Clique une pièce puis la case d’arrivée. Seuls les coups légaux sont acceptés.</span> <span id="hintLevel" data-en="Start at level 1 and move up when you win.">Commence au niveau 1 et monte quand tu gagnes.</span> <span data-en="This page needs no account and sends nothing.">Cette page ne demande aucun compte et n’envoie rien.</span></p>
 
   <section class="card" id="reviewCard" hidden aria-live="polite">
     <h2 data-en="Game review">Revue de la partie</h2>
@@ -171,7 +200,7 @@
 (function () {
   'use strict';
   var E = window.ECHECS, L = function (fr, en) { return (window.LABO && window.LABO.L) ? window.LABO.L(fr, en) : fr; };
-  var GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+  function pieceSVG(t) { return '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#p-' + t + '"/></svg>'; }
   var NAME = { P: ['pion', 'pawn'], N: ['cavalier', 'knight'], B: ['fou', 'bishop'], R: ['tour', 'rook'], Q: ['dame', 'queen'], K: ['roi', 'king'] };
   var LETTER_FR = { K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' };
   var VAL = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
@@ -181,6 +210,8 @@
   var promo = document.getElementById('promo'), promoRow = document.getElementById('promoRow');
   var btnNew = document.getElementById('btnNew'), btnUndo = document.getElementById('btnUndo'), btnFlip = document.getElementById('btnFlip'), btnSide = document.getElementById('btnSide');
   var levels = document.getElementById('levels'), filesLbl = document.getElementById('filesLbl');
+  var lvlSel = document.getElementById('lvlSel'), sideSel = document.getElementById('sideSel'), role = document.getElementById('role'), hintLevel = document.getElementById('hintLevel');
+  var LEVEL_NAMES = [null, ['Débutant', 'Beginner'], ['Facile', 'Easy'], ['Moyen', 'Medium'], ['Fort', 'Strong'], ['Expert', 'Expert']];
   var reviewCard = document.getElementById('reviewCard'), verdict = document.getElementById('verdict');
   var revMaterial = document.getElementById('revMaterial'), revCaptures = document.getElementById('revCaptures');
   var revBlunders = document.getElementById('revBlunders'), revMoves = document.getElementById('revMoves');
@@ -215,7 +246,7 @@
       if (p) cell.className += E.colorOf(p) === 'w' ? ' w' : ' b';
       if (lastMove && (lastMove.f === pos || lastMove.t === pos)) cell.className += ' last';
       if (selected === pos) cell.className += ' sel';
-      cell.firstChild.textContent = p ? GLYPH[p.toUpperCase()] : '';
+      cell.firstChild.innerHTML = p ? pieceSVG(p.toUpperCase()) : '';
       var dotEl = cell.querySelector('.tgt');
       var target = legalNow.filter(function (m) { return m.t === pos; })[0];
       if (target && selected !== pos) {
@@ -227,7 +258,6 @@
     }
     filesLbl.textContent = flipped ? 'h g f e d c b a' : 'a b c d e f g h';
     btnUndo.disabled = !history.length || busy;
-    btnSide.textContent = human === 'w' ? L('Jouer les noirs', 'Play as Black') : L('Jouer les blancs', 'Play as White');
   }
 
   function updateStatus() {
@@ -242,18 +272,19 @@
       buildReview();
       return;
     }
-    var turn = state.turn === 'w' ? L('Aux blancs', 'White to move') : L('Aux noirs', 'Black to move');
-    if (busy) turn = L('Le robot réfléchit…', 'The robot is thinking…');
-    else if (mode === 'robot' && state.turn !== human) turn = L('Au robot', 'Robot to move');
-    if (st.check) turn += L(' · échec !', ' · check!');
+    var turn;
+    if (mode === 'robot') turn = busy ? L('Le robot réfléchit…', 'The robot is thinking…') : L('À toi de jouer.', 'Your turn.');
+    else turn = state.turn === 'w' ? L('Aux Blancs de jouer.', 'White to move.') : L('Aux Noirs de jouer.', 'Black to move.');
+    if (st.check) turn += L(' Échec !', ' Check!');
     statusText.textContent = turn;
+    updateRole();
   }
 
   function scheduleRobot() {
     if (over || mode !== 'robot' || state.turn === human) return;
     busy = true; selected = null; render(); updateStatus();
     setTimeout(function () {
-      var m = E.bestMove(state, level);
+      var m = E.think(state, level);
       busy = false;
       if (m) applyMove(m); else { render(); updateStatus(); }
     }, 220);
@@ -377,9 +408,8 @@
       if (!m) return;
       var b2 = document.createElement('button');
       b2.type = 'button';
-      b2.style.color = state.turn === 'w' ? '#fff' : '#141414';
-      b2.style.textShadow = state.turn === 'w' ? '0 0 1px #000,0 1px 0 #000,1px 0 0 #000,0 -1px 0 #000,-1px 0 0 #000' : 'none';
-      b2.textContent = GLYPH[t];
+      b2.className = state.turn === 'w' ? 'w' : 'b';
+      b2.innerHTML = pieceSVG(t);
       b2.setAttribute('aria-label', L(NAME[t][0], NAME[t][1]));
       b2.addEventListener('click', function () { applyMove(m); });
       promoRow.appendChild(b2);
@@ -404,20 +434,28 @@
     render(); updateStatus();
   });
   btnFlip.addEventListener('click', function () { flipped = !flipped; render(); });
-  btnSide.addEventListener('click', function () { human = human === 'w' ? 'b' : 'w'; reset(); });
-  levels.addEventListener('click', function (e) {
-    var b2 = e.target.closest ? e.target.closest('button[data-lvl]') : null;
-    if (!b2) return;
-    level = +b2.dataset.lvl;
-    [].forEach.call(levels.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b2); });
-  });
+
+  lvlSel.addEventListener('change', function () { level = +lvlSel.value; updateRole(); });
+  sideSel.addEventListener('change', function () { human = sideSel.value === 'b' ? 'b' : 'w'; reset(); });
+
+  function updateRole() {
+    if (mode === 'robot') {
+      var n = LEVEL_NAMES[level] || LEVEL_NAMES[1];
+      role.textContent = L('Tu joues les ' + (human === 'w' ? 'Blancs' : 'Noirs') + ' contre le robot · niveau ' + level + ' (' + n[0] + ')',
+                           'You play ' + (human === 'w' ? 'White' : 'Black') + ' against the robot · level ' + level + ' (' + n[1] + ')');
+      role.hidden = false;
+    } else {
+      role.textContent = L('Deux joueurs sur le même écran, chacun son tour.', 'Two players on the same screen, taking turns.');
+      role.hidden = false;
+    }
+    hintLevel.hidden = mode !== 'robot';
+  }
   document.querySelectorAll('input[name="mode"]').forEach(function (r) {
     r.addEventListener('change', function () {
       mode = r.value;
       document.getElementById('mRobot').classList.toggle('on', mode === 'robot');
       document.getElementById('mTwo').classList.toggle('on', mode === 'two');
       levels.hidden = mode !== 'robot';
-      btnSide.hidden = mode !== 'robot';
       updateStatus();
       if (mode === 'robot' && !over && state.turn !== human) scheduleRobot();
     });
@@ -446,7 +484,8 @@
     setTimeout(function () { copyMsg.textContent = ''; }, 2000);
   });
 
-  mode = 'robot'; level = 2; human = 'w'; flipped = false;
+  mode = 'robot'; level = 1; human = 'w'; flipped = false;
+  lvlSel.value = '1'; sideSel.value = 'w';
   loadNotes();
   reset();
 })();
