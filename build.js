@@ -21,6 +21,8 @@ function md(src){let h='',list=false;for(const b of src.split(/\n\s*\n/)){let t=
  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/!\[(.*?)\]\((.+?)\)/g,'<img alt="$1" src="$2" loading="lazy">').replace(/\[(.+?)\]\((.+?)\)/g,'<a href="$2">$1</a>');
  let m;if(m=t.match(/^(#{1,3}) (.*)/)){const lvl=Math.max(m[1].length,2);h+=`<h${lvl}>${inl(m[2])}</h${lvl}>`;}
  else if(/^[-*] /.test(t))h+='<ul>'+t.split('\n').map(l=>`<li>${inl(l.replace(/^[-*] /,''))}</li>`).join('')+'</ul>';
+ else if(/^\d+\. /.test(t))h+='<ol>'+t.split('\n').map(l=>`<li>${inl(l.replace(/^\d+\.\s*/,''))}</li>`).join('')+'</ol>';
+ else if(/^\*?Sources?\s*:/.test(t))h+=`<p class="src">${inl(t).replace(/\n/g,' ')}</p>`;
  else h+=`<p>${inl(t).replace(/\n/g,' ')}</p>`;}return h;}
 const readPost=file=>{const raw=fs.readFileSync(file,'utf8');const m=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);const meta={};m[1].split('\n').forEach(l=>{const i=l.indexOf(':');meta[l.slice(0,i).trim()]=l.slice(i+1).trim()});return{meta,html:md(m[2])}};
 // Traduction anglaise d’un article : posts-en/<même nom>.md (title + texte ; le reste vient de l’original)
