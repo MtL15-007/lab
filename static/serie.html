@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>La série vidéo — Le Labo</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.serie{list-style:none;padding:0;margin:18px 0 0}
+.serie li{background:#fff;border:1px solid #ddd3c2;border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.serie .sn{margin:0;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b655b;font-weight:700}
+.serie h2{margin:2px 0 12px;font-size:19px;line-height:1.25}
+.serie .sl{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.serie .sl a{display:inline-block;padding:11px 14px;min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #2f5d50;color:#2f5d50;text-decoration:none;font-weight:700;font-size:14px;line-height:20px}
+.serie .sl a:first-child{background:#2f5d50;color:#fff}
+.serie .sl a:hover{opacity:.85}
+.serie .sl a:focus-visible{outline:3px solid #2f5d50;outline-offset:2px}
+@media(max-width:430px){.serie .sl a{flex:1 1 100%;text-align:center}}
+.serie .splayer{position:relative;aspect-ratio:16/9;background:#0d1220;border-radius:10px;overflow:hidden;margin:0 0 12px}
+.serie .splay{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#0d1220;cursor:pointer}
+.serie .splay img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s}
+.serie .splay:hover img{opacity:.88}
+.serie .splay .tri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);pointer-events:none}
+.serie .splay:focus-visible{outline:3px solid #2f5d50;outline-offset:-3px}
+.serie .siframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.serie .syt{margin:10px 0 0;font-size:13.5px}
+.serie .syt a{color:#2f5d50;font-weight:600}
+</style>
+</head>
+<body>
+<main id="main">
+<section class="sec">
+<p class="crumb" style="margin:0 0 6px"><a href="gaming.html" data-en="← Gaming &amp; Videos">← Gaming &amp; Vidéos</a></p>
+<h1 data-en="The Le Labo video series">La série vidéo du Labo</h1>
+<p data-en="Every short, in order, with its mission in the 3D game and its lesson sheet.">Chaque short, dans l’ordre, avec sa mission dans le jeu 3D et sa fiche de cours.</p>
+<ol class="serie" id="serieList"></ol>
+<noscript><p>La liste a besoin de JavaScript. Les vidéos sont sur la chaîne YouTube Le Labo, et le jeu sur <a href="ville-maths/">Ville des Maths 3D</a>.</p></noscript>
+</section>
+</main>
+<script src="ville-maths/serie-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = (window.LABO && window.LABO.L) ? window.LABO.L : function (f) { return f; };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  var list = document.getElementById('serieList');
+  var S = Array.isArray(window.VILLE_SERIE) ? window.VILLE_SERIE : [];
+  if (!list || !S.length) return;
+  var h = '';
+  S.forEach(function (e) {
+    var t = esc(e.t), id = encodeURIComponent(e.yt);
+    h += '<li>'
+      + '<div class="splayer" data-yt="' + esc(e.yt) + '" data-t="' + t + '">'
+      + '<button type="button" class="splay" aria-label="' + esc(L('Lire la vidéo : ', 'Play the video: ') + e.t) + '">'
+      + '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'
+      + '<span class="tri" aria-hidden="true">▶</span>'
+      + '</button></div>'
+      + '<p class="sn">' + esc(e.label || (L('Short', 'Short') + ' ' + e.n)) + '</p>'
+      + '<h2>' + t + '</h2>'
+      + '<p class="sl">'
+      + '<a href="ville-maths/?m=' + encodeURIComponent(e.id) + '">▶ ' + L('Jouer la mission', 'Play the mission') + '</a>'
+      + '<a href="sciences/lecons.html#' + encodeURIComponent(e.id) + '">📖 ' + L('La fiche de cours', 'The lesson sheet') + '</a>'
+      + '</p>'
+      + '<p class="syt"><a href="https://youtu.be/' + id + '" rel="noopener">' + L('Ouvrir sur YouTube ↗', 'Open on YouTube ↗') + '</a></p>'
+      + '</li>';
+  });
+  list.innerHTML = h;
+
+  /* La vignette vient de YouTube ; si elle ne charge pas, on essaie la petite, puis on garde le ▶ seul. */
+  Array.prototype.forEach.call(list.querySelectorAll('.splay'), function (btn) {
+    var img = btn.querySelector('img'), wrap = btn.parentNode;
+    if (img) img.addEventListener('error', function () {
+      if (img.getAttribute('data-step') === '1') { img.parentNode.removeChild(img); return; }
+      img.setAttribute('data-step', '1');
+      img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '/mqdefault.jpg';
+    });
+    /* Un clic remplace la vignette par le lecteur, sur place, et lance la lecture. Aucun script YouTube n'est chargé avant. */
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.className = 'siframe';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '?rel=0&autoplay=1';
+      f.title = wrap.getAttribute('data-t') || '';
+      f.loading = 'lazy';
+      f.setAttribute('allow', 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      f.setAttribute('allowfullscreen', '');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      wrap.innerHTML = '';
+      wrap.appendChild(f);
+    });
+  });
+})();
+</script>
+</body>
+</html>

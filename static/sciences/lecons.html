@@ -145,11 +145,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 .res[hidden]{display:none}
 .res-score{font-family:ui-monospace,Consolas,monospace;font-size:2rem;font-weight:800;color:var(--accent)}
 .res-msg{font-weight:700;margin:.3rem 0 .85rem}
+.print-only{display:none}
+@media print{
+  @page{size:A4;margin:13mm}
+  body{background:#fff!important;color:#111!important;font-size:11pt;line-height:1.45}
+  .lb-top,.skip,.no-print,.prog-track,.prog-meta,.pct,.chips,.gloss-card,footer{display:none!important}
+  .wrap{max-width:none!important;padding:0!important;margin:0!important}
+  .card{box-shadow:none!important;border:1px solid #cbd5e1!important;background:#fff!important;padding:.85rem 1rem!important;margin-bottom:.75rem!important}
+  .hero{border-bottom:2px solid #0f172a!important}
+  .hero h1{font-size:16pt!important;color:#0f172a!important;margin:.25rem 0 0!important}
+  .tag{border:1px solid #94a3b8!important;background:#f8fafc!important;color:#0f172a!important}
+  .num{background:#0f172a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rules{display:grid!important;grid-template-columns:1fr!important;gap:.45rem!important}
+  .rule{border:1px solid #cbd5e1!important;background:#f8fafc!important;padding:.55rem .75rem!important;break-inside:avoid}
+  .print-only{display:block!important}
+  .print-gloss{display:grid!important;grid-template-columns:repeat(2,1fr);gap:.35rem .8rem;margin-top:.55rem}
+  .print-gloss-row{display:flex;justify-content:space-between;align-items:baseline;gap:.45rem;border-bottom:1px dashed #cbd5e1;padding:.24rem 0;font-size:9.8pt}
+  .print-gloss-fr{font-weight:700;color:#0f172a}
+  .print-gloss-en{color:#475569;font-size:9pt}
+  .print-gloss-ar{font-weight:700;color:#0f766e;direction:rtl}
+  .print-foot{margin-top:.9rem;padding-top:.45rem;border-top:1px solid #cbd5e1;font-size:9pt;color:#475569;text-align:center}
+}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <section class="card">
+  <section class="card no-print">
     <div class="cat-top">
       <div>
         <h2 class="cat-title">📚 Leçons interactives de Le Labo (<span id="catCount">27</span> fiches)</h2>
@@ -179,7 +200,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   </section>
 
   <!-- 1. Vidéo & Scénario -->
-  <section class="card">
+  <section class="card no-print">
     <div class="sec-head">
       <div>
         <h2><span class="num">1</span><span id="vTitle">Explication guidée</span></h2>
@@ -197,18 +218,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   </section>
 
   <!-- 2. Résumé & Lexique FR -> AR / EN -->
-  <section class="card">
+  <section class="card print-sheet">
     <div class="sec-head">
       <div>
         <h2><span class="num">2</span>Résumé des règles &amp; Lexique interactif</h2>
         <p class="sec-sub">Idée clé, formules, exemple résolu pas à pas et vocabulaire scientifique traduit (FR → AR / EN).</p>
       </div>
+      <button id="lcPrintPdf" type="button" class="btn no-print">📄 Fiche PDF / Imprimer</button>
     </div>
     <div id="rulesGrid" class="rules"></div>
     <div class="gloss-wrap">
       <div class="gloss-head">
         <h3>📖 Lexique interactif (FR → AR · EN)</h3>
-        <span class="sec-sub rtl">مرّر المؤشر أو انقر على المصطلح الفرنسي لعرض ترجمته بالعربية والإنجليزية</span>
+        <span class="sec-sub rtl no-print">مرّر المؤشر أو انقر على المصطلح الفرنسي لعرض ترجمته بالعربية والإنجليزية</span>
       </div>
       <div id="glossChips" class="chips"></div>
       <div class="gloss-card">
@@ -216,11 +238,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
         <div class="rtl"><span class="glbl">العربية</span><div id="gAr" class="gval ar"></div></div>
         <div><span class="glbl">English</span><div id="gEn" class="gval"></div></div>
       </div>
+      <div id="printGloss" class="print-only print-gloss"></div>
     </div>
+    <p class="print-only print-foot">Fiche de révision · Le Labo (lab.laatigue.com/sciences/lecons.html) · Vidéos gratuites : youtube.com/@leLaboTaha</p>
   </section>
 
   <!-- 3. Laboratoire interactif (Parabole & Discriminant Δ) -->
-  <section id="simCard" class="card sim-card" hidden>
+  <section id="simCard" class="card sim-card no-print" hidden>
     <div class="sec-head">
       <div>
         <h2><span class="num">3</span><span id="simTitle">Laboratoire interactif : Parabole &amp; Discriminant Δ</span></h2>
@@ -259,7 +283,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   </section>
 
   <!-- 4. Quiz interactif -->
-  <section class="card">
+  <section class="card no-print">
     <div class="sec-head">
       <div>
         <h2><span class="num">4</span>Exercices interactifs</h2>
@@ -496,7 +520,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   }
 
   var VIDEO_BANK = {
-    mtc1: { url: 'media/discriminant-taha.mp4', poster: 'media/discriminant-taha-poster.jpg' }
+    mtc1: { url: 'https://youtu.be/vpYikCOnEJQ', poster: '' },
+    mtc2: { url: 'https://youtu.be/l96ZPp0rH18', poster: '' },
+    mtc3: { url: 'https://youtu.be/tQ9gG0HcA7A', poster: '' },
+    m1b1: { url: 'https://youtu.be/ljxVN5ZaZQc', poster: '' }
   };
 
   function adaptVilleLesson(vl, all) {
@@ -683,6 +710,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
       gc.appendChild(ch);
     });
     if (terms.length) showTerm(0);
+
+    var pg = $('printGloss');
+    if (pg) {
+      pg.replaceChildren();
+      terms.forEach(function (g) {
+        var r = el('div', 'print-gloss-row');
+        var left = el('span', 'print-gloss-fr', g.fr + (g.en ? ' (' + g.en + ')' : ''));
+        r.appendChild(left);
+        r.appendChild(el('span', 'print-gloss-ar', g.ar || '—'));
+        pg.appendChild(r);
+      });
+    }
 
     // Simulateur parabole
     var tool = current.interactiveTool;
@@ -894,6 +933,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
       this.textContent = state.scriptOpen ? 'Masquer le scénario ▲' : 'Afficher le scénario ▼';
       this.setAttribute('aria-expanded', state.scriptOpen ? 'true' : 'false');
     });
+    var printPdfBtn = $('lcPrintPdf');
+    if (printPdfBtn) printPdfBtn.addEventListener('click', function () { window.print(); });
     $('catSearch').addEventListener('input', function () { searchQuery = this.value; renderCatalog(); });
     $('prevQ').addEventListener('click', function () { if (state.qIndex > 0) { state.qIndex--; renderQuiz(); } });
     $('nextQ').addEventListener('click', function () { if (current && state.qIndex < current.quiz.length - 1) { state.qIndex++; renderQuiz(); } });
