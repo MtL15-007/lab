@@ -6,6 +6,8 @@
  * id  : identifiant de la mission dans le jeu (voir MISSIONS dans index.html)
  * yt  : identifiant YouTube du short (la partie après youtu.be/)
  * t   : titre affiché sur la page serie.html
+ * label : (facultatif) l'étiquette affichée à la place de « Short n » quand la vidéo a sa propre
+ *        numérotation, par exemple « Ville · 01 ». Sans label, la carte affiche « Short n ».
  * code : code montré sur la carte de fin de la vidéo (S- puis 6 caractères, jamais 0 ni 1).
  *        Il est fixé AVANT le rendu : après publication, on ne peut plus l'ajouter sans re-rendre.
  *        Il ne voyage que par l'outil QR (outils/qr-shorts.html), jamais par le lien de serie.html.
@@ -20,8 +22,8 @@
       code: 'S-9XH2PT', reward: { k: 'mission', v: 'mtc2' } },
     { n: 3, id: 'mtc3', yt: 'tQ9gG0HcA7A', t: 'Étude d’une fonction parabole' },
     { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', t: 'Suites arithmétiques et géométriques' },
-    { n: 5, id: 'p5', yt: '91KT-Ai-ckw', t: 'Feux rouges ou rond-point ? La géométrie d’un carrefour' },
-    { n: 6, id: 'p6', yt: 'gZL3DYxxMg4', t: 'Électrique ou thermique en ville : où part l’énergie ?' }
+    { n: 5, id: 'p5', yt: '91KT-Ai-ckw', label: 'Ville · 01', t: 'Feux rouges ou rond-point ? La géométrie d’un carrefour' },
+    { n: 6, id: 'p6', yt: 'gZL3DYxxMg4', label: 'Ville · 02', t: 'Électrique ou thermique en ville : où part l’énergie ?' }
   ];
 
   /* Codes : un short peut porter un code (champ code + reward ci-dessus) ; la liste ci-dessous

@@ -56,7 +56,7 @@
       + '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'
       + '<span class="tri" aria-hidden="true">▶</span>'
       + '</button></div>'
-      + '<p class="sn">' + L('Short', 'Short') + ' ' + e.n + '</p>'
+      + '<p class="sn">' + esc(e.label || (L('Short', 'Short') + ' ' + e.n)) + '</p>'
       + '<h2>' + t + '</h2>'
       + '<p class="sl">'
       + '<a href="ville-maths/?m=' + encodeURIComponent(e.id) + '">▶ ' + L('Jouer la mission', 'Play the mission') + '</a>'
