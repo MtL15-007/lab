@@ -222,6 +222,19 @@ body[data-theme="5"] #hudL{border-color:rgba(230,180,90,.85)}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .fpill{border:1.5px solid #cfd5e6;background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
 .fpill.on{background:#1a2140;color:#fff;border-color:#1a2140}
+.ideacats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ideacats .fpill{font-size:14px;padding:7px 12px}
+#ideaText,.xferta{width:100%;box-sizing:border-box;min-height:90px;border:1.5px solid #cfd5e6;border-radius:12px;padding:10px;font:inherit;font-size:14.5px;resize:vertical}
+.ideameta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#5a6488;margin:4px 0}
+.ideared{color:#9a5200;font-weight:700}
+.ideanote{font-size:13px;color:#5a6488;background:#f3f5fb;border-radius:10px;padding:8px 10px;margin:6px 0}
+#ideaPreview{font-size:12px;background:#fff8d6;border:1px dashed #e0b800;border-radius:10px;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+.ideahp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.dresbox,.xferbox{background:#f5f7fc;border:1.5px solid #dfe4f2;border-radius:12px;padding:10px 12px;margin:10px 0}
+.dresbox h4,.xferbox h4{margin:0 0 6px;font-size:14.5px}
+.drescode,.xfercode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#fff;border:1px solid #d5dceb;border-radius:8px;padding:7px 9px;word-break:break-all;user-select:all;margin:6px 0}
+.dresrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.dresrow input{flex:1;min-width:140px;padding:8px 10px;border-radius:10px;border:1.5px solid #cfd5e6;font:inherit;font-size:13.5px}
 .dsteps{display:grid;gap:6px;margin:8px 0}
 .dstep{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d7eee7;border-radius:10px;padding:7px 10px;font-size:13.5px}
 .dstep.ok{background:#e4faf3;border-color:#19c3a6}
@@ -424,11 +437,52 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
    <button class="btn primary" data-close data-i18n="mResume">Reprendre</button>
    <button class="btn ghost hidden" id="mAbort" data-i18n="mAbort">Abandonner la mission</button>
    <button class="btn ghost" id="mLib">📚 Bibliothèque</button>
+   <button class="btn ghost hidden" id="mIdea">💬 Boîte à idées</button>
    <button class="btn yellow" id="mLevels" data-i18n="mLevels">Départements / Infini</button>
    <button class="btn ghost" id="mFinal" data-i18n="mFinal">Bilan</button>
+   <button class="btn ghost" id="mTransfer">📲 Transférer</button>
    <button class="btn ghost" id="mHome" data-i18n="mHome">Écran d’accueil</button>
    <a class="btn ghost" data-i18n="mLab" href="../index.html">← Retour au Labo</a>
   </div>
+ </div>
+</div>
+
+<!-- Boîte à idées : anonyme, lue uniquement par le parent superviseur -->
+<div id="idea" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+ <div class="card">
+  <p class="kicker" id="iKicker">Boîte à idées</p>
+  <h2 id="iTitle">Une idée pour la ville ?</h2>
+  <p class="ideanote" id="iNote">Anonyme, lu uniquement par le parent superviseur. N’écris ni ton nom, ni ton école, ni e-mail, ni numéro, ni pseudo.</p>
+  <div class="ideacats" id="iCats">
+   <button type="button" class="fpill" data-cat="idee">💡 Idée de jeu</button>
+   <button type="button" class="fpill" data-cat="erreur">❌ Erreur dans un exercice</button>
+   <button type="button" class="fpill" data-cat="ennui">😴 C’est ennuyeux</button>
+  </div>
+  <input type="text" id="ideaHp" class="ideahp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <textarea id="ideaText" maxlength="300" rows="4"></textarea>
+  <div class="ideameta"><span id="ideaRedacted" class="ideared"></span><span id="ideaCount">0 / 300</span></div>
+  <div id="ideaPreview" class="hidden"></div>
+  <div class="row"><button class="btn primary" id="iSend">Envoyer</button><button class="btn ghost" data-close id="iCancel">Annuler</button></div>
+ </div>
+</div>
+
+<!-- Transfert de progression entre appareils (sans compte, sans serveur) -->
+<div id="transfer" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="xTitle">
+ <div class="card">
+  <p class="kicker" id="xKicker">Transfert sans compte</p>
+  <h2 id="xTitle">Transférer ma progression</h2>
+  <p class="ideanote" id="xNote">Copie ce code pour retrouver tes étoiles et véhicules sur une tablette ou un téléphone. Aucune donnée personnelle n’est incluse.</p>
+  <div class="xferbox">
+   <h4 id="xExpH">📤 Ton code de sauvegarde</h4>
+   <div id="xOut" class="xfercode"></div>
+   <div class="row" style="margin-top:6px"><button type="button" class="btn yellow" id="xCopy">📋 Copier mon code</button></div>
+  </div>
+  <div class="xferbox">
+   <h4 id="xImpH">📥 Importer un code d’un autre appareil</h4>
+   <textarea id="xIn" class="xferta" rows="3" placeholder="LABO-..."></textarea>
+   <div class="row" style="margin-top:6px"><button type="button" class="btn primary" id="xApply">✅ Fusionner cette progression</button></div>
+  </div>
+  <div class="row"><button class="btn ghost" data-close id="xClose">Fermer</button></div>
  </div>
 </div>
 
@@ -440,7 +494,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
   <div class="bigstars" id="fStars" style="font-size:34px;letter-spacing:2px"></div>
   <p id="fText" style="text-align:center;font-weight:700"></p>
   <ul class="mlist" id="fList"></ul>
-  <div class="row"><button class="btn yellow" data-close data-i18n="fOk">Continuer à rouler</button><button class="btn ghost" id="fReset" data-i18n="fReset">Nouvelle partie (progression effacée)</button></div>
+  <div class="row"><button class="btn yellow" data-close data-i18n="fOk">Continuer à rouler</button><button class="btn ghost" id="fTransfer">📲 Transférer</button><button class="btn ghost" id="fReset" data-i18n="fReset">Nouvelle partie (progression effacée)</button></div>
   <p class="credit" data-i18n="fCredit">Jeu créé spécialement pour Le Labo.</p>
  </div>
 </div>
@@ -452,6 +506,8 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
 <script src="english.js"></script>
 <script src="lecons-data.js"></script>
 <script src="ambiance.js"></script>
+<script src="idees-clean.js"></script>
+<script src="duel-save.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -1835,15 +1891,18 @@ function dispatchDaily(idx){
  startMission(list[idx],{mode:'daily',dailyIdx:idx});
 }
 /* ---------------- Duel à deux (même appareil) et code de défi, sans serveur ---------------- */
-const DUEL_ROUNDS=3,DUEL_ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',DUEL_DL={all:'A',maths:'M',physique:'P',chimie:'C'};
-const DUEL_LD={A:'all',M:'maths',P:'physique',C:'chimie'};
+/* duel-save.js peut ne pas se charger (hors ligne, fichier bloqué) : le jeu doit continuer sans le Duel. */
+const DUEL_OK=!!(window.VilleDuelCodes&&typeof window.VilleDuelCodes.parseDuelCode==='function');
+const {DUEL_ROUNDS,DUEL_ABC,DUEL_DL,DUEL_LD,mulberry,hashStr,withSeed,newDuelCode,parseDuelCode,encodeResultCode,decodeResultCode}=DUEL_OK?window.VilleDuelCodes:{DUEL_ROUNDS:3,DUEL_ABC:'',DUEL_DL:{},DUEL_LD:{},mulberry:()=>Math.random,hashStr:()=>0,withSeed:(s,fn)=>fn(),newDuelCode:()=>'',parseDuelCode:()=>null,encodeResultCode:()=>'',decodeResultCode:()=>null};
 let duel=null;
-const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
-// les nombres d’un exercice dépendent du code : même code, mêmes nombres
-function withSeed(seed,fn){const R=Math.random;Math.random=mulberry(seed);try{return fn();}finally{Math.random=R;}}
-function newDuelCode(dept,level){let c='';for(let i=0;i<4;i++)c+=DUEL_ABC[Math.floor(Math.random()*DUEL_ABC.length)];return `${DUEL_DL[dept]||'A'}${level}-${c}`;}
-function parseDuelCode(t){const m=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^([AMPC])([1-5])([2-9A-HJKMNP-Z]{4})$/);if(!m)return null;return{code:`${m[1]}${m[2]}-${m[3]}`,dept:DUEL_LD[m[1]],level:+m[2]};}
+function copyTxt(t,okMsg){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(()=>toast(okMsg,2200)).catch(()=>toast(okMsg,2200));
+ }else{
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();toast(okMsg,2200);
+ }
+}
 function duelMissions(code,dept,level){const r=mulberry(hashStr('missions:'+code));
  const pool=MISSIONS.filter(m=>m.level===level&&(dept==='all'||m.dept===dept));const a=pool.slice();
  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
@@ -1853,7 +1912,7 @@ function duelMissions(code,dept,level){const r=mulberry(hashStr('missions:'+code
 const DUEL_START={x:2*B+W+170,y:3*B+W/2+LANE,a:0};
 const duelName=p=>(duel&&duel.names[p])||tr(`Joueur ${p+1}`,`Player ${p+1}`);
 const duelTotal=p=>duel.scores[p].reduce((s,v)=>s+(v||0),0);
-function startDuel(code,cfg){const pc=parseDuelCode(code);if(!pc){toast(tr('Ce code n’existe pas. Les codes sont créés par le jeu (ex. M3-K7QX, sans 0 ni 1) : demande-le à ton ami.','This code does not exist. Codes are made by the game (e.g. M3-K7QX, no 0 or 1): ask your friend for it.'),4200);return false;}
+function startDuel(code,cfg){if(!DUEL_OK){toast(tr('Le Duel n’a pas pu se charger. Recharge la page pour jouer à deux.','The Duel could not load. Reload the page to play with two.'),3600);return false;}const pc=parseDuelCode(code);if(!pc){toast(tr('Ce code n’existe pas. Les codes sont créés par le jeu (ex. M3-K7QX, sans 0 ni 1) : demande-le à ton ami.','This code does not exist. Codes are made by the game (e.g. M3-K7QX, no 0 or 1): ask your friend for it.'),4200);return false;}
  const n=cfg.players===1?1:2,ms=duelMissions(pc.code,pc.dept,pc.level);
  if(!ms.length){toast(tr('Aucune mission pour ce code.','No missions for this code.'));return false;}
  duel={code:pc.code,dept:pc.dept,level:pc.level,n,names:cfg.names.slice(0,n).map(x=>String(x||'').trim().slice(0,14)),ids:ms.map(m=>m.id),seed:hashStr('nombres:'+pc.code),turn:0,scores:Array.from({length:n},()=>Array(ms.length).fill(null))};
@@ -1882,12 +1941,20 @@ const duelDone=()=>duel.turn>=duel.n*duel.ids.length;
 function showDuelFinal(){active=null;save.mode='story';persist();updHud();recordDuelHist();
  const tots=duel.scores.map((_,p)=>duelTotal(p)),best=Math.max(...tots),win=tots.map((t,p)=>t===best?p:-1).filter(p=>p>=0);
  $('#dKicker').textContent=`⚔️ ${tr('Duel terminé','Duel over')} · ${duelSubj(duel)} · ${LV(duel.level).short}`;
- let sum;
+ let sum,remoteBox='';
+ const myResCode=duel.n===1?encodeResultCode(duel.code,duelName(0),duel.scores[0]):'';
  if(duel.n===1){
   $('#dTitle').textContent=tr(`${duelName(0)} : ${best} points`,`${duelName(0)}: ${best} points`);
   const prev=duelHist.slice(1).filter(e=>e.code===duel.code);
   const prevTxt=prev.length?`<br>${tr('Déjà joué sur cet appareil avec ce code','Already played on this device with this code')} : ${prev.slice(0,4).map(e=>e.names.map((_,p)=>`<b>${esc(dhName(e,p))}</b> ${dhTot(e,p)}`).join(', ')).join(' · ')}.`:'';
-  sum=tr(`Tu as joué seul. Pour savoir qui gagne, ton ami joue le même code <b>${duel.code}</b> sur son appareil, puis compare ton total avec le sien : le plus grand total gagne.`,`You played alone. To find out who wins, your friend plays the same code <b>${duel.code}</b> on their device, then you compare your two totals: the bigger total wins.`)+prevTxt;
+  sum=tr(`Tu as joué seul. Envoie le code du défi <b>${duel.code}</b> (ou ton code résultat ci-dessous) à ton ami, puis colle son code résultat ici pour afficher automatiquement le gagnant !`,`You played alone. Send challenge code <b>${duel.code}</b> (or your result code below) to your friend, then paste their result code here to see the winner automatically!`)+prevTxt;
+  remoteBox=`<div class="dresbox">
+   <h4>📤 ${tr('Ton code résultat (à envoyer à ton ami)','Your result code (send to your friend)')}</h4>
+   <div class="drescode" id="dMyRes">${esc(myResCode)}</div>
+   <div class="dresrow"><button type="button" class="btn yellow" id="dCopyRes">📋 ${tr('Copier mon code résultat','Copy my result code')}</button><button type="button" class="btn ghost" id="dCopyLink">🔗 ${tr('Copier le lien du défi','Copy challenge link')}</button></div>
+   <h4 style="margin-top:10px">🏆 ${tr('Comparer avec le code résultat de ton ami','Compare with your friend’s result code')}</h4>
+   <div class="dresrow"><input type="text" id="dCmpIn" maxlength="160" autocomplete="off" placeholder="R-..." aria-label="${tr('Code résultat de ton ami','Your friend’s result code')}"><button type="button" class="btn primary" id="dCmpBtn">⚔️ ${tr('Comparer','Compare')}</button></div>
+  </div>`;
  }else if(win.length>1){
   $('#dTitle').textContent=tr(`Égalité à ${best} points !`,`A tie at ${best} points!`);
   sum=tr(`${duel.names.map((_,p)=>`<b>${esc(duelName(p))}</b> ${tots[p]}`).join(' · ')}. Même total : personne ne gagne cette fois.`,`${duel.names.map((_,p)=>`<b>${esc(duelName(p))}</b> ${tots[p]}`).join(' · ')}. Same total: nobody wins this time.`);
@@ -1896,7 +1963,18 @@ function showDuelFinal(){active=null;save.mode='story';persist();updHud();record
   $('#dTitle').textContent=tr(`🏆 ${duelName(w)} gagne !`,`🏆 ${duelName(w)} wins!`);
   sum=tr(`<b>${esc(duelName(w))}</b> ${tots[w]} points · <b>${esc(duelName(l))}</b> ${tots[l]} points. ${esc(duelName(w))} gagne avec ${gap} point${gap>1?'s':''} d’avance.`,`<b>${esc(duelName(w))}</b> ${tots[w]} points · <b>${esc(duelName(l))}</b> ${tots[l]} points. ${esc(duelName(w))} wins by ${gap} point${gap>1?'s':''}.`);
  }
- $('#dBody').innerHTML=`<p class="dsum">${sum}</p>`+duelTable(duel.n>1?win:null)+`<p>${tr('Code du défi','Challenge code')} : <span class="dcode">${duel.code}</span></p><p style="color:#5a6488;font-size:14px">${tr('Un ami peut entrer ce code dans l’onglet ⚔️ Duel pour jouer exactement les mêmes missions, avec les mêmes nombres, puis comparer son total au vôtre. Le résultat est aussi gardé dans l’historique des duels.','A friend can enter this code in the ⚔️ Duel tab to play exactly the same missions, with the same numbers, and then compare totals with yours. The result is also kept in the duel history.')}</p>`;
+ $('#dBody').innerHTML=`<p class="dsum">${sum}</p>`+duelTable(duel.n>1?win:null)+remoteBox+`<p>${tr('Code du défi','Challenge code')} : <span class="dcode">${duel.code}</span></p><p style="color:#5a6488;font-size:14px">${tr('Un ami peut entrer ce code dans l’onglet ⚔️ Duel pour jouer exactement les mêmes missions, avec les mêmes nombres, puis comparer son résultat au tien. Le résultat est aussi gardé dans l’historique des duels.','A friend can enter this code in the ⚔️ Duel tab to play exactly the same missions, with the same numbers, and then compare results with yours. The result is also kept in the duel history.')}</p>`;
+ if(duel.n===1){
+  const cb=$('#dCopyRes');if(cb)cb.addEventListener('click',()=>copyTxt(myResCode,tr('Code résultat copié ! 📋','Result code copied! 📋')));
+  const cl=$('#dCopyLink');if(cl)cl.addEventListener('click',()=>{const u=location.origin+location.pathname+'?duel='+encodeURIComponent(duel.code);copyTxt(u,tr('Lien du défi copié ! 🔗','Challenge link copied! 🔗'));});
+  const cmp=$('#dCmpBtn');if(cmp)cmp.addEventListener('click',()=>{
+   const inp=$('#dCmpIn');const fr=decodeResultCode(inp?inp.value:'');
+   if(!fr){toast(tr('Code résultat invalide (il commence par R-…).','Invalid result code (it starts with R-…).'),3000);return;}
+   if(fr.code!==duel.code){toast(tr(`Ce résultat est pour le code ${fr.code}, pas ${duel.code} !`,`That result is for code ${fr.code}, not ${duel.code}!`),3400);return;}
+   duel.n=2;duel.names=[duel.names[0]||'',fr.name||tr('Ami','Friend')];duel.scores=[duel.scores[0],fr.scores];duel.histSaved=false;
+   showDuelFinal();sfx('win');if(v3d)v3d.spawnConfetti(car.x,car.y);
+  });
+ }
  const cfg={players:duel.n,names:duel.names};
  duelButtons([{t:tr('🔁 Revanche (nouvelles missions)','🔁 Rematch (new missions)'),cls:'yellow',f:()=>{hide('#duel');startDuel(newDuelCode(duel.dept,duel.level),cfg);}},
   {t:tr('🔁 Rejouer ce code','🔁 Replay this code'),f:()=>{hide('#duel');startDuel(duel.code,cfg);}},
@@ -1929,9 +2007,9 @@ function duelHowHTML(){
   <h4>📱📱 ${tr('Défi sur deux appareils','Challenge on two devices')}</h4>
   <ol><li>${tr('Le premier joueur choisit <b>👤 1 pilote</b>, la matière et le palier, puis touche <b>⚔️ Lancer un nouveau duel</b>.','The first player picks <b>👤 1 driver</b>, the subject and the tier, then taps <b>⚔️ Start a new duel</b>.')}</li>
   <li>${tr('Le jeu crée un code, par exemple M3-K7QX. Il est écrit en haut du duel et sur l’écran de fin.','The game makes a code, for example M3-K7QX. It is shown at the top of the duel and on the end screen.')}</li>
-  <li>${tr('Il donne ce code à son ami.','They give that code to their friend.')}</li>
+  <li>${tr('Il donne ce code (ou le lien du défi) à son ami.','They give that code (or challenge link) to their friend.')}</li>
   <li>${tr('Sur son propre appareil, l’ami choisit <b>👤 1 pilote</b>, écrit le code dans la case et touche <b>🔑 Jouer ce code</b>. Il a les mêmes missions avec les mêmes nombres.','On their own device, the friend picks <b>👤 1 driver</b>, types the code in the box and taps <b>🔑 Play this code</b>. They get the same missions with the same numbers.')}</li>
-  <li>${tr('Compare ton total avec celui de ton ami : le plus grand gagne. Chaque total reste dans l’historique de son appareil.','Compare your two totals: the bigger one wins. Each total stays in the history of its own device.')}</li></ol>
+  <li>${tr('À la fin, échange ton <b>code résultat (R-…)</b> avec ton ami et colle le sien pour afficher automatiquement le tableau comparatif et le gagnant !','At the end, swap your <b>result codes (R-…)</b> and paste your friend’s code to automatically see the comparison table and winner!')}</li></ol>
   <p class="tip">🔑 ${tr('On n’invente jamais un code : c’est toujours le jeu qui le crée. Un code a une lettre, un chiffre de 1 à 5, un tiret et 4 signes, sans 0 ni 1 (par exemple M3-K7QX).','Never make up a code: the game always creates it. A code has a letter, a digit from 1 to 5, a dash and 4 characters, with no 0 and no 1 (for example M3-K7QX).')}</p></details>`;}
 function duelHistHTML(){
  if(!duelHist.length)return `<div class="dhist"><h3>📜 ${tr('Historique des duels','Duel history')}</h3><p style="color:#5a6488;font-size:13px;margin:0">${tr('Aucun duel terminé pour l’instant. Les résultats s’enregistrent ici, sur cet appareil seulement.','No finished duel yet. Results are saved here, on this device only.')}</p></div>`;
@@ -2084,9 +2162,81 @@ function openMenu(){
  L.innerHTML=missionsOf(save.level,save.dept).map(m=>`<li><span class="mi">${m.icon}</span><span class="mt"><b>${m.title}</b><small>${m.topic} · ${PLACES[m.place].name}</small></span><span class="ms">${isLocked(m)?'🔒':starStr(save.stars[m.id]||0)}</span>${isLocked(m)?`<button class="btn" data-lock="${m.id}" ${active?'disabled':''}>🔒</button>`:`<button class="btn" data-gps="${m.id}" ${active?'disabled':''}>GPS</button>`}</li>`).join('');
  L.querySelectorAll('[data-lock]').forEach(b=>b.addEventListener('click',()=>{const m=MISSIONS.find(x=>x.id===b.dataset.lock);hide('#menu');openLock(m);}));
  $('#mLib').textContent=tr('📚 Bibliothèque','📚 Library');
+ const ideaUrl=window.IdeesClean?IdeesClean.resolveUrl():'';
+ $('#mIdea').textContent=tr('💬 Boîte à idées','💬 Idea box');$('#mIdea').classList.toggle('hidden',!ideaUrl);
+ $('#mTransfer').textContent=tr('📲 Transférer','📲 Transfer');
  L.querySelectorAll('[data-gps]').forEach(b=>b.addEventListener('click',()=>{const m=MISSIONS.find(x=>x.id===b.dataset.gps);gpsTarget=m.place;curRoute=null;hide('#menu');toast(`GPS : ${PLACES[m.place].name}`);}));
  $('#mAbort').classList.toggle('hidden',!active);show('#menu');
 }
+/* Boîte à idées : anonyme, aucune donnée personnelle, nettoyée client + Worker */
+let ideaCat=null;const IDEA_WAIT=60000;
+function ideaUpd(){
+ const raw=$('#ideaText').value;
+ $('#ideaCount').textContent=`${raw.length} / 300`;
+ const cl=window.IdeesClean?IdeesClean.clean(raw):raw;
+ $('#ideaRedacted').textContent=cl.indexOf('[…]')!==-1?tr('🔒 Contact/lien masqué automatiquement','🔒 Contact/link auto-hidden'):'';
+ $('#iSend').disabled=!ideaCat||cl.replace(/\[…\]/g,'').trim().length<3;
+}
+function openIdea(){
+ ideaCat=null;$('#ideaText').value='';$('#ideaHp').value='';$('#ideaPreview').classList.add('hidden');
+ $('#iKicker').textContent=tr('Boîte à idées · Anonyme','Idea box · Anonymous');
+ $('#iTitle').textContent=tr('Une idée pour la ville ?','An idea for the city?');
+ $('#iNote').textContent=tr('Anonyme, lu uniquement par le parent superviseur. N’écris ni ton nom, ni ton école, ni e-mail, ni numéro, ni pseudo.','Anonymous, read only by the supervising parent. Do not write your name, school, email, phone number, or handle.');
+ const L={idee:['💡 Idée de jeu','💡 Game idea'],erreur:['❌ Erreur dans un exercice','❌ Mistake in an exercise'],ennui:['😴 C’est ennuyeux','😴 It’s boring']};
+ document.querySelectorAll('#iCats [data-cat]').forEach(b=>{b.textContent=tr(...L[b.dataset.cat]);b.classList.remove('on');});
+ $('#ideaText').placeholder=tr('Écris ton idée ici (300 caractères au plus)','Write your idea here (300 characters max)');
+ $('#iSend').textContent=tr('Envoyer','Send');$('#iCancel').textContent=tr('Annuler','Cancel');
+ ideaUpd();show('#idea');setTimeout(()=>$('#ideaText').focus(),50);
+}
+document.querySelectorAll('#iCats [data-cat]').forEach(b=>b.addEventListener('click',()=>{ideaCat=b.dataset.cat;document.querySelectorAll('#iCats [data-cat]').forEach(x=>x.classList.toggle('on',x===b));ideaUpd();}));
+$('#ideaText').addEventListener('input',ideaUpd);
+$('#mIdea').addEventListener('click',()=>{hide('#menu');openIdea();});
+$('#iSend').addEventListener('click',async()=>{
+ const url=window.IdeesClean?IdeesClean.resolveUrl():'';
+ if(!url)return;
+ const body={cat:ideaCat,text:$('#ideaText').value,district:curDistrict,hp:$('#ideaHp').value};
+ const rec=window.IdeesClean&&IdeesClean.record(body);
+ if(!rec){toast(tr('Choisis un type et écris au moins quelques mots.','Pick a type and write a few words.'));return;}
+ let last=0;try{last=+localStorage.getItem('villeIdeeT')||0;}catch(e){}
+ if(Date.now()-last<IDEA_WAIT){toast(tr('Merci ! Attends une minute avant d’envoyer une autre idée.','Thanks! Wait a minute before sending another idea.'));return;}
+ if(url==='apercu'){
+  const P=$('#ideaPreview');P.textContent=tr('Aperçu (rien n’a été envoyé) — voici exactement ce qui serait enregistré :\n','Preview (nothing was sent) — this is exactly what would be stored:\n')+JSON.stringify(rec,null,1);P.classList.remove('hidden');
+  toast(tr('Aperçu : rien n’a été envoyé.','Preview: nothing was sent.'),2600);return;
+ }
+ $('#iSend').disabled=true;
+ try{
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cat:rec.cat,text:rec.text,district:rec.district,hp:body.hp}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  try{localStorage.setItem('villeIdeeT',String(Date.now()));}catch(e){}
+  hide('#idea');toast(tr('Merci ! Ton idée est bien arrivée. 💬','Thanks! Your idea arrived. 💬'),2600);
+ }catch(e){toast(tr('L’envoi n’a pas marché. Réessaie plus tard.','Sending didn’t work. Try again later.'),2600);ideaUpd();}
+});
+/* Transfert de progression entre appareils par code (LABO-..., zéro compte, zéro donnée personnelle) */
+function openTransfer(){
+ const code=window.VilleSaveCode?VilleSaveCode.exportSave(save):'';
+ $('#xKicker').textContent=tr('Transfert sans compte','Account-free transfer');
+ $('#xTitle').textContent=tr('Transférer ma progression','Transfer my progress');
+ $('#xNote').textContent=tr('Copie ce code pour retrouver tes étoiles et véhicules sur une tablette ou un téléphone. Aucune donnée personnelle n’est incluse.','Copy this code to bring your stars and vehicles to a tablet or phone. No personal data is included.');
+ $('#xExpH').textContent=tr('📤 Ton code de sauvegarde','📤 Your backup code');
+ $('#xOut').textContent=code;
+ $('#xCopy').textContent=tr('📋 Copier mon code','📋 Copy my code');
+ $('#xImpH').textContent=tr('📥 Importer un code d’un autre appareil','📥 Import a code from another device');
+ $('#xIn').value='';
+ $('#xApply').textContent=tr('✅ Fusionner cette progression','✅ Merge this progress');
+ $('#xClose').textContent=tr('Fermer','Close');
+ show('#transfer');
+}
+$('#mTransfer').addEventListener('click',()=>{hide('#menu');openTransfer();});
+$('#fTransfer').addEventListener('click',()=>{hide('#final');openTransfer();});
+$('#xCopy').addEventListener('click',()=>copyTxt($('#xOut').textContent,tr('Code de sauvegarde copié ! 📋','Backup code copied! 📋')));
+$('#xApply').addEventListener('click',()=>{
+ const imp=window.VilleSaveCode&&VilleSaveCode.importSave($('#xIn').value,MISSIONS.map(m=>m.id));
+ if(!imp){toast(tr('Code invalide ou incomplet (il commence par LABO-…).','Invalid or incomplete code (it starts with LABO-…).'),3000);return;}
+ const gained=VilleSaveCode.mergeSave(save,imp);
+ if(VEH[imp.veh]&&vehUnlocked(imp.veh)){save.veh=imp.veh;car.type=imp.veh;car.col=VEH[imp.veh].col;}
+ persist();updHud();hide('#transfer');
+ toast(tr(`Progression fusionnée ! ★ ${totalStars()}/${MAXS}${gained?` (+${gained} ★)`:''}`,`Progress merged! ★ ${totalStars()}/${MAXS}${gained?` (+${gained} ★)`:''}`),3400);
+});
 $('#bMenu').addEventListener('click',()=>{if(playing)openMenu()});$('#mini').addEventListener('click',()=>{if(playing)openMenu()});
 function updCamBtn(){$('#bCam').textContent={chase:'3D',hood:'🏎️',drone:'🚁','2d':'2D'}[camMode]||'3D';}
 function cycleCam(){
@@ -2127,6 +2277,7 @@ function openFinal(){
  $('#fTitle').textContent=all?tr('Bravo, Lauréat des Sciences 3D !','Well done, 3D Science Laureate!'):`${tr('Bilan','Summary')} · ${getRank()}`;
  $('#fStars').innerHTML=`★ ${t} / ${MAXS}`;
  $('#fText').textContent=tr(`${totalPts()} points · ${MISSIONS.filter(m=>save.stars[m.id]).length}/${MISSIONS.length} missions réussies · 🔥 Record Infini : ${save.infBest} · 📅 Défis du jour : ${save.daily.totalDays||0}`,`${totalPts()} points · ${MISSIONS.filter(m=>save.stars[m.id]).length}/${MISSIONS.length} missions done · 🔥 Infinite record: ${save.infBest} · 📅 Daily challenges: ${save.daily.totalDays||0}`);
+ $('#fTransfer').textContent=tr('📲 Transférer ma progression','📲 Transfer my progress');
  $('#fList').innerHTML=DEPT_KEYS.map(dk=>{
   const D=DEPTS[dk];
   return `<li class="lh"><span>${D.icon} ${D.name}</span><span>★ ${deptStars(dk)}/${deptMax(dk)}</span></li>`+
@@ -2323,7 +2474,7 @@ $('#lvBack').addEventListener('click',()=>{hide('#levels');if(lvFromStart)openSt
 const GAMEKEYS=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','Space'];
 addEventListener('keydown',e=>{
  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;
- if(overlayOpen()){if(e.key==='Escape'){const o=document.querySelector('.overlay:not(.hidden)');if(o&&(['help','menu','final','intro','lib','lock'].includes(o.id)||(o.id==='levels'&&!lvFromStart)))hide('#'+o.id);}return;}
+ if(overlayOpen()){if(e.key==='Escape'){const o=document.querySelector('.overlay:not(.hidden)');if(o&&(['help','menu','final','intro','lib','lock','idea','transfer'].includes(o.id)||(o.id==='levels'&&!lvFromStart)))hide('#'+o.id);}return;}
  if(GAMEKEYS.includes(e.code))e.preventDefault();
  keys[e.code]=true;
  if(!e.repeat&&(e.code==='Space'||e.code==='Enter'||e.code==='NumpadEnter'))action();
@@ -2387,7 +2538,14 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
 buildLayer();
 if(window.createVille3D){try{v3d=window.createVille3D(cv3,{WW,WH,buildings,trees,lamps,statics,props,lights:LIGHTS,car,groundCanvas:groundLayer});}catch(e){console.warn('3D fallback to 2D:',e);v3d=null;}}
 if(!v3d)camMode='2d';
-resize();setSoundBtn();updCamBtn();updDriveBtn();updTimeIcon();updHud();applyLang();openStart();openFromLink();requestAnimationFrame(loop);
+resize();setSoundBtn();updCamBtn();updDriveBtn();updTimeIcon();updHud();applyLang();openStart();openFromLink();
+try{
+ const qDuel=new URLSearchParams(location.search).get('duel');
+ const pc=qDuel&&parseDuelCode(qDuel);
+ if(pc){duelCodeDraft=pc.code;save.duelCfg.players=1;persist();hide('#start');openLevels(true,'duel');toast(tr(`⚔️ Défi ${pc.code} prêt : touche « Jouer ce code » !`,`⚔️ Challenge ${pc.code} ready: tap “Play this code”!`),3600);}
+}catch(_){}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){navigator.serviceWorker.register('../sw.js').catch(()=>{});}
+requestAnimationFrame(loop);
 $('#bMusic').addEventListener('click',e=>{e.currentTarget.blur();toggleMusic();});
 $('#stMusic').addEventListener('click',toggleMusic);$('#mMusic').addEventListener('click',toggleMusic);
 $('#stLang').addEventListener('click',toggleLang);$('#mLang').addEventListener('click',toggleLang);$('#mVoice').addEventListener('click',toggleVoice);
@@ -2401,7 +2559,7 @@ window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a)
  get driveMode(){return save.drive},setDriveMode(m){if(DRIVE_MODES[m]){save.drive=m;persist();updDriveBtn();}},
  get dept(){return save.dept},get depts(){return Object.keys(DEPTS)},dailyMissions,dispatchInfinite,dispatchDaily,
  get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,dept:m.dept,level:m.level,place:m.place,dest:m.dest})),levels:LEVELS.map(L=>({n:L.n,need:L.need})),
- genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;steerVal=0;thVal=0;lastSteer=0;cam.x=x;cam.y=y;if(v3d)v3d.snapCamera(car);},setTime(t){dayT=t;updTimeIcon();},get save(){return JSON.parse(JSON.stringify(save))},rects,toggleLang,get lang(){return save.lang},get theme(){return curTheme},navVoice,missionText(id){const m=MISSIONS.find(x=>x.id===id);return{title:m.title,topic:m.topic,intro:m.intro}},placeName(k){return PLACES[k].name},rank:()=>getRank()};
+ genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;steerVal=0;thVal=0;lastSteer=0;cam.x=x;cam.y=y;if(v3d)v3d.snapCamera(car);},setTime(t){dayT=t;updTimeIcon();},get save(){return JSON.parse(JSON.stringify(save))},rects,toggleLang,get lang(){return save.lang},get theme(){return curTheme},navVoice,missionText(id){const m=MISSIONS.find(x=>x.id===id);return{title:m.title,topic:m.topic,intro:m.intro}},placeName(k){return PLACES[k].name},rank:()=>getRank(),openIdea,openTransfer,encodeResultCode,decodeResultCode};
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'></script><!-- End Cloudflare Web Analytics --></body>

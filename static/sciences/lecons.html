@@ -114,6 +114,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 .delta-val{font-family:ui-monospace,Consolas,monospace;font-size:1.45rem;font-weight:800;color:var(--accent);margin:.25rem 0}
 .roots-txt{font-size:.88rem;color:var(--muted)}
 .sl-box{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:.75rem .9rem;display:grid;gap:.5rem}
+.sl-row[hidden]{display:none}
 .sl-row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:.5rem;font-size:.86rem;font-weight:700}
 .sl-row input{width:100%;accent-color:var(--accent)}
 
@@ -172,7 +173,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   <section class="card no-print">
     <div class="cat-top">
       <div>
-        <h2 class="cat-title">📚 Leçons interactives de Le Labo (<span id="catCount">26</span> fiches)</h2>
+        <h2 class="cat-title">📚 Leçons interactives de Le Labo (<span id="catCount">27</span> fiches)</h2>
         <p class="sec-sub">Toutes les fiches de Maths, Physique et Chimie de la plateforme avec résumé, lexique FR/AR/EN, simulateur et quiz.</p>
       </div>
       <input id="catSearch" class="cat-search" type="search" placeholder="Rechercher une leçon…">
@@ -202,8 +203,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   <section class="card no-print">
     <div class="sec-head">
       <div>
-        <h2><span class="num">1</span>Vidéo &amp; Explication guidée</h2>
-        <p class="sec-sub">Espace vidéo prêt (YouTube/MP4) + scénario étape par étape tiré de la fiche de cours.</p>
+        <h2><span class="num">1</span><span id="vTitle">Explication guidée</span></h2>
+        <p id="vSub" class="sec-sub">Scénario étape par étape tiré de la fiche de cours.</p>
       </div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap">
         <button id="toggleScript" type="button" class="btn" aria-expanded="false">Afficher le scénario ▼</button>
@@ -246,8 +247,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   <section id="simCard" class="card sim-card no-print" hidden>
     <div class="sec-head">
       <div>
-        <h2><span class="num">3</span>Laboratoire interactif : Parabole &amp; Discriminant Δ</h2>
-        <p class="sec-sub">Fais varier a, b et c pour observer le signe de Δ = b² − 4ac, le sommet et les racines en direct.</p>
+        <h2><span class="num">3</span><span id="simTitle">Laboratoire interactif : Parabole &amp; Discriminant Δ</span></h2>
+        <p id="simSub" class="sec-sub">Fais varier a, b et c pour observer le signe de Δ = b² − 4ac, le sommet et les racines en direct.</p>
       </div>
     </div>
     <div class="sim-grid">
@@ -260,6 +261,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
           <circle id="paraVertex" r="5.5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
           <circle id="paraR1" r="5.5" fill="#DC2626" stroke="#fff" stroke-width="2" visibility="hidden"/>
           <circle id="paraR2" r="5.5" fill="#DC2626" stroke="#fff" stroke-width="2" visibility="hidden"/>
+          <line id="paraTan" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" visibility="hidden"/>
+          <circle id="paraT0" r="5.5" fill="#D97706" stroke="#fff" stroke-width="2" visibility="hidden"/>
         </svg>
       </div>
       <div class="sim-panel">
@@ -273,6 +276,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
           <label class="sl-row"><span>a = <b id="valA">1</b></span><input id="slA" type="range" min="-3" max="3" step="0.5" value="1"></label>
           <label class="sl-row"><span>b = <b id="valB">-5</b></span><input id="slB" type="range" min="-6" max="6" step="1" value="-5"></label>
           <label class="sl-row"><span>c = <b id="valC">6</b></span><input id="slC" type="range" min="-6" max="6" step="1" value="6"></label>
+          <label id="rowX0" class="sl-row" hidden><span>x₀ = <b id="valX0">4</b></span><input id="slX0" type="range" min="-6" max="6" step="0.5" value="4"></label>
         </div>
       </div>
     </div>
@@ -468,41 +472,49 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     return 'Collège · Le Labo';
   }
 
+  // Distracteurs : les leçons qui suivent celle-ci dans la même matière (en boucle),
+  // pour que chaque fiche ait ses propres mauvaises réponses.
+  function pickOthers(vl, all, n, getText, answer) {
+    var same = all.filter(function (x) { return inferSubject(x.id) === inferSubject(vl.id); });
+    var pool = same.length > n ? same : all;
+    var start = pool.indexOf(vl);
+    var out = [];
+    for (var k = 1; k < pool.length && out.length < n; k++) {
+      var x = pool[(start + k + pool.length) % pool.length];
+      if (x === vl) continue;
+      var t = getText(x);
+      if (t && t !== answer && out.indexOf(t) === -1) out.push(t);
+    }
+    return out;
+  }
+
   function buildQuizForVille(vl, all) {
     var fr = vl.fr;
-    var others = all.filter(function (x) { return x.id !== vl.id; });
-    var sameCat = others.filter(function (x) { return inferSubject(x.id) === inferSubject(vl.id); });
-    var pool = sameCat.length >= 3 ? sameCat : others;
-    var f0 = fr.f.split('·')[0].trim();
-    var wrongFormulas = pool.slice(0, 3).map(function (x) { return x.fr.f.split('·')[0].trim(); });
-    var q1Opts = [f0].concat(wrongFormulas).sort();
-
-    var finalStep = fr.ex.s[fr.ex.s.length - 1];
-    var wrongSteps = pool.slice(0, 3).map(function (x) { return x.fr.ex.s[x.fr.ex.s.length - 1]; });
-    var q2Opts = [finalStep].concat(wrongSteps).sort();
-
-    var wrongTips = pool.slice(1, 4).map(function (x) { return x.fr.tip; });
-    while (wrongTips.length < 3 && others.length) wrongTips.push(others[wrongTips.length].fr.tip);
-    var q3Opts = [fr.tip].concat(wrongTips.slice(0, 3)).sort();
-
+    var first = function (f) { return f.split('·')[0].trim(); };
+    var last = function (x) { return x.fr.ex.s[x.fr.ex.s.length - 1]; };
+    var f0 = first(fr.f);
+    var finalStep = last(vl);
     return [
       {
         question: 'Quelle formule essentielle correspond à la leçon « ' + fr.t + ' » ?',
-        options: q1Opts,
+        options: [f0].concat(pickOthers(vl, all, 3, function (x) { return first(x.fr.f); }, f0)).sort(),
         answer: f0,
-        feedback: 'Exact ! Formule complète : ' + fr.f
+        praise: 'Exact !',
+        explain: 'Formule complète : ' + fr.f
       },
       {
         question: 'Exemple résolu — ' + fr.ex.q + ' Quelle est la conclusion correcte ?',
-        options: q2Opts,
+        options: [finalStep].concat(pickOthers(vl, all, 3, last, finalStep)).sort(),
         answer: finalStep,
-        feedback: 'Très bien ! Étapes : ' + fr.ex.s.join(' → ')
+        praise: 'Très bien !',
+        explain: 'Étapes : ' + fr.ex.s.join(' → ')
       },
       {
         question: 'Quel réflexe / astuce faut-il retenir pour « ' + fr.t + ' » ?',
-        options: q3Opts,
+        options: [fr.tip].concat(pickOthers(vl, all, 3, function (x) { return x.fr.tip; }, fr.tip)).sort(),
         answer: fr.tip,
-        feedback: 'Bravo ! ' + fr.idea
+        praise: 'Bravo !',
+        explain: fr.idea
       }
     ];
   }
@@ -517,7 +529,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
   function adaptVilleLesson(vl, all) {
     var subj = inferSubject(vl.id);
     var lvl = inferLevel(vl.id);
-    var hasParaSim = (vl.id === 'mtc1' || vl.id === 'mtc3' || vl.id === 'm1b2');
+    var tool = (vl.id === 'mtc1' || vl.id === 'mtc3') ? 'parabola' : (vl.id === 'm1b2' ? 'tangent' : null);
     var media = VIDEO_BANK[vl.id] || null;
     return {
       id: vl.id,
@@ -527,12 +539,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
       level: lvl,
       videoUrl: media ? media.url : '',
       videoPoster: media ? media.poster : '',
-      interactiveTool: hasParaSim ? 'parabola' : null,
+      interactiveTool: tool,
       script: [
-        { time: '00:00', text: 'Idée clé : ' + vl.fr.idea },
-        { time: '00:35', text: 'Formules à connaître : ' + vl.fr.f },
-        { time: '01:10', text: 'Exemple guidé : ' + vl.fr.ex.q + ' → ' + vl.fr.ex.s.join(' ') },
-        { time: '01:55', text: 'Astuce à retenir : ' + vl.fr.tip }
+        { time: '1', text: 'Idée clé : ' + vl.fr.idea },
+        { time: '2', text: 'Formules à connaître : ' + vl.fr.f },
+        { time: '3', text: 'Exemple guidé : ' + vl.fr.ex.q + ' → ' + vl.fr.ex.s.join(' ') },
+        { time: '4', text: 'Astuce à retenir : ' + vl.fr.tip }
       ],
       summary: [
         { label: 'Idée clé', rule: vl.fr.idea, example: vl.en ? ('In English: ' + vl.en.idea) : '' },
@@ -601,12 +613,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     $('lPct').textContent = pct + '%';
     $('lBar').style.width = pct + '%';
     $('lScore').textContent = answered ? (correct + ' / ' + total + ' ✓') : '';
+    var need = Math.ceil(total * 2 / 3);
+    var passed = total && answered === total && correct >= need;
     $('lStatus').textContent = answered === 0
-      ? 'Réponds aux exercices ci-dessous pour valider cette fiche'
+      ? ('Réponds aux exercices ci-dessous pour valider cette fiche (' + need + ' / ' + total + ' minimum)')
       : answered < total
         ? (answered + ' question(s) sur ' + total + ' complétée(s)')
-        : ('Fiche terminée ! Score : ' + correct + ' / ' + total);
-    if (total && answered === total) {
+        : passed
+          ? ('Fiche validée ! Score : ' + correct + ' / ' + total)
+          : ('Score : ' + correct + ' / ' + total + '. Il faut ' + need + ' bonnes réponses pour valider : recommence !');
+    if (passed) {
       saveDone(current.id);
       renderCatalog();
     }
@@ -622,6 +638,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     var vb = $('videoBox');
     vb.replaceChildren();
     vb.classList.remove('has-media');
+    $('vTitle').textContent = current.videoUrl ? 'Vidéo & Explication guidée' : 'Explication guidée';
+    $('vSub').textContent = current.videoUrl
+      ? 'Vidéo de la leçon + scénario étape par étape tiré de la fiche de cours.'
+      : 'Scénario étape par étape tiré de la fiche de cours.';
     if (current.videoUrl) {
       vb.hidden = false;
       vb.classList.add('has-media');
@@ -704,8 +724,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     }
 
     // Simulateur parabole
-    $('simCard').hidden = current.interactiveTool !== 'parabola';
-    if (!($('simCard').hidden)) drawParabola();
+    var tool = current.interactiveTool;
+    $('simCard').hidden = !tool;
+    if (tool) setupSim(tool);
+    renumberSections();
 
     renderQuiz();
   }
@@ -746,7 +768,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     var fb = $('qFb');
     if (existing) {
       fb.className = 'fb show ' + (existing.ok ? 'ok' : 'no');
-      fb.textContent = (existing.ok ? '✅ ' : '❌ Bonne réponse : ' + q.answer + ' — ') + (q.feedback || '');
+      fb.textContent = existing.ok
+        ? ('✅ ' + (q.praise ? q.praise + ' ' : '') + (q.explain || ''))
+        : ('❌ Pas tout à fait. Bonne réponse : ' + q.answer + (q.explain ? ' — ' + q.explain : ''));
     } else { fb.className = 'fb'; fb.textContent = ''; }
 
     $('prevQ').disabled = state.qIndex === 0;
@@ -758,9 +782,38 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
       $('resScore').textContent = sc + ' / ' + quiz.length;
       $('resMsg').textContent = sc === quiz.length
         ? '🎉 Parfait ! Tu maîtrises cette leçon.'
-        : '👏 Bien joué ! Relis le résumé si besoin et recommence pour viser 100 %.';
+        : sc >= Math.ceil(quiz.length * 2 / 3)
+          ? '👏 Bien joué ! Relis le résumé si besoin et recommence pour viser 100 %.'
+          : '📖 Relis le résumé et la formule clé, puis recommence : il faut ' + Math.ceil(quiz.length * 2 / 3) + ' bonnes réponses pour valider.';
       res.hidden = false;
     } else res.hidden = true;
+  }
+
+  // Numéros 1, 2, 3… seulement pour les sections affichées
+  function renumberSections() {
+    var nums = document.querySelectorAll('main.wrap > section .sec-head .num');
+    var n = 0;
+    for (var i = 0; i < nums.length; i++) {
+      var sec = nums[i].closest('section');
+      if (sec && !sec.hidden) nums[i].textContent = String(++n);
+    }
+  }
+
+  var SIM_START = {
+    parabola: { a: 1, b: -5, c: 6, x0: 4 },
+    tangent: { a: 1, b: -6, c: 1, x0: 4 }
+  };
+  function setupSim(tool) {
+    var st = SIM_START[tool] || SIM_START.parabola;
+    $('slA').value = st.a; $('slB').value = st.b; $('slC').value = st.c; $('slX0').value = st.x0;
+    var tan = tool === 'tangent';
+    $('rowX0').hidden = !tan;
+    $('simTitle').textContent = tan ? 'Laboratoire interactif : Tangente et nombre dérivé' : 'Laboratoire interactif : Parabole & Discriminant Δ';
+    $('simSub').textContent = tan
+      ? 'Déplace x₀ pour voir la tangente et sa pente f’(x₀) = 2ax₀ + b. Quand f’(x₀) = 0, la tangente est horizontale.'
+      : 'Fais varier a, b et c pour observer le signe de Δ = b² − 4ac, le sommet et les racines en direct.';
+    $('paraSvg').setAttribute('aria-label', tan ? 'Courbe de f(x) = ax² + bx + c et sa tangente en x₀' : 'Courbe de f(x) = ax² + bx + c');
+    drawParabola();
   }
 
   /* ---------- Simulateur Parabole & Discriminant ---------- */
@@ -811,6 +864,31 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     $('simVertex').textContent = 'Sommet S(' + vx.toFixed(2) + ' ; ' + vy.toFixed(2) + ')';
 
     var r1 = $('paraR1'), r2 = $('paraR2');
+    var tanMode = current && current.interactiveTool === 'tangent';
+    var tl = $('paraTan'), t0 = $('paraT0');
+    if (tanMode) {
+      var x0 = Number($('slX0').value);
+      var y0 = a * x0 * x0 + b * x0 + c;
+      var m = 2 * a * x0 + b;
+      var p = y0 - m * x0;
+      $('valX0').textContent = String(x0);
+      var xa = -7, xb = 7;
+      tl.setAttribute('x1', sx(xa).toFixed(1)); tl.setAttribute('y1', sy(m * xa + p).toFixed(1));
+      tl.setAttribute('x2', sx(xb).toFixed(1)); tl.setAttribute('y2', sy(m * xb + p).toFixed(1));
+      tl.setAttribute('visibility', 'visible');
+      t0.setAttribute('cx', sx(x0).toFixed(1)); t0.setAttribute('cy', sy(y0).toFixed(1));
+      t0.setAttribute('visibility', Math.abs(sy(y0) - 120) <= 120 ? 'visible' : 'hidden');
+      r1.setAttribute('visibility', 'hidden');
+      r2.setAttribute('visibility', 'hidden');
+      var r2d = function (v) { return Math.round(v * 100) / 100; };
+      $('simDelta').textContent = 'f’(x₀) = 2 × ' + a + ' × ' + x0 + ' + (' + b + ') = ' + r2d(m);
+      $('simRoots').textContent = 'Tangente en x₀ = ' + x0 + ' : y = ' + r2d(m) + 'x ' + (p >= 0 ? '+ ' : '− ') + Math.abs(r2d(p)) +
+        (m === 0 ? ' → pente nulle : tangente horizontale (sommet).' : (m > 0 ? ' → la courbe monte.' : ' → la courbe descend.'));
+      $('simVertex').textContent = 'Point de contact (' + x0 + ' ; ' + r2d(y0) + ') · Sommet S(' + vx.toFixed(2) + ' ; ' + vy.toFixed(2) + ')';
+      return;
+    }
+    tl.setAttribute('visibility', 'hidden');
+    t0.setAttribute('visibility', 'hidden');
     if (delta > 0) {
       var x1 = (-b - Math.sqrt(delta)) / (2 * a);
       var x2 = (-b + Math.sqrt(delta)) / (2 * a);
@@ -861,7 +939,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     $('prevQ').addEventListener('click', function () { if (state.qIndex > 0) { state.qIndex--; renderQuiz(); } });
     $('nextQ').addEventListener('click', function () { if (current && state.qIndex < current.quiz.length - 1) { state.qIndex++; renderQuiz(); } });
     $('restartQ').addEventListener('click', function () { state.answers = {}; state.qIndex = 0; renderQuiz(); updateProgress(); });
-    ['slA', 'slB', 'slC'].forEach(function (id) { $(id).addEventListener('input', drawParabola); });
+    ['slA', 'slB', 'slC', 'slX0'].forEach(function (id) { $(id).addEventListener('input', drawParabola); });
 
     fetch('lecons-catalogue.json')
       .then(function (r) { return r.ok ? r.json() : []; })

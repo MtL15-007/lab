@@ -1,0 +1,14 @@
+name = "ville-idees"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Base D1 où sont rangées les idées (table idees : id, date, cat, district, texte)
+[[d1_databases]]
+binding = "DB"
+database_name = "ville-idees"
+database_id = "793e1791-771f-49b5-a4c6-5946d40de4fd"
+
+# Pas de journaux d'appels conservés
+[observability]
+enabled = false
