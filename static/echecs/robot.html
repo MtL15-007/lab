@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="fr" data-title-en="Play chess against the robot · Le Labo">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<meta name="description" content="Jouer aux échecs contre le robot du Labo, ou à deux sur le même écran. Gratuit, sans compte, sur téléphone comme sur ordinateur." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Le Labo" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:title" content="Jouer aux échecs contre le robot · Le Labo" />
+<meta property="og:description" content="Jouer aux échecs contre le robot du Labo, ou à deux sur le même écran." />
+<meta property="og:url" content="https://lab.laatigue.com/echecs/robot.html" />
+<meta property="og:image" content="https://lab.laatigue.com/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="canonical" href="https://lab.laatigue.com/echecs/robot.html" />
+<meta name="theme-color" content="#f3efe6" />
+<script src="../labo-lang.js"></script>
+<title>Jouer contre le robot · Le Labo</title>
+<style>
+  :root{
+    --bg:#f3efe6;--ink:#141414;--mut:#555;--acc:#e8a33d;--blue:#1f3fbf;--line:#141414;
+    --light:#ebecd0;--dark:#739552;--sel:#f6f669;--target:#1f3fbf;--last:#e8a33d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg) linear-gradient(#00000009 1px,transparent 1px) 0 0/24px 24px,var(--bg);
+       color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  a{color:var(--blue)}
+  button{font:inherit;min-height:44px;cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .logo{font:700 13px ui-monospace,monospace;letter-spacing:.14em;color:var(--ink);text-decoration:none}
+  .lb-lang{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:#fff;border-radius:999px;font-weight:700}
+  .lb-lang:hover{background:var(--acc)}
+  .crumb{font-size:14px;margin:0 0 10px}
+  h1{font-size:clamp(28px,7vw,44px);line-height:1.05;letter-spacing:-.02em;margin:.2em 0 .3em}
+  .lede{color:var(--mut);margin:0 0 18px;max-width:48ch}
+  .panel{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px;box-shadow:0 3px 0 var(--ink)}
+  .status{display:flex;align-items:center;gap:8px;min-height:28px;font-weight:700;margin:2px 4px 10px}
+  .dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);background:#fff;flex:none}
+  .dot.b{background:var(--ink)}
+  .boardwrap{position:relative;width:100%;max-width:520px;margin:0 auto}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1/1;
+         border:2px solid var(--ink);border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none}
+  .sq{position:relative;display:grid;place-items:center;border:0;padding:0;background:var(--light);min-height:0;line-height:1}
+  .sq.d{background:var(--dark)}
+  .sq .pc{font-size:clamp(26px,9.2vw,44px);line-height:1;pointer-events:none}
+  .sq.w .pc{color:#fff;text-shadow:0 0 1px #000,0 1px 0 #000,1px 0 0 #000,0 -1px 0 #000,-1px 0 0 #000}
+  .sq.b .pc{color:#141414;text-shadow:0 0 1px #fff}
+  .sq.last{box-shadow:inset 0 0 0 4px var(--last)}
+  .sq.sel{box-shadow:inset 0 0 0 4px var(--blue)}
+  .sq .tgt{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(31,63,191,.45)}
+  .sq.cap .tgt{width:82%;height:82%;border-radius:50%;background:transparent;border:4px solid rgba(31,63,191,.55)}
+  .sq:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;z-index:2}
+  .coords{display:flex;justify-content:space-between;font:11px ui-monospace,monospace;color:var(--mut);margin:6px 2px 0}
+  .ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .ctrls button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px;font-weight:700;box-shadow:0 2px 0 var(--ink)}
+  .ctrls button:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
+  .ctrls button.primary{background:var(--ink);color:#fff}
+  .ctrls button:disabled{opacity:.45;cursor:not-allowed}
+  .modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .modes label{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;background:#fff;font-weight:700;cursor:pointer}
+  .modes input{width:18px;height:18px;margin:0}
+  .modes label.on{background:var(--acc)}
+  .lvl{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .lvl button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;min-height:40px}
+  .lvl button.on{background:var(--ink);color:#fff}
+  .note{color:var(--mut);font-size:14px;margin:16px 0 0}
+  .promo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(243,239,230,.92);border-radius:8px;z-index:5}
+  .promo .box{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;box-shadow:0 4px 0 var(--ink);text-align:center}
+  .promo p{margin:0 0 10px;font-weight:700}
+  .promo .row{display:flex;gap:8px}
+  .promo button{width:56px;height:56px;font-size:30px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+  [hidden]{display:none!important}
+  footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;font:12px ui-monospace,monospace;color:var(--mut)}
+
+  .card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px;margin-top:16px;box-shadow:0 3px 0 var(--ink)}
+  .card h2{font-size:20px;margin:.1em 0 .5em}
+  .verdict{font-weight:700;font-size:17px;margin:0 0 8px}
+  .revline{margin:.25em 0;color:var(--mut);font-size:15px}
+  .revblunders{list-style:none;padding:0;margin:10px 0 0}
+  .revblunders li{border-left:4px solid var(--acc);padding:6px 10px;margin:6px 0;background:#fdf7ec;font-size:15px}
+  .revblunders li.gaffe{border-left-color:#c0392b}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+  .movelist{font:13px ui-monospace,monospace;color:var(--mut);max-height:220px;overflow:auto;margin:8px 0 0;padding-left:1.6em}
+  textarea{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px;font:inherit;resize:vertical;background:#fffdf8}
+  .notebtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .notebtns button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+  .notebtns button:active{transform:translateY(1px)}
+  #copyMsg{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main class="wrap" id="main">
+  <div class="top">
+    <a class="logo" href="../index.html">LE LABO · ÉCHECS</a>
+    <button type="button" class="lb-lang" data-lb-lang lang="en" aria-label="Read this site in English"><span aria-hidden="true">🌐</span> English</button>
+  </div>
+  <p class="crumb"><a href="../echecs.html" data-en="← Le Labo · Chess workshop">← Le Labo · Atelier Échecs</a></p>
+
+  <h1 data-en="Play against the robot">Jouer contre le robot</h1>
+  <p class="lede" data-en="Pick a side and play. The robot answers on its own, or you play a friend on the same screen, one after the other.">Choisis ton camp et joue. Le robot répond tout seul, ou tu joues contre un ami sur le même écran, chacun son tour.</p>
+
+  <div class="modes" role="group" aria-label="Mode de jeu" data-en-aria-label="Game mode">
+    <label id="mRobot" class="on"><input type="radio" name="mode" value="robot" checked /> <span data-en="Against the robot">Contre le robot</span></label>
+    <label id="mTwo"><input type="radio" name="mode" value="two" /> <span data-en="Two players, one screen">Deux joueurs, un écran</span></label>
+  </div>
+
+  <div class="lvl" id="levels" role="group" aria-label="Niveau du robot" data-en-aria-label="Robot level">
+    <button type="button" data-lvl="1" data-en="Easy">Facile</button>
+    <button type="button" data-lvl="2" class="on" data-en="Normal">Normal</button>
+    <button type="button" data-lvl="3" data-en="Strong">Solide</button>
+  </div>
+
+  <div class="panel">
+    <div class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Aux blancs</span></div>
+    <div class="boardwrap" id="boardwrap">
+      <div class="board" id="board" role="grid" aria-label="Échiquier" data-en-aria-label="Chessboard"></div>
+      <div class="promo" id="promo" hidden>
+        <div class="box">
+          <p data-en="Promote to:">Promouvoir en :</p>
+          <div class="row" id="promoRow"></div>
+        </div>
+      </div>
+    </div>
+    <div class="coords"><span id="filesLbl">a b c d e f g h</span><span id="turnLbl"></span></div>
+    <div class="ctrls">
+      <button type="button" class="primary" id="btnNew" data-en="New game">Nouvelle partie</button>
+      <button type="button" id="btnUndo" data-en="Undo">Annuler le coup</button>
+      <button type="button" id="btnFlip" data-en="Flip the board">Retourner l’échiquier</button>
+      <button type="button" id="btnSide" data-en="Play as Black">Jouer les noirs</button>
+    </div>
+  </div>
+
+  <p class="note" data-en="Tap a piece, then tap where you want it to go. Legal squares are marked with a dot. This page needs no account and sends nothing.">Touche une pièce, puis touche la case où tu veux l’emmener. Les cases possibles sont marquées d’un point. Cette page ne demande aucun compte et n’envoie rien.</p>
+
+  <section class="card" id="reviewCard" hidden aria-live="polite">
+    <h2 data-en="Game review">Revue de la partie</h2>
+    <p class="verdict" id="verdict"></p>
+    <p class="revline" id="revMaterial"></p>
+    <p class="revline" id="revCaptures"></p>
+    <ul class="revblunders" id="revBlunders"></ul>
+    <details>
+      <summary data-en="Move list">Liste des coups</summary>
+      <ol class="movelist" id="revMoves"></ol>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2 data-en="Your notes">Tes notes</h2>
+    <p class="revline" data-en="These notes stay in this browser. They are never sent anywhere, and nobody else can read them.">Ces notes restent dans ce navigateur. Elles ne sont envoyées nulle part, et personne d’autre ne peut les lire.</p>
+    <textarea id="notes" rows="4" aria-label="Tes notes sur la partie" data-en-aria-label="Your notes on the game" placeholder="Ce que j’ai appris, ce que je veux retenir…" data-en-placeholder="What I learned, what I want to remember…"></textarea>
+    <div class="notebtns">
+      <button type="button" id="btnCopy" data-en="Copy">Copier</button>
+      <button type="button" id="btnClear" data-en="Clear">Effacer</button>
+      <span id="copyMsg" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <footer>
+    <span data-en="© 2026 Le Labo · Site supervised by a parent">© 2026 Le Labo · Site supervisé par un parent</span>
+    · <a href="../echecs.html" data-en="Chess workshop">Atelier Échecs</a>
+    · <a href="marshall-1912.html" data-en="Levitsky – Marshall, 1912">Levitsky – Marshall, 1912</a>
+  </footer>
+</main>
+<script src="moteur.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.ECHECS, L = function (fr, en) { return (window.LABO && window.LABO.L) ? window.LABO.L(fr, en) : fr; };
+  var GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+  var NAME = { P: ['pion', 'pawn'], N: ['cavalier', 'knight'], B: ['fou', 'bishop'], R: ['tour', 'rook'], Q: ['dame', 'queen'], K: ['roi', 'king'] };
+  var LETTER_FR = { K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' };
+  var VAL = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+
+  var board = document.getElementById('board');
+  var statusText = document.getElementById('statusText'), dot = document.getElementById('dot');
+  var promo = document.getElementById('promo'), promoRow = document.getElementById('promoRow');
+  var btnNew = document.getElementById('btnNew'), btnUndo = document.getElementById('btnUndo'), btnFlip = document.getElementById('btnFlip'), btnSide = document.getElementById('btnSide');
+  var levels = document.getElementById('levels'), filesLbl = document.getElementById('filesLbl');
+  var reviewCard = document.getElementById('reviewCard'), verdict = document.getElementById('verdict');
+  var revMaterial = document.getElementById('revMaterial'), revCaptures = document.getElementById('revCaptures');
+  var revBlunders = document.getElementById('revBlunders'), revMoves = document.getElementById('revMoves');
+  var notes = document.getElementById('notes'), btnCopy = document.getElementById('btnCopy'), btnClear = document.getElementById('btnClear'), copyMsg = document.getElementById('copyMsg');
+
+  var state, history, lastMove, selected, busy, over, mode, level, human, flipped, pending, log, queue, notesTimer, gamePly;
+  var cells = [];
+  for (var i = 0; i < 64; i++) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sq';
+    b.innerHTML = '<span class="pc"></span>';
+    board.appendChild(b);
+    cells.push(b);
+  }
+
+  function reset() {
+    state = E.parseFen(E.START);
+    history = []; lastMove = null; selected = null; busy = false; over = false; pending = null;
+    log = []; queue = []; gamePly = 0;
+    promo.hidden = true; reviewCard.hidden = true;
+    render(); updateStatus();
+    if (mode === 'robot' && state.turn !== human) scheduleRobot();
+  }
+  function viewIndex(pos) { return flipped ? 63 - pos : pos; }
+
+  function render() {
+    var legalNow = selected === null ? [] : E.legal(state).filter(function (m) { return m.f === selected; });
+    for (var pos = 0; pos < 64; pos++) {
+      var cell = cells[viewIndex(pos)], p = state.b[pos];
+      cell.dataset.sq = String(pos);
+      cell.className = 'sq' + ((E.row(pos) + E.col(pos)) % 2 ? ' d' : '');
+      if (p) cell.className += E.colorOf(p) === 'w' ? ' w' : ' b';
+      if (lastMove && (lastMove.f === pos || lastMove.t === pos)) cell.className += ' last';
+      if (selected === pos) cell.className += ' sel';
+      cell.firstChild.textContent = p ? GLYPH[p.toUpperCase()] : '';
+      var dotEl = cell.querySelector('.tgt');
+      var target = legalNow.filter(function (m) { return m.t === pos; })[0];
+      if (target && selected !== pos) {
+        cell.className += target.cap ? ' cap' : '';
+        if (!dotEl) { dotEl = document.createElement('span'); dotEl.className = 'tgt'; cell.appendChild(dotEl); }
+      } else if (dotEl) { dotEl.remove(); }
+      var label = E.idxToSq(pos) + (p ? ', ' + (E.colorOf(p) === 'w' ? L('blanc', 'white') : L('noir', 'black')) + ' ' + L(NAME[p.toUpperCase()][0], NAME[p.toUpperCase()][1]) : ', ' + L('case vide', 'empty square'));
+      cell.setAttribute('aria-label', label);
+    }
+    filesLbl.textContent = flipped ? 'h g f e d c b a' : 'a b c d e f g h';
+    btnUndo.disabled = !history.length || busy;
+    btnSide.textContent = human === 'w' ? L('Jouer les noirs', 'Play as Black') : L('Jouer les blancs', 'Play as White');
+  }
+
+  function updateStatus() {
+    var st = E.status(state);
+    over = st.over;
+    dot.className = 'dot' + (state.turn === 'b' ? ' b' : '');
+    if (st.over) {
+      if (st.reason === 'mat') statusText.textContent = st.result === 'w' ? L('Échec et mat : les blancs gagnent.', 'Checkmate: White wins.') : L('Échec et mat : les noirs gagnent.', 'Checkmate: Black wins.');
+      else if (st.reason === 'pat') statusText.textContent = L('Pat : partie nulle.', 'Stalemate: draw.');
+      else if (st.reason === 'cinquante') statusText.textContent = L('Partie nulle : règle des cinquante coups.', 'Draw: fifty-move rule.');
+      else statusText.textContent = L('Partie nulle : matériel insuffisant.', 'Draw: insufficient material.');
+      buildReview();
+      return;
+    }
+    var turn = state.turn === 'w' ? L('Aux blancs', 'White to move') : L('Aux noirs', 'Black to move');
+    if (busy) turn = L('Le robot réfléchit…', 'The robot is thinking…');
+    else if (mode === 'robot' && state.turn !== human) turn = L('Au robot', 'Robot to move');
+    if (st.check) turn += L(' · échec !', ' · check!');
+    statusText.textContent = turn;
+  }
+
+  function scheduleRobot() {
+    if (over || mode !== 'robot' || state.turn === human) return;
+    busy = true; selected = null; render(); updateStatus();
+    setTimeout(function () {
+      var m = E.bestMove(state, level);
+      busy = false;
+      if (m) applyMove(m); else { render(); updateStatus(); }
+    }, 220);
+  }
+
+  function applyMove(m) {
+    var before = state, mover = state.turn;
+    history.push({ state: state, move: m });
+    state = E.play(state, m);
+    gamePly++;
+    lastMove = m; selected = null; pending = null; promo.hidden = true;
+    if (mode === 'two' || mover === human) {
+      log.push({ ply: gamePly, color: mover, prev: before, move: m, text: notation(before, m), cap: m.cap || '', loss: null });
+      queue.push(log[log.length - 1]);
+      setTimeout(drain, 20);
+    }
+    render(); updateStatus();
+    if (!over && mode === 'robot' && state.turn !== human) scheduleRobot();
+  }
+
+  function notation(before, m) {
+    var st = E.status(E.play(before, m)), s;
+    if (m.castle === 'K') s = 'O-O';
+    else if (m.castle === 'Q') s = 'O-O-O';
+    else {
+      var t = m.p.toUpperCase();
+      var letter = t === 'P' ? '' : L(LETTER_FR[t], t);
+      s = letter + E.idxToSq(m.f) + (m.cap ? 'x' : '–') + E.idxToSq(m.t);
+      if (m.promo) { var pt = m.promo.toUpperCase(); s += '=' + L(LETTER_FR[pt], pt); }
+    }
+    if (st.over && st.reason === 'mat') s += '#';
+    else if (st.check) s += '+';
+    return s;
+  }
+
+  // Revue : pour chaque coup du joueur, on compare ce qu'il pouvait espérer (recherche) à ce qu'il obtient vraiment.
+  function measure(e) {
+    var a = E.score(e.prev, 2);
+    var after = E.play(e.prev, e.move);
+    var b = -E.score(after, 1);
+    e.loss = Math.max(0, Math.round(a - b));
+  }
+  function drain() {
+    var e = null;
+    for (var i = 0; i < queue.length; i++) if (queue[i].loss === null) { e = queue[i]; break; }
+    if (!e) return;
+    measure(e);
+    setTimeout(drain, 10);
+  }
+
+  function lossText(e) {
+    if (e.loss >= 5000) return L('laisse un mat', 'allows a mate');
+    return L((e.loss / 100).toFixed(1) + ' points perdus', (e.loss / 100).toFixed(1) + ' points lost');
+  }
+
+  function buildReview() {
+    for (var i = 0; i < log.length; i++) if (log[i].loss === null) measure(log[i]);
+    var w = 0, k = 0, j, p, v;
+    for (j = 0; j < 64; j++) { p = state.b[j]; if (!p) continue; v = VAL[p.toUpperCase()]; if (E.colorOf(p) === 'w') w += v; else k += v; }
+    var diff = w - k, st = E.status(state);
+    var flagged = log.filter(function (e) { return e.loss >= 150; });
+    var bw = flagged.filter(function (e) { return e.color === 'w'; });
+    var bb = flagged.filter(function (e) { return e.color === 'b'; });
+    var moves = Math.ceil(log.length / 2);
+    var head;
+    if (st.over && st.reason === 'mat') head = st.result === 'w' ? L('Échec et mat : les blancs gagnent', 'Checkmate: White wins') : L('Échec et mat : les noirs gagnent', 'Checkmate: Black wins');
+    else if (st.over && st.reason === 'pat') head = L('Pat : partie nulle', 'Stalemate: draw');
+    else if (st.over && st.reason === 'cinquante') head = L('Partie nulle : cinquante coups', 'Draw: fifty moves');
+    else if (st.over) head = L('Partie nulle : matériel insuffisant', 'Draw: insufficient material');
+    else head = L('Partie arrêtée', 'Game stopped');
+    head += L(' en ' + moves + ' coups.', ' in ' + moves + ' moves.');
+    var tail;
+    if (!flagged.length) tail = L('La revue ne trouve aucune gaffe.', 'The review finds no blunder.');
+    else {
+      tail = L('Coups à revoir : ' + bw.length + ' chez les blancs, ' + bb.length + ' chez les noirs.', 'Moves to look at: ' + bw.length + ' for White, ' + bb.length + ' for Black.');
+      var worst = flagged.slice().sort(function (x, y) { return y.loss - x.loss; })[0];
+      tail += L(' Le plus cher : coup ' + Math.ceil(worst.ply / 2) + ', ' + worst.text + ', ' + lossText(worst) + '.',
+                ' The costliest: move ' + Math.ceil(worst.ply / 2) + ', ' + worst.text + ', ' + lossText(worst) + '.');
+    }
+    verdict.textContent = head + ' ' + tail;
+    revMaterial.textContent = L('Matériel restant : ', 'Material left: ') + (diff === 0 ? L('égalité', 'level') : (diff > 0 ? L('blancs +' + diff, 'White +' + diff) : L('noirs +' + (-diff), 'Black +' + (-diff))));
+    var cw = log.filter(function (e) { return e.color === 'w' && e.cap; }).map(function (e) { return L(NAME[e.cap.toUpperCase()][0], NAME[e.cap.toUpperCase()][1]); });
+    var cb = log.filter(function (e) { return e.color === 'b' && e.cap; }).map(function (e) { return L(NAME[e.cap.toUpperCase()][0], NAME[e.cap.toUpperCase()][1]); });
+    revCaptures.textContent = L('Prises des blancs : ' + (cw.length ? cw.join(', ') : 'aucune') + '. Prises des noirs : ' + (cb.length ? cb.join(', ') : 'aucune') + '.',
+                                'White took: ' + (cw.length ? cw.join(', ') : 'none') + '. Black took: ' + (cb.length ? cb.join(', ') : 'none') + '.');
+    revBlunders.replaceChildren();
+    flagged.forEach(function (e) {
+      var li = document.createElement('li');
+      if (e.loss >= 200) li.className = 'gaffe';
+      li.textContent = L((e.loss >= 200 ? 'Gaffe' : 'Coup faible') + ', coup ' + Math.ceil(e.ply / 2) + ' (' + (e.color === 'w' ? 'blancs' : 'noirs') + ') : ' + e.text + ', ' + lossText(e) + '.',
+                         (e.loss >= 200 ? 'Blunder' : 'Weak move') + ', move ' + Math.ceil(e.ply / 2) + ' (' + (e.color === 'w' ? 'White' : 'Black') + '): ' + e.text + ', ' + lossText(e) + '.');
+      revBlunders.appendChild(li);
+    });
+    revMoves.replaceChildren();
+    for (var i2 = 0; i2 < log.length; i2 += 2) {
+      var li2 = document.createElement('li');
+      li2.textContent = log[i2].text + (log[i2 + 1] ? ' ' + log[i2 + 1].text : '');
+      revMoves.appendChild(li2);
+    }
+    reviewCard.hidden = false;
+  }
+
+  function onSquare(pos) {
+    if (busy || over || pending) return;
+    var p = state.b[pos];
+    var mine = p && E.colorOf(p) === state.turn && (mode === 'two' || state.turn === human);
+    if (selected === null) { if (mine) { selected = pos; render(); } return; }
+    if (pos === selected) { selected = null; render(); return; }
+    if (mine) { selected = pos; render(); return; }
+    var moves = E.legal(state).filter(function (m) { return m.f === selected && m.t === pos; });
+    if (!moves.length) { selected = null; render(); return; }
+    if (moves[0].promo) { askPromo(moves); return; }
+    applyMove(moves[0]);
+  }
+
+  function askPromo(moves) {
+    pending = moves;
+    promoRow.replaceChildren();
+    ['Q', 'R', 'B', 'N'].forEach(function (t) {
+      var m = moves.filter(function (x) { return x.promo && x.promo.toUpperCase() === t; })[0];
+      if (!m) return;
+      var b2 = document.createElement('button');
+      b2.type = 'button';
+      b2.style.color = state.turn === 'w' ? '#fff' : '#141414';
+      b2.style.textShadow = state.turn === 'w' ? '0 0 1px #000,0 1px 0 #000,1px 0 0 #000,0 -1px 0 #000,-1px 0 0 #000' : 'none';
+      b2.textContent = GLYPH[t];
+      b2.setAttribute('aria-label', L(NAME[t][0], NAME[t][1]));
+      b2.addEventListener('click', function () { applyMove(m); });
+      promoRow.appendChild(b2);
+    });
+    promo.hidden = false;
+  }
+
+  board.addEventListener('click', function (e) {
+    var c = e.target.closest ? e.target.closest('.sq') : null;
+    if (c) onSquare(+c.dataset.sq);
+  });
+  btnNew.addEventListener('click', reset);
+  btnUndo.addEventListener('click', function () {
+    if (busy || !history.length) return;
+    state = history.pop().state;
+    if (mode === 'robot' && state.turn !== human && history.length) state = history.pop().state;
+    lastMove = history.length ? history[history.length - 1].move : null;
+    log = log.filter(function (e) { return e.ply <= history.length; });
+    queue = log.filter(function (e) { return e.loss === null; });
+    gamePly = history.length;
+    selected = null; over = false; pending = null; promo.hidden = true; reviewCard.hidden = true;
+    render(); updateStatus();
+  });
+  btnFlip.addEventListener('click', function () { flipped = !flipped; render(); });
+  btnSide.addEventListener('click', function () { human = human === 'w' ? 'b' : 'w'; reset(); });
+  levels.addEventListener('click', function (e) {
+    var b2 = e.target.closest ? e.target.closest('button[data-lvl]') : null;
+    if (!b2) return;
+    level = +b2.dataset.lvl;
+    [].forEach.call(levels.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b2); });
+  });
+  document.querySelectorAll('input[name="mode"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      mode = r.value;
+      document.getElementById('mRobot').classList.toggle('on', mode === 'robot');
+      document.getElementById('mTwo').classList.toggle('on', mode === 'two');
+      levels.hidden = mode !== 'robot';
+      btnSide.hidden = mode !== 'robot';
+      updateStatus();
+      if (mode === 'robot' && !over && state.turn !== human) scheduleRobot();
+    });
+  });
+
+  // ---------- notes : dans le navigateur, jamais envoyées ----------
+  var NKEY = 'labo.echecs.notes';
+  function loadNotes() { try { notes.value = localStorage.getItem(NKEY) || ''; } catch (e) {} }
+  function saveNotes() {
+    try { localStorage.setItem(NKEY, notes.value); copyMsg.textContent = L('Enregistré dans ce navigateur.', 'Saved in this browser.'); }
+    catch (e) { copyMsg.textContent = L('Ce navigateur refuse de garder les notes.', 'This browser will not keep the notes.'); }
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(function () { copyMsg.textContent = ''; }, 2500);
+  }
+  notes.addEventListener('input', function () { clearTimeout(notesTimer); notesTimer = setTimeout(saveNotes, 400); });
+  btnCopy.addEventListener('click', function () {
+    var text = notes.value;
+    var done = function () { copyMsg.textContent = L('Copié.', 'Copied.'); setTimeout(function () { copyMsg.textContent = ''; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { notes.select(); });
+    else { notes.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+  });
+  btnClear.addEventListener('click', function () {
+    notes.value = '';
+    try { localStorage.removeItem(NKEY); } catch (e) {}
+    copyMsg.textContent = L('Effacé.', 'Cleared.');
+    setTimeout(function () { copyMsg.textContent = ''; }, 2000);
+  });
+
+  mode = 'robot'; level = 2; human = 'w'; flipped = false;
+  loadNotes();
+  reset();
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
