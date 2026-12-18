@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1280,height=720">
+  <meta data-width="1280" data-height="720" data-fps="24">
+  <title>End card</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1280px; height: 720px; overflow: hidden; background: #0E1013; }
+    #card {
+      position: absolute; inset: 0; width: 1280px; height: 720px; overflow: hidden;
+      background-color: #0E1013;
+      background-image: linear-gradient(rgba(240,230,210,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(240,230,210,.035) 1px, transparent 1px);
+      background-size: 64px 64px; visibility: hidden;
+    }
+    .line { position: absolute; left: 200px; top: 76px; width: 880px; height: 2px; background: #E0A75A; transform-origin: left center; }
+    .title {
+      position: absolute; left: 256px; top: 103px; width: 768px; height: 118px;
+      display: flex; align-items: center; justify-content: center; color: #F0E6D2;
+      font-family: Arial, Helvetica, sans-serif; font-size: 96px; font-weight: 500;
+      letter-spacing: -3.2px; white-space: nowrap; line-height: 1;
+    }
+    .qr-plate {
+      position: absolute; left: 452.8px; top: 218px; width: 374.4px; height: 374.4px;
+      padding: 26.208px; background: #FAF9F4; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qr-plate img { width: 100%; height: 100%; display: block; }
+    .cta {
+      position: absolute; left: 0; top: 610px; width: 1280px; height: 64px;
+      display: flex; align-items: center; justify-content: center; color: #E0A75A;
+      font-family: Arial, Helvetica, sans-serif; font-size: 46px; font-weight: 600;
+      letter-spacing: .2px; white-space: nowrap; line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="card" class="clip" data-composition-id="end-card-landscape" data-width="1280" data-height="720" data-start="0" data-duration="3" data-track-index="0">
+    <div class="line"></div>
+    <div class="title">lab.laatigue.com</div>
+    <div class="qr-plate"><img src="./qr.svg" alt=""></div>
+    <div class="cta">Abonne-toi au Labo !</div>
+  </div>
+  <script src="./gsap.min.js"></script>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo('.line', { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'none' }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines['end-card-landscape'] = tl;
+  </script>
+</body>
+</html>
