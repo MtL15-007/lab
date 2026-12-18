@@ -63,7 +63,8 @@ Portée de l'accord : ces trois points seulement. Il ne couvre ni d'autres missi
 
 - Les shorts `[1AC · NN]` ne figurent pas sur la page de la série.
 - La physique et la programmation ne deviennent pas un quatrième département de la ville.
-- L'article reste dans `drafts/` tant que la famille ne l'a pas approuvé : les textes sont ceux de l'enfant, un assistant propose, il ne publie pas à sa place.
+- **Règle** : un article reste dans `drafts/` tant que la famille ne l'a pas approuvé. Les textes sont ceux de l'enfant : un assistant propose, il ne publie pas à sa place.
+- **État** : l'article « À quoi servent les mathématiques ? » a été publié le 17 décembre 2026, après l'accord de la famille. Il est dans `posts/`.
 
 ## Questions ouvertes
 
