@@ -19,7 +19,9 @@
     { n: 2, id: 'mtc2', yt: 'l96ZPp0rH18', t: 'Vecteurs et colinéarité',
       code: 'S-9XH2PT', reward: { k: 'mission', v: 'mtc2' } },
     { n: 3, id: 'mtc3', yt: 'tQ9gG0HcA7A', t: 'Étude d’une fonction parabole' },
-    { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', t: 'Suites arithmétiques et géométriques' }
+    { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', t: 'Suites arithmétiques et géométriques' },
+    { n: 5, id: 'p5', yt: '91KT-Ai-ckw', t: 'Feux rouges ou rond-point ? La géométrie d’un carrefour' },
+    { n: 6, id: 'p6', yt: 'gZL3DYxxMg4', t: 'Électrique ou thermique en ville : où part l’énergie ?' }
   ];
 
   /* Codes : un short peut porter un code (champ code + reward ci-dessus) ; la liste ci-dessous
