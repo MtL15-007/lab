@@ -283,6 +283,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
           <label class="sl-row"><span>b = <b id="valB">-5</b></span><input id="slB" type="range" min="-6" max="6" step="1" value="-5"></label>
           <label class="sl-row"><span>c = <b id="valC">6</b></span><input id="slC" type="range" min="-6" max="6" step="1" value="6"></label>
           <label id="rowX0" class="sl-row" hidden><span>x₀ = <b id="valX0">4</b></span><input id="slX0" type="range" min="-6" max="6" step="0.5" value="4"></label>
+          <div class="sl-presets">
+            <button type="button" class="btn" data-preset="pos" style="font-size:.78rem;padding:.3rem .55rem">Δ &lt; 0 · a &gt; 0</button>
+            <button type="button" class="btn" data-preset="neg" style="font-size:.78rem;padding:.3rem .55rem">Δ &lt; 0 · a &lt; 0</button>
+          </div>
         </div>
       </div>
     </div>
@@ -940,7 +944,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     } else {
       r1.setAttribute('visibility', 'hidden');
       r2.setAttribute('visibility', 'hidden');
-      $('simRoots').textContent = 'Δ < 0 → aucune racine réelle (la courbe ne coupe pas l’axe des abscisses).';
+      $('simRoots').textContent = 'Δ < 0 → aucune racine réelle : la parabole ne coupe pas l’axe des abscisses, elle reste ' +
+        (a > 0 ? 'au-dessus de l’axe (a > 0).' : 'en dessous de l’axe (a < 0).');
     }
   }
 
@@ -977,6 +982,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     $('nextQ').addEventListener('click', function () { if (current && state.qIndex < current.quiz.length - 1) { state.qIndex++; renderQuiz(); } });
     $('restartQ').addEventListener('click', function () { state.answers = {}; state.qIndex = 0; renderQuiz(); updateProgress(); });
     ['slA', 'slB', 'slC', 'slX0'].forEach(function (id) { $(id).addEventListener('input', drawParabola); });
+    Array.prototype.forEach.call(document.querySelectorAll('.sl-preset, .sl-presets .btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        var neg = btn.getAttribute('data-preset') === 'neg';
+        $('slA').value = neg ? -1 : 1;
+        $('slB').value = 2;
+        $('slC').value = neg ? -3 : 3;
+        drawParabola();
+      });
+    });
 
     fetch('lecons-catalogue.json')
       .then(function (r) { return r.ok ? r.json() : []; })
