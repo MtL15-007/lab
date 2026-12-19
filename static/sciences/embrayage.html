@@ -581,9 +581,9 @@
     ctx.textAlign = 'right';
     ctx.fillStyle = boxRpm > 80 ? '#38bdf8' : '#f87171';
     ctx.fillText(
-      boxRpm > 80
-        ? L('BOÎTE & ROUES (entraînées) ▶', 'GEARBOX & WHEELS (driven) ▶')
-        : L('BOÎTE & ROUES (libres · 0 tr/min) ▶', 'GEARBOX & WHEELS (free · 0 rpm) ▶'),
+      gap > 0.45
+        ? L('BOÎTE & ROUES (libres · ' + Math.round(boxRpm) + ' tr/min) ▶', 'GEARBOX & WHEELS (free · ' + Math.round(boxRpm) + ' rpm) ▶')
+        : L('BOÎTE & ROUES (entraînées · ' + Math.round(boxRpm) + ' tr/min) ▶', 'GEARBOX & WHEELS (driven · ' + Math.round(boxRpm) + ' rpm) ▶'),
       W - 16, H - 16
     );
 
