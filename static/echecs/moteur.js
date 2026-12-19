@@ -1,6 +1,7 @@
 /* Moteur d'échecs du Labo — aucune dépendance, aucune requête.
    Plateau : 64 cases, index 0 = a8 (coin haut gauche), 63 = h1. Pièces blanches en majuscules, noires en minuscules.
-   Utilisé par echecs/robot.html, et testable seul : node moteur-test.js */
+   Utilisé par echecs/robot.html. Vérifié par node tools/echecs-perft.js (comptage des coups)
+   et node tools/echecs-regles.js (règles une par une). */
 (function (root) {
   'use strict';
 
@@ -171,10 +172,19 @@
   }
 
   function insufficient(s) {
-    var pieces = [];
-    for (var i = 0; i < 64; i++) { var p = s.b[i]; if (p && p.toUpperCase() !== 'K') pieces.push(p.toUpperCase()); }
-    if (pieces.length === 0) return true;
-    if (pieces.length === 1 && (pieces[0] === 'B' || pieces[0] === 'N')) return true;
+    // Positions mortes (FIDE 5.2.2) : roi seul, roi et une pièce mineure, ou deux fous de la même couleur.
+    var minors = 0, lightB = 0, darkB = 0;
+    for (var i = 0; i < 64; i++) {
+      var p = s.b[i]; if (!p) continue;
+      var t = p.toUpperCase();
+      if (t === 'K') continue;
+      if (t !== 'B' && t !== 'N') return false;
+      minors++;
+      if (t === 'B') { if ((row(i) + col(i)) % 2) lightB++; else darkB++; }
+    }
+    if (minors === 0) return true;
+    if (minors === 1) return true;
+    if (minors === 2 && lightB + darkB === 2 && (lightB === 0 || darkB === 0)) return true;
     return false;
   }
 
