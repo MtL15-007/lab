@@ -12,7 +12,7 @@
   .ec-head h1{font-size:clamp(26px,5vw,40px);margin:.12em 0 .3em;line-height:1.1}
   .ec-meta{font:700 13px ui-monospace,monospace;color:var(--mut);margin:0}
   .ec-card{background:#fff;border:1px solid var(--line);padding:20px}
-  .ec-wait{margin:0;padding:22px 16px;border:1.5px dashed var(--line);background:var(--bg);font:700 14px ui-monospace,monospace;color:var(--mut);text-align:center}
+  .ec-card audio{width:100%;display:block}
   .ec-sub{font-size:15px;color:var(--mut);margin:14px 0 0}
   .ec-link{display:inline-block;margin-top:18px;padding:10px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;text-decoration:none}
   .ec-link:hover{background:var(--bg)}
@@ -24,11 +24,14 @@
   <header class="ec-head">
     <p class="kicker" data-en="Pilot · listening page">Pilote · page d’écoute</p>
     <h1 data-en="Discriminant Δ: how many solutions?">Discriminant Δ : combien de solutions ?</h1>
-    <p class="ec-meta" data-en="Lesson mtc1">Leçon mtc1</p>
+    <p class="ec-meta" data-en="Lesson mtc1 · 52 s · one voice">Leçon mtc1 · 52 s · une voix</p>
   </header>
 
   <section class="ec-card" aria-label="Lecteur audio">
-    <p class="ec-wait" data-en="Waiting for a recording">En attente d'un enregistrement</p>
+    <audio id="ecPlayer" controls preload="metadata" src="audio/mtc1.mp3">
+      <span data-en="Your browser cannot play this audio file.">Ton navigateur ne peut pas lire ce fichier audio.</span>
+    </audio>
+    <p class="ec-sub" data-en="Listen to the lesson as it will be published. Nothing else is on the track: no music, no sound effects.">Écoute la leçon telle qu'elle sera publiée. Il n'y a rien d'autre sur la piste : ni musique, ni effet sonore.</p>
     <a class="ec-link" href="sciences/lecons.html#mtc1" data-en="Read the lesson card: The discriminant Δ →">Lire la fiche : Le discriminant Δ →</a>
   </section>
 
