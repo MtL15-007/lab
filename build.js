@@ -102,7 +102,6 @@ const STATIC_PAGES=[
  {file:'sciences/ville-intelligente.html',root:'../',active:'sciences',titleEn:'Smart City Lab — Interactive Simulators · Le Labo',path:'sciences/ville-intelligente.html',desc:'Simulateurs interactifs Smart City Lab : feux rouges vs ronds-points (32 contre 8 points de conflit) et voiture électrique vs thermique (freinage régénératif).'},
  {file:'sciences/etats-de-l-eau.html',root:'../',active:'sciences',titleEn:'Where did the ice go? · Le Labo',path:'sciences/etats-de-l-eau.html',desc:'Où est passée la glace : la réponse à l’énigme de la boule de givre de Korvax — fusion, vaporisation, sublimation, et un banc d’essai où l’on chauffe la boule et où l’on voit que l’eau ne disparaît jamais.'},
  {file:'sciences/embrayage.html',root:'../',active:'sciences',titleEn:'How does a clutch work? · Le Labo',path:'sciences/embrayage.html',desc:'Mécanique simplifiée : coupe isométrique interactive d’un embrayage (volant moteur, disque à friction, plateau de pression, diaphragme, butée), vue éclatée et trois questions pour tester son intuition.'},
- {file:'ecoute.html',root:'',active:'sciences',titleEn:'Discriminant Δ: how many solutions? · Le Labo',path:'ecoute.html',desc:'Page pilote d’écoute : une piste audio pour la fiche du discriminant. Hors navigation, hors sitemap, non indexée.'},
  {file:'sciences/lecons.html',root:'../',active:'lecons',titleEn:'Interactive Lessons ('+NB_LECONS+') — Maths, Physics & Chemistry · Le Labo',path:'sciences/lecons.html',desc:'Les '+NB_LECONS+' fiches interactives de Maths, Physique et Chimie de Le Labo : vidéo 1080p Le discriminant Δ, résumé des règles, lexique FR/AR/EN, simulateur de parabole et quiz.'},
  {file:'ville-maths/index.html',root:'../',active:null,path:'ville-maths/',desc:'Ville des Maths 3D : 3 départements (Maths, Physique, Chimie), 54 missions sur 5 paliers, Bibliothèque de cours, Duel 2 joueurs (local et par code), Défi du jour, Mode Infini et version anglaise.'},
  {file:'serie.html',root:'',active:'gaming',titleEn:'The Le Labo video series · Le Labo',path:'serie.html',desc:'La série de shorts du Labo, dans l’ordre : chaque vidéo avec sa mission dans le jeu 3D Ville des Maths et sa fiche de cours.'},
@@ -120,6 +119,15 @@ for(const sp of STATIC_PAGES){const f='_site/'+sp.file;let h=fs.readFileSync(f,'
  if(sp.active!==null){h=h.replace(/<body>/,'<body>'+NAV(sp.root,sp.active,true));h=h.replace('</body>',IDEES_TAIL(sp.root)+'</body>');}
  fs.writeFileSync(f,h);}
 // --- Espace d’étude : page protégée par un code (contenu chiffré dans static/etude/data.enc.json), non indexée, absente du sitemap
+// --- Pages privées : tout ce qui est dans _site/p/ reçoit la barre de navigation et labo-lang.js,
+//     sans que son nom soit écrit ici. Le nom du fichier est aléatoire et ne doit pas être publié.
+if(fs.existsSync('_site/p')){for(const f of fs.readdirSync('_site/p')){if(!/\.html$/.test(f))continue;
+ const p2='_site/p/'+f;let h=fs.readFileSync(p2,'utf8');
+ h=h.replace(/<meta charset="utf-8"\s*\/?>/i,m=>m+LANG_JS('../'));
+ h=h.replace('</head>',`<link rel="stylesheet" href="../labo-nav.css">${IDEES_HEAD('../')}</head>`);
+ h=h.replace(/<body>/,'<body>'+NAV('../','sciences',true));
+ h=h.replace('</body>',IDEES_TAIL('../')+'</body>');
+ fs.writeFileSync(p2,h);}}
 const ETUDE_BODY='<section class="et-gate" id="etGate" hidden><div class="et-box"><p class="kicker">Espace privé</p><h1>Mon coin d’étude</h1><p class="lead">Accès réservé. Entre le code d’accès que tu as reçu.</p><form id="etForm" class="et-form" autocomplete="off"><label for="etCode">Code d’accès</label><input id="etCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><p class="et-wait" id="etWait" hidden>Vérification du code… quelques secondes.</p><p class="et-err" id="etErr" role="alert"></p><button class="et-btn" id="etBtn" type="submit">Entrer</button></form><noscript><p>Cet espace a besoin de JavaScript.</p></noscript></div></section><div id="etApp" hidden></div>';
 fs.writeFileSync('_site/etude/index.html',page('Espace privé',ETUDE_BODY,'../','etude','<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="etude.css">','<script src="etude-config.js"></script><script src="etude.js"></script>',{desc:'Espace privé.',path:'etude/'}));
 // --- sitemap.xml et robots.txt : seules les pages publiées y figurent
@@ -128,7 +136,7 @@ fs.writeFileSync('_site/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<u
 fs.writeFileSync('_site/robots.txt',`User-agent: *\nAllow: /\nDisallow: /etude/\nSitemap: ${SITE}sitemap.xml\n`);
 // --- Mode hors-ligne : sw.js garde une copie de tout le site (sauf vidéos), liste et VERSION recalculées à chaque build
 {const crypto=require('crypto');const files=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else files.push(path.relative('_site',p).split(path.sep).join('/'))}})('_site');
-const keepF=files.filter(f=>!/^(CNAME|robots\.txt|sitemap\.xml|sw\.js)$/.test(f)&&!/\.(mp4|webm|mov|md)$/i.test(f)&&!/^audio\//.test(f)&&f!=='ecoute.html').sort();
+const keepF=files.filter(f=>!/^(CNAME|robots\.txt|sitemap\.xml|sw\.js)$/.test(f)&&!/\.(mp4|webm|mov|md)$/i.test(f)&&!/^audio\//.test(f)&&!/^p\//.test(f)).sort();
 const urlsSW=['./'];for(const f of keepF){if(f.endsWith('/index.html'))urlsSW.push('./'+f.slice(0,-10));urlsSW.push('./'+f)}
 const h=crypto.createHash('sha256');for(const f of keepF)h.update(f).update(fs.readFileSync(path.join('_site',f)));
 let sw=fs.readFileSync('_site/sw.js','utf8');const a=sw.indexOf('/* PRECACHE:START'),b=sw.indexOf('/* PRECACHE:END */');
