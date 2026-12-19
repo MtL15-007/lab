@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Où est passée la glace ? · Le Labo</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .we-wrap{max-width:900px;margin:0 auto;padding:24px 5vw 56px}
+  .we-crumb{font:13px ui-monospace,monospace;color:var(--mut);margin:0 0 14px}
+  .we-crumb a{color:var(--ink)}
+  .we-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px}
+  .we-head h1{font-size:clamp(30px,6vw,50px);margin:.12em 0 .3em;line-height:1.06}
+  .we-head .lead{margin:0;font-size:17px;color:var(--mut);max-width:44em}
+  .we-answer{background:var(--ink);color:#fff;padding:22px 22px 24px;margin:0 0 30px}
+  .we-answer .k{font:700 12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+  .we-answer p.big{margin:0;font-size:clamp(19px,2.6vw,24px);line-height:1.35;font-weight:600}
+  .we-step{background:#fff;border:1px solid var(--line);padding:18px 20px;margin:0 0 14px}
+  .we-step h3{margin:0 0 8px;font-size:19px;display:flex;gap:10px;align-items:baseline}
+  .we-step h3 span.n{font:700 12px ui-monospace,monospace;background:var(--acc);color:var(--ink);padding:3px 7px}
+  .we-step p{margin:0 0 8px;font-size:16px;line-height:1.55}
+  .we-step p:last-child{margin-bottom:0}
+  .we-note{border-left:4px solid var(--blue);background:var(--bg);padding:12px 14px;font-size:15px;margin:14px 0 0}
+  .we-lab{background:#fff;border:1px solid var(--line);padding:18px;margin:30px 0 0}
+  .we-lab h2{font-size:clamp(21px,3.4vw,27px);margin:.1em 0 .3em}
+  .we-lab .sub{color:var(--mut);font-size:15px;margin:0 0 14px}
+  .we-stage{background:#0f172a;border:2px solid var(--ink);margin:0 0 12px}
+  .we-stage canvas{display:block;width:100%;height:auto}
+  .we-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .we-btn{min-height:44px;padding:9px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;cursor:pointer}
+  .we-btn:hover{background:var(--bg)}
+  .we-btn.fire{background:#dc2626;border-color:#dc2626;color:#fff}
+  .we-btn.on{background:var(--ink);color:#fff}
+  .we-slide{display:grid;gap:6px;margin:0 0 14px}
+  .we-slide label{font:700 13px ui-monospace,monospace;display:flex;justify-content:space-between;gap:10px}
+  .we-slide input{width:100%;accent-color:var(--ink);min-height:32px}
+  .we-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 12px}
+  .we-m{border:1px solid var(--line);background:var(--bg);padding:10px 12px}
+  .we-m small{display:block;font:700 11px ui-monospace,monospace;color:var(--mut);text-transform:uppercase}
+  .we-m strong{display:block;font-size:21px;margin-top:2px}
+  .we-fb{min-height:2.6em;margin:0;font-size:15px;font-weight:600;line-height:1.45}
+  .we-foot{margin:34px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+  .we-foot a{color:var(--ink)}
+  @media (max-width:520px){ .we-answer{padding:18px} .we-lab{padding:14px} }
+</style>
+</head>
+<body>
+<main id="main" class="we-wrap" tabindex="-1">
+  <p class="we-crumb"><a href="../sciences.html" data-en="← Back to Maths &amp; Physics">← Retour à Maths &amp; Physique</a></p>
+
+  <header class="we-head">
+    <p class="kicker" data-en="Saturday riddle · Ember Court">Énigme du samedi · Ember Court</p>
+    <h1 data-en="Where did the ice go?">Où est passée la glace ?</h1>
+    <p class="lead" data-en="In the film, every breath of Korvax makes the frost ball shrink, and in the end there is nothing left to see. Nothing disappeared all the same. This page shows you where the water went, and lets you heat the ball yourself.">Dans le film, chaque souffle de Korvax fait rétrécir la boule de givre, et à la fin il ne reste rien à voir. Rien n’a disparu pour autant. Cette page te montre où est passée l’eau, et te laisse chauffer la boule toi-même.</p>
+  </header>
+
+  <section class="we-answer" aria-label="La réponse">
+    <p class="k" data-en="The answer in one sentence">La réponse en une phrase</p>
+    <p class="big" data-en="The ice did not vanish: it melted into water, that water turned into water vapour, and that vapour is still in the air of the gym. The same water, invisible.">La glace n’a pas disparu : elle a fondu en eau, cette eau s’est transformée en vapeur d’eau, et cette vapeur est toujours dans l’air du gymnase. La même eau, invisible.</p>
+  </section>
+
+  <h2 class="kicker" data-en="What happens, step by step">Ce qui se passe, étape par étape</h2>
+
+  <section class="we-step">
+    <h3><span class="n">1</span><span data-en="At 0 °C, the ice melts">À 0 °C, la glace fond</span></h3>
+    <p data-en="The fire brings energy. The ice goes from solid to liquid: that is melting. A small block of ice left on the court turns into a puddle, and the puddle takes up less space than the block.">Le feu apporte de l’énergie. La glace passe de l’état solide à l’état liquide : c’est la fusion. Un petit bloc de glace posé sur le terrain devient une flaque, et la flaque occupe moins de place que le bloc.</p>
+    <p data-en="While ice is still left, the temperature stays at 0 °C: all the energy goes into melting, not into warming. That is why a glass of ice water stays at 0 °C until the last piece has gone.">Tant qu’il reste de la glace, la température reste à 0 °C : toute l’énergie sert à la faire fondre, pas à la réchauffer. C’est pour ça qu’un verre d’eau glacée reste à 0 °C jusqu’au dernier morceau.</p>
+  </section>
+
+  <section class="we-step">
+    <h3><span class="n">2</span><span data-en="At 100 °C, the water boils">À 100 °C, l’eau bout</span></h3>
+    <p data-en="The liquid water heats up, then boils and turns into water vapour: that is evaporation. One litre of water gives roughly 1 700 litres of vapour at 100 °C.">L’eau liquide chauffe, puis bout et se transforme en vapeur d’eau : c’est la vaporisation. Un litre d’eau donne à peu près 1 700 litres de vapeur à 100 °C.</p>
+    <p data-en="Water also evaporates slowly well below 100 °C: a puddle dries in the sun without ever boiling, and the wet floor of the gym dries the same way.">L’eau s’évapore aussi lentement bien en dessous de 100 °C : une flaque sèche au soleil sans jamais bouillir, et le sol mouillé du gymnase sèche de la même façon.</p>
+  </section>
+
+  <section class="we-step">
+    <h3><span class="n">3</span><span data-en="The vapour stays in the air">La vapeur reste dans l’air</span></h3>
+    <p data-en="The air of the gym already holds water vapour, even when it feels dry. The water from the frost ball does not leave: it mixes with the air, and it comes back out as droplets as soon as it touches a cold surface. That is the mist on a cold window, and the cloud you see when you breathe out in winter.">L’air du gymnase contient déjà de la vapeur d’eau, même quand il paraît sec. L’eau de la boule de givre ne s’en va pas : elle se mélange à l’air, et elle ressort en gouttelettes dès qu’elle touche une paroi froide. C’est la buée sur une vitre froide, et le nuage que tu vois quand tu souffles en hiver.</p>
+    <div class="we-note" data-en="&lt;strong&gt;Watch out for a classic mistake:&lt;/strong&gt; water vapour is invisible. The white mist on a cold window is not vapour: it is already liquid water, in tiny droplets."><strong>Attention à une erreur classique :</strong> la vapeur d’eau est invisible. La buée blanche sur une vitre froide n’est pas de la vapeur : c’est déjà de l’eau liquide, en gouttelettes minuscules.</div>
+  </section>
+
+  <section class="we-lab" id="banc" aria-labelledby="weLabTitle">
+    <p class="kicker" data-en="Interactive · Korvax’s test bench">Interactif · le banc d’essai de Korvax</p>
+    <h2 id="weLabTitle" data-en="Heat the ball and watch the water">Chauffe la boule et regarde l’eau</h2>
+    <p class="sub" data-en="Sixty water molecules, always the same sixty. Change the temperature and see how they arrange themselves. The water gauge never drops: that is the whole answer.">Soixante molécules d’eau, toujours les mêmes soixante. Change la température et regarde comment elles se rangent. La jauge d’eau ne baisse jamais : c’est toute la réponse.</p>
+
+    <div class="we-stage"><canvas id="weCanvas" width="640" height="360" role="img" aria-label="Bocal avec la boule de givre, l’eau ou la vapeur selon la température"></canvas></div>
+
+    <div class="we-slide">
+      <label for="weTemp"><span data-en="Temperature">Température</span> <span id="weTempVal">−18 °C</span></label>
+      <input id="weTemp" type="range" min="-40" max="140" step="1" value="-18">
+    </div>
+
+    <div class="we-ctl">
+      <button type="button" class="we-btn fire" id="weBreath" data-en="Korvax breathes: +20 °C">Souffle de Korvax : +20 °C</button>
+      <button type="button" class="we-btn" id="weVapour" aria-pressed="false" data-en="Show the vapour">Voir la vapeur</button>
+      <button type="button" class="we-btn" id="weReset" data-en="Back to −18 °C">Revenir à −18 °C</button>
+    </div>
+
+    <div class="we-metrics">
+      <div class="we-m"><small data-en="State">État</small><strong id="weState">glace</strong></div>
+      <div class="we-m"><small data-en="Water in the jar">Eau dans le bocal</small><strong id="weWater">100 %</strong></div>
+      <div class="we-m"><small data-en="What you see">Ce que tu vois</small><strong id="weSee">un bloc</strong></div>
+    </div>
+
+    <p class="we-fb" id="weFb" aria-live="polite"></p>
+  </section>
+
+  <h2 class="kicker" style="margin-top:34px" data-en="And sublimation?">Et la sublimation ?</h2>
+  <section class="we-step">
+    <p data-en="Sublimation is when ice turns straight into vapour, without ever becoming liquid. It happens in dry, cold air: frost on the wall of a freezer gets thinner without dripping, snow shrinks in a dry cold wind, and it is how freeze-dried food is made.">La sublimation, c’est quand la glace passe directement à la vapeur, sans jamais devenir liquide. Ça arrive dans un air sec et froid : le givre sur la paroi d’un congélateur s’amincit sans couler, la neige diminue par grand froid sec, et c’est ainsi qu’on lyophilise un aliment.</p>
+    <p data-en="For Korvax’s frost ball, this is not the main path: his fire melts it first. But left in a cold, dry room, the ball could shrink without ever making a puddle.">Pour la boule de Korvax, ce n’est pas le chemin principal : son feu la fait d’abord fondre. Mais laissée dans une chambre froide et sèche, la boule pourrait rétrécir sans jamais faire de flaque.</p>
+  </section>
+
+  <footer class="we-foot">
+    <p data-en="Saturday riddle · Ember Court — an original story of Le Labo. <a href=&quot;../enigmes.html&quot;>The riddle corner</a> · <a href=&quot;../sciences.html&quot;>Maths &amp; Physics</a>">Énigme du samedi · Ember Court — une histoire originale du Labo. <a href="../enigmes.html">Le coin des énigmes</a> · <a href="../sciences.html">Maths &amp; Physique</a></p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var EN = document.documentElement.className.indexOf('lb-lang-en') >= 0;
+  function L(fr, en){ return EN ? en : fr; }
+
+  var cv = document.getElementById('weCanvas');
+  var ctx = cv.getContext('2d');
+  var slider = document.getElementById('weTemp');
+  var tempVal = document.getElementById('weTempVal');
+  var stateEl = document.getElementById('weState');
+  var seeEl = document.getElementById('weSee');
+  var fbEl = document.getElementById('weFb');
+  var btnBreath = document.getElementById('weBreath');
+  var btnVapour = document.getElementById('weVapour');
+  var btnReset = document.getElementById('weReset');
+  var showVapour = false;
+
+  // Le bocal : une zone utile dans le canvas.
+  var JAR = {x: 150, y: 60, w: 340, h: 250};
+  var N = 60;
+  var mol = [];
+  for (var i = 0; i < N; i++) {
+    var a = i * 2.399963;
+    var r = Math.sqrt((i + 0.5) / N) * 0.46;
+    mol.push({
+      bx: Math.cos(a) * r, by: Math.sin(a) * r,
+      vx: 0, vy: 0,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+  var t = -18;
+  var last = 0;
+
+  function state(){ return t < 0 ? 'glace' : (t <= 100 ? 'eau' : 'vapeur'); }
+
+  function draw(){
+    var W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    // sol du bocal
+    ctx.fillStyle = '#0b1220';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(JAR.x, JAR.y, JAR.w, JAR.h);
+    ctx.fillStyle = '#111c33';
+    ctx.fillRect(JAR.x, JAR.y + JAR.h - 26, JAR.w, 26);
+
+    var s = state();
+    var cx = JAR.x + JAR.w / 2;
+    var floorY = JAR.y + JAR.h - 30;
+
+    if (s === 'glace') {
+      // Bloc : réseau serré, vibrations faibles. Sa taille ne change pas avec la température.
+      var R = 84;
+      ctx.save();
+      for (var i = 0; i < N; i++) {
+        var m = mol[i];
+        var jitter = 1.6;
+        var x = cx + m.bx * R + Math.sin(m.ph + t * 0.05) * jitter;
+        var y = floorY - R * 0.9 + m.by * R * 0.9 + Math.cos(m.ph + t * 0.05) * jitter;
+        ctx.fillStyle = 'rgba(147,197,253,0.95)';
+        ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 6.2832); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(147,197,253,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx - R, floorY - R * 1.8, R * 2, R * 1.8);
+    } else if (s === 'eau') {
+      // Liquide : les molécules occupent le fond, elles glissent.
+      var level = floorY - 46;
+      ctx.fillStyle = 'rgba(56,132,255,0.20)';
+      ctx.fillRect(JAR.x + 6, level, JAR.w - 12, floorY - level + 8);
+      for (var j = 0; j < N; j++) {
+        var m2 = mol[j];
+        var x2 = cx + m2.bx * 132 + Math.sin(m2.ph + performance.now() * 0.002) * 7;
+        var y2 = floorY - 8 + m2.by * 34 + Math.cos(m2.ph + performance.now() * 0.0023) * 7;
+        ctx.fillStyle = 'rgba(96,165,250,0.95)';
+        ctx.beginPath(); ctx.arc(x2, y2, 4.2, 0, 6.2832); ctx.fill();
+      }
+    } else {
+      // Vapeur : les molécules remplissent tout le bocal, vite.
+      var now = performance.now() * 0.0016;
+      for (var k = 0; k < N; k++) {
+        var m3 = mol[k];
+        var x3 = JAR.x + 14 + ((m3.bx + 0.5) * (JAR.w - 28) + Math.sin(now + m3.ph) * 26 + JAR.w) % (JAR.w - 28);
+        var y3 = JAR.y + 14 + ((m3.by + 0.5) * (JAR.h - 40) + Math.cos(now * 1.3 + m3.ph) * 24 + JAR.h) % (JAR.h - 40);
+        ctx.fillStyle = showVapour ? 'rgba(226,232,240,0.55)' : 'rgba(226,232,240,0.0)';
+        ctx.beginPath(); ctx.arc(x3, y3, 3.6, 0, 6.2832); ctx.fill();
+      }
+      if (showVapour) {
+        ctx.fillStyle = 'rgba(226,232,240,0.75)';
+        ctx.font = '600 13px ui-monospace,monospace';
+        ctx.fillText(L('En vrai, ces points seraient invisibles.', 'In real life these dots would be invisible.'), JAR.x + 12, JAR.y + 22);
+      }
+    }
+
+    // étiquette de température
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '700 16px ui-monospace,monospace';
+    ctx.fillText(t + ' °C', JAR.x + 12, JAR.y + JAR.h + 26);
+  }
+
+  function readout(){
+    var s = state();
+    tempVal.textContent = t + ' °C';
+    stateEl.textContent = s === 'glace' ? L('glace', 'ice') : (s === 'eau' ? L('eau', 'water') : L('vapeur', 'vapour'));
+    seeEl.textContent = s === 'glace' ? L('un bloc', 'a block') : (s === 'eau' ? L('une flaque', 'a puddle') : (showVapour ? L('rien, sauf les points', 'nothing, but the dots') : L('rien du tout', 'nothing at all')));
+    if (s === 'glace') {
+      fbEl.textContent = L('Solide. Les molécules sont serrées et vibrent sur place. Chauffe : à 0 °C, la glace commence à fondre.',
+                           'Solid. The molecules are packed and vibrate in place. Heat it: at 0 °C the ice starts to melt.');
+    } else if (s === 'eau') {
+      fbEl.textContent = (t === 0)
+        ? L('Fusion : à 0 °C, la glace devient de l’eau. La température reste à 0 °C tant qu’il reste de la glace.',
+            'Melting: at 0 °C the ice turns into water. The temperature stays at 0 °C as long as ice is left.')
+        : L('Liquide. Les molécules glissent les unes sur les autres. À 100 °C, l’eau bout et devient vapeur.',
+            'Liquid. The molecules slide over each other. At 100 °C the water boils and becomes vapour.');
+    } else {
+      fbEl.textContent = (t <= 100)
+        ? L('Vaporisation : à 100 °C, l’eau devient de la vapeur. La température reste à 100 °C tant qu’il reste de l’eau.',
+            'Evaporation: at 100 °C the water turns into vapour. The temperature stays at 100 °C as long as water is left.')
+        : L('Vapeur : les molécules remplissent tout le bocal. L’eau est toujours là, mais tu ne la vois plus.',
+            'Vapour: the molecules fill the whole jar. The water is still there, but you can no longer see it.');
+    }
+  }
+
+  function loop(ts){
+    draw();
+    if (state() === 'eau' || state() === 'vapeur') {
+      // animation continue seulement quand ça bouge
+      if (!last || ts - last > 40) { last = ts; }
+      requestAnimationFrame(loop);
+    }
+  }
+
+  function update(){
+    t = Number(slider.value);
+    readout();
+    draw();
+  }
+
+  slider.addEventListener('input', update);
+  btnBreath.addEventListener('click', function(){
+    slider.value = Math.min(140, Number(slider.value) + 20);
+    update();
+  });
+  btnVapour.addEventListener('click', function(){
+    showVapour = !showVapour;
+    btnVapour.setAttribute('aria-pressed', showVapour ? 'true' : 'false');
+    btnVapour.classList.toggle('on', showVapour);
+    btnVapour.textContent = showVapour ? L('Cacher la vapeur', 'Hide the vapour') : L('Voir la vapeur', 'Show the vapour');
+    readout();
+    draw();
+  });
+  btnReset.addEventListener('click', function(){
+    slider.value = -18; update();
+  });
+
+  readout();
+  draw();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
