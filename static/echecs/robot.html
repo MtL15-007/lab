@@ -58,6 +58,7 @@
   .sq.sel{box-shadow:inset 0 0 0 4px var(--blue)}
   .sq .tgt{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(31,63,191,.45)}
   .sq.cap .tgt{width:82%;height:82%;border-radius:50%;background:transparent;border:4px solid rgba(31,63,191,.55)}
+  .sq.crook{box-shadow:inset 0 0 0 4px var(--sel)}
   .sq:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;z-index:2}
   .board-grid{display:grid;grid-template-columns:1.15em minmax(0,1fr);grid-template-rows:minmax(0,1fr) 1.15em;gap:3px}
   .ranks{display:grid;grid-template-rows:repeat(8,1fr)}
@@ -314,7 +315,7 @@
     </div>
   </div>
 
-  <p class="note" id="hint"><span data-en="Click a piece, then its destination square. Only legal moves are accepted.">Clique une pièce puis la case d’arrivée. Seuls les coups légaux sont acceptés.</span> <span id="hintLevel" data-en="Start at level 1 and move up when you win.">Commence au niveau 1 et monte quand tu gagnes.</span> <span data-en="This page needs no account and sends nothing.">Cette page ne demande aucun compte et n’envoie rien.</span></p>
+  <p class="note" id="hint"><span data-en="Click a piece, then its destination square. Only legal moves are accepted.">Clique une pièce puis la case d’arrivée. Seuls les coups légaux sont acceptés.</span> <span data-en="To castle, touch the king, then its rook (or the square two steps away).">Pour roquer, touche le roi puis sa tour (ou la case à deux pas).</span> <span id="hintLevel" data-en="Start at level 1 and move up when you win.">Commence au niveau 1 et monte quand tu gagnes.</span> <span data-en="This page needs no account and sends nothing.">Cette page ne demande aucun compte et n’envoie rien.</span></p>
 
   <section class="card" id="reviewCard" hidden aria-live="polite">
     <h2 data-en="Game review">Revue de la partie</h2>
@@ -456,6 +457,8 @@
 
   function render() {
     var legalNow = selected === null ? [] : E.legal(state).filter(function (m) { return m.f === selected; });
+    var castleRook = -1;
+    for (var ci = 0; ci < legalNow.length; ci++) if (legalNow[ci].castle) { castleRook = rookSq(legalNow[ci]); break; }
     for (var pos = 0; pos < 64; pos++) {
       var cell = cells[viewIndex(pos)], p = state.b[pos];
       cell.dataset.sq = String(pos);
@@ -463,6 +466,7 @@
       if (p) cell.className += E.colorOf(p) === 'w' ? ' w' : ' b';
       if (lastMove && (lastMove.f === pos || lastMove.t === pos)) cell.className += ' last';
       if (selected === pos) cell.className += ' sel';
+      if (pos === castleRook) cell.className += ' crook';
       cell.firstChild.innerHTML = p ? pieceSVG(p, p === p.toLowerCase()) : '';
       var dotEl = cell.querySelector('.tgt');
       var target = legalNow.filter(function (m) { return m.t === pos; })[0];
@@ -619,13 +623,23 @@
     reviewCard.hidden = false;
   }
 
+  // Case de la tour qui accompagne un roque : petit roque, la tour est trois cases à droite du roi, grand roque quatre à gauche.
+  function rookSq(m) { return m.castle === 'K' ? m.f + 3 : m.f - 4; }
+
   function onSquare(pos) {
     if (busy || over || pending) return;
     var p = state.b[pos];
     var mine = p && E.colorOf(p) === state.turn && state.turn === human;
     if (selected === null) { if (mine) { selected = pos; render(); } return; }
     if (pos === selected) { selected = null; render(); return; }
-    if (mine) { selected = pos; render(); return; }
+    if (mine) {
+      // Roque au doigt : le roi est choisi, on touche sa tour. C’est le geste naturel du « roi à la place de la tour ».
+      if (p.toUpperCase() === 'R' && state.b[selected] && state.b[selected].toUpperCase() === 'K') {
+        var cm = E.legal(state).filter(function (m) { return m.f === selected && m.castle && rookSq(m) === pos; })[0];
+        if (cm) { applyMove(cm); return; }
+      }
+      selected = pos; render(); return;
+    }
     var moves = E.legal(state).filter(function (m) { return m.f === selected && m.t === pos; });
     if (!moves.length) { selected = null; render(); return; }
     if (moves[0].promo) { askPromo(moves); return; }
