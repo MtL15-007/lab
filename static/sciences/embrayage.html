@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comment fonctionne un embrayage ? · Le Labo</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .cl-wrap{max-width:920px;margin:0 auto;padding:24px 5vw 56px}
+  .cl-crumb{font:13px ui-monospace,monospace;color:var(--mut);margin:0 0 14px}
+  .cl-crumb a{color:var(--ink)}
+  .cl-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px}
+  .cl-head h1{font-size:clamp(30px,6vw,50px);margin:.12em 0 .3em;line-height:1.06}
+  .cl-head .lead{margin:0;font-size:17px;color:var(--mut);max-width:46em}
+  .cl-answer{background:var(--ink);color:#fff;padding:22px 22px 24px;margin:0 0 28px}
+  .cl-answer .k{font:700 12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+  .cl-answer p.big{margin:0;font-size:clamp(19px,2.6vw,24px);line-height:1.35;font-weight:600}
+  .cl-lab{background:#fff;border:1px solid var(--line);padding:18px;margin:0 0 30px}
+  .cl-lab h2{font-size:clamp(21px,3.4vw,27px);margin:.1em 0 .3em}
+  .cl-lab .sub{color:var(--mut);font-size:15px;margin:0 0 14px}
+  .cl-stage{background:#0e1525;border:2px solid var(--ink);margin:0 0 12px;position:relative;overflow:hidden}
+  .cl-stage canvas{display:block;width:100%;height:auto;aspect-ratio:19/11}
+  .cl-legend{display:flex;flex-wrap:wrap;gap:10px 16px;padding:8px 12px;background:#111a2e;border-top:1px solid #263450;color:#cbd5e1;font:600 12px ui-monospace,monospace}
+  .cl-legend span{display:inline-flex;align-items:center;gap:6px}
+  .cl-dot{width:10px;height:10px;border-radius:2px;display:inline-block;flex:0 0 10px}
+  .cl-slide{display:grid;gap:6px;margin:0 0 14px}
+  .cl-slide label{font:700 13px ui-monospace,monospace;display:flex;justify-content:space-between;gap:10px}
+  .cl-slide input{width:100%;accent-color:var(--ink);min-height:34px;cursor:pointer}
+  .cl-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+  .cl-btn{min-height:44px;padding:9px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;cursor:pointer}
+  .cl-btn:hover{background:var(--bg)}
+  .cl-btn.on{background:var(--ink);color:#fff}
+  .cl-btn.acc{background:var(--acc);border-color:var(--ink);color:var(--ink)}
+  .cl-btn.acc.on{background:var(--ink);color:var(--acc)}
+  .cl-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
+  .cl-m{border:1px solid var(--line);background:var(--bg);padding:10px 12px}
+  .cl-m small{display:block;font:700 11px ui-monospace,monospace;color:var(--mut);text-transform:uppercase}
+  .cl-m strong{display:block;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .cl-fb{min-height:2.8em;margin:0;font-size:15px;font-weight:600;line-height:1.45}
+  .cl-step{background:#fff;border:1px solid var(--line);padding:18px 20px;margin:0 0 14px}
+  .cl-step h3{margin:0 0 8px;font-size:19px;display:flex;gap:10px;align-items:baseline}
+  .cl-step h3 span.n{font:700 12px ui-monospace,monospace;background:var(--acc);color:var(--ink);padding:3px 7px;flex:0 0 auto}
+  .cl-step p{margin:0 0 8px;font-size:16px;line-height:1.55}
+  .cl-step p:last-child{margin-bottom:0}
+  .cl-note{border-left:4px solid var(--blue);background:var(--bg);padding:12px 14px;font-size:15px;margin:14px 0 0}
+  .cl-quiz{background:#fff;border:1px solid var(--line);padding:18px 20px;margin:28px 0 0}
+  .cl-quiz h2{font-size:clamp(20px,3.2vw,25px);margin:.1em 0 .35em}
+  .cl-q{padding:14px 0;border-top:1px solid #d9d3c7}
+  .cl-q:first-of-type{border-top:0;padding-top:6px}
+  .cl-q p.qt{margin:0 0 10px;font-weight:700;font-size:16px}
+  .cl-q .q-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+  .cl-q .q-hint,.cl-q .q-sol{margin:8px 0 0;padding:10px 12px;font-size:15px;line-height:1.5}
+  .cl-q .q-hint{background:var(--bg);border-left:4px solid var(--acc)}
+  .cl-q .q-sol{background:#eef3ff;border-left:4px solid var(--blue)}
+  .cl-foot{margin:34px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+  .cl-foot a{color:var(--ink)}
+  @media (max-width:520px){ .cl-answer{padding:18px} .cl-lab{padding:14px} .cl-quiz{padding:14px} }
+</style>
+</head>
+<body>
+<main id="main" class="cl-wrap" tabindex="-1">
+  <p class="cl-crumb"><a href="../sciences.html" data-en="← Back to Maths &amp; Physics">← Retour à Maths &amp; Physique</a> · <a href="lecons.html" data-en="All interactive lessons">Toutes les fiches interactives</a></p>
+
+  <header class="cl-head">
+    <p class="kicker" data-en="Simplified mechanics · Interactive cutaway">Mécanique simplifiée · Coupe interactive</p>
+    <h1 data-en="How does a clutch work?">Comment fonctionne un embrayage ?</h1>
+    <p class="lead" data-en="A petrol engine never stops turning at a red light, yet the wheels come to a full stop. Between the two sits a friction sandwich pressed by a circular spring: press the pedal below and watch the five parts separate.">Un moteur thermique ne s’arrête jamais de tourner au feu rouge, alors que les roues, si. Entre les deux, un sandwich à friction serré par un ressort en diaphragme fait le lien : appuie sur la pédale ci-dessous et regarde les cinq pièces s’écarter.</p>
+  </header>
+
+  <section class="cl-answer" aria-label="L'idée essentielle" data-en-aria-label="The core idea">
+    <p class="k" data-en="The idea in one sentence">L’idée en une phrase</p>
+    <p class="big" data-en="A clutch does not turn the engine off: it opens a tiny gap between two spinning discs so you can stop or shift gears without breaking the gearbox.">Un embrayage n’éteint pas le moteur : il crée un espace entre deux disques qui tournent, pour t’arrêter ou changer de vitesse sans bloquer la boîte.</p>
+  </section>
+
+  <section class="cl-lab" id="banc" aria-labelledby="clLabTitle">
+    <p class="kicker" data-en="Interactive · Isometric mechanical cutaway">Interactif · Coupe mécanique isométrique</p>
+    <h2 id="clLabTitle" data-en="Press the pedal and look inside">Appuie sur la pédale et regarde à l’intérieur</h2>
+    <p class="sub" data-en="On the left, the flywheel keeps spinning with the engine. On the right, the gearbox shaft drives the wheels. Slide the pedal or open the exploded view to inspect every piece.">À gauche, le volant moteur tourne en continu avec le moteur. À droite, l’arbre de boîte entraîne les roues. Déplace la pédale ou active la vue éclatée pour observer chaque pièce.</p>
+
+    <div class="cl-stage">
+      <canvas id="clCanvas" width="760" height="440" role="img" aria-label="Coupe isométrique animée d’un embrayage : volant moteur, disque de friction, plateau de pression, diaphragme et butée" data-en-aria-label="Animated isometric cutaway of a clutch: flywheel, friction disc, pressure plate, diaphragm spring and release bearing"></canvas>
+      <div class="cl-legend" aria-hidden="true">
+        <span><i class="cl-dot" style="background:#64748b"></i><em style="font-style:normal" data-en="Flywheel (engine)">Volant moteur</em></span>
+        <span><i class="cl-dot" style="background:#d97706"></i><em style="font-style:normal" data-en="Friction disc">Disque à friction</em></span>
+        <span><i class="cl-dot" style="background:#94a3b8"></i><em style="font-style:normal" data-en="Pressure plate">Plateau de pression</em></span>
+        <span><i class="cl-dot" style="background:#38bdf8"></i><em style="font-style:normal" data-en="Diaphragm spring">Diaphragme</em></span>
+        <span><i class="cl-dot" style="background:#ef4444"></i><em style="font-style:normal" data-en="Release bearing &amp; fork">Butée &amp; fourchette</em></span>
+      </div>
+    </div>
+
+    <div class="cl-slide">
+      <label for="clPedal"><span data-en="Clutch pedal travel">Course de la pédale d’embrayage</span> <span id="clPedalVal">0 % · relâchée</span></label>
+      <input id="clPedal" type="range" min="0" max="100" step="1" value="0">
+    </div>
+
+    <div class="cl-ctl">
+      <button type="button" class="cl-btn on" id="clBtnEngaged" data-en="Released · Engaged (0%)">Relâchée · Embrayé (0 %)</button>
+      <button type="button" class="cl-btn" id="clBtnBite" data-en="Bite point (55%)">Point de patinage (55 %)</button>
+      <button type="button" class="cl-btn" id="clBtnDisengaged" data-en="Pressed · Disengaged (100%)">Enfoncée · Débrayé (100 %)</button>
+      <button type="button" class="cl-btn acc" id="clBtnExplode" aria-pressed="false" data-en="Exploded view">Vue éclatée</button>
+    </div>
+
+    <div class="cl-metrics">
+      <div class="cl-m"><small data-en="Clutch state">État</small><strong id="clState">Embrayé</strong></div>
+      <div class="cl-m"><small data-en="Engine (flywheel)">Moteur (volant)</small><strong id="clEngRpm">1 800 tr/min</strong></div>
+      <div class="cl-m"><small data-en="Gearbox shaft">Arbre de boîte</small><strong id="clBoxRpm">1 800 tr/min</strong></div>
+      <div class="cl-m"><small data-en="Torque transmitted">Couple transmis</small><strong id="clTorque">100 %</strong></div>
+    </div>
+
+    <p class="cl-fb" id="clFb" aria-live="polite"></p>
+  </section>
+
+  <h2 class="kicker" data-en="How the mechanism works, step by step">Comment le mécanisme agit, étape par étape</h2>
+
+  <section class="cl-step">
+    <h3><span class="n">1</span><span data-en="Pedal released: the sandwich is clamped">Pédale relâchée : le sandwich est serré</span></h3>
+    <p data-en="When your foot is off the pedal, the diaphragm spring pushes the pressure plate hard against the friction disc, pinning it to the spinning flywheel. Friction locks all three together: the gearbox shaft turns at the exact same speed as the engine.">Quand ton pied n’appuie pas, le ressort en diaphragme plaque fortement le plateau de pression contre le disque à friction, qui se trouve coincé contre le volant moteur. Le frottement rend les trois solidaires : l’arbre de boîte tourne exactement à la même vitesse que le moteur.</p>
+  </section>
+
+  <section class="cl-step">
+    <h3><span class="n">2</span><span data-en="Pedal pressed: a lever opens the gap">Pédale enfoncée : un levier ouvre l’espace</span></h3>
+    <p data-en="Pressing the pedal pivots the fork and slides the release bearing against the centre of the diaphragm spring. Like a seesaw around its pivot ring, pushing the inner tips in lifts the outer rim back. The pressure plate moves away, the friction disc is free, and the engine spins without driving the wheels.">En appuyant sur la pédale, la fourchette pivote et pousse la butée au centre du diaphragme. Comme une balançoire autour de son anneau d’appui, appuyer au centre fait reculer le bord extérieur. Le plateau de pression s’écarte, le disque est libéré, et le moteur tourne sans entraîner les roues.</p>
+  </section>
+
+  <section class="cl-step">
+    <h3><span class="n">3</span><span data-en="Halfway: the bite point">À mi-course : le point de patinage</span></h3>
+    <p data-en="Between fully open and fully locked, the disc rubs lightly against the flywheel. It starts turning smoothly instead of jerking the car forward. That friction turns part of the motion into heat — which is why resting your foot on the pedal wears the lining out faster.">Entre totalement ouvert et totalement bloqué, le disque frotte légèrement contre le volant moteur. Il prend de la vitesse en douceur au lieu de faire bondir la voiture. Ce frottement transforme une partie du mouvement en chaleur : c’est pour cela que garder le pied posé sur la pédale use la garniture plus vite.</p>
+    <div class="cl-note" data-en="&lt;strong&gt;And electric cars?&lt;/strong&gt; An electric motor can turn at zero revolutions per minute and start smoothly from a standstill. That is why most electric cars do not need a friction clutch or a multi-speed gearbox."><strong>Et dans une voiture électrique ?</strong> Un moteur électrique peut rester à l’arrêt complet (0 tr/min) puis démarrer en douceur dès qu’il reçoit du courant. C’est pour cela que la plupart des voitures électriques n’ont ni embrayage à friction ni boîte à plusieurs vitesses.</div>
+  </section>
+
+  <section class="cl-quiz" aria-labelledby="clQuizTitle">
+    <p class="kicker" data-en="Think first · Three quick questions">Réfléchir d’abord · Trois questions rapides</p>
+    <h2 id="clQuizTitle" data-en="Test your intuition">Teste ton intuition</h2>
+    <p class="sub" style="color:var(--mut);font-size:15px;margin:0 0 12px" data-en="Try to answer in your head first. If you hesitate, open the hint before reading the answer.">Essaie d’abord de répondre dans ta tête. Si tu hésites, ouvre l’indice avant de lire la réponse.</p>
+
+    <div class="cl-q">
+      <p class="qt" data-en="1. You come to a red light in first gear without pressing the clutch pedal. What happens to the engine?">1. Tu freines jusqu’à l’arrêt en première sans appuyer sur l’embrayage. Que se passe-t-il pour le moteur ?</p>
+      <div class="q-acts">
+        <button type="button" class="cl-btn q-toggle" data-target="h1" data-en="Show a hint">Voir un indice</button>
+        <button type="button" class="cl-btn q-toggle" data-target="s1" data-en="Show the answer">Voir la réponse</button>
+      </div>
+      <p class="q-hint" id="h1" hidden data-en="Hint: with the pedal released, the wheels and the flywheel are locked together as one solid piece.">Indice : pédale relâchée, les roues et le volant moteur sont solidaires comme une seule pièce.</p>
+      <p class="q-sol" id="s1" hidden data-en="The engine stalls. Because the clutch stays clamped, stopping the wheels forces the flywheel and crankshaft to stop too.">Le moteur cale. Comme l’embrayage reste serré, immobiliser les roues force le volant moteur et le vilebrequin à s’arrêter aussi.</p>
+    </div>
+
+    <div class="cl-q">
+      <p class="qt" data-en="2. Why do you see small coiled springs inside the centre of the friction disc?">2. Pourquoi voit-on de petits ressorts en spirale au centre du disque d’embrayage ?</p>
+      <div class="q-acts">
+        <button type="button" class="cl-btn q-toggle" data-target="h2" data-en="Show a hint">Voir un indice</button>
+        <button type="button" class="cl-btn q-toggle" data-target="s2" data-en="Show the answer">Voir la réponse</button>
+      </div>
+      <p class="q-hint" id="h2" hidden data-en="Hint: a piston engine delivers power in rapid pulses rather than a perfectly smooth push.">Indice : un moteur à pistons ne pousse pas de façon parfaitement régulière, mais par petites impulsions rapides.</p>
+      <p class="q-sol" id="s2" hidden data-en="They absorb shocks and vibrations when the disc grips the flywheel, so the gearbox receives a smoother twist.">Ils amortissent les à-coups et les vibrations au moment où le disque accroche le volant moteur, pour transmettre une rotation plus douce à la boîte.</p>
+    </div>
+
+    <div class="cl-q">
+      <p class="qt" data-en="3. What gets hot if a driver holds the car on a steep hill using only the bite point instead of the brake?">3. Qu’est-ce qui chauffe si un conducteur maintient la voiture immobile en côte en jouant uniquement sur le point de patinage au lieu du frein ?</p>
+      <div class="q-acts">
+        <button type="button" class="cl-btn q-toggle" data-target="h3" data-en="Show a hint">Voir un indice</button>
+        <button type="button" class="cl-btn q-toggle" data-target="s3" data-en="Show the answer">Voir la réponse</button>
+      </div>
+      <p class="q-hint" id="h3" hidden data-en="Hint: look at the orange ring in the simulator when you set the pedal to 55%.">Indice : observe l’anneau orange dans le simulateur quand tu règles la pédale sur 55 %.</p>
+      <p class="q-sol" id="s3" hidden data-en="The friction lining of the clutch disc. Continuous slipping turns mechanical energy straight into heat and wears the disc down rapidly.">La garniture de friction du disque d’embrayage. Le patinage continu transforme l’énergie mécanique en chaleur et use le disque très vite.</p>
+    </div>
+  </section>
+
+  <footer class="cl-foot">
+    <p data-en="Simplified mechanics pilot sheet (prepared by an assistant for Le Labo). <a href=&quot;lecons.html&quot;>Interactive lessons</a> · <a href=&quot;ville-intelligente.html&quot;>Smart City Lab</a> · <a href=&quot;../sciences.html&quot;>Maths &amp; Physics</a>">Fiche pilote de mécanique simplifiée (préparée par un assistant pour Le Labo). <a href="lecons.html">Leçons interactives</a> · <a href="ville-intelligente.html">Ville intelligente</a> · <a href="../sciences.html">Maths &amp; Physique</a></p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  function isEn(){ return document.documentElement.className.indexOf('lb-lang-en') >= 0; }
+  function L(fr, en){ return isEn() ? en : fr; }
+
+  var cv = document.getElementById('clCanvas');
+  var ctx = cv.getContext('2d');
+  var slider = document.getElementById('clPedal');
+  var pedalVal = document.getElementById('clPedalVal');
+  var stateEl = document.getElementById('clState');
+  var engRpmEl = document.getElementById('clEngRpm');
+  var boxRpmEl = document.getElementById('clBoxRpm');
+  var torqueEl = document.getElementById('clTorque');
+  var fbEl = document.getElementById('clFb');
+
+  var btnEng = document.getElementById('clBtnEngaged');
+  var btnBite = document.getElementById('clBtnBite');
+  var btnDis = document.getElementById('clBtnDisengaged');
+  var btnExplode = document.getElementById('clBtnExplode');
+
+  // State (all smoothly eased for calm mechanical motion)
+  var targetPedal = 0;       // 0..1
+  var pedal = 0;             // eased 0..1
+  var targetExplode = 0;     // 0 or 1
+  var explode = 0;           // eased 0..1
+  var engRpm = 1800;
+  var boxRpm = 1800;
+  var angEng = 0;
+  var angBox = 0;
+  var heat = 0;              // 0..1 subtle friction warmth during slip
+  var lastTs = 0;
+
+  // Isometric projection: axis x goes left-to-right slightly down-right; y up; z toward viewer-left
+  // True mechanical cutaway viewing angle so every disc face and gap is crystal clear
+  var CX = 370, CY = 224;
+  var AX_X = 0.90, AX_Y = 0.28;   // x-axis direction on screen
+  var AY_X = 0.0,  AY_Y = -0.92;  // y-axis (vertical)
+  var AZ_X = -0.44, AZ_Y = 0.36;  // z-axis (depth into foreground-left)
+
+  function proj(x, y, z){
+    return [
+      CX + x * AX_X + y * AY_X + z * AZ_X,
+      CY + x * AX_Y + y * AY_Y + z * AZ_Y
+    ];
+  }
+
+  // Draw a 3D circular ring / disc centered on the shaft axis at axial position x
+  function ringPts(x, r, segs, rot){
+    var pts = [];
+    for (var i = 0; i < segs; i++) {
+      var a = rot + (i / segs) * Math.PI * 2;
+      pts.push(proj(x, Math.sin(a) * r, Math.cos(a) * r));
+    }
+    return pts;
+  }
+
+  function tracePoly(pts){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+  }
+
+  // Draw a solid machined cylinder along the x-axis from x0 (left/back) to x1 (right/front)
+  function drawCylinder(x0, x1, r, colFace, colRimTop, colRimBot, colStroke, rot, teethCount){
+    var segs = teethCount ? teethCount * 2 : 44;
+    var back = [], front = [];
+    for (var i = 0; i < segs; i++) {
+      var a = rot + (i / segs) * Math.PI * 2;
+      var rr = teethCount ? ((i % 2 === 0) ? r + 6 : r - 2) : r;
+      var yy = Math.sin(a) * rr;
+      var zz = Math.cos(a) * rr;
+      back.push(proj(x0, yy, zz));
+      front.push(proj(x1, yy, zz));
+    }
+    // Outer rim strips (painter's order: draw back-facing quads first, or all quads with shading)
+    for (var k = 0; k < segs; k++) {
+      var n = (k + 1) % segs;
+      var midA = rot + ((k + 0.5) / segs) * Math.PI * 2;
+      // Only draw visible silhouette rim quads (dot with camera view roughly)
+      var ny = Math.sin(midA), nz = Math.cos(midA);
+      // Camera looks from (+x, +y_slight, +z) toward origin -> visible rim has ny*0.25 + nz*0.65 > -0.68
+      if (ny * 0.35 + nz * 0.72 > -0.75) {
+        var light = 0.5 + 0.5 * (ny * 0.75 + nz * 0.35);
+        ctx.fillStyle = light > 0.52 ? colRimTop : colRimBot;
+        ctx.beginPath();
+        ctx.moveTo(back[k][0], back[k][1]);
+        ctx.lineTo(back[n][0], back[n][1]);
+        ctx.lineTo(front[n][0], front[n][1]);
+        ctx.lineTo(front[k][0], front[k][1]);
+        ctx.closePath();
+        ctx.fill();
+        if (teethCount) {
+          ctx.strokeStyle = colStroke;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+    }
+    // Front face (at x1, facing right-front viewer)
+    tracePoly(front);
+    ctx.fillStyle = colFace;
+    ctx.fill();
+    ctx.strokeStyle = colStroke;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
+  function drawRingAnnulus(x, rOut, rIn, col, strokeCol){
+    var segs = 44;
+    var outer = ringPts(x, rOut, segs, 0);
+    var inner = ringPts(x, rIn, segs, 0);
+    ctx.beginPath();
+    ctx.moveTo(outer[0][0], outer[0][1]);
+    for (var i = 1; i < segs; i++) ctx.lineTo(outer[i][0], outer[i][1]);
+    ctx.closePath();
+    ctx.moveTo(inner[segs - 1][0], inner[segs - 1][1]);
+    for (var j = segs - 2; j >= 0; j--) ctx.lineTo(inner[j][0], inner[j][1]);
+    ctx.closePath();
+    ctx.fillStyle = col;
+    ctx.fill('evenodd');
+    if (strokeCol) {
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+
+  function drawCallout(x, yTop, label, align, xOffset){
+    var p0 = proj(x, yTop, 0);
+    var lx = p0[0] + (xOffset || 0);
+    var p1 = [lx, 30];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(226,232,240,0.48)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1] - 4);
+    ctx.lineTo(lx, p1[1] + 9);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e8a33d';
+    ctx.beginPath();
+    ctx.arc(p0[0], p0[1] - 4, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '700 11px ui-monospace,monospace';
+    ctx.textAlign = align || 'center';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(label, p1[0], p1[1]);
+    ctx.restore();
+  }
+
+  function drawScene(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 760, H = 440;
+    if (cv.width !== W * dpr || cv.height !== H * dpr) {
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+    }
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    // Blueprint dark background + fine technical grid
+    ctx.fillStyle = '#0e1525';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(148,163,184,0.07)';
+    ctx.lineWidth = 1;
+    for (var gx = 0; gx < W; gx += 24) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (var gy = 0; gy < H; gy += 24) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+
+    // Center axis dashed reference line
+    var axL = proj(-290, 0, 0), axR = proj(310, 0, 0);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(axL[0], axL[1]); ctx.lineTo(axR[0], axR[1]); ctx.stroke();
+    ctx.restore();
+
+    // Axial positions (back-to-front along +x)
+    // Pressing pedal (>0.25) opens a crisp physical gap between flywheel, disc, and pressure plate
+    var gap = Math.max(0, (pedal - 0.18) / 0.82); // 0..1
+    var exp = explode;                            // 0..1 exploded spacing
+
+    var xFly0  = -175 - exp * 68;
+    var xFly1  = xFly0 + 26;
+    var xDisc0 = xFly1 + 3 + gap * 18 + exp * 54;
+    var xDisc1 = xDisc0 + 13;
+    var xPlat0 = xDisc1 + 3 + gap * 28 + exp * 58;
+    var xPlat1 = xPlat0 + 18;
+    var xDiaBase = xPlat1 + 22 + exp * 58;
+    var xBear0 = xDiaBase + 30 - pedal * 22 + exp * 68;
+    var xBear1 = xBear0 + 26;
+
+    // 1. CRANKSHAFT (left, engine input)
+    drawCylinder(xFly0 - 95, xFly0, 22, '#64748b', '#94a3b8', '#334155', '#0f172a', angEng, 0);
+    // Rotation stripe on crankshaft so spin is unmistakably visible
+    for (var cs = 0; cs < 3; cs++) {
+      var ca = angEng + cs * (Math.PI * 2 / 3);
+      if (Math.cos(ca) > -0.2) {
+        var c0 = proj(xFly0 - 88, Math.sin(ca) * 22, Math.cos(ca) * 22);
+        var c1 = proj(xFly0 - 6,  Math.sin(ca) * 22, Math.cos(ca) * 22);
+        ctx.strokeStyle = 'rgba(248,250,252,0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(c0[0], c0[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke();
+      }
+    }
+
+    // 2. FLYWHEEL (Volant moteur — heavy toothed steel disc, always spinning with engine)
+    drawCylinder(xFly0, xFly1, 114, '#475569', '#94a3b8', '#1e293b', '#0f172a', angEng, 26);
+    drawRingAnnulus(xFly1 + 0.5, 102, 54, '#64748b', '#334155');
+    // Flywheel mounting bolts spinning at angEng
+    for (var fb = 0; fb < 6; fb++) {
+      var ba = angEng + (fb / 6) * Math.PI * 2;
+      var bp = proj(xFly1 + 1, Math.sin(ba) * 34, Math.cos(ba) * 34);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(bp[0], bp[1], 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    // Subtle friction heat glow when slipping at bite point!
+    if (heat > 0.03) {
+      drawRingAnnulus((xFly1 + xDisc0) * 0.5, 96, 58, 'rgba(249,115,22,' + (heat * 0.38).toFixed(3) + ')', null);
+    }
+
+    // 3. FRICTION DISC (Disque d'embrayage — copper-amber lining + 4 coiled damper springs, spins at boxRpm)
+    drawCylinder(xDisc0, xDisc1, 98, '#b45309', '#f59e0b', '#78350f', '#451a03', angBox, 0);
+    drawRingAnnulus(xDisc1 + 0.5, 96, 58, heat > 0.05 ? '#ea580c' : '#d97706', '#78350f');
+    // Radial friction grooves spinning at angBox
+    for (var fg = 0; fg < 10; fg++) {
+      var ga = angBox + (fg / 10) * Math.PI * 2;
+      var g0 = proj(xDisc1 + 1, Math.sin(ga) * 60, Math.cos(ga) * 60);
+      var g1 = proj(xDisc1 + 1, Math.sin(ga) * 95, Math.cos(ga) * 95);
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(g0[0], g0[1]); ctx.lineTo(g1[0], g1[1]); ctx.stroke();
+    }
+    // Inner steel carrier plate + 4 torsion damper springs
+    drawRingAnnulus(xDisc1 + 1, 56, 20, '#334155', '#0f172a');
+    for (var sp = 0; sp < 4; sp++) {
+      var sa = angBox + (sp / 4) * Math.PI * 2 + 0.35;
+      var sr = 38;
+      var pA = proj(xDisc1 + 2, Math.sin(sa - 0.24) * sr, Math.cos(sa - 0.24) * sr);
+      var pB = proj(xDisc1 + 2, Math.sin(sa + 0.24) * sr, Math.cos(sa + 0.24) * sr);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([2.5, 2.5]);
+      ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // Splined center hub
+    drawCylinder(xDisc1, xDisc1 + 12, 22, '#94a3b8', '#cbd5e1', '#475569', '#0f172a', angBox, 0);
+
+    // 4. PRESSURE PLATE (Plateau de pression — slides right when pedal pressed)
+    // Cutaway upper-front wedge (open 95 deg window) so user can SEE the friction disc behind it!
+    var ppSegs = 36;
+    for (var pk = 0; pk < ppSegs; pk++) {
+      var a0 = (pk / ppSegs) * Math.PI * 2;
+      var a1 = ((pk + 1) / ppSegs) * Math.PI * 2;
+      var mid = (a0 + a1) * 0.5;
+      if (mid > 0.15 && mid < 1.35) continue; // cutaway opening!
+      var rOut = 104, rIn = 58;
+      var q0 = proj(xPlat0, Math.sin(a0) * rOut, Math.cos(a0) * rOut);
+      var q1 = proj(xPlat0, Math.sin(a1) * rOut, Math.cos(a1) * rOut);
+      var q2 = proj(xPlat1, Math.sin(a1) * rOut, Math.cos(a1) * rOut);
+      var q3 = proj(xPlat1, Math.sin(a0) * rOut, Math.cos(a0) * rOut);
+      var shade = Math.sin(mid) * 0.7 + Math.cos(mid) * 0.3;
+      ctx.fillStyle = shade > 0 ? '#cbd5e1' : '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]);
+      ctx.closePath();
+      ctx.fill();
+      // Front annular face segment
+      var f0 = proj(xPlat1, Math.sin(a0) * rOut, Math.cos(a0) * rOut);
+      var f1 = proj(xPlat1, Math.sin(a1) * rOut, Math.cos(a1) * rOut);
+      var f2 = proj(xPlat1, Math.sin(a1) * rIn,  Math.cos(a1) * rIn);
+      var f3 = proj(xPlat1, Math.sin(a0) * rIn,  Math.cos(a0) * rIn);
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(f0[0], f0[1]); ctx.lineTo(f1[0], f1[1]); ctx.lineTo(f2[0], f2[1]); ctx.lineTo(f3[0], f3[1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
+
+    // 5. DIAPHRAGM SPRING (Ressort en diaphragme — 14 radial fingers pivoting like a seesaw!)
+    var fingers = 14;
+    var xTip = xDiaBase + 22 - pedal * 24;   // inner tips pushed LEFT by bearing
+    var xOuter = xDiaBase - 6 + pedal * 16;  // outer rim levers RIGHT, pulling pressure plate back
+    var xPivot = xDiaBase + 6;               // fulcrum pivot ring
+    for (var df = 0; df < fingers; df++) {
+      var da = angEng * 0.35 + (df / fingers) * Math.PI * 2;
+      var wOut = 0.14, wIn = 0.08;
+      var o1 = proj(xOuter, Math.sin(da - wOut) * 92, Math.cos(da - wOut) * 92);
+      var o2 = proj(xOuter, Math.sin(da + wOut) * 92, Math.cos(da + wOut) * 92);
+      var i2 = proj(xTip,   Math.sin(da + wIn)  * 34, Math.cos(da + wIn)  * 34);
+      var i1 = proj(xTip,   Math.sin(da - wIn)  * 34, Math.cos(da - wIn)  * 34);
+      var lgt = 0.5 + 0.5 * Math.sin(da);
+      ctx.fillStyle = lgt > 0.5 ? '#38bdf8' : '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(o1[0], o1[1]); ctx.lineTo(o2[0], o2[1]); ctx.lineTo(i2[0], i2[1]); ctx.lineTo(i1[0], i1[1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#0c4a6e';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
+    // Pivot fulcrum ring highlight
+    var pivPts = ringPts(xPivot, 66, 36, 0);
+    tracePoly(pivPts);
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // 6. GEARBOX INPUT SHAFT (Arbre primaire de boîte — runs from disc hub out to the right!)
+    drawCylinder(xDisc1 + 10, 295, 16, '#94a3b8', '#e2e8f0', '#475569', '#0f172a', angBox, 0);
+    // Visible shaft splines rotating at angBox
+    for (var bs = 0; bs < 4; bs++) {
+      var sa2 = angBox + bs * (Math.PI / 2);
+      if (Math.cos(sa2) > -0.15) {
+        var s0 = proj(xBear1 + 6, Math.sin(sa2) * 16, Math.cos(sa2) * 16);
+        var s1 = proj(288,        Math.sin(sa2) * 16, Math.cos(sa2) * 16);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.stroke();
+      }
+    }
+
+    // 7. RELEASE BEARING (Butée d'embrayage — slides left along shaft to push diaphragm center)
+    drawCylinder(xBear0, xBear1, 35, '#ef4444', '#f87171', '#991b1b', '#450a0a', 0, 0);
+    drawRingAnnulus(xBear1 + 0.5, 32, 18, '#dc2626', '#450a0a');
+
+    // 8. CLUTCH FORK (Fourchette pivoting below to drive the release bearing)
+    var forkTop = proj((xBear0 + xBear1) * 0.5, -34, 6);
+    var forkPivot = proj(xDiaBase + 40 + exp * 64, -84, 10);
+    var forkEnd = proj(xDiaBase + 46 + pedal * 18 + exp * 64, -122, 12);
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(forkTop[0], forkTop[1]);
+    ctx.lineTo(forkPivot[0], forkPivot[1]);
+    ctx.lineTo(forkEnd[0], forkEnd[1]);
+    ctx.stroke();
+    ctx.strokeStyle = '#450a0a';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    // Pivot stud
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(forkPivot[0], forkPivot[1], 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Force arrow showing bearing push when pedal is pressed
+    if (pedal > 0.12) {
+      var fa0 = proj(xBear1 + 36, 0, 38);
+      var fa1 = proj(xBear1 + 8,  0, 38);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(fa0[0], fa0[1]); ctx.lineTo(fa1[0], fa1[1]); ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(fa1[0] - 8, fa1[1] - 3);
+      ctx.lineTo(fa1[0] + 4, fa1[1] - 7);
+      ctx.lineTo(fa1[0] + 2, fa1[1] + 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Visual GAP indicator badge floating cleanly above flywheel teeth when disengaged
+    if (gap > 0.45 && exp < 0.3) {
+      var gMid = (xFly1 + xDisc0) * 0.5;
+      var gpTop = proj(gMid, 154, 0);
+      var gpPin = proj(gMid, 106, 0);
+      ctx.strokeStyle = 'rgba(232,163,61,0.8)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(gpPin[0], gpPin[1]); ctx.lineTo(gpTop[0], gpTop[1] + 6); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#e8a33d';
+      ctx.font = '700 12px ui-monospace,monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(L('ESPACE OUVERT', 'OPEN GAP'), gpTop[0], gpTop[1]);
+    }
+
+    // Exploded view part callouts (spaced with generous horizontal margins, zero overlap)
+    if (exp > 0.5) {
+      drawCallout((xFly0 + xFly1) * 0.5, 118, L('1. Volant', '1. Flywheel'), 'center', -26);
+      drawCallout((xDisc0 + xDisc1) * 0.5, 102, L('2. Disque', '2. Disc'), 'center', -10);
+      drawCallout((xPlat0 + xPlat1) * 0.5, 106, L('3. Plateau', '3. Plate'), 'center', 0);
+      drawCallout(xDiaBase, 96, L('4. Diaphragme', '4. Diaphragm'), 'center', 8);
+      drawCallout((xBear0 + xBear1) * 0.5, 42, L('5. Butée', '5. Bearing'), 'left', 22);
+    }
+
+    // Side labels: MOTEUR (left) -> BOÎTE / ROUES (right)
+    ctx.font = '700 12px ui-monospace,monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'left';
+    ctx.fillText(L('◀ MOTEUR (tourne toujours)', '◀ ENGINE (always spinning)'), 16, H - 16);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = boxRpm > 80 ? '#38bdf8' : '#f87171';
+    ctx.fillText(
+      gap > 0.45
+        ? L('BOÎTE & ROUES (libres · ' + Math.round(boxRpm) + ' tr/min) ▶', 'GEARBOX & WHEELS (free · ' + Math.round(boxRpm) + ' rpm) ▶')
+        : L('BOÎTE & ROUES (entraînées · ' + Math.round(boxRpm) + ' tr/min) ▶', 'GEARBOX & WHEELS (driven · ' + Math.round(boxRpm) + ' rpm) ▶'),
+      W - 16, H - 16
+    );
+
+    ctx.restore();
+  }
+
+  function couplingFactor(p){
+    if (p <= 0.25) return 1;
+    if (p >= 0.75) return 0;
+    return 1 - (p - 0.25) / 0.50;
+  }
+
+  function updateReadout(){
+    var pct = Math.round(targetPedal * 100);
+    var c = couplingFactor(targetPedal);
+    var statusLabel = pct <= 25
+      ? L('relâchée', 'released')
+      : (pct < 75 ? L('patinage', 'slipping') : L('enfoncée', 'pressed'));
+    pedalVal.textContent = pct + ' % · ' + statusLabel;
+
+    var stateTxt = pct <= 25
+      ? L('Embrayé', 'Engaged')
+      : (pct < 75 ? L('Point de patinage', 'Bite point') : L('Débrayé', 'Disengaged'));
+    stateEl.textContent = stateTxt;
+
+    var rpmUnit = L('tr/min', 'rpm');
+    engRpmEl.textContent = '1 800 ' + rpmUnit;
+    boxRpmEl.textContent = Math.round(boxRpm).toLocaleString(isEn() ? 'en-GB' : 'fr-FR') + ' ' + rpmUnit;
+    torqueEl.textContent = Math.round(c * 100) + ' %';
+
+    if (pct <= 25) {
+      fbEl.textContent = L(
+        'Pédale relâchée : le diaphragme serre le disque contre le volant moteur. Moteur et boîte tournent ensemble, sans glissement.',
+        'Pedal released: the diaphragm clamps the disc against the flywheel. Engine and gearbox turn together, with zero slip.'
+      );
+    } else if (pct < 75) {
+      fbEl.textContent = L(
+        'Point de patinage : le disque frotte légèrement et transmet une partie du mouvement en douceur. Maintenu trop longtemps, ce frottement chauffe et use la garniture.',
+        'Bite point: the disc rubs lightly and passes part of the motion smoothly. Held too long, that friction heats and wears the lining.'
+      );
+    } else {
+      fbEl.textContent = L(
+        'Pédale enfoncée : la butée appuie sur le diaphragme et écarte le plateau de pression. Le moteur continue de tourner, la boîte est libre pour changer de vitesse ou s’arrêter.',
+        'Pedal pressed: the bearing pushes the diaphragm and lifts the pressure plate. The engine keeps spinning, and the gearbox is free to shift or stop.'
+      );
+    }
+
+    btnEng.classList.toggle('on', pct <= 10);
+    btnBite.classList.toggle('on', pct >= 45 && pct <= 65);
+    btnDis.classList.toggle('on', pct >= 90);
+  }
+
+  function tick(ts){
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    // Smooth easing
+    pedal += (targetPedal - pedal) * Math.min(1, dt * 10);
+    explode += (targetExplode - explode) * Math.min(1, dt * 7);
+
+    var c = couplingFactor(pedal);
+    var targetBoxRpm = engRpm * c;
+    boxRpm += (targetBoxRpm - boxRpm) * Math.min(1, dt * 4.5);
+
+    var slip = (pedal > 0.25 && pedal < 0.75) ? Math.sin(((pedal - 0.25) / 0.5) * Math.PI) : 0;
+    heat += (slip - heat) * Math.min(1, dt * 3.5);
+
+    // Visual angular speeds (scaled down so individual teeth & springs are clearly readable)
+    angEng += dt * 2.2;
+    angBox += dt * 2.2 * (boxRpm / engRpm);
+
+    drawScene();
+    var rpmUnit = L('tr/min', 'rpm');
+    boxRpmEl.textContent = Math.round(boxRpm).toLocaleString(isEn() ? 'en-GB' : 'fr-FR') + ' ' + rpmUnit;
+
+    requestAnimationFrame(tick);
+  }
+
+  function setPedal(pct){
+    slider.value = pct;
+    targetPedal = pct / 100;
+    updateReadout();
+  }
+
+  slider.addEventListener('input', function(){ setPedal(Number(slider.value)); });
+  btnEng.addEventListener('click', function(){ setPedal(0); });
+  btnBite.addEventListener('click', function(){ setPedal(55); });
+  btnDis.addEventListener('click', function(){ setPedal(100); });
+  btnExplode.addEventListener('click', function(){
+    targetExplode = targetExplode ? 0 : 1;
+    btnExplode.setAttribute('aria-pressed', targetExplode ? 'true' : 'false');
+    btnExplode.classList.toggle('on', !!targetExplode);
+    btnExplode.textContent = targetExplode
+      ? L('Vue assemblée', 'Assembled view')
+      : L('Vue éclatée', 'Exploded view');
+  });
+
+  // Hint-before-solution quiz toggles
+  var toggles = document.querySelectorAll('.q-toggle');
+  for (var t = 0; t < toggles.length; t++) {
+    toggles[t].addEventListener('click', function(){
+      var el = document.getElementById(this.getAttribute('data-target'));
+      if (!el) return;
+      el.hidden = !el.hidden;
+      this.classList.toggle('on', !el.hidden);
+    });
+  }
+
+  // Re-sync text if user toggles English button in navbar
+  var langBtn = document.querySelector('[data-lb-lang]');
+  if (langBtn) {
+    langBtn.addEventListener('click', function(){ setTimeout(updateReadout, 20); });
+  }
+
+  updateReadout();
+  drawScene();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
