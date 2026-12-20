@@ -244,6 +244,56 @@ body[data-theme="5"] #hudL{border-color:rgba(230,180,90,.85)}
 /* un seul « Retour au Labo » visible à la fois : celui de la carte quand un écran est ouvert, celui du bandeau pendant la partie */
 body:has(.overlay:not(.hidden)) #backLab{display:none}
 #joyHelp{white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8);font-weight:600}
+/* === Ville Vivante : cockpit moderne, motion douce & schémas visuels === */
+.glass{background:linear-gradient(165deg,rgba(18,26,56,.88),rgba(11,17,38,.92));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(4,8,24,.34),inset 0 1px 0 rgba(255,255,255,.12)}
+.ib{transition:transform .16s cubic-bezier(.22,1,.36,1),border-color .2s,background .2s,box-shadow .2s}
+.ib:hover{border-color:rgba(255,210,63,.65);background:rgba(26,37,76,.95);box-shadow:0 4px 14px rgba(0,0,0,.32)}
+/* Empêche tout chevauchement entre le bandeau haut-gauche (#topL/#hudL) et l’objectif (#obj) tout en libérant le centre de la vue 3D */
+#obj{top:calc(98px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));transform:none;max-width:min(440px,calc(100vw - 230px));text-align:left;border-color:rgba(255,210,63,.35)}
+#hudL{gap:10px;padding:7px 13px}
+#hudL b{background:linear-gradient(90deg,#fff,#ffe48a);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Compteur de vitesse radial moderne */
+#speed{min-width:112px;padding:10px 12px 9px;border-radius:18px;transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s}
+#speed.turbo{transform:scale(1.04);border-color:rgba(56,189,248,.92);box-shadow:0 0 26px rgba(56,189,248,.5),inset 0 0 14px rgba(56,189,248,.18)}
+.spd-dial{position:relative;width:88px;height:58px;margin:0 auto 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.spd-dial svg{position:absolute;inset:0;width:88px;height:58px;overflow:visible}
+#spdArc{transition:stroke-dashoffset .12s linear,stroke .2s ease}
+.spd-dial b{position:relative;font-size:25px;line-height:.95;letter-spacing:-.5px;margin-bottom:2px}
+.spd-dial small{position:relative;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--mut)}
+body.touch #speed{min-width:86px;padding:6px 8px}
+body.touch .spd-dial{width:68px;height:46px}
+body.touch .spd-dial svg{width:68px;height:46px}
+body.touch .spd-dial b{font-size:19px}
+/* Cartes et modales fluides */
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.overlay:not(.hidden) .card{animation:cardIn .26s cubic-bezier(.22,1,.36,1) both}
+.hero-start{background:linear-gradient(135deg,#ffd23f 0%,#ff9f43 52%,#ff5a4e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 26px rgba(255,90,78,.22)}
+.btn{transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .2s,background .18s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,22,48,.14)}
+.veh button{transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s,box-shadow .18s,background .18s}
+.veh button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,22,48,.10)}
+.veh button[aria-pressed="true"]{box-shadow:0 6px 16px rgba(255,210,63,.35)}
+/* Célébration d'étoiles échelonnée */
+@keyframes starPop{0%{opacity:0;transform:scale(.3) rotate(-22deg)}65%{opacity:1;transform:scale(1.22) rotate(6deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.bigstars .sp{display:inline-block;animation:starPop .48s cubic-bezier(.22,1,.36,1) both}
+.bigstars .sp:nth-child(2){animation-delay:.11s}
+.bigstars .sp:nth-child(3){animation-delay:.22s}
+/* Mini-schéma visuel d'indice (style Anatomy / zéro réponse dévoilée) */
+.hdiag{margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #e7d9a8;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hdiag svg{width:148px;height:78px;flex:none;display:block}
+.hdiag .hd-txt{flex:1;min-width:150px;font-size:13px;line-height:1.4;color:#3a4366}
+.hdiag .hd-txt strong{display:block;color:#1a2140;font-size:13.5px;margin-bottom:2px}
+@media (min-width:761px){
+ #toast{top:calc(12px + env(safe-area-inset-top))}
+}
+@media (max-width:760px){
+ #obj{top:calc(108px + env(safe-area-inset-top));max-width:none;width:calc(100vw - 160px)}
+ body.touch #speed{top:calc(198px + env(safe-area-inset-top))}
+}
+@media (prefers-reduced-motion:reduce){
+ .overlay:not(.hidden) .card,.bigstars .sp{animation:none!important}
+ .ib,.btn,.veh button,#speed{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -268,7 +318,7 @@ body:has(.overlay:not(.hidden)) #backLab{display:none}
  </div>
  <canvas id="mini" aria-label="Mini-carte (toucher pour ouvrir les missions)"></canvas>
 </div>
-<div id="speed" class="hud glass"><span id="gear" aria-live="polite">R</span><b id="spd">0</b><small>km/h</small><div id="boostWrap" aria-label="Turbo"><span id="boostBar"></span></div></div>
+<div id="speed" class="hud glass"><span id="gear" aria-live="polite">R</span><div class="spd-dial"><svg viewBox="0 0 88 58" aria-hidden="true"><path d="M 10 50 A 34 34 0 0 1 78 50" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="6" stroke-linecap="round"/><path id="spdArc" d="M 10 50 A 34 34 0 0 1 78 50" fill="none" stroke="#19c3a6" stroke-width="6" stroke-linecap="round" stroke-dasharray="107" stroke-dashoffset="107"/></svg><b id="spd">0</b><small>km/h</small></div><div id="boostWrap" aria-label="Turbo"><span id="boostBar"></span></div></div>
 <div id="prompt" class="hud glass hidden"></div>
 <div id="toast" class="hud glass"></div>
 <div id="district" class="hud glass" aria-live="polite"></div>
@@ -2027,9 +2077,49 @@ $('#qForm').addEventListener('submit',e=>{e.preventDefault();if(!Q||$('#qOk').di
   fb.textContent=Q.stepWrong===1?(s.fields.some(f=>f.unit)?tr('Pas tout à fait… vérifie ton calcul et tes unités.','Not quite… check your calculation and your units.'):tr('Pas tout à fait… vérifie ton calcul.','Not quite… check your calculation.')):Q.stepWrong===2?tr('Encore raté : voici un indice pour t’aider.','Not yet: here is a hint to help you.'):tr('Ce n’est pas encore ça. Suis l’indice étape par étape.','Still not right. Follow the hint step by step.');
   const Lv=LV(Q.m.level);
   if(Q.stepWrong>=Lv.hintAt){const n=s.hint.length,cnt=Q.stepWrong>=Lv.hintFull?n:Math.max(1,Math.ceil(n/2)),h=$('#qHint');
-   h.innerHTML=`<b>💡 ${tr('Indice : la méthode','Hint: the method')}</b><ol>${s.hint.slice(0,cnt).map(x=>`<li>${x}</li>`).join('')}</ol>${cnt<n?`<p style="margin:6px 0 0;font-size:13px;color:#7a6a2a">${tr('La suite de l’indice apparaît si tu te trompes encore.','More of the hint appears if you get it wrong again.')}</p>`:''}`;h.classList.remove('hidden');}
+   h.innerHTML=`<b>💡 ${tr('Indice : la méthode','Hint: the method')}</b>${hintDiagramHTML(Q.m)}<ol>${s.hint.slice(0,cnt).map(x=>`<li>${x}</li>`).join('')}</ol>${cnt<n?`<p style="margin:6px 0 0;font-size:13px;color:#7a6a2a">${tr('La suite de l’indice apparaît si tu te trompes encore.','More of the hint appears if you get it wrong again.')}</p>`:''}`;h.classList.remove('hidden');}
   if(Q.stepWrong>=Lv.solAt)$('#qSol').classList.remove('hidden');}
 });
+/* Mini-schéma visuel intuitif pour les indices (style Anatomy · zéro réponse dévoilée) */
+function hintDiagramHTML(m){
+ if(!m)return '';
+ const key=`${m.id||''} ${m.title||''} ${m.topic||''}`.toLowerCase();
+ let svg='',title='',tip='';
+ if(/pythagor|hypot|triangle rect/.test(key)){
+  title=tr('Mémo visuel · Triangle rectangle','Visual cue · Right triangle');
+  tip=tr('Le carré de l’hypoténuse (le plus grand côté c) vaut la somme des carrés des deux autres côtés : a² + b² = c².','The square of the hypotenuse (longest side c) equals the sum of the other two squares: a² + b² = c².');
+  svg='<svg viewBox="0 0 148 78"><polygon points="22,64 122,64 22,16" fill="#eef4ff" stroke="#1a2140" stroke-width="2.2"/><rect x="22" y="54" width="10" height="10" fill="none" stroke="#19c3a6" stroke-width="2"/><text x="10" y="44" font-size="11" font-weight="800" fill="#1a2140">a</text><text x="68" y="75" font-size="11" font-weight="800" fill="#1a2140">b</text><text x="78" y="34" font-size="11" font-weight="800" fill="#e05a2b">c</text></svg>';
+ }else if(/thal|ombre|parall|hauteur/.test(key)){
+  title=tr('Mémo visuel · Proportionnalité (Thalès)','Visual cue · Similar triangles (Thales)');
+  tip=tr('Deux rayons parallèles forment deux triangles semblables : le rapport hauteur / ombre est identique !','Parallel rays form similar triangles: the height-to-shadow ratio is the same!');
+  svg='<svg viewBox="0 0 148 78"><line x1="14" y1="64" x2="136" y2="64" stroke="#1a2140" stroke-width="2"/><line x1="28" y1="64" x2="28" y2="14" stroke="#1a2140" stroke-width="3"/><line x1="80" y1="64" x2="80" y2="39" stroke="#19c3a6" stroke-width="3"/><line x1="28" y1="14" x2="130" y2="64" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/><text x="14" y="42" font-size="10" font-weight="800" fill="#1a2140">H</text><text x="68" y="53" font-size="10" font-weight="800" fill="#0f8f7a">h</text></svg>';
+ }else if(/parabol|discrim|delta|second|canon|trin/.test(key)){
+  title=tr('Mémo visuel · Parabole & Δ','Visual cue · Parabola & Δ');
+  tip=tr('Δ = b² − 4ac indique le nombre de croisements avec l’axe horizontal : 2 si Δ > 0, 1 si Δ = 0, 0 si Δ < 0.','Δ = b² − 4ac gives how many times the curve hits the axis: 2 if Δ > 0, 1 if Δ = 0, 0 if Δ < 0.');
+  svg='<svg viewBox="0 0 148 78"><line x1="12" y1="52" x2="136" y2="52" stroke="#94a3b8" stroke-width="1.5"/><path d="M 24 14 Q 74 92 124 14" fill="none" stroke="#4aa8ff" stroke-width="2.6"/><circle cx="48" cy="52" r="3.6" fill="#ff5a4e"/><circle cx="100" cy="52" r="3.6" fill="#ff5a4e"/><text x="63" y="24" font-size="10" font-weight="800" fill="#1a2140">Δ &gt; 0</text></svg>';
+ }else if(/vitesse|trajet|distance|km\/h|temps|mouvement|cin/.test(key)){
+  title=tr('Mémo visuel · Triangle d = v × t','Visual cue · d = v × t triangle');
+  tip=tr('Cache la grandeur cherchée : d = v × t, v = d / t, t = d / v. Attention aux mêmes unités !','Cover the unknown quantity: d = v × t, v = d / t, t = d / v. Keep matching units!');
+  svg='<svg viewBox="0 0 148 78"><polygon points="74,8 26,70 122,70" fill="#eefcf8" stroke="#19c3a6" stroke-width="2.2"/><line x1="48" y1="42" x2="100" y2="42" stroke="#1a2140" stroke-width="1.6"/><line x1="74" y1="42" x2="74" y2="70" stroke="#1a2140" stroke-width="1.6"/><text x="70" y="34" font-size="13" font-weight="800" fill="#1a2140">d</text><text x="53" y="61" font-size="13" font-weight="800" fill="#0f8f7a">v</text><text x="87" y="61" font-size="13" font-weight="800" fill="#0f8f7a">t</text></svg>';
+ }else if(/ohm|circuit|tension|courant|résist|electr|puiss/.test(key)){
+  title=tr('Mémo visuel · Loi d’Ohm (U = R × I)','Visual cue · Ohm’s law (U = R × I)');
+  tip=tr('Tension U (V), résistance R (Ω), intensité I (A) : U = R × I et P = U × I.','Voltage U (V), resistance R (Ω), current I (A): U = R × I and P = U × I.');
+  svg='<svg viewBox="0 0 148 78"><rect x="24" y="16" width="100" height="46" rx="6" fill="none" stroke="#1a2140" stroke-width="2"/><rect x="56" y="10" width="36" height="12" rx="3" fill="#fff3c4" stroke="#d97706" stroke-width="2"/><text x="70" y="19" font-size="9" font-weight="800" fill="#92400e">R</text><circle cx="24" cy="39" r="9" fill="#eef4ff" stroke="#4aa8ff" stroke-width="2"/><text x="20" y="42" font-size="9" font-weight="800" fill="#1a2140">U</text><text x="66" y="72" font-size="10" font-weight="800" fill="#0f8f7a">I →</text></svg>';
+ }else if(/ph|acide|basique|chim|solution/.test(key)){
+  title=tr('Mémo visuel · Échelle de pH','Visual cue · pH scale');
+  tip=tr('pH < 7 : acide · pH = 7 : neutre · pH > 7 : basique.','pH < 7: acidic · pH = 7: neutral · pH > 7: basic.');
+  svg='<svg viewBox="0 0 148 78"><defs><linearGradient id="phg" x1="0" x2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect x="14" y="26" width="120" height="18" rx="9" fill="url(#phg)"/><line x1="74" y1="20" x2="74" y2="50" stroke="#1a2140" stroke-width="2"/><text x="16" y="62" font-size="10" font-weight="800" fill="#dc2626">0 Acide</text><text x="69" y="62" font-size="10" font-weight="800" fill="#15803d">7</text><text x="108" y="62" font-size="10" font-weight="800" fill="#2563eb">14 Base</text></svg>';
+ }else if(/masse vol|densit|volume|poids|force|gravit/.test(key)||m.dept==='phys'){
+  title=tr('Mémo visuel · Grandeurs & unités','Visual cue · Quantities & units');
+  tip=tr('Vérifie d’abord les unités de chaque grandeur avant d’appliquer la relation : P = m × g ou ρ = m / V.','Check each unit first before applying the formula: W = m × g or ρ = m / V.');
+  svg='<svg viewBox="0 0 148 78"><rect x="48" y="18" width="52" height="30" rx="6" fill="#eef4ff" stroke="#1a2140" stroke-width="2"/><text x="68" y="37" font-size="12" font-weight="800" fill="#1a2140">m</text><line x1="74" y1="48" x2="74" y2="70" stroke="#ff5a4e" stroke-width="3"/><polygon points="68,65 80,65 74,74" fill="#ff5a4e"/><text x="84" y="66" font-size="10" font-weight="800" fill="#ff5a4e">F / P</text></svg>';
+ }else{
+  title=tr('Mémo visuel · Décomposer le problème','Visual cue · Break the problem down');
+  tip=tr('Repère les données connues, vérifie les unités, puis avance étape par étape.','Spot the known values, check units, then solve step by step.');
+  svg='<svg viewBox="0 0 148 78"><rect x="10" y="24" width="36" height="28" rx="7" fill="#fff3c4" stroke="#d97706" stroke-width="2"/><text x="19" y="42" font-size="9.5" font-weight="800" fill="#92400e">1.?</text><line x1="48" y1="38" x2="60" y2="38" stroke="#1a2140" stroke-width="2"/><rect x="60" y="24" width="36" height="28" rx="7" fill="#eef4ff" stroke="#4aa8ff" stroke-width="2"/><text x="69" y="42" font-size="9.5" font-weight="800" fill="#1a2140">2.f</text><line x1="98" y1="38" x2="110" y2="38" stroke="#1a2140" stroke-width="2"/><rect x="110" y="24" width="30" height="28" rx="7" fill="#eefcf8" stroke="#19c3a6" stroke-width="2"/><text x="119" y="42" font-size="11" font-weight="800" fill="#0f8f7a">✓</text></svg>';
+ }
+ return `<div class="hdiag">${svg}<div class="hd-txt"><strong>${title}</strong>${tip}</div></div>`;
+}
 /* Exercice ↔ Bibliothèque : on quitte l’exercice pour lire une fiche, puis on y revient tel quel (réponses tapées, question, chrono) */
 let libFromQuiz=false;
 function quizToLib(){if(!Q||libFromQuiz)return;const duelNow=Q.mode==='duel';
@@ -2050,8 +2140,8 @@ function quizQuit(){const b=$('#qQuit');
 $('#qLib').addEventListener('click',quizToLib);
 $('#qQuit').addEventListener('click',quizQuit);
 $('#qTip').addEventListener('click',()=>{if(!Q)return;const l=lessonFor(Q.m),s=Q.g.steps[Q.step],b=$('#qLesson');Q.tip=(Q.tip||0)+1;
- if(Q.tip===1&&l){b.innerHTML=`<b>📚 ${tr('Rappel du cours','Lesson reminder')}</b>`+lessonHTML(l,false);save.read[l.id]=1;persist();$('#qTip').textContent=tr('💡 Indice : première étape','💡 Hint: first step');}
- else{b.innerHTML=(l?`<b>📚 ${tr('Rappel du cours','Lesson reminder')}</b>`+lessonHTML(l,false):'')+`<p style="margin:8px 0 0"><b>👣 ${tr('Première étape','First step')} :</b> ${s.hint[0]||''}</p>`;$('#qTip').classList.add('hidden');}
+ if(Q.tip===1&&l){b.innerHTML=`<b>📚 ${tr('Rappel du cours','Lesson reminder')}</b>${hintDiagramHTML(Q.m)}`+lessonHTML(l,false);save.read[l.id]=1;persist();$('#qTip').textContent=tr('💡 Indice : première étape','💡 Hint: first step');}
+ else{b.innerHTML=(l?`<b>📚 ${tr('Rappel du cours','Lesson reminder')}</b>`:'')+hintDiagramHTML(Q.m)+(l?lessonHTML(l,false):'')+`<p style="margin:8px 0 0"><b>👣 ${tr('Première étape','First step')} :</b> ${s.hint[0]||''}</p>`;$('#qTip').classList.add('hidden');}
  b.classList.remove('hidden');});
 $('#qSol').addEventListener('click',()=>{const s=Q.g.steps[Q.step];const b=$('#qSolBox');b.innerHTML=`<b>${tr('Solution :','Solution:')}</b> ${s.sol}`;b.classList.remove('hidden');$('#qSol').classList.add('hidden');
  $('#qOk').disabled=true;$('#qNext').textContent=Q.step<Q.g.steps.length-1?tr('Question suivante →','Next question →'):tr('Terminer la mission →','Finish the mission →');$('#qNext').classList.remove('hidden');});
@@ -2112,7 +2202,8 @@ function finishMission(){
 
  hide('#quiz');active=null;curRoute=null;
  $('#rKicker').textContent=kicker;
- $('#rTitle').textContent=`${Q.m.icon} ${Q.m.title}`;$('#rStars').innerHTML=starStr(stars);
+ $('#rTitle').textContent=`${Q.m.icon} ${Q.m.title}`;
+ $('#rStars').innerHTML=[1,2,3].map(i=>i<=stars?'<span class="sp">★</span>':'<span class="off">★</span>').join('');
  $('#rText').innerHTML=isEN()?`${Q.wrong===0?'No mistakes at all, well done!':Q.wrong===1?'Only one mistake: very good!':`${Q.wrong} mistakes: keep practising, you are improving!`}<br>+${stars*100} star points${Q.bonus?` · +${Q.bonus} time bonus points`:''}${speedBonus?` · +${speedBonus} speed bonus points`:''}.${modeNote?`<br>${modeNote}`:''}${mode==='story'&&prevS&&stars<=prevS?`<br><small>Your best result (${'★'.repeat(prevS)}) is kept.</small>`:''}`:`${Q.wrong===0?'Sans aucune erreur, chapeau !':Q.wrong===1?'Une seule erreur : très bien !':`${Q.wrong} erreurs : continue de t’entraîner, tu progresses !`}<br>+${stars*100} points d’étoiles${Q.bonus?` · +${Q.bonus} points de bonus de temps`:''}${speedBonus?` · +${speedBonus} points de bonus de rapidité`:''}.${modeNote?`<br>${modeNote}`:''}${mode==='story'&&prevS&&stars<=prevS?`<br><small>Ton meilleur résultat (${'★'.repeat(prevS)}) est conservé.</small>`:''}`;
  const ub=$('#rUnlock'),lb=$('#rLevels');let msg='';
  for(const vk of newlyVeh)msg+=tr(`🚗 Nouveau véhicule débloqué : <b>${VEH[vk].name}</b> (à choisir sur l’écran d’accueil) !<br>`,`🚗 New vehicle unlocked: <b>${VEH[vk].name}</b> (choose it on the home screen)!<br>`);
@@ -2505,7 +2596,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
   if(playing&&!overlayOpen()){dayT+=dt;lightT+=dt;updateCar(dt);for(const c of ai)updateAI(c,dt);for(const p of peds)updatePed(p,dt);checkWorld(dt);navVoice(dt);
    if(active){active.time+=dt;const d=PLACES[active.m.dest];if(Math.hypot(d.mx-car.x,d.my-car.y)<70){car.vx*=.3;car.vy*=.3;say('You have arrived.',true);openQuiz();}}
    else if(gpsTarget){const d=PLACES[gpsTarget];if(Math.hypot(d.mx-car.x,d.my-car.y)<55){gpsTarget=null;curRoute=null;toast(tr('Tu es arrivé ! Appuie sur Espace / A pour démarrer.','You have arrived! Press Space / A to start.'));say('You have arrived.',true);}}}
-  render(dt);hudT-=dt;if(hudT<=0){hudT=0.12;$('#spd').textContent=kmh();$('#speed').classList.toggle('rev',!!car.rev);$('#speed').classList.toggle('turbo',!!turboActive);$('#boostBar').style.width=Math.round(boost*100)+'%';updTimeIcon();updTheme();updObjective();updPrompt();if(amb){amb.music.setDrive(playing?Math.min(1,speed()/290):0);amb.music.setFocus(!$('#quiz').classList.contains('hidden'));}}
+  render(dt);hudT-=dt;if(hudT<=0){hudT=0.12;const k=kmh();$('#spd').textContent=k;const arc=$('#spdArc');if(arc){const frac=Math.min(1,k/95);arc.style.strokeDashoffset=(107*(1-frac)).toFixed(1);arc.style.stroke=turboActive?'#38bdf8':car.rev?'#ff5a4e':frac>0.72?'#ffd23f':frac>0.38?'#4aa8ff':'#19c3a6';}$('#speed').classList.toggle('rev',!!car.rev);$('#speed').classList.toggle('turbo',!!turboActive);$('#boostBar').style.width=Math.round(boost*100)+'%';updTimeIcon();updTheme();updObjective();updPrompt();if(amb){amb.music.setDrive(playing?Math.min(1,speed()/290):0);amb.music.setFocus(!$('#quiz').classList.contains('hidden'));}}
   updateEngine();}
  requestAnimationFrame(loop);}
 buildLayer();

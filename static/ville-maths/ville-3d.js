@@ -241,35 +241,57 @@
     uniform float uAspect;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
-      float h = clamp((vUv.y - 0.35) / 0.65, 0.0, 1.0);
-      vec3 col = mix(uHorizon, uZenith, pow(h, 0.72));
-      // Nuages doux de jour / coucher de soleil
+      float h = clamp((vUv.y - 0.34) / 0.66, 0.0, 1.0);
+      vec3 col = mix(uHorizon, uZenith, pow(h, 0.68));
+      // Halo atmosphérique doux sur l'horizon
+      float hBand = exp(-abs(vUv.y - 0.38) * 14.0);
+      vec3 glowHor = mix(vec3(1.0, 0.96, 0.88), vec3(1.0, 0.56, 0.28), uDusk);
+      glowHor = mix(glowHor, vec3(0.18, 0.28, 0.52), uNight);
+      col += glowHor * hBand * (0.20 + 0.22 * uDusk) * (1.0 - 0.55 * uNight);
+      // Nuages multicouches dérivants avec liseré doré au coucher du soleil
       float skyX = vUv.x + uYaw * 0.16;
-      vec2 cu = vec2(skyX * 5.0 + uTime * 0.008, vUv.y * 9.0);
+      vec2 cu = vec2(skyX * 4.8 + uTime * 0.008, vUv.y * 8.5);
       float c1 = sin(cu.x * 2.1 + sin(cu.y * 1.4)) * cos(cu.y * 2.0 - cu.x * 0.7);
-      float cloud = smoothstep(0.45, 0.85, c1) * smoothstep(0.48, 0.78, vUv.y) * (1.0 - smoothstep(0.82, 0.98, vUv.y));
-      vec3 cloudCol = mix(vec3(1.0, 1.0, 1.0), vec3(1.0, 0.78, 0.58), uDusk);
-      col = mix(col, cloudCol, cloud * (1.0 - uNight * 0.85) * 0.38);
-      // Étoiles la nuit (points circulaires nets)
-      if (uNight > 0.08 && vUv.y > 0.50) {
-        vec2 sg = vec2(skyX * 120.0, vUv.y * 80.0);
+      float c2 = sin(cu.x * 4.3 - uTime * 0.012 + cos(cu.y * 3.1)) * 0.45;
+      float cloud = smoothstep(0.36, 0.88, c1 + c2 * 0.45) * smoothstep(0.46, 0.76, vUv.y) * (1.0 - smoothstep(0.84, 0.99, vUv.y));
+      vec3 cloudBase = mix(vec3(1.0, 1.0, 1.0), vec3(1.0, 0.72, 0.48), uDusk);
+      vec3 cloudRim = mix(vec3(1.0, 0.98, 0.92), vec3(1.0, 0.86, 0.52), uDusk);
+      vec3 cloudCol = mix(cloudBase, cloudRim, smoothstep(0.42, 0.75, c1));
+      col = mix(col, cloudCol, cloud * (1.0 - uNight * 0.86) * 0.44);
+      // Étoiles scintillantes + étoile filante périodique la nuit
+      if (uNight > 0.08 && vUv.y > 0.48) {
+        vec2 sg = vec2(skyX * 124.0, vUv.y * 84.0);
         vec2 sc = floor(sg);
         vec2 sf = fract(sg) - 0.5;
         float st = hash(sc);
-        if (st > 0.976) {
+        if (st > 0.974) {
           vec2 jitter = vec2(hash(sc + 19.3), hash(sc + 47.1)) * 0.45 - 0.225;
           float dStar = length(sf - jitter);
           float dotStar = smoothstep(0.24, 0.04, dStar);
-          float tw = 0.55 + 0.45 * sin(uTime * 3.0 + st * 90.0);
-          col += vec3(0.95, 0.97, 1.0) * dotStar * tw * uNight * smoothstep(0.50, 0.70, vUv.y);
+          float tw = 0.55 + 0.45 * sin(uTime * 3.2 + st * 90.0);
+          vec3 sTint = mix(vec3(0.92, 0.96, 1.0), vec3(1.0, 0.92, 0.78), fract(st * 13.7));
+          col += sTint * dotStar * tw * uNight * smoothstep(0.48, 0.68, vUv.y);
+        }
+        // Étoile filante subtile toutes les ~9 secondes
+        float cyc = fract(uTime * 0.11);
+        if (cyc < 0.16) {
+          float p = cyc / 0.16;
+          vec2 head = vec2(fract(0.24 - uYaw * 0.16 + p * 0.34), 0.86 - p * 0.16);
+          vec2 dir = normalize(vec2(0.34, -0.16));
+          vec2 rel = vUv - head;
+          float along = dot(rel, -dir);
+          float perp = abs(rel.x * dir.y - rel.y * dir.x);
+          float streak = smoothstep(0.005, 0.0, perp) * smoothstep(0.11, 0.0, along) * step(0.0, along);
+          col += vec3(0.95, 0.98, 1.0) * streak * (1.0 - p) * uNight * 0.9;
         }
       }
-      // Soleil / Lune
-      vec2 sunPos = vec2(fract(0.72 - uYaw * 0.16), mix(0.80, 0.58, uDusk));
+      // Soleil / Lune + couronne lumineuse
+      vec2 sunPos = vec2(fract(0.72 - uYaw * 0.16), mix(0.80, 0.56, uDusk));
       float dSun = length((vUv - sunPos) * vec2(uAspect, 1.0));
-      vec3 orbCol = mix(vec3(1.0, 0.96, 0.78), vec3(1.0, 0.58, 0.25), uDusk);
-      orbCol = mix(orbCol, vec3(0.88, 0.93, 1.0), uNight);
-      col += orbCol * smoothstep(0.11, 0.018, dSun) * (0.65 - 0.25 * uNight);
+      vec3 orbCol = mix(vec3(1.0, 0.96, 0.80), vec3(1.0, 0.56, 0.24), uDusk);
+      orbCol = mix(orbCol, vec3(0.88, 0.94, 1.0), uNight);
+      col += orbCol * smoothstep(0.22, 0.04, dSun) * (0.28 + 0.22 * uDusk) * (1.0 - 0.65 * uNight);
+      col += orbCol * smoothstep(0.095, 0.016, dSun) * (0.72 - 0.22 * uNight);
       gl_FragColor = vec4(col, 1.0);
     }`;
 
@@ -300,6 +322,7 @@
     uniform float uFogEnd;
     uniform vec3 uGrass;
     uniform float uGrassAmt;
+    uniform float uTurbo;
     void main(){
       vec3 tex;
       if (vUv.x >= 0.0 && vUv.x <= 1.0 && vUv.y >= 0.0 && vUv.y <= 1.0) {
@@ -309,21 +332,32 @@
         float wave = 0.03 * sin(vWorld.x * 0.015) * cos(vWorld.z * 0.015);
         tex = vec3(0.35 + wave, 0.62 + wave, 0.30);
       }
+      // Grain discret sur l'asphalte pour la sensation de vitesse
+      float roadMask = 1.0 - smoothstep(0.08, 0.22, abs(tex.r - tex.g) + abs(tex.g - tex.b));
+      float grain = (sin(vWorld.x * 0.45) * cos(vWorld.z * 0.45)) * 0.018 * roadMask;
+      tex += vec3(grain);
       // Saison : l'herbe devient neige, sable ou herbe dorée
       float grassMask = smoothstep(0.05, 0.17, tex.g - max(tex.r, tex.b));
       tex = mix(tex, uGrass * (0.72 + 0.55 * tex.g), grassMask * uGrassAmt);
       vec3 light = uAmbCol + uSunCol * 0.66;
-      // Phares de la voiture sur l'asphalte la nuit
-      if (uNight > 0.05) {
-        vec2 toP = vWorld.xz - uCarPos.xz;
-        float fwd = dot(toP, uCarDir);
-        float lat = abs(toP.x * (-uCarDir.y) + toP.y * uCarDir.x);
-        if (fwd > 10.0 && fwd < 280.0) {
-          float coneW = 14.0 + fwd * 0.30;
-          float nearFade = smoothstep(10.0, 34.0, fwd);
-          float beam = smoothstep(coneW, coneW * 0.18, lat) * smoothstep(280.0, 42.0, fwd) * nearFade;
-          light += vec3(1.0, 0.94, 0.72) * beam * uNight * 0.52;
-        }
+      // Double faisceau de phares réaliste sur l'asphalte la nuit
+      vec2 toP = vWorld.xz - uCarPos.xz;
+      float fwd = dot(toP, uCarDir);
+      float side = toP.x * (-uCarDir.y) + toP.y * uCarDir.x;
+      if (uNight > 0.05 && fwd > 8.0 && fwd < 310.0) {
+        float coneW = 11.0 + fwd * 0.26;
+        float nearFade = smoothstep(8.0, 32.0, fwd);
+        float farFade = smoothstep(310.0, 38.0, fwd);
+        float bL = smoothstep(coneW, coneW * 0.16, abs(side - 8.5));
+        float bR = smoothstep(coneW, coneW * 0.16, abs(side + 8.5));
+        float beam = clamp((bL + bR) * 0.72, 0.0, 1.15) * farFade * nearFade;
+        light += vec3(1.0, 0.95, 0.76) * beam * uNight * 0.58;
+      }
+      // Reflet cyan/émeraude sous la voiture pendant le Turbo
+      if (uTurbo > 0.05) {
+        float dCar = length(toP);
+        float glow = smoothstep(42.0, 6.0, dCar) * uTurbo;
+        light += vec3(0.18, 0.85, 1.0) * glow * 0.42;
       }
       vec3 col = tex * light;
       float dist = length(vWorld - uCamPos);
@@ -365,6 +399,7 @@
     uniform vec3 uAmbCol;
     uniform vec3 uFogCol;
     uniform float uNight;
+    uniform float uDusk;
     uniform vec3 uCarPos;
     uniform vec2 uCarDir;
     uniform float uFogStart;
@@ -397,26 +432,35 @@
 
       if (vMat > 1.5 && vMat < 2.5) {
         // Matériau émissif (phares, feux stop, balises GPS, lampadaires)
-        col = base * (1.05 + 0.35 * uNight);
+        col = base * (1.08 + 0.42 * uNight + 0.16 * uDusk);
       } else {
         float ndl = max(dot(N, uSunDir), 0.0);
         float hemi = N.y * 0.5 + 0.5;
-        vec3 amb = mix(uAmbCol * 0.72, uAmbCol * 1.12, hemi);
-        vec3 lit = amb + uSunCol * ndl;
+        vec3 amb = mix(uAmbCol * 0.70, uAmbCol * 1.15, hemi);
+        // Occlusion ambiante architecturale douce au pied des immeubles (ancrage au sol)
+        float baseAO = mix(0.80, 1.0, smoothstep(0.0, 22.0, vWorld.y));
+        vec3 lit = (amb + uSunCol * ndl) * (vMat > 0.5 && vMat < 1.5 ? baseAO : 1.0);
 
-        // Fenêtres procédurales sur les façades d'immeubles (mat == 1)
+        // Fenêtres procédurales variées (jour / coucher / nuit) sur façades (mat == 1)
         float winGlow = 0.0;
+        vec3 winTint = vec3(1.0, 0.86, 0.50);
         if (vMat > 0.5 && vMat < 1.5 && vUv.y > 7.0) {
           vec2 cell = vec2(vUv.x / 18.0, (vUv.y - 6.0) / 16.0);
           vec2 f = fract(cell);
           vec2 id = floor(cell);
-          float inWin = step(0.22, f.x) * step(f.x, 0.78) * step(0.24, f.y) * step(f.y, 0.78);
+          float inWin = step(0.20, f.x) * step(f.x, 0.80) * step(0.22, f.y) * step(f.y, 0.80);
           if (inWin > 0.5) {
             float seed = hash2(id + floor(vWorld.xz * 0.03));
-            vec3 dayGlass = mix(vec3(0.32, 0.48, 0.66), vec3(0.55, 0.74, 0.90), f.y);
-            base = mix(base, dayGlass, 0.78);
-            if (uNight > 0.1 && seed > 0.36) {
-              winGlow = uNight * (0.75 + 0.25 * seed);
+            // Reflet ciel + meneau horizontal discret
+            vec3 dayGlass = mix(vec3(0.28, 0.44, 0.64), vec3(0.58, 0.78, 0.95), f.y);
+            dayGlass = mix(dayGlass, vec3(0.95, 0.68, 0.46), uDusk * 0.42 * f.y);
+            float mullion = step(0.48, f.y) * step(f.y, 0.53);
+            base = mix(base, mix(dayGlass, base * 0.65, mullion * 0.45), 0.80);
+            float litAmt = max(uNight, uDusk * 0.55);
+            if (litAmt > 0.08 && seed > 0.34) {
+              winGlow = litAmt * (0.72 + 0.28 * seed);
+              // Alternance de fenêtres ambre chaleureux et bureaux blanc-bleuté
+              winTint = seed > 0.78 ? vec3(0.76, 0.92, 1.0) : vec3(1.0, 0.84, 0.46);
             }
           }
         }
@@ -426,24 +470,25 @@
           vec2 toP = vWorld.xz - uCarPos.xz;
           float fwd = dot(toP, uCarDir);
           float lat = abs(toP.x * (-uCarDir.y) + toP.y * uCarDir.x);
-          if (fwd > 6.0 && fwd < 240.0) {
+          if (fwd > 6.0 && fwd < 250.0) {
             float coneW = 18.0 + fwd * 0.35;
-            float beam = smoothstep(coneW, coneW * 0.2, lat) * smoothstep(240.0, 25.0, fwd);
-            lit += vec3(0.95, 0.88, 0.68) * beam * uNight * 0.65;
+            float beam = smoothstep(coneW, coneW * 0.2, lat) * smoothstep(250.0, 25.0, fwd);
+            lit += vec3(0.95, 0.88, 0.68) * beam * uNight * 0.68;
           }
         }
 
         col = base * lit;
 
-        // Reflet spéculaire sur carrosserie / verre / panneaux solaires (mat == 3)
+        // Reflet spéculaire + liseré Fresnel sur carrosserie / verre / panneaux solaires (mat == 3)
         if (vMat > 2.5 && vMat < 3.5) {
           vec3 V = normalize(uCamPos - vWorld);
           vec3 H = normalize(uSunDir + V);
-          float spec = pow(max(dot(N, H), 0.0), 28.0);
-          col += uSunCol * spec * 0.48;
+          float spec = pow(max(dot(N, H), 0.0), 32.0);
+          float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+          col += uSunCol * spec * 0.55 + mix(uFogCol, vec3(0.85, 0.95, 1.0), 0.5) * fres * 0.22;
         }
         if (winGlow > 0.0) {
-          col = mix(col, vec3(1.0, 0.86, 0.48), winGlow * 0.88);
+          col = mix(col, winTint, winGlow * 0.90);
         }
       }
 
@@ -491,25 +536,30 @@
     const brake = !!opts.brake;
     const rev = !!opts.rev;
     const night = !!opts.night;
-    const hlCol = night ? [1.0, 0.98, 0.82] : [0.98, 0.95, 0.78];
+    const turbo = !!opts.turbo;
+    const hlCol = night ? [1.0, 0.98, 0.84] : [0.98, 0.95, 0.80];
     const blCol = brake ? [1.0, 0.14, 0.14] : [0.58, 0.08, 0.12];
     const hlMat = night ? 2 : 0;
     const blMat = brake ? 2 : 0;
 
     if (type === 'bus') {
       const hL = 41, hW = 15;
-      // Ombre au sol
-      mb.rotBox(x, z, a, -hL - 2, 0.3, -hW - 2, hL + 2, 0.6, hW + 2, [0.05, 0.07, 0.12], 0, 0.34);
+      // Double ombre douce au sol
+      mb.rotBox(x, z, a, -hL - 4, 0.2, -hW - 4, hL + 4, 0.45, hW + 4, [0.05, 0.07, 0.12], 0, 0.18);
+      mb.rotBox(x, z, a, -hL - 1, 0.35, -hW - 1, hL + 1, 0.65, hW + 1, [0.05, 0.07, 0.12], 0, 0.30);
       // Bas de caisse + carrosserie
       mb.rotBox(x, z, a, -hL, 5, -hW, hL, 14, hW, col, 3, 1, roll, pitch);
       mb.rotBox(x, z, a, -hL + 1, 14, -hW + 0.5, hL - 1, 27, hW - 0.5, [0.95, 0.97, 1.0], 3, 1, roll, pitch);
-      // Bande vitrée continue
+      // Bande vitrée continue + girouette lumineuse avant
       mb.rotBox(x, z, a, -hL + 4, 15, -hW - 0.3, hL - 3, 24, hW + 0.3, glass, 3, 1, roll, pitch);
-      // Pare-brise avant
       mb.rotBox(x, z, a, hL - 2, 13, -hW + 2, hL + 0.5, 25, hW - 2, glass, 3, 1, roll, pitch);
-      // Toit + clims
+      mb.rotBox(x, z, a, hL - 0.4, 24.4, -hW + 4, hL + 0.8, 26.8, hW - 4, [1.0, 0.78, 0.20], 2, 1, roll, pitch);
+      // Toit + clims + rétroviseurs
       mb.rotBox(x, z, a, -hL + 2, 27, -hW + 1, hL - 2, 29, hW - 1, col, 0, 1, roll, pitch);
       mb.rotBox(x, z, a, -16, 29, -8, 6, 31.5, 8, [0.85, 0.88, 0.92], 0, 1, roll, pitch);
+      for (const wz of [-hW - 2.2, hW + 0.4]) {
+        mb.rotBox(x, z, a, hL - 4, 15.5, wz, hL - 1.5, 19.5, wz + 1.8, dark, 0, 1, roll, pitch);
+      }
       // 4 roues
       for (const wx of [-24, 24]) {
         for (const wz of [-hW - 0.5, hW - 2.5]) {
@@ -517,27 +567,38 @@
           mb.rotBox(x, z, a, wx - 3, 3, wz - 0.2, wx + 3, 6.5, wz + 3.2, rim, 0, 1);
         }
       }
-      // Phares & feux
+      // Phares & feux + turbo
       for (const wz of [-hW + 3, hW - 7]) {
         mb.rotBox(x, z, a, hL - 0.5, 7, wz, hL + 1.2, 11, wz + 4, hlCol, hlMat, 1, roll, pitch);
         mb.rotBox(x, z, a, -hL - 1.2, 7, wz, -hL + 0.5, 11, wz + 4, blCol, blMat, 1, roll, pitch);
+      }
+      if (turbo) {
+        for (const wz of [-6, 3]) mb.rotBox(x, z, a, -hL - 5.5, 5.2, wz, -hL - 0.6, 8.2, wz + 3, [0.22, 0.94, 1.0], 2, 0.92, roll, pitch);
       }
       return;
     }
 
     if (type === 'labo') {
       const hL = 29, hW = 13;
-      mb.rotBox(x, z, a, -hL - 2, 0.3, -hW - 2, hL + 2, 0.6, hW + 2, [0.05, 0.07, 0.12], 0, 0.34);
+      mb.rotBox(x, z, a, -hL - 4, 0.2, -hW - 4, hL + 4, 0.45, hW + 4, [0.05, 0.07, 0.12], 0, 0.18);
+      mb.rotBox(x, z, a, -hL - 1, 0.35, -hW - 1, hL + 1, 0.65, hW + 1, [0.05, 0.07, 0.12], 0, 0.30);
       // Bas de caisse + carrosserie blanche scientifique
       mb.rotBox(x, z, a, -hL, 4.5, -hW, hL, 11, hW, col, 3, 1, roll, pitch);
       mb.rotBox(x, z, a, -hL + 1, 11, -hW + 0.5, hL - 4, 22, hW - 0.5, [0.95, 0.97, 1.0], 3, 1, roll, pitch);
-      // Bande labo émeraude + pare-brise
-      mb.rotBox(x, z, a, -hL + 2, 11.5, -hW - 0.25, hL - 5, 14.2, hW + 0.25, [0.10, 0.78, 0.65], 2, 1, roll, pitch);
+      // Bande labo émeraude + barre LED avant DRL + pare-brise
+      mb.rotBox(x, z, a, -hL + 2, 11.5, -hW - 0.25, hL - 5, 14.2, hW + 0.25, [0.10, 0.82, 0.68], 2, 1, roll, pitch);
+      mb.rotBox(x, z, a, hL - 0.2, 10.6, -hW + 2.2, hL + 0.9, 11.8, hW - 2.2, [0.24, 0.96, 0.92], 2, 1, roll, pitch);
       mb.rotBox(x, z, a, hL - 6, 12, -hW + 1.8, hL - 2.5, 20.5, hW - 1.8, glass, 3, 1, roll, pitch);
       mb.rotBox(x, z, a, 2, 14.5, -hW - 0.2, hL - 6, 20, hW + 0.2, glass, 3, 1, roll, pitch);
-      // Capteur / gyrophare de toit scientifique
+      // Rétroviseurs latéraux
+      for (const wz of [-hW - 2.0, hW + 0.2]) {
+        mb.rotBox(x, z, a, hL - 9, 13.0, wz, hL - 6.5, 15.6, wz + 1.8, dark, 0, 1, roll, pitch);
+      }
+      // Capteur LiDAR rotatif + gyrophare scientifique sur le toit
       mb.rotBox(x, z, a, -6, 22, -7.5, 6, 24.4, 7.5, [0.22, 0.92, 0.85], 2, 1, roll, pitch);
       mb.rotBox(x, z, a, -20, 22, -5.5, -10, 25.2, 5.5, [0.58, 0.45, 0.96], 2, 1, roll, pitch);
+      mb.rotBox(x, z, a, 7, 22, -3.2, 13.5, 25.4, 3.2, [0.15, 0.20, 0.30], 3, 1, roll, pitch);
+      mb.rotBox(x, z, a, 7.6, 23.4, -3.5, 12.9, 24.4, 3.5, [0.24, 0.96, 0.92], 2, 1, roll, pitch);
       // 4 roues
       for (const wx of [-17, 17]) {
         for (const wz of [-hW - 0.5, hW - 2.4]) {
@@ -552,35 +613,47 @@
       if (rev) {
         mb.rotBox(x, z, a, -hL - 1.2, 7.2, -3, -hL + 0.2, 9.6, 3, [1, 1, 1], 2, 1, roll, pitch);
       }
+      if (turbo) {
+        for (const wz of [-5.5, 2.5]) mb.rotBox(x, z, a, -hL - 6.0, 5.0, wz, -hL - 0.6, 8.0, wz + 3.0, [0.20, 0.96, 1.0], 2, 0.94, roll, pitch);
+      }
       return;
     }
 
     // Taxi ou Voiture électrique
     const isEv = type === 'ev';
     const hL = isEv ? 22 : 24, hW = isEv ? 11.5 : 12;
-    // Ombre douce au sol
-    mb.rotBox(x, z, a, -hL - 2, 0.3, -hW - 2, hL + 2, 0.6, hW + 2, [0.05, 0.07, 0.12], 0, 0.34);
-    // Pare-chocs / châssis sombre
-    mb.rotBox(x, z, a, -hL - 0.5, 3.5, -hW, hL + 0.5, 6.5, hW, dark, 0, 1, roll, pitch);
-    // Carrosserie principale
+    // Double ombre douce au sol (contact + pénombre)
+    mb.rotBox(x, z, a, -hL - 4, 0.2, -hW - 4, hL + 4, 0.42, hW + 4, [0.05, 0.07, 0.12], 0, 0.17);
+    mb.rotBox(x, z, a, -hL - 1.2, 0.35, -hW - 1.2, hL + 1.2, 0.62, hW + 1.2, [0.05, 0.07, 0.12], 0, 0.31);
+    // Pare-chocs / châssis sombre + calandre avant
+    mb.rotBox(x, z, a, -hL - 0.6, 3.5, -hW, hL + 0.8, 6.5, hW, dark, 0, 1, roll, pitch);
+    mb.rotBox(x, z, a, hL + 0.2, 6.4, -hW + 4.4, hL + 1.0, 9.6, hW - 4.4, [0.16, 0.20, 0.28], 3, 1, roll, pitch);
+    // Carrosserie principale + capot profilé + léger aileron arrière
     mb.rotBox(x, z, a, -hL, 6.5, -hW, hL, 12.5, hW, col, 3, 1, roll, pitch);
+    mb.rotBox(x, z, a, -hL + 0.4, 12.5, -hW + 1.4, -hL + 3.4, 14.3, hW - 1.4, dark, 3, 1, roll, pitch);
     // Habitacle / toit
     const cabCol = isEv ? [0.14, 0.19, 0.28] : hexRGB(colHex, 1.12);
-    mb.rotBox(x, z, a, -hL * 0.55, 12.5, -hW + 1.8, hL * 0.35, 19.5, hW - 1.8, cabCol, 3, 1, roll, pitch);
-    // Pare-brise & vitres
+    mb.rotBox(x, z, a, -hL * 0.56, 12.5, -hW + 1.8, hL * 0.35, 19.5, hW - 1.8, cabCol, 3, 1, roll, pitch);
+    // Pare-brise & vitres + rétroviseurs
     mb.rotBox(x, z, a, -hL * 0.45, 13.2, -hW + 1.3, hL * 0.30, 18.6, hW - 1.3, glass, 3, 1, roll, pitch);
     mb.rotBox(x, z, a, -hL * 0.58, 13.2, -hW + 2.5, hL * 0.39, 18.4, hW - 2.5, glass, 3, 1, roll, pitch);
+    for (const wz of [-hW - 1.8, hW + 0.1]) {
+      mb.rotBox(x, z, a, hL * 0.24, 12.6, wz, hL * 0.36, 14.8, wz + 1.7, col, 3, 1, roll, pitch);
+    }
     // Détails distinctifs
     if (type === 'taxi') {
-      mb.rotBox(x, z, a, -4, 19.5, -4.5, 4, 22.8, 4.5, [1.0, 0.96, 0.65], 2, 1, roll, pitch);
+      mb.rotBox(x, z, a, -4.5, 19.5, -4.8, 4.5, 22.8, 4.8, [1.0, 0.94, 0.52], 2, 1, roll, pitch);
     } else if (isEv) {
-      mb.rotBox(x, z, a, -hL * 0.4, 19.5, -2.5, hL * 0.25, 20.8, 2.5, [0.22, 0.95, 0.85], 2, 1, roll, pitch);
+      mb.rotBox(x, z, a, -hL * 0.42, 19.5, -2.5, hL * 0.26, 20.8, 2.5, [0.22, 0.96, 0.86], 2, 1, roll, pitch);
+      // Barre lumineuse LED avant & arrière (signature EV moderne)
+      mb.rotBox(x, z, a, hL + 0.1, 9.8, -hW + 2.0, hL + 1.0, 11.0, hW - 2.0, [0.35, 0.98, 0.95], 2, 1, roll, pitch);
+      mb.rotBox(x, z, a, -hL - 1.0, 9.8, -hW + 2.0, -hL - 0.1, 11.0, hW - 2.0, brake ? [1.0, 0.18, 0.18] : [0.85, 0.16, 0.22], 2, 1, roll, pitch);
     }
-    // 4 roues
+    // 4 roues avec jantes métalliques
     for (const wx of [-hL * 0.58, hL * 0.56]) {
       for (const wz of [-hW - 0.6, hW - 2.2]) {
         mb.rotBox(x, z, a, wx - 4.5, 0.5, wz, wx + 4.5, 7.5, wz + 2.8, wheel, 0, 1);
-        mb.rotBox(x, z, a, wx - 2.2, 2.3, wz - 0.2, wx + 2.2, 5.5, wz + 3.0, rim, 0, 1);
+        mb.rotBox(x, z, a, wx - 2.2, 2.3, wz - 0.2, wx + 2.2, 5.5, wz + 3.0, rim, 3, 1);
       }
     }
     // Phares avant & feux stop / recul
@@ -590,6 +663,11 @@
     }
     if (rev) {
       mb.rotBox(x, z, a, -hL - 1.1, 7.8, -3, -hL + 0.2, 10.2, 3, [1, 1, 1], 2, 1, roll, pitch);
+    }
+    if (turbo) {
+      for (const wz of [-4.8, 2.2]) {
+        mb.rotBox(x, z, a, -hL - 5.8, 4.8, wz, -hL - 0.6, 7.4, wz + 2.6, [0.22, 0.94, 1.0], 2, 0.94, roll, pitch);
+      }
     }
   }
 
@@ -1081,7 +1159,8 @@
       uFogStart: gl.getUniformLocation(groundProg, 'uFogStart'),
       uFogEnd: gl.getUniformLocation(groundProg, 'uFogEnd'),
       uGrass: gl.getUniformLocation(groundProg, 'uGrass'),
-      uGrassAmt: gl.getUniformLocation(groundProg, 'uGrassAmt')
+      uGrassAmt: gl.getUniformLocation(groundProg, 'uGrassAmt'),
+      uTurbo: gl.getUniformLocation(groundProg, 'uTurbo')
     };
     const wLoc = {
       aPos: gl.getAttribLocation(worldProg, 'aPos'),
@@ -1096,6 +1175,7 @@
       uAmbCol: gl.getUniformLocation(worldProg, 'uAmbCol'),
       uFogCol: gl.getUniformLocation(worldProg, 'uFogCol'),
       uNight: gl.getUniformLocation(worldProg, 'uNight'),
+      uDusk: gl.getUniformLocation(worldProg, 'uDusk'),
       uCarPos: gl.getUniformLocation(worldProg, 'uCarPos'),
       uCarDir: gl.getUniformLocation(worldProg, 'uCarDir'),
       uFogStart: gl.getUniformLocation(worldProg, 'uFogStart'),
@@ -1339,6 +1419,7 @@
       gl.uniform1f(gndLoc.uFogEnd, fogEnd);
       gl.uniform3fv(gndLoc.uGrass, theme.grass);
       gl.uniform1f(gndLoc.uGrassAmt, theme.grassAmt);
+      gl.uniform1f(gndLoc.uTurbo, turbo ? 1.0 : 0.0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       // ---- Passe 3 : Ville 3D statique ----
@@ -1352,6 +1433,7 @@
       gl.uniform3fv(wLoc.uAmbCol, ambCol);
       gl.uniform3fv(wLoc.uFogCol, horizon);
       gl.uniform1f(wLoc.uNight, night);
+      gl.uniform1f(wLoc.uDusk, dusk);
       gl.uniform3f(wLoc.uCarPos, car.x, 8, car.y);
       gl.uniform2f(wLoc.uCarDir, fx, fy);
       gl.uniform1f(wLoc.uFogStart, fogStart);
@@ -1364,18 +1446,57 @@
       bindWorldAttribs(staticBuf);
       gl.drawArrays(gl.TRIANGLES, 0, staticCount);
 
-      // ---- Passe 4 : Objets dynamiques (voitures, piétons, GPS 3D, balises, particules) ----
+      // ---- Passe 4 : Objets dynamiques (voitures, piétons, ciel vivant, GPS 3D, balises, particules) ----
       dynMB.reset();
 
-      // Particules de turbo / freinage
-      if (turbo && sp > 60) {
-        const bx = car.x - fx * 26 + (Math.random() - 0.5) * 10;
-        const bz = car.y - fy * 26 + (Math.random() - 0.5) * 10;
-        spawnTrail(bx, 7, bz, -fx * 50, -fy * 50, [0.20, 0.92, 1.0], 3.8, 0.35);
+      // Particules de turbo doubles (cyan + or) / freinage
+      if (turbo && sp > 55) {
+        const sx = -fy, sy = fx;
+        for (const side of [-4.2, 4.2]) {
+          const bx = car.x - fx * 27 + sx * side + (Math.random() - 0.5) * 3;
+          const bz = car.y - fy * 27 + sy * side + (Math.random() - 0.5) * 3;
+          const colP = Math.random() < 0.72 ? [0.20, 0.94, 1.0] : [1.0, 0.84, 0.25];
+          spawnTrail(bx, 6.2 + Math.random() * 2, bz, -fx * 62, -fy * 62, colP, 3.6, 0.34);
+        }
       } else if (car.brake && sp > 130 && Math.random() < 0.45) {
         const bx = car.x - fx * 20 + (Math.random() - 0.5) * 14;
         const bz = car.y - fy * 20 + (Math.random() - 0.5) * 14;
         spawnTrail(bx, 3, bz, -fx * 15, -fy * 15, [0.85, 0.85, 0.88], 3.0, 0.4);
+      }
+
+      // Ciel vivant : montgolfière colorée qui dérive paisiblement au-dessus de la ville
+      {
+        const bAng = timeSec * 0.045;
+        const bx = (world.WW || 2400) * 0.52 + Math.cos(bAng) * 420;
+        const bz = (world.WH || 2000) * 0.46 + Math.sin(bAng * 0.8) * 360;
+        if (Math.hypot(bx - camState.x, bz - camState.z) < 2200) {
+          const by = 225 + Math.sin(timeSec * 0.7) * 14;
+          const bMat = night > 0.25 || dusk > 0.35 ? 2 : 0;
+          // Enveloppe en trois bandes Le Labo (or, corail, turquoise)
+          dynMB.cylinder(bx, by + 20, by + 44, bz, 18, 30, 10, [1.0, 0.80, 0.22], bMat, 1, false);
+          dynMB.cylinder(bx, by + 44, by + 68, bz, 30, 26, 10, [0.96, 0.36, 0.32], bMat, 1, false);
+          dynMB.cylinder(bx, by + 68, by + 84, bz, 26, 8, 10, [0.12, 0.78, 0.66], bMat, 1, true);
+          // Brûleur lumineux + nacelle
+          dynMB.box(bx - 3, by + 13, bz - 3, bx + 3, by + 19, bz + 3, [1.0, 0.76, 0.25], [1.0, 0.76, 0.25], 2, 2);
+          dynMB.box(bx - 6.5, by, bz - 6.5, bx + 6.5, by + 10, bz + 6.5, [0.48, 0.34, 0.22], [0.38, 0.26, 0.16], 0, 0);
+        }
+      }
+
+      // Oiseaux en vol plané le jour et au crépuscule
+      if (night < 0.45) {
+        const birdCol = dusk > 0.3 ? [0.22, 0.18, 0.28] : [0.96, 0.98, 1.0];
+        for (let bi = 0; bi < 6; bi++) {
+          const ba = timeSec * (0.22 + (bi % 3) * 0.04) + bi * 1.05;
+          const br = 240 + (bi % 3) * 140;
+          const bx = camState.tx + Math.cos(ba) * br;
+          const bz = camState.tz + Math.sin(ba) * br;
+          const by = 148 + (bi % 3) * 26 + Math.sin(timeSec * 1.4 + bi) * 8;
+          const flap = Math.sin(timeSec * 7.5 + bi * 1.7) * 5.5;
+          const tx = -Math.sin(ba), tz = Math.cos(ba);
+          const rx = tz, rz = -tx;
+          dynMB.tri(bx + tx * 5, by, bz + tz * 5, bx - tx * 3, by, bz - tz * 3, bx + rx * 10, by + flap, bz + rz * 10, birdCol, 0.92, 0);
+          dynMB.tri(bx + tx * 5, by, bz + tz * 5, bx - tx * 3, by, bz - tz * 3, bx - rx * 10, by + flap, bz - rz * 10, birdCol, 0.92, 0);
+        }
       }
 
       // Véhicules IA dans le champ proche
@@ -1387,7 +1508,7 @@
       // Véhicule du joueur (masqué en vue capot très proche si nécessaire — on garde le capot visible !)
       if (camMode !== 'hood') {
         addVehicle3D(dynMB, car.type, car.x, car.y, car.a, car.col, {
-          brake: car.brake, rev: car.rev, night: night > 0.25, roll: camState.roll, pitch: camState.pitch
+          brake: car.brake, rev: car.rev, night: night > 0.25, turbo: !!turbo, roll: camState.roll, pitch: camState.pitch
         });
       }
 
