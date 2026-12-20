@@ -11,13 +11,13 @@ Tu joues un peu. Tu connais les règles. Voici douze choses que le jeu cache enc
 
 Pendant des siècles, la dame ne bougeait que d'une case, en diagonale. Elle venait du *ferz* persan, une pièce lente. Puis, en Espagne, au XVe siècle, elle prend son mouvement actuel : toute la ligne, dans les huit directions.
 
-Le premier texte qui décrit ce jeu nouveau est un poème valencien, *Scachs d'amor*, écrit vers 1475 par Francesc de Castellví, Bernat Fenollar et Narcís de Vinyoles. Le poème compte soixante-quatre vers, un par case de l'échiquier. On y apprend aussi que les cases colorées sont une nouveauté : dans les versions orientales, le plateau était d'une seule couleur.
+Le premier texte qui décrit ce jeu nouveau est un poème valencien, *Scachs d'amor*, écrit vers 1475 par Francesc de Castellví, Bernat Fenollar et Narcís de Vinyoles. Le poème compte soixante-quatre strophes (cobles) de neuf vers, une par case de l'échiquier. On y voit s'affronter des pièces rouges et des pièces vertes ; le plateau à cases claires et foncées, lui, est bien plus ancien : il apparaît en Europe au Xe siècle, et le *Libro de los juegos* de 1283 le décrit déjà. Dans les versions orientales, le plateau était d'une seule couleur.
 
-*Sources : ChessBase, « Scachs d'amor : Describing the rules of chess », 2020 ([en.chessbase.com/post/scachs-damor-poem-part-2](https://en.chessbase.com/post/scachs-damor-poem-part-2)) ; Wikipédia, « Queen (chess) » ([en.wikipedia.org/wiki/Queen_(chess)](https://en.wikipedia.org/wiki/Queen_%28chess%29)).*
+*Sources : ChessBase, « Scachs d'amor : Describing the rules of chess », 2020 ([en.chessbase.com/post/scachs-damor-poem-part-2](https://en.chessbase.com/post/scachs-damor-poem-part-2)) ; Wikipédia, « Scachs d'amor » ([en.wikipedia.org/wiki/Scachs_d%27amor](https://en.wikipedia.org/wiki/Scachs_d%27amor)) ; Wikipédia, « Chessboard » ([en.wikipedia.org/wiki/Chessboard](https://en.wikipedia.org/wiki/Chessboard)) ; Wikipédia, « Queen (chess) » ([en.wikipedia.org/wiki/Queen_(chess)](https://en.wikipedia.org/wiki/Queen_%28chess%29)).*
 
 ## 2. Un roi a fait copier un livre entier sur les échecs, en 1283
 
-Alphonse X de Castille commande le *Libre del axedrez, dados e tablas*, terminé à Séville en 1283. Il est conservé à la bibliothèque du monastère de l'Escorial, coté ms. T-I-16 : 97 feuillets de parchemin, presque tous illustrés. On y trouve les échecs, les dés, les tables, et des variantes, dont les « échecs par astronomie ».
+Alphonse X de Castille commande le *Libre del axedrez, dados e tablas*, terminé à Séville en 1283. Il est conservé à la bibliothèque du monastère de l'Escorial, coté ms. T-I-6 (T.I.6) : 97 feuillets de parchemin, presque tous illustrés. On y trouve les échecs, les dés, les tables, et des variantes, dont les « échecs par astronomie ».
 
 *Source : Real Biblioteca del Monasterio de San Lorenzo de El Escorial ([rbdigital.realbiblioteca.es/s/rbme-expo/page/cod15](https://rbdigital.realbiblioteca.es/s/rbme-expo/page/cod15)).*
 
@@ -61,9 +61,9 @@ Le 17 février 1989, à Belgrade, Ivan Nikolić et Goran Arsović jouent 269 cou
 
 ## 8. Lasker est resté champion vingt-sept ans
 
-Emanuel Lasker prend le titre à Wilhelm Steinitz en 1894. Il le perd contre José Raúl Capablanca en 1921. Personne n'a régné plus longtemps. Il était aussi docteur en philosophie et en mathématiques.
+Emanuel Lasker prend le titre à Wilhelm Steinitz en 1894. Il le perd contre José Raúl Capablanca en 1921. Personne n'a régné plus longtemps. Il était aussi docteur en mathématiques (Erlangen, 1902), après des études de mathématiques et de philosophie à Berlin, Göttingen et Heidelberg.
 
-*Sources : FIDE, Open Chess Museum, fiche « Emanuel Lasker » ([museum.fide.com](https://museum.fide.com/champions/emanuel-lasker)) ; FIDE, « World Champions Timeline » ([worldchesschampionship2023.fide.com](https://worldchesschampionship2023.fide.com/chess-champions)).*
+*Sources : FIDE, Open Chess Museum, fiche « Emanuel Lasker » ([museum.fide.com](https://museum.fide.com/champions/emanuel-lasker)) ; Wikipédia, « Emanuel Lasker » ([en.wikipedia.org/wiki/Emanuel_Lasker](https://en.wikipedia.org/wiki/Emanuel_Lasker)) ; FIDE, « World Champions Timeline » ([worldchesschampionship2023.fide.com](https://worldchesschampionship2023.fide.com/chess-champions)).*
 
 ## 9. Alekhine est mort avec le titre
 

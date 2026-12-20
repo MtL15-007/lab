@@ -11,13 +11,13 @@ You play a little. You know the rules. Here are twelve things the game still hid
 
 For centuries the queen moved one square only, diagonally. It came from the Persian *ferz*, a slow piece. Then, in Spain, in the 15th century, it takes its present move: the whole line, in eight directions.
 
-The first text that describes this new game is a Valencian poem, *Scachs d'amor*, written around 1475 by Francesc de Castellví, Bernat Fenollar and Narcís de Vinyoles. The poem has sixty-four verses, one for each square of the board. It also tells us that coloured squares were a novelty: in the eastern versions the board was a single colour.
+The first text that describes this new game is a Valencian poem, *Scachs d'amor*, written around 1475 by Francesc de Castellví, Bernat Fenollar and Narcís de Vinyoles. The poem has sixty-four stanzas (cobles) of nine verses each, one for each square of the board. It shows red pieces fighting green ones; the board with light and dark squares is far older: it appeared in Europe in the 10th century, and the *Libro de los juegos* of 1283 already describes it. In the eastern versions the board was a single colour.
 
-*Sources: ChessBase, "Scachs d'amor: Describing the rules of chess", 2020 ([en.chessbase.com/post/scachs-damor-poem-part-2](https://en.chessbase.com/post/scachs-damor-poem-part-2)); Wikipedia, "Queen (chess)" ([en.wikipedia.org/wiki/Queen_(chess)](https://en.wikipedia.org/wiki/Queen_%28chess%29)).*
+*Sources: ChessBase, "Scachs d'amor: Describing the rules of chess", 2020 ([en.chessbase.com/post/scachs-damor-poem-part-2](https://en.chessbase.com/post/scachs-damor-poem-part-2)); Wikipedia, "Scachs d'amor" ([en.wikipedia.org/wiki/Scachs_d%27amor](https://en.wikipedia.org/wiki/Scachs_d%27amor)); Wikipedia, "Chessboard" ([en.wikipedia.org/wiki/Chessboard](https://en.wikipedia.org/wiki/Chessboard)); Wikipedia, "Queen (chess)" ([en.wikipedia.org/wiki/Queen_(chess)](https://en.wikipedia.org/wiki/Queen_%28chess%29)).*
 
 ## 2. A king had an entire chess book copied in 1283
 
-Alfonso X of Castile commissioned the *Libre del axedrez, dados e tablas*, finished in Seville in 1283. It is kept in the library of the monastery of El Escorial, shelfmark ms. T-I-16: 97 parchment folios, almost all of them illustrated. It holds chess, dice, tables, and variants, including "chess by astronomy".
+Alfonso X of Castile commissioned the *Libre del axedrez, dados e tablas*, finished in Seville in 1283. It is kept in the library of the monastery of El Escorial, shelfmark ms. T-I-6 (T.I.6): 97 parchment folios, almost all of them illustrated. It holds chess, dice, tables, and variants, including "chess by astronomy".
 
 *Source: Real Biblioteca del Monasterio de San Lorenzo de El Escorial ([rbdigital.realbiblioteca.es/s/rbme-expo/page/cod15](https://rbdigital.realbiblioteca.es/s/rbme-expo/page/cod15)).*
 
@@ -61,9 +61,9 @@ On 17 February 1989, in Belgrade, Ivan Nikolić and Goran Arsović play 269 move
 
 ## 8. Lasker stayed champion for twenty-seven years
 
-Emanuel Lasker takes the title from Wilhelm Steinitz in 1894. He loses it to José Raúl Capablanca in 1921. Nobody has reigned longer. He was also a doctor of philosophy and of mathematics.
+Emanuel Lasker takes the title from Wilhelm Steinitz in 1894. He loses it to José Raúl Capablanca in 1921. Nobody has reigned longer. He also held a doctorate in mathematics (Erlangen, 1902), after studying mathematics and philosophy in Berlin, Göttingen and Heidelberg.
 
-*Sources: FIDE, Open Chess Museum, "Emanuel Lasker" ([museum.fide.com](https://museum.fide.com/champions/emanuel-lasker)); FIDE, "World Champions Timeline" ([worldchesschampionship2023.fide.com](https://worldchesschampionship2023.fide.com/chess-champions)).*
+*Sources: FIDE, Open Chess Museum, "Emanuel Lasker" ([museum.fide.com](https://museum.fide.com/champions/emanuel-lasker)); Wikipedia, "Emanuel Lasker" ([en.wikipedia.org/wiki/Emanuel_Lasker](https://en.wikipedia.org/wiki/Emanuel_Lasker)); FIDE, "World Champions Timeline" ([worldchesschampionship2023.fide.com](https://worldchesschampionship2023.fide.com/chess-champions)).*
 
 ## 9. Alekhine died with the title
 
