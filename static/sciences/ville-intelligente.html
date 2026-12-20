@@ -42,6 +42,13 @@
   .vi-bar-card{border:1px solid var(--line);background:var(--bg);padding:12px 14px}
   .vi-bar-track{height:28px;background:#cbd5e1;border:1px solid var(--ink);display:flex;overflow:hidden;margin:8px 0}
   .vi-bar-seg{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,monospace;color:#fff}
+  .vi-pkt{border:1px solid var(--ink);background:#0f172a;color:#e2e8f0;font:600 13px ui-monospace,monospace;padding:10px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  .vi-pkt .tag{background:#0284c7;color:#fff;padding:2px 7px;font-size:11px;letter-spacing:.04em}
+  .vi-pkt.off .tag{background:#64748b}
+  .vi-pkt.warn .tag{background:#dc2626}
+  .vi-hint{margin:8px 0 10px}
+  .vi-hint button{min-height:36px;padding:5px 11px;border:1px dashed var(--ink);background:var(--bg);color:var(--ink);font:700 12px ui-monospace,monospace;cursor:pointer}
+  .vi-hint p{margin:6px 0 0;font-size:13.5px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -51,10 +58,11 @@
   <header class="vi-head">
     <p class="kicker" data-en="Interactive Lab · Maths &amp; Physics of the Smart City">Laboratoire interactif · Maths &amp; Physique de la ville intelligente</p>
     <h1 data-en="Smart City Lab · Interactive Simulators">Smart City Lab : simulateurs interactifs</h1>
-    <p class="lead" data-en="Two interactive experiments built for Le Labo: compare a signalized junction with a roundabout, then trigger regenerative braking on an electric car.">Deux expériences interactives dédiées au Labo : compare en direct un carrefour à feux et un rond-point, puis déclenche le freinage régénératif d’une voiture électrique.</p>
-    <nav class="vi-tabs" aria-label="Accès rapide">
+    <p class="lead" data-en="Three interactive experiments built for Le Labo: compare a signalized junction with a roundabout, trigger regenerative braking on an electric car, then test V2X radio alerts between cars.">Trois expériences interactives dédiées au Labo : compare en direct un carrefour à feux et un rond-point, déclenche le freinage régénératif d’une voiture électrique, puis teste la communication V2X entre voitures.</p>
+    <nav class="vi-tabs" aria-label="Accès rapide" data-en-aria-label="Quick links">
       <a href="#ep01" data-en="🚦 Simulator 1 · Traffic Lights vs. Roundabout">🚦 Simulateur 1 · Feux rouges vs Rond-point</a>
       <a href="#ep02" data-en="⚡ Simulator 2 · Electric vs. Thermal">⚡ Simulateur 2 · Électrique vs Thermique</a>
+      <a href="#sec-smart-city-v2x" data-en="📡 Simulator 3 · V2X Connected Cars">📡 Simulateur 3 · Voitures connectées (V2X)</a>
     </nav>
   </header>
 
@@ -142,6 +150,50 @@
         <button type="button" class="vi-opt" data-ok="0" data-en="It shuts down completely">Il s’éteint complètement</button>
       </div>
       <p class="vi-fb" id="fb-q2" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ==================== SIMULATEUR 3 : VOITURES CONNECTÉES (V2X / V2V) ==================== -->
+  <section class="vi-lab" id="sec-smart-city-v2x" aria-labelledby="tEp03">
+    <p class="kicker" data-en="Experiment 03 · V2X / V2V Radio Safety">Expérience 03 · Communication V2X / V2V et sécurité routière</p>
+    <h2 id="tEp03" data-en="The Car That Talks to Others (V2X)">La voiture qui parle aux autres (V2X)</h2>
+    <p class="vi-src" data-en="In its 2016 vehicle-to-vehicle analysis (FMVSS 150), NHTSA estimated that just two applications — Intersection Movement Assist (IMA) and Left Turn Assist (LTA) — could prevent 439,000 to 615,000 crashes per year in the United States, or 13 to 18% of all reported crashes — once every vehicle is equipped. Unlike cameras and radars, short-range radio safety messages pass around buildings and trucks.">Dans son analyse de 2016 sur la communication véhicule-à-véhicule (V2V, règle FMVSS 150), la NHTSA estime que deux applications seulement — l’alerte d’intersection (IMA) et l’aide au virage à gauche (LTA) — éviteraient 439 000 à 615 000 accidents par an aux États-Unis, soit 13 à 18 % de tous les accidents déclarés — une fois tous les véhicules équipés. Contrairement aux caméras et radars, les messages radio à courte portée contournent les immeubles et les camions.</p>
+
+    <div class="vi-controls" role="group" aria-label="Contrôles du simulateur V2X" data-en-aria-label="V2X simulator controls">
+      <button type="button" class="vi-btn blue active" id="btnV2xIma" data-en="🚧 Blind Intersection (IMA)">🚧 Intersection masquée (IMA)</button>
+      <button type="button" class="vi-btn blue" id="btnV2xLta" data-en="↩️ Left Turn Assist (LTA)">↩️ Virage à gauche (LTA)</button>
+      <button type="button" class="vi-btn green active" id="btnV2xToggle" data-en="📡 V2X Radio: ON">📡 Radio V2X : ACTIVÉE</button>
+      <button type="button" class="vi-btn" id="btnV2xReplay" data-en="↺ Replay scene">↺ Rejouer la scène</button>
+    </div>
+
+    <div class="vi-pkt" id="v2xPkt" aria-live="polite">
+      <span class="tag" id="v2xPktTag">BSM · 10 Hz</span>
+      <span id="v2xPktText">TRAME RADIO : voiture B masquée détectée à 55 m · cap Sud · freinage anticipé actif</span>
+    </div>
+
+    <div class="vi-stage">
+      <canvas id="cvsV2x" width="840" height="360" aria-label="Simulateur interactif de communication V2X entre voitures dans un angle mort" data-en-aria-label="Interactive V2X vehicle-to-vehicle blind-spot safety simulator"></canvas>
+    </div>
+
+    <div class="vi-metrics" id="metV2x">
+      <div class="vi-m"><small data-en="Detection mode">Mode de détection</small><strong id="mV2xRange">Radio 360° (≈300 m)</strong></div>
+      <div class="vi-m"><small data-en="Safety messages">Messages échangés</small><strong id="mV2xHz">10 msg/s</strong></div>
+      <div class="vi-m"><small data-en="Warning time gained">Anticipation gagnée</small><strong id="mV2xLead">+2,4 s</strong></div>
+      <div class="vi-m"><small data-en="Outcome">Issue du scénario</small><strong id="mV2xState">✅ Freinage doux</strong></div>
+    </div>
+
+    <div class="vi-quiz">
+      <h3 data-en="Quick check: why can V2X warn a driver before a camera or radar sees the other car?">Quiz rapide : pourquoi le V2X peut-il prévenir un conducteur avant qu’une caméra ou un radar ne voie l’autre voiture ?</h3>
+      <div class="vi-hint">
+        <button type="button" id="btnHintQ3" aria-expanded="false" data-en="💡 Show a hint first">💡 Voir un indice d’abord</button>
+        <p id="hintQ3" hidden data-en="Think about what stops light and radar beams at a street corner or behind a tall truck — and what travels around solid corners.">Indice : demande-toi ce qui bloque la lumière d’une caméra ou le faisceau d’un radar à l’angle d’un immeuble ou derrière un camion… et quel type d’onde contourne l’obstacle.</p>
+      </div>
+      <div class="vi-opts" data-q="q3">
+        <button type="button" class="vi-opt" data-ok="0" data-en="Because cameras do not work during the day">Parce que les caméras ne fonctionnent pas en plein jour</button>
+        <button type="button" class="vi-opt" data-ok="1" data-en="Because vehicles broadcast their position and speed by radio around buildings and trucks">Parce que les voitures diffusent leur position et vitesse par radio, même derrière un immeuble ou un camion</button>
+        <button type="button" class="vi-opt" data-ok="0" data-en="Because V2X speeds up the green light">Parce que le V2X accélère le passage au feu vert</button>
+      </div>
+      <p class="vi-fb" id="fb-q3" aria-live="polite"></p>
     </div>
   </section>
 
@@ -390,11 +442,235 @@
     drawSideCar(eCtx, evCarX, 96, '#fb7185', false, braking || (evRed && evSpeed===0), tTick);
     drawSideCar(eCtx, evCarX, 228, '#38bdf8', true, braking, tTick);
 
+    // ---- Draw V2X / V2V Connected Cars Sim ----
+    drawV2xFrame();
+
     requestAnimationFrame(step);
   }
+
+  // ==================== 3. V2X / V2V CONNECTED CARS SIMULATOR ====================
+  const vCvs = document.getElementById('cvsV2x');
+  const vCtx = vCvs.getContext('2d');
+  let v2xMode = 'ima'; // 'ima' | 'lta'
+  let v2xOn = true;
+  let v2xPhase = 0; // 0..1 loop
+
+  const isEn = () => document.documentElement.lang === 'en';
+
+  function updateV2xUI(){
+    const en = isEn();
+    document.getElementById('btnV2xIma').classList.toggle('active', v2xMode === 'ima');
+    document.getElementById('btnV2xLta').classList.toggle('active', v2xMode === 'lta');
+    const tBtn = document.getElementById('btnV2xToggle');
+    tBtn.classList.toggle('active', v2xOn);
+    tBtn.classList.toggle('green', v2xOn);
+    tBtn.classList.toggle('red', !v2xOn);
+    tBtn.textContent = v2xOn
+      ? (en ? '📡 V2X Radio: ON' : '📡 Radio V2X : ACTIVÉE')
+      : (en ? '👁️ V2X Radio: OFF (Sight only)' : '👁️ Radio V2X : COUPÉE (Vue seule)');
+    document.getElementById('mV2xRange').textContent = v2xOn
+      ? (en ? '360° Radio (≈300 m)' : 'Radio 360° (≈300 m)')
+      : (en ? 'Line of sight only' : 'Vue directe seule');
+    document.getElementById('mV2xHz').textContent = v2xOn ? '10 msg/s' : '0 msg/s';
+    document.getElementById('mV2xLead').textContent = v2xOn ? (en ? '+2.4 s' : '+2,4 s') : (en ? '0.0 s' : '0,0 s');
+    document.getElementById('mV2xState').textContent = v2xOn
+      ? (en ? '✅ Smooth early stop' : '✅ Freinage doux anticipé')
+      : (en ? '⚠️ Late emergency brake' : '⚠️ Freinage d’urgence tardif');
+
+    const pkt = document.getElementById('v2xPkt');
+    const tag = document.getElementById('v2xPktTag');
+    const txt = document.getElementById('v2xPktText');
+    pkt.classList.toggle('off', !v2xOn);
+    pkt.classList.toggle('warn', !v2xOn && v2xPhase > 0.56);
+    if(v2xOn){
+      tag.textContent = 'BSM · 10 Hz';
+      txt.textContent = v2xMode === 'ima'
+        ? (en ? 'RADIO PACKET: Hidden Car B at 55 m · heading South · IMA alert → early gentle brake' : 'TRAME RADIO : voiture B masquée à 55 m · cap Sud · alerte IMA → freinage doux anticipé')
+        : (en ? 'RADIO PACKET: Oncoming Car B behind truck · 52 km/h · LTA hold → left turn paused safely' : 'TRAME RADIO : voiture B cachée derrière le camion · 52 km/h · alerte LTA → virage suspendu');
+    } else {
+      tag.textContent = en ? 'NO RADIO' : 'SANS RADIO';
+      txt.textContent = v2xPhase > 0.56
+        ? (en ? 'LATE VISUAL DETECTION: obstacle cleared too late → hard emergency braking!' : 'DÉTECTION VISUELLE TARDIVE : obstacle franchi trop tard → freinage d’urgence !')
+        : (en ? 'BLIND SPOT: camera and radar blocked by obstacle — no warning yet.' : 'ANGLE MORT : caméra et radar bloqués par l’obstacle — aucune alerte reçue.');
+    }
+  }
+
+  document.getElementById('btnV2xIma').addEventListener('click', ()=>{ v2xMode='ima'; v2xPhase=0; updateV2xUI(); });
+  document.getElementById('btnV2xLta').addEventListener('click', ()=>{ v2xMode='lta'; v2xPhase=0; updateV2xUI(); });
+  document.getElementById('btnV2xToggle').addEventListener('click', ()=>{ v2xOn=!v2xOn; v2xPhase=0; updateV2xUI(); });
+  document.getElementById('btnV2xReplay').addEventListener('click', ()=>{ v2xPhase=0; updateV2xUI(); });
+
+  // Refresh dynamic V2X labels if user switches site language
+  new MutationObserver(updateV2xUI).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  function drawRadioWaves(ctx, x, y, tick, col){
+    for(let k=0; k<3; k++){
+      const p = ((tick * 0.025) + k/3) % 1;
+      const rad = 18 + p * 165;
+      ctx.strokeStyle = col.replace('ALPHA', (0.72 * (1 - p)).toFixed(2));
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.stroke();
+    }
+  }
+
+  function drawV2xFrame(){
+    const W = vCvs.width, H = vCvs.height, en = isEn();
+    v2xPhase = (v2xPhase + 0.0042) % 1;
+    if(tTick % 15 === 0) updateV2xUI();
+
+    vCtx.fillStyle = '#0f172a'; vCtx.fillRect(0,0,W,H);
+
+    if(v2xMode === 'ima'){
+      // Blind 4-way corner intersection
+      const cx = 440, cy = 200, rh = 46;
+      vCtx.fillStyle = '#273042';
+      vCtx.fillRect(0, cy-rh, W, rh*2);
+      vCtx.fillRect(cx-rh, 0, rh*2, H);
+      vCtx.strokeStyle='rgba(255,255,255,0.35)'; vCtx.lineWidth=2; vCtx.setLineDash([12,10]);
+      vCtx.beginPath();
+      vCtx.moveTo(0,cy); vCtx.lineTo(cx-rh-8,cy); vCtx.moveTo(cx+rh+8,cy); vCtx.lineTo(W,cy);
+      vCtx.moveTo(cx,0); vCtx.lineTo(cx,cy-rh-8); vCtx.moveTo(cx,cy+rh+8); vCtx.lineTo(cx,H);
+      vCtx.stroke(); vCtx.setLineDash([]);
+
+      // Solid corner building blocking line-of-sight (top-left quadrant)
+      vCtx.fillStyle = '#334155';
+      vCtx.fillRect(150, 14, cx - rh - 166, cy - rh - 26);
+      vCtx.strokeStyle = '#64748b'; vCtx.lineWidth = 2;
+      vCtx.strokeRect(150, 14, cx - rh - 166, cy - rh - 26);
+      vCtx.fillStyle = '#cbd5e1'; vCtx.font = 'bold 13px ui-monospace,monospace';
+      vCtx.fillText(en ? 'BUILDING (BLIND CORNER)' : 'IMMEUBLE (ANGLE MORT)', 174, 88);
+
+      // Car B heading South through junction
+      const bY = -20 + v2xPhase * (H + 60);
+      const bX = cx - 22;
+
+      // Car A heading East: stops smoothly early with V2X, or dangerously late without
+      let aX, aBrake = false, warn = false;
+      if(v2xOn){
+        const p = Math.min(1, v2xPhase / 0.55);
+        const ease = 1 - Math.pow(1 - p, 2.4);
+        aX = 80 + ease * 245; // stops cleanly at x=325 well before intersection
+        if(v2xPhase > 0.72) aX = 325 + (v2xPhase - 0.72) * 520;
+        aBrake = v2xPhase > 0.18 && v2xPhase <= 0.72;
+      } else {
+        const p = Math.min(1, v2xPhase / 0.62);
+        aX = 80 + p * 318; // reaches x=398 right inside conflict zone!
+        if(v2xPhase > 0.78) aX = 398 + (v2xPhase - 0.78) * 320;
+        aBrake = v2xPhase > 0.54 && v2xPhase <= 0.78;
+        warn = v2xPhase > 0.54 && v2xPhase < 0.76;
+      }
+      const aY = cy + 22;
+
+      // Line-of-sight cone (blocked by building) vs V2X radio waves
+      if(v2xOn){
+        drawRadioWaves(vCtx, bX, bY, tTick, 'rgba(56,189,248,ALPHA)');
+        drawRadioWaves(vCtx, aX, aY, tTick + 18, 'rgba(16,185,129,ALPHA)');
+        vCtx.strokeStyle = '#38bdf8'; vCtx.lineWidth = 2; vCtx.setLineDash([6,6]);
+        vCtx.beginPath(); vCtx.moveTo(aX, aY); vCtx.lineTo(bX, bY); vCtx.stroke(); vCtx.setLineDash([]);
+      } else {
+        // Blocked camera cone
+        vCtx.fillStyle = 'rgba(248,113,113,0.16)';
+        vCtx.beginPath(); vCtx.moveTo(aX+12, aY); vCtx.lineTo(aX+130, aY-38); vCtx.lineTo(aX+130, aY+38); vCtx.closePath(); vCtx.fill();
+      }
+
+      drawMiniCar(vCtx, aX, aY, 0, '#38bdf8', aBrake);
+      drawMiniCar(vCtx, bX, bY, Math.PI/2, '#fbbf24', false);
+
+      // Status banner inside stage
+      vCtx.font = 'bold 14px ui-monospace,monospace';
+      if(v2xOn){
+        vCtx.fillStyle = '#34d399';
+        vCtx.fillText(en ? '📡 V2X ACTIVE: Radio link around corner → Car A brakes smoothly' : '📡 V2X ACTIF : liaison radio autour de l’immeuble → freinage anticipé', 18, H - 16);
+      } else if(warn){
+        vCtx.fillStyle = '#f87171';
+        vCtx.fillText(en ? '⚠️ NEAR MISS! Visual sight arrived too late at the corner' : '⚠️ FREINAGE D’URGENCE ! Visibilité arrivée trop tard à l’angle', 18, H - 16);
+      } else {
+        vCtx.fillStyle = '#94a3b8';
+        vCtx.fillText(en ? '👁️ SIGHT ONLY: Camera cannot see Car B behind the building' : '👁️ VUE SEULE : la caméra ne voit pas la voiture B derrière l’immeuble', 18, H - 16);
+      }
+    } else {
+      // Left Turn Assist (LTA): tall truck blocks oncoming fast car
+      const cy = 190, rh = 64;
+      vCtx.fillStyle = '#273042'; vCtx.fillRect(0, cy-rh, W, rh*2);
+      vCtx.fillRect(390, 0, 96, cy-rh);
+      vCtx.strokeStyle='rgba(255,255,255,0.45)'; vCtx.lineWidth=2; vCtx.setLineDash([12,10]);
+      vCtx.beginPath(); vCtx.moveTo(0,cy); vCtx.lineTo(W,cy); vCtx.stroke(); vCtx.setLineDash([]);
+
+      // Stationary tall truck in opposing inner lane blocking view
+      vCtx.fillStyle = '#475569';
+      vCtx.beginPath(); vCtx.roundRect(470, cy-46, 124, 34, 5); vCtx.fill();
+      vCtx.strokeStyle = '#94a3b8'; vCtx.lineWidth = 2; vCtx.stroke();
+      vCtx.fillStyle = '#e2e8f0'; vCtx.font = 'bold 12px ui-monospace,monospace';
+      vCtx.fillText(en ? 'TRUCK (BLOCKS VIEW)' : 'CAMION (MASQUE LA VUE)', 476, cy-25);
+
+      // Fast oncoming Car B (moving West on top outer lane, hidden behind truck)
+      const bX = W + 30 - v2xPhase * (W + 80);
+      const bY = cy - 42;
+
+      // Car A waiting to turn left into top side street
+      let aX = 365, aY = cy + 28, aRot = -0.25, aBrake = true, warn = false;
+      if(v2xOn){
+        // Holds safely until Car B clears (phase > 0.72), then completes clean turn
+        if(v2xPhase > 0.72){
+          const q = (v2xPhase - 0.72) / 0.28;
+          aX = 365 + q * 75;
+          aY = cy + 28 - q * 165;
+          aRot = -0.25 - q * 1.3;
+          aBrake = false;
+        }
+      } else {
+        // Starts turning blind into Car B's path!
+        if(v2xPhase > 0.25 && v2xPhase < 0.70){
+          const q = Math.min(1, (v2xPhase - 0.25) / 0.26);
+          aX = 365 + q * 54;
+          aY = cy + 28 - q * 54;
+          aRot = -0.25 - q * 0.9;
+          aBrake = v2xPhase > 0.45;
+          warn = v2xPhase > 0.44;
+        } else if(v2xPhase >= 0.70){
+          const q = (v2xPhase - 0.70) / 0.30;
+          aX = 419 + q * 22;
+          aY = cy - 26 - q * 115;
+          aRot = -1.15 - q * 0.4;
+          aBrake = false;
+        }
+      }
+
+      if(v2xOn){
+        drawRadioWaves(vCtx, bX, bY, tTick, 'rgba(56,189,248,ALPHA)');
+        vCtx.strokeStyle = '#38bdf8'; vCtx.lineWidth = 2; vCtx.setLineDash([6,6]);
+        vCtx.beginPath(); vCtx.moveTo(aX, aY); vCtx.lineTo(bX, bY); vCtx.stroke(); vCtx.setLineDash([]);
+      }
+      drawMiniCar(vCtx, aX, aY, aRot, '#38bdf8', aBrake);
+      drawMiniCar(vCtx, bX, bY, Math.PI, '#fbbf24', false);
+
+      vCtx.font = 'bold 14px ui-monospace,monospace';
+      if(v2xOn){
+        vCtx.fillStyle = '#34d399';
+        vCtx.fillText(en ? '📡 LTA ACTIVE: Oncoming car detected behind truck → left turn held safely' : '📡 LTA ACTIF : voiture détectée derrière le camion → virage à gauche suspendu', 18, H - 16);
+      } else if(warn){
+        vCtx.fillStyle = '#f87171';
+        vCtx.fillText(en ? '⚠️ EMERGENCY STOP! Oncoming car appeared suddenly past the truck' : '⚠️ FREINAGE D’URGENCE ! Voiture surgissant brusquement derrière le camion', 18, H - 16);
+      } else {
+        vCtx.fillStyle = '#94a3b8';
+        vCtx.fillText(en ? '👁️ SIGHT ONLY: Truck hides oncoming traffic in the left-turn zone' : '👁️ VUE SEULE : le camion cache la circulation en face dans la zone de virage', 18, H - 16);
+      }
+    }
+  }
+  updateV2xUI();
   requestAnimationFrame(step);
 
-  // ==================== 3. INSTANT QUIZZES ====================
+  // ==================== 4. INSTANT QUIZZES (HINT BEFORE SOLUTION ON Q3) ====================
+  const btnHintQ3 = document.getElementById('btnHintQ3');
+  const hintQ3 = document.getElementById('hintQ3');
+  if(btnHintQ3 && hintQ3){
+    btnHintQ3.addEventListener('click', ()=>{
+      const open = hintQ3.hasAttribute('hidden');
+      if(open) hintQ3.removeAttribute('hidden'); else hintQ3.setAttribute('hidden', '');
+      btnHintQ3.setAttribute('aria-expanded', String(open));
+    });
+  }
+
   document.querySelectorAll('.vi-opts').forEach(box=>{
     const qid = box.getAttribute('data-q');
     const fb = document.getElementById('fb-' + qid);
@@ -404,10 +680,15 @@
         const ok = btn.getAttribute('data-ok') === '1';
         btn.classList.add(ok ? 'ok' : 'ko');
         if(fb){
+          const en = isEn();
           fb.style.color = ok ? '#15803d' : '#b91c1c';
-          fb.textContent = ok
-            ? (qid==='q1' ? '✅ Exact ! 8 points de fusion/sortie seulement, aucun croisement à 90° et vitesse réduite.' : '✅ Bravo ! Au freinage, le moteur électrique agit comme une dynamo et recharge la batterie.')
-            : '❌ Essaie encore : observe les indicateurs du simulateur juste au-dessus !';
+          if(ok){
+            if(qid === 'q1') fb.textContent = en ? '✅ Exact! Only 8 merge/diverge points, zero 90° crossings, and lower speeds.' : '✅ Exact ! 8 points de fusion/sortie seulement, aucun croisement à 90° et vitesse réduite.';
+            else if(qid === 'q2') fb.textContent = en ? '✅ Great! While braking, the electric motor acts as a generator and recharges the battery.' : '✅ Bravo ! Au freinage, le moteur électrique agit comme une dynamo et recharge la batterie.';
+            else fb.textContent = en ? '✅ Exact! Short-range V2V radio messages travel around corners and trucks up to ~300 m away.' : '✅ Exact ! Les messages radio V2V à courte portée contournent les immeubles et camions jusqu’à ≈ 300 m.';
+          } else {
+            fb.textContent = en ? '❌ Try again: watch the simulator and read the hint above!' : '❌ Essaie encore : observe le simulateur et l’indice juste au-dessus !';
+          }
         }
       });
     });
