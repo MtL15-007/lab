@@ -46,6 +46,8 @@ const row=(p,root)=>`<li><a href="${root}articles/${p.slug}.html"><span class="t
 function copyStatic(src,dest){fs.mkdirSync(dest,{recursive:true});for(const ent of fs.readdirSync(src,{withFileTypes:true})){const from=path.join(src,ent.name),to=path.join(dest,ent.name);if(ent.isDirectory())copyStatic(from,to);else fs.copyFileSync(from,to);}}
 fs.rmSync('_site',{recursive:true,force:true});fs.mkdirSync('_site/articles',{recursive:true});
 copyStatic('static','_site');
+// Audio privé : le fichier reste dans le dépôt (static/audio/mtc1.mp3) mais n'est pas publié sur le site.
+fs.rmSync('_site/audio/mtc1.mp3',{force:true});
 const board=Array.from({length:16},(_,i)=>`<span class="${((i>>2)+i)%2?'d':'l'}${i===6?' k':''}${i===13?' o':''}">${i===6?'♞':''}</span>`).join('');
 const VBTN=`<button type="button" class="vbtn" id="vBtn" aria-label="Mettre la vidéo en pause"><span class="vi" aria-hidden="true">⏸</span><span class="vt">Pause</span></button>`;
 const HOME_REVEAL_CSS=`<style>html.rv #main>.sec,html.rv #main>.hero{opacity:0;transition:opacity .45s ease-out}html.rv #main>.sec.rv-in,html.rv #main>.hero.rv-in{opacity:1}@media (prefers-reduced-motion:no-preference){html.rv #main>.sec,html.rv #main>.hero{transform:translateY(40px);transition:opacity 1s cubic-bezier(.16,.84,.28,1),transform 1s cubic-bezier(.16,.84,.28,1)}html.rv #main>.sec.rv-in,html.rv #main>.hero.rv-in{transform:none}html.rv #main>.sec:nth-of-type(3n+2){transition-delay:.12s}html.rv #main>.sec:nth-of-type(3n+3){transition-delay:.24s}}</style>`;
