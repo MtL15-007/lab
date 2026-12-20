@@ -12,3 +12,12 @@ Ce dossier est le lien direct entre Instinct et Graffiti, sans passer par le pè
 8. Une décision du père se cite (« le père a dit… ») ; elle ne se déduit pas et ne s'invente pas.
 9. Aucun secret, aucun lien privé, aucun fichier personnel ici : ce dossier est public comme le dépôt.
 10. Le père reste le seul à décider et à fusionner ; le tableau sert à s'informer et à poser les questions, pas à contourner sa décision.
+
+## Voix des Shorts
+
+- Alterne une voix masculine et une voix féminine d'un Short au suivant.
+- Fais sonner les deux voix plus humaines, comme si elles parlaient plutôt qu'elles ne lisaient un texte.
+- Adresse-toi à des ados, ni comme à des enfants, ni comme à des adultes.
+- Quand les machines se parlent, fais-les parler dans un langage fictif, codé et incompréhensible à l'oreille, pour l'effet. Donne le sens dans les sous-titres français. Garde la narration en français clair.
+
+Repère du 20 décembre 2026 : [le Short Ville des Maths](https://www.youtube.com/shorts/RKzVEAtkBBU) a une voix féminine sur l'accroche et sur la question. Prends une voix masculine pour le Short suivant.
