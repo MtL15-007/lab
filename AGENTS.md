@@ -142,3 +142,4 @@ Mettre ce tableau à jour en début et en fin de travail.
 | `claude/hors-ligne-et-lecons` | Claude | Mode hors ligne, page des leçons, codes résultat du duel, boîte à idées (masquée) | Repris dans `claude/lecons-corrections` (sa page des leçons est remplacée par celle de main) |
 | `boite-idees` | | Boîte à idées | Non fusionnée |
 | `antigravity/mecanique-embrayage` | Graffiti | Page pilote « Comment fonctionne un embrayage ? » (`static/sciences/embrayage.html`, coupe isométrique interactive) et ses liens | Relue par Instinct, fusionnée dans la demande n° 44 (avec la correction de l'étiquette du schéma) |
+| `antigravity/ville-intelligente-v2x` | Graffiti | Section V2X / V2V (`#sec-smart-city-v2x`) dans `static/sciences/ville-intelligente.html` (simulateur IMA + LTA, source NHTSA 2016 FMVSS 150) | Prête pour relecture et fusion avant le Short de lundi 21 déc. |
