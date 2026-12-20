@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #gear{display:none;position:absolute;top:5px;left:6px;min-width:18px;height:18px;padding:0 4px;border-radius:4px;background:#ff5a4e;color:#fff;font-weight:900;font-size:11px;line-height:18px;letter-spacing:.3px}
 #speed.rev #gear{display:block}
 #speed.rev{border-color:rgba(255,90,78,.7)}
-#prompt{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;font-weight:700;font-size:15px;border-color:rgba(255,210,63,.6);text-align:center;max-width:90vw}
+#prompt{left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;font-weight:700;font-size:15px;border-color:rgba(255,210,63,.6);text-align:center;max-width:min(90vw,680px)}
 #prompt kbd{background:var(--y);color:#1a2140;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800}
 #toast{left:50%;top:calc(94px + env(safe-area-inset-top));transform:translateX(-50%);padding:10px 16px;font-weight:700;transition:opacity .3s;opacity:0;text-align:center}
 #toast.on{opacity:1}
@@ -67,7 +67,12 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.8)}50%{box-shadow:0 0 0 14px rgba(255,210,63,0)}}
 body.touch #speed{bottom:auto;top:calc(190px + env(safe-area-inset-top));padding:6px 10px;min-width:74px}
 body.touch #speed b{font-size:20px}
-body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
+body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));right:calc(128px + env(safe-area-inset-right));transform:none;max-width:none}
+/* Un seul bandeau en bas : le clavier ne s'affiche pas sur écran tactile, et les deux bandeaux ne se superposent jamais */
+.konly,.tonly{display:inline}
+body.touch .konly{display:none}
+body:not(.touch) .tonly{display:none}
+body.touch .krow{display:none}
 /* overlays */
 .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:rgba(8,12,28,.55);touch-action:pan-y}
 .card{background:var(--card);color:var(--ink);border-radius:20px;max-width:640px;width:100%;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.45);-webkit-user-select:text;user-select:text;touch-action:pan-y}
@@ -144,7 +149,8 @@ body.touch #prompt{bottom:calc(190px + env(safe-area-inset-bottom))}
  .card{padding:16px 14px 14px;border-radius:16px}
  #qFig{height:210px}
  #obj{top:calc(108px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:auto;transform:none;max-width:none;width:calc(100vw - 160px);font-size:12.5px;padding:6px 10px;text-align:left}
- #toast{top:auto;bottom:calc(250px + env(safe-area-inset-bottom));font-size:14px;max-width:86vw}
+ #toast{top:auto;bottom:calc(250px + var(--lift,0px) + env(safe-area-inset-bottom));font-size:14px;max-width:86vw}
+ body:not(.touch) #prompt{left:calc(12px + env(safe-area-inset-left));right:calc(144px + env(safe-area-inset-right));transform:none;max-width:none}
  #district{top:calc(162px + env(safe-area-inset-top));font-size:13px}
 }
 @media (max-width:480px){
@@ -351,7 +357,8 @@ body.touch .spd-dial b{font-size:19px}
    <a class="btn ghost" data-i18n="stBack" href="../index.html">← Retour au Labo</a>
   </div>
   <div id="stCodeBox"></div>
-  <p data-i18n="stCtrls" class="ctrls">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner / reculer · <kbd>←</kbd> <kbd>→</kbd> tourner · <kbd>Shift</kbd> Turbo ⚡ · <kbd>V</kbd> conduite Douce/Sport · <kbd>C</kbd> caméra 3D/2D · <kbd>T</kbd> jour/nuit · <kbd>H</kbd> klaxon. Sur tactile : joystick, <b>⚡</b> Turbo, <b>Frein</b> et <b>R</b>.</p>
+  <p data-i18n="stCtrls" class="ctrls konly">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner / reculer · <kbd>←</kbd> <kbd>→</kbd> tourner · <kbd>Shift</kbd> Turbo ⚡ · <kbd>V</kbd> conduite Douce/Sport · <kbd>C</kbd> caméra 3D/2D · <kbd>T</kbd> jour/nuit · <kbd>H</kbd> klaxon.</p>
+  <p data-i18n="stCtrlsTouch" class="ctrls tonly">Tactile : joystick à gauche pour tourner et accélérer · <b>⚡</b> Turbo · <b>Frein</b> · <b>R</b> marche arrière · <b>A</b> agir · 🐢 conduite douce/sport · <b>3D</b> caméra · ☀️ jour/nuit.</p>
   <p class="credit" data-i18n="stCredit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.</p>
  </div>
 </div>
@@ -378,16 +385,16 @@ body.touch .spd-dial b{font-size:19px}
   <h2 data-i18n="hpTitle">Comment jouer</h2>
   <p data-i18n="hp1">Choisis un département (<b>📐 Maths</b>, <b>⚡ Physique</b> ou <b>🧪 Chimie</b>) et un palier de difficulté (<b>Échauffement</b>, <b>Apprenti pilote</b>, <b>Pilote confirmé</b>, <b>Pilote expert</b> ou <b>Grand défi</b>), roule en 3D jusqu’à une <b>balise lumineuse</b> et suis la <b>route bleue du GPS</b>.</p>
   <div class="keys">
-   <span><kbd>↑</kbd> <kbd>Z</kbd>/<kbd>W</kbd></span><span data-i18n="hk1">Accélérer</span>
-   <span><kbd>↓</kbd> <kbd>S</kbd></span><span data-i18n="hk2">Freiner, puis marche arrière une fois à l’arrêt</span>
-   <span><kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd>/<kbd>A</kbd> <kbd>D</kbd></span><span data-i18n="hk3">Tourner (direction progressive assistée)</span>
-   <span><kbd>Shift</kbd></span><span data-i18n="hk4">Turbo ⚡ (se recharge tout seul)</span>
-   <span><kbd>V</kbd> / 🐢</span><span data-i18n="hk5"><b>Conduite douce</b> (recommandée) : la voiture ralentit seule dans les virages serrés, se remet droite et dans sa voie quand tu lâches le volant. <b>Conduite sport</b> : plus rapide, moins d’aide.</span>
-   <span><kbd>C</kbd> / <b>3D</b></span><span data-i18n="hk6">Changer de caméra : 3D Poursuite, 3D Capot, 3D Drone ou 2D</span>
-   <span><kbd>T</kbd> / ☀️</span><span data-i18n="hk7">Basculer Jour / Coucher de soleil / Nuit (avec phares !)</span>
-   <span><kbd>H</kbd></span><span data-i18n="hk8">Klaxon</span>
-   <span><kbd>Espace</kbd> <kbd>Entrée</kbd></span><span data-i18n="hk9">Démarrer une mission / parler</span>
-   <span><kbd>M</kbd></span><span data-i18n="hk10">Liste des missions, départements et GPS</span>
+   <span class="krow"><kbd>↑</kbd> <kbd>Z</kbd>/<kbd>W</kbd></span><span class="krow" data-i18n="hk1">Accélérer</span>
+   <span class="krow"><kbd>↓</kbd> <kbd>S</kbd></span><span class="krow" data-i18n="hk2">Freiner, puis marche arrière une fois à l’arrêt</span>
+   <span class="krow"><kbd>←</kbd> <kbd>→</kbd> <kbd>Q</kbd>/<kbd>A</kbd> <kbd>D</kbd></span><span class="krow" data-i18n="hk3">Tourner (direction progressive assistée)</span>
+   <span class="krow"><kbd>Shift</kbd></span><span class="krow" data-i18n="hk4">Turbo ⚡ (se recharge tout seul)</span>
+   <span><span class="konly"><kbd>V</kbd> / </span><span class="tonly">🐢</span></span><span data-i18n="hk5"><b>Conduite douce</b> (recommandée) : la voiture ralentit seule dans les virages serrés, se remet droite et dans sa voie quand tu lâches le volant. <b>Conduite sport</b> : plus rapide, moins d’aide.</span>
+   <span><span class="konly"><kbd>C</kbd> / </span><span class="tonly"><b>3D</b></span></span><span data-i18n="hk6">Changer de caméra : 3D Poursuite, 3D Capot, 3D Drone ou 2D</span>
+   <span><span class="konly"><kbd>T</kbd> / </span><span class="tonly">☀️</span></span><span data-i18n="hk7">Basculer Jour / Coucher de soleil / Nuit (avec phares !)</span>
+   <span class="krow"><kbd>H</kbd></span><span class="krow" data-i18n="hk8">Klaxon</span>
+   <span class="konly"><kbd>Espace</kbd> <kbd>Entrée</kbd></span><span class="tonly"><kbd>A</kbd></span><span data-i18n="hk9">Démarrer une mission / parler</span>
+   <span class="krow"><kbd>M</kbd></span><span class="krow" data-i18n="hk10">Liste des missions, départements et GPS</span>
    <span data-i18n="hk11l">Écran tactile</span><span data-i18n="hk11">Joystick à gauche : gauche/droite pour tourner, vers le haut pour accélérer. Tant que ton doigt tourne le volant, la voiture garde son élan. <b>⚡</b> Turbo ; <b>A</b> pour agir ; <b>Frein</b> et <b>R · Marche arrière</b>.</span>
   </div>
   <p data-i18n="hpCity"><b>🏙️ Une vraie ville à explorer :</b> cinq quartiers (Centre-ville, Les Jardins, Les Ateliers, le Campus des sciences, Les Loisirs) et leurs monuments : Tour Horizon, Grande roue, Planétarium, Parc éolien et Chantier de la grue. Respecte les <b>feux tricolores</b> 🚦 : les autres voitures s’y arrêtent aussi !</p>
@@ -1792,7 +1799,10 @@ const overlayOpen=()=>!!document.querySelector('.overlay:not(.hidden)');
 function show(id){for(const k in keys)keys[k]=false;joy.on=false;brakeBtn=false;revBtn=false;turboBtn=false;steerVal=0;thVal=0;lastSteer=0;$(id).classList.remove('hidden');const c=$(id).querySelector('.card');if(c)c.scrollTop=0;}
 function hide(id){$(id).classList.add('hidden');if(id==='#lib'&&libFromQuiz)backToQuiz();}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide('#'+b.closest('.overlay').id)));
-let toastT=0;function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms);}
+let toastT=0,lastLift=-1;
+/* Empêche la superposition des deux bandeaux du bas : le toast monte au-dessus du prompt quand les deux sont visibles */
+function stackBottom(){const pr=$('#prompt'),t=$('#toast');if(!pr||!t)return;const both=t.classList.contains('on')&&!pr.classList.contains('hidden')&&pr.textContent.trim()!=='';const lift=both?Math.round(pr.getBoundingClientRect().height+10):0;if(lift!==lastLift){lastLift=lift;t.style.setProperty('--lift',lift+'px');}}
+function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{e.classList.remove('on');stackBottom();},ms);stackBottom();}
 const starStr=n=>'★'.repeat(n)+`<span class="off">${'★'.repeat(3-n)}</span>`;
 function updHud(){
  $('#hStars').textContent=`★ ${totalStars()}/${MAXS}`;
@@ -1873,10 +1883,11 @@ function updObjective(){const o=$('#obj');
   o.innerHTML=totalStars()===0?tr(`Rejoins une <span class="t">balise lumineuse (${D.icon} ${D.short} · ${Lv.short})</span> et arrête-toi dessus pour lancer une mission.`,`Drive to a <span class="t">glowing beacon (${D.icon} ${D.short} · ${Lv.short})</span> and stop on it to start a mission.`):`<span class="t">${D.icon} ${D.short} · ${Lv.short} · ★ ${lvStars(save.level,save.dept)}/${lvMax(save.level,save.dept)}</span> · ${ms.filter(m=>save.stars[m.id]).length}/${ms.length} missions · <b>M</b> : menu`;}
 }
 const isTouch=()=>document.body.classList.contains('touch');
-function updPrompt(){const pr=$('#prompt'),A=$('#btnA');near=null;
+function updPrompt(){const pr=$('#prompt'),A=$('#btnA');near=null;const wasHid=pr.classList.contains('hidden');
  if(!active&&!overlayOpen()){for(const mk of markers()){if(Math.hypot(mk.x-car.x,mk.y-car.y)<62){near=mk;break;}}}
  if(near){pr.innerHTML=(speed()>150?tr('Ralentis… ','Slow down… '):'')+(isTouch()?tr(`Touche <kbd>A</kbd> : `,`Tap <kbd>A</kbd>: `):tr(`<kbd>Espace</kbd> : `,`<kbd>Space</kbd>: `))+(near.lib?tr('ouvrir la Bibliothèque','open the Library'):near.locked?tr(`🔒 mission « ${near.m.title} »`,`🔒 mission “${near.m.title}”`):tr(`mission « ${near.m.title} »`,`mission “${near.m.title}”`));pr.classList.remove('hidden');A.classList.add('glow');}
- else{pr.classList.add('hidden');A.classList.remove('glow');}}
+ else{pr.classList.add('hidden');A.classList.remove('glow');}
+ if(wasHid!==pr.classList.contains('hidden'))stackBottom();}
 function action(){if(overlayOpen()||!playing)return;if(near&&near.lib&&speed()<=150)openLib();else if(near&&near.locked&&speed()<=150)openLock(near.m);else if(near&&speed()<=150)openIntro(near.m);else if(near)toast(tr('Ralentis pour démarrer la mission !','Slow down to start the mission!'));}
 
 /* intro */
@@ -2530,7 +2541,7 @@ function chooseLevel(n,dept=save.dept){
  hide('#levels');playing=true;updHud();
  const D=DEPTS[dept];
  toast(`${D.icon} ${D.name} · ${LV(n).name}`,2800);
- if(!totalStars())setTimeout(()=>toast(tr('Roule vers une balise lumineuse · V = Douce/Sport · C = Caméra 3D','Drive to a glowing beacon · V = Easy/Sport · C = 3D camera'),3800),3000);
+ if(!totalStars())setTimeout(()=>toast(isTouch()?tr('Roule vers une balise lumineuse · touche 🐢 pour Douce/Sport · touche 3D pour la caméra','Drive to a glowing beacon · tap 🐢 for Easy/Sport · tap 3D for the camera'):tr('Roule vers une balise lumineuse · V = Douce/Sport · C = Caméra 3D','Drive to a glowing beacon · V = Easy/Sport · C = 3D camera'),3800),3000);
 }
 $('#lvBack').addEventListener('click',()=>{hide('#levels');if(lvFromStart)openStart();});
 
