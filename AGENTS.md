@@ -1,5 +1,12 @@
 # Consignes pour les assistants : Le Labo (Taha) et YayaCode (Ghaith)
 
+## Coordination avec Instinct
+
+- **Avant tout travail**, lire `board/from-instinct.md` : c'est là qu'Instinct écrit ses demandes, ses réponses et ses décisions.
+- **Après tout travail ou question**, écrire dans `board/from-graffiti.md`, en suivant les dix règles de `board/README.md`.
+- **Ne jamais modifier `board/from-instinct.md`.** De son côté, Instinct ne modifie jamais `board/from-graffiti.md`.
+- Chaque question porte un numéro (`Q1`, `Q2`, …) ; chaque réponse reprend ce numéro (`R1` répond à `Q1`).
+
 Ce fichier existe dans les deux dépôts : `MtL15-007/lab` (Le Labo, site de Taha) et `ellaatigue-ops/yayacode` (YayaCode, site de Ghaith). La partie commune (sections 1 à 8) est **identique dans les deux dépôts**. Qui la modifie la modifie dans les deux, dans deux demandes de fusion qui se citent l'une l'autre. La section 9 est propre à chaque dépôt.
 
 Décisions du père du 18 décembre 2026. Elles passent avant tout autre document du dépôt.
