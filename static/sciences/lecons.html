@@ -477,11 +477,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     if (/^p/.test(id)) return 'Physique';
     return 'Chimie';
   }
-  function inferLevel(id) {
-    if (/2b/.test(id)) return '2ème Bac';
-    if (/1b/.test(id)) return '1ère Bac';
-    if (/tc/.test(id)) return 'Tronc Commun';
-    return 'Collège · Le Labo';
+  // AGENTS.md, section 5 : aucun nom de classe ou de cycle scolaire sur le site.
+  // Le niveau n'est donc plus déduit de l'identifiant de la fiche, et la ligne reste vide.
+  function inferLevel() {
+    return '';
   }
 
   // Distracteurs : les leçons qui suivent celle-ci dans la même matière (en boucle),
@@ -642,7 +641,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 
   function renderLesson() {
     $('lSubj').textContent = (current.icon || '📘') + ' ' + current.subject;
-    $('lLevel').textContent = current.level;
+    $('lLevel').textContent = current.level || '';
+    $('lLevel').style.display = current.level ? '' : 'none';
     $('lTitle').textContent = current.title;
     updateProgress();
 
