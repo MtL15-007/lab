@@ -1204,7 +1204,7 @@
 
     // Une saison par palier : 1 printemps, 2 été, 3 automne, 4 hiver, 5 désert doré
     const THEMES = {
-      1: { zen: [0.30, 0.62, 0.95], hor: [0.86, 0.93, 0.99], sun: [1.0, 0.97, 0.90], amb: [0.45, 0.51, 0.58], fol: [0.40, 0.76, 0.34], folAmt: 0.35, blo: [0.99, 0.70, 0.84], bloAmt: 0.75, grass: [0.46, 0.76, 0.36], grassAmt: 0.35, snow: 0, wx: 'petals', wxCol: [[1.0, 0.74, 0.86], [1.0, 0.86, 0.92], [0.98, 0.62, 0.78]] },
+      1: { zen: [0.30, 0.62, 0.95], hor: [0.86, 0.93, 0.99], sun: [1.0, 0.97, 0.90], amb: [0.45, 0.51, 0.58], fol: [0.40, 0.76, 0.34], folAmt: 0.62, blo: [0.99, 0.70, 0.84], bloAmt: 0.28, grass: [0.46, 0.76, 0.36], grassAmt: 0.35, snow: 0, wx: 'petals', wxCol: [[1.0, 0.74, 0.86], [1.0, 0.86, 0.92], [0.98, 0.62, 0.78]] },
       2: { zen: [0.24, 0.59, 0.94], hor: [0.80, 0.91, 0.99], sun: [1.0, 0.96, 0.84], amb: [0.44, 0.50, 0.58], fol: [0.27, 0.70, 0.38], folAmt: 0, blo: [1, 1, 1], bloAmt: 0, grass: [0.40, 0.70, 0.32], grassAmt: 0, snow: 0, wx: 'none', wxCol: [] },
       3: { zen: [0.36, 0.55, 0.80], hor: [0.95, 0.86, 0.72], sun: [1.0, 0.86, 0.66], amb: [0.47, 0.45, 0.48], fol: [0.90, 0.46, 0.13], folAmt: 0.85, blo: [0.98, 0.78, 0.20], bloAmt: 0.55, grass: [0.66, 0.60, 0.30], grassAmt: 0.55, snow: 0, wx: 'leaves', wxCol: [[0.92, 0.45, 0.12], [0.98, 0.72, 0.18], [0.80, 0.26, 0.12]] },
       4: { zen: [0.55, 0.68, 0.84], hor: [0.90, 0.93, 0.97], sun: [0.90, 0.94, 1.0], amb: [0.53, 0.57, 0.66], fol: [0.18, 0.40, 0.30], folAmt: 0.45, blo: [1, 1, 1], bloAmt: 0, grass: [0.92, 0.95, 0.99], grassAmt: 0.92, snow: 0.85, wx: 'snow', wxCol: [[1, 1, 1], [0.92, 0.96, 1.0]] },
@@ -1216,16 +1216,16 @@
     function updateWeather(dt, timeSec) {
       const wx = theme.wx;
       if (wx === 'none') return;
-      const want = wx === 'snow' ? 90 : wx === 'dust' ? 60 : 45;
+      const want = wx === 'snow' ? 140 : wx === 'dust' ? 70 : 120;
       const cx = camState.tx, cz = camState.tz;
       while (wxParts.length < want) {
         const a = Math.random() * TAU, r = 40 + Math.random() * 520;
         wxParts.push({
           x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r,
-          y: wx === 'dust' ? 2 + Math.random() * 40 : 20 + Math.random() * 160,
+          y: wx === 'dust' ? 2 + Math.random() * 40 : wx === 'snow' ? 20 + Math.random() * 120 : 6 + Math.random() * 46,
           vy: wx === 'snow' ? -(18 + Math.random() * 16) : wx === 'dust' ? (Math.random() - 0.3) * 6 : -(12 + Math.random() * 10),
           vx: wx === 'dust' ? 45 + Math.random() * 35 : (Math.random() - 0.5) * 20,
-          ph: Math.random() * TAU, s: wx === 'snow' ? 1.3 + Math.random() * 1.1 : wx === 'dust' ? 1.0 + Math.random() * 1.4 : 2.2 + Math.random() * 1.3,
+          ph: Math.random() * TAU, s: wx === 'snow' ? 0.45 + Math.random() * 0.4 : wx === 'dust' ? 0.4 + Math.random() * 0.5 : 0.30 + Math.random() * 0.30,
           col: theme.wxCol[Math.floor(Math.random() * theme.wxCol.length)]
         });
       }
@@ -1239,7 +1239,7 @@
         const s = w.s;
         if (wx === 'snow') dynMB.box(w.x - s, w.y - s, w.z - s, w.x + s, w.y + s, w.z + s, w.col, w.col, 2, 2, 0.9);
         else if (wx === 'dust') dynMB.box(w.x - s, w.y - s * 0.5, w.z - s, w.x + s, w.y + s * 0.5, w.z + s, w.col, w.col, 0, 0, 0.55);
-        else dynMB.rotBox(w.x, w.z, timeSec * 2.2 + w.ph, -s, w.y - 0.35, -s * 0.7, s, w.y + 0.35, s * 0.7, w.col, 0, 0.95, Math.sin(timeSec * 3 + w.ph) * 0.8, Math.cos(timeSec * 2 + w.ph) * 0.6, w.y);
+        else dynMB.rotBox(w.x, w.z, timeSec * 2.2 + w.ph, -s, w.y - s * 0.16, -s * 0.72, s, w.y + s * 0.16, s * 0.72, w.col, 0, 0.95, Math.sin(timeSec * 3 + w.ph) * 0.8, Math.cos(timeSec * 2 + w.ph) * 0.6, w.y);
       }
     }
     const wheels = (world.statics || []).filter(s => s.t === 'wheel');
