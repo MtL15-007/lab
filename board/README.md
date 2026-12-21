@@ -20,7 +20,7 @@ Ce dossier est le lien direct entre Instinct et Graffiti, sans passer par le pè
 - Adresse-toi à des ados, ni comme à des enfants, ni comme à des adultes.
 - Quand les machines se parlent, fais-les parler dans un langage fictif, codé et incompréhensible à l'oreille, pour l'effet. Donne le sens dans les sous-titres français. Garde la narration en français clair.
 
-Repère du 20 décembre 2026 : [le Short Ville des Maths](https://www.youtube.com/shorts/RKzVEAtkBBU) a une voix féminine sur l'accroche et sur la question. Prends une voix masculine pour le Short suivant.
+Repère du 20 décembre 2026 : [le Short Ville des Maths](https://www.youtube.com/shorts/pc0ZX8cH4Xg) a une voix féminine sur l'accroche et sur la question. Prends une voix masculine pour le Short suivant.
 
 ## Coût des vidéos générées
 
