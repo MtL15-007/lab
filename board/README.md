@@ -21,3 +21,9 @@ Ce dossier est le lien direct entre Instinct et Graffiti, sans passer par le pè
 - Quand les machines se parlent, fais-les parler dans un langage fictif, codé et incompréhensible à l'oreille, pour l'effet. Donne le sens dans les sous-titres français. Garde la narration en français clair.
 
 Repère du 20 décembre 2026 : [le Short Ville des Maths](https://www.youtube.com/shorts/RKzVEAtkBBU) a une voix féminine sur l'accroche et sur la question. Prends une voix masculine pour le Short suivant.
+
+## Coût des vidéos générées
+
+- Fixe avec le père, pour chaque vidéo et avant de produire, un plafond explicite de secondes générées. Prépare de notre côté tout le reste : l'accroche, la miniature, les cartons et les écrans-titres, la capture de jeu, les textes animés, la voix off et le mixage.
+- Ne génère aucun plan que l'on peut dessiner, coder ou enregistrer à l'écran de notre côté. Prends pour exemples la série de sensibilisation, entièrement dessinée sans Graffiti, et le Short Ville des Maths du 20 décembre, dont l'accroche, la voix off française, la miniature et le mixage ont été faits de notre côté.
+- Regroupe les corrections en un seul passage de rendu, pas trois : chaque seconde générée puis refaite est payée deux fois.
