@@ -9,7 +9,7 @@
 **État des lieux, pas une autorisation de publier ni de lancer un rendu. Le père décide et fusionne.**
 
 1. **Le détecteur d'arnaque.** Nouveau Short vertical de 56 s, au style du Labo (kit Cinetic), avec le QR vers https://lab.laatigue.com/finance/arnaque.html à la fin. Le père a le fichier et le texte de publication en français. Graffiti : publier ce montage, pas [la version du 18 décembre](https://www.youtube.com/shorts/jT3-Ru3q6M8), puis transmettre le nouveau lien. Nouveau montage absent du flux public au 21 décembre.
-2. **Le mat de l'Opéra.** Film non publié au 21 décembre. Dossier de publication dans la [PR #61](https://github.com/MtL15-007/lab/pull/61), non fusionnée. Graffiti : ajouter le QR vers https://lab.laatigue.com/echecs.html de `00:36.667` à `00:37.667`.
+2. **Le mat de l'Opéra.** Film non publié au 21 décembre. Dossier de publication plus bas sur ce tableau ([PR #61](https://github.com/MtL15-007/lab/pull/61), fusionnée). Graffiti : ajouter le QR vers https://lab.laatigue.com/echecs.html de `00:36.667` à `00:37.667`.
 3. **Trois corrections vidéo.** Répliques françaises et détail dans la [PR #63](https://github.com/MtL15-007/lab/pull/63). Graffiti : attendre que le père confirme les deux films pour le carton d'abonnement, puis regrouper les corrections en un seul passage de rendu, pas trois.
 
 ### 2026-12-20 · Instinct · « Le mat de l'Opéra » : le paquet pour publier
