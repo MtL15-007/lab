@@ -53,6 +53,7 @@ footer{margin-top:30px;text-align:center;color:var(--muted);font-size:14px}
 <div class="how" data-en="&lt;strong&gt;How it works:&lt;/strong&gt; each riddle hides three hints that get stronger and a locked answer: to open it, you have to solve an equation, and the harder the riddle, the tougher the equation. When you’ve found it on your own, click “I got it!” to tick the riddle."><strong>Comment ça marche :</strong> chaque énigme cache trois indices progressifs et une solution verrouillée : pour l'ouvrir, il faut résoudre une équation, d'autant plus corsée que l'énigme est difficile. Quand tu as trouvé tout seul, clique « J'ai trouvé ! » pour cocher l'énigme.</div>
 <p class="count" aria-live="polite"><span data-en="Riddles solved:">Énigmes résolues :</span> <span id="n">0</span> / 5</p>
 <div style="margin:0 0 22px;padding:16px 18px;border:2px solid var(--ink);background:var(--bg)" data-en="&lt;p style=&quot;margin:0 0 6px&quot;&gt;&lt;strong&gt;Saturday riddle #1 — Ember Court: the frost ball&lt;/strong&gt;&lt;/p&gt;&lt;p style=&quot;margin:0&quot;&gt;Korvax breathes fire on a frost ball: it shrinks with every breath. Where did the missing ice go? &lt;a href=&quot;sciences/etats-de-l-eau.html&quot;&gt;The answer is here&lt;/a&gt;.&lt;/p&gt;"><p style="margin:0 0 6px"><strong>Énigme du samedi n°1 — Ember Court : la boule de givre</strong></p><p style="margin:0">Korvax souffle du feu sur une boule de givre : elle rétrécit à chaque souffle. Où est passée la glace qui manque ? <a href="sciences/etats-de-l-eau.html">La réponse est ici</a>.</p></div>
+<article class="card" id="aventure"><noscript><p>L’énigme secrète a besoin de JavaScript.</p></noscript></article>
 <div class="share-bar" id="shareBar" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 18px;padding:12px 16px;border:1.5px dashed var(--line);border-radius:14px;background:#FBF7EE"><button type="button" id="enShare" data-en="🤝 Challenge a friend">🤝 Défier un ami</button><span style="color:var(--muted);font-size:15px" data-en="Send your score to a friend and challenge them to solve the riddles.">Envoie ton score à un ami et défie-le de résoudre les énigmes.</span></div>
 <div id="list"></div>
 <div class="share-bar" style="display:flex;justify-content:center;margin:22px 0 0"><button type="button" id="enShareEnd" data-en="🤝 Challenge a friend">🤝 Défier un ami</button></div>
@@ -155,5 +156,6 @@ count();
  if(window.ShareChallenge)ShareChallenge.share({text:L(fr,en),url:'https://lab.laatigue.com/enigmes.html'});}
  ['enShare','enShareEnd'].forEach(function(id){var b=document.getElementById(id);if(b)b.onclick=go;});})();
 </script>
+<script src="aventure-deux-labos.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
