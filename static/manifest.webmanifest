@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "Le Labo · Échecs, Maths, Physique & Jeux interactifs",
-  "short_name": "Le Labo",
-  "description": "Carnet de laboratoire : échecs contre le robot, maths et physique en s'amusant, Ville des Maths 3D, nombres fléchés et énigmes. Gratuit, sans publicité.",
-  "start_url": "/",
+  "name": "Le Labo · Jeux éducatifs",
+  "short_name": "Labo Jeux",
+  "description": "Les jeux éducatifs du Labo : Ville des Maths 3D, Nombres fléchés, Le coin des énigmes et le robot d’échecs. Gratuit, sans publicité.",
+  "start_url": "/jeux/",
   "scope": "/",
   "display": "standalone",
   "lang": "fr",

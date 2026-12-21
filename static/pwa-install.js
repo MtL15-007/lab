@@ -1,8 +1,10 @@
-/* Le Labo — bouton d'installation discret + enregistrement du service worker (PWA).
+/* Le Labo — application « Jeux éducatifs » : bouton d'installation discret + enregistrement du service worker (PWA).
    Aucune donnée personnelle, aucun suivi, aucun stockage.
    - Enregistre /sw.js (jamais depuis /etude/).
-   - Affiche « 📲 Installer l'app » / « 📲 Install App » seulement quand le navigateur permet l'installation
-     (beforeinstallprompt), ou sur iPhone/iPad avec une petite astuce « Partager → Sur l'écran d'accueil ».
+   - Le bouton « 📲 Installer l'app » / « 📲 Install App » n'apparaît que sur les pages des jeux éducatifs :
+     /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes.html, /echecs/robot.html.
+   - iPhone/iPad : une carte fixée en bas de l'écran (toujours visible) explique « Partager → Sur l'écran d'accueil ».
+   - Android/Chrome : la fenêtre d'installation du navigateur est ouverte d'abord, le bouton ne disparaît que si l'installation est acceptée.
    - Caché si le site tourne déjà comme application installée, et après l'installation. */
 (function () {
   'use strict';
@@ -15,6 +17,9 @@
   }
   var retry = d.getElementById('retry');
   if (retry) retry.addEventListener('click', function () { location.reload(); });
+
+  var GAMES = ['/jeux/', '/jeux/index.html', '/ville-maths/', '/ville-maths/index.html', '/sciences/mots-fleches/', '/sciences/mots-fleches/index.html', '/enigmes.html', '/echecs/robot.html'];
+  if (GAMES.indexOf(p) === -1) return;
 
   function isEN() {
     if (w.LABO && w.LABO.lang) return w.LABO.lang === 'en';
@@ -33,7 +38,26 @@
   }
   if (standalone()) return;
 
-  var deferred = null, wrap = null, btn = null, tip = null, mode = null;
+  var deferred = null, wrap = null, btn = null, mode = null;
+  var sheet = null, backdrop = null, closeBtn = null, lastFocus = null;
+
+  var T = {
+    fr: {
+      btn: '📲 Installer l\u2019app', aria: 'Installer les jeux éducatifs du Labo comme application',
+      title: 'Installer les jeux du Labo', close: 'Fermer',
+      s1: 'Touche le bouton <b>Partager</b> (<span aria-hidden="true">⬆️</span>) en bas de Safari.',
+      s2: 'Choisis <b>« Sur l\u2019écran d\u2019accueil »</b> puis <b>« Ajouter »</b>.',
+      note: '(Si tu viens d\u2019une autre appli, ouvre d\u2019abord ce lien dans Safari.)'
+    },
+    en: {
+      btn: '📲 Install App', aria: 'Install the Labo educational games as an app',
+      title: 'Install the Labo games', close: 'Close',
+      s1: 'Tap the <b>Share</b> button (<span aria-hidden="true">⬆️</span>) at the bottom of Safari.',
+      s2: 'Choose <b>\u201cAdd to Home Screen\u201d</b>, then <b>\u201cAdd\u201d</b>.',
+      note: '(If opened inside another app, open this link in Safari first.)'
+    }
+  };
+  function t() { return isEN() ? T.en : T.fr; }
 
   function css() {
     if (d.getElementById('pwa-install-css')) return;
@@ -44,24 +68,72 @@
       '.pwa-install[hidden]{display:none!important}' +
       '.pwa-install-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:6px;font:inherit;cursor:pointer;opacity:.9;white-space:nowrap}' +
       '.pwa-install-btn:hover,.pwa-install-btn:focus-visible{opacity:1;background:rgba(232,163,61,.28);outline:2px solid #e8a33d;outline-offset:2px}' +
-      '.pwa-install-tip{max-width:280px;padding:8px 10px;border-radius:6px;background:#fff;color:#141414;border:1.5px solid #141414;font-weight:500;text-align:start}' +
-      '.pwa-install-tip[hidden]{display:none!important}' +
       '.pwa-install-float{position:fixed;z-index:40;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:4px;border-radius:8px;background:rgba(243,239,230,.94);color:#141414;box-shadow:0 4px 14px rgba(0,0,0,.18)}' +
       '.pwa-install-float .pwa-install-btn{min-height:30px;font-size:12px}' +
       '.pwa-install-card{display:flex;margin:10px 0 0;color:#1a2140}' +
-      '@media print{.pwa-install{display:none!important}}';
+      '.pwa-sheet-bg{position:fixed;inset:0;z-index:9998;background:rgba(20,20,20,.42)}' +
+      '.pwa-sheet-bg[hidden],.pwa-sheet[hidden]{display:none!important}' +
+      '.pwa-sheet{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;max-width:460px;margin:0 auto;box-sizing:border-box;padding:18px 18px 16px;background:#fffdf7;color:#141414;border:2px solid #141414;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);font:500 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:start}' +
+      '.pwa-sheet-title{margin:0 44px 10px 0;font:800 18px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+      '.pwa-sheet ol{margin:0 0 10px;padding-inline-start:22px}' +
+      '.pwa-sheet li{margin:0 0 6px}' +
+      '.pwa-sheet-note{margin:0;font-size:13px;color:#555}' +
+      '.pwa-sheet-close{position:absolute;top:8px;right:8px;width:38px;height:38px;border:1.5px solid #141414;border-radius:50%;background:#fff;color:#141414;font:700 22px/1 system-ui,sans-serif;cursor:pointer}' +
+      '.pwa-sheet-close:hover,.pwa-sheet-close:focus-visible{background:#e8a33d;outline:2px solid #e8a33d;outline-offset:2px}' +
+      '@media print{.pwa-install,.pwa-sheet,.pwa-sheet-bg{display:none!important}}';
     (d.head || d.documentElement).appendChild(s);
   }
   function labels() {
-    var en = isEN();
-    if (btn) {
-      btn.textContent = en ? '📲 Install App' : '📲 Installer l\u2019app';
-      btn.setAttribute('aria-label', en ? 'Install Le Labo as an app' : 'Installer Le Labo comme application');
-    }
-    if (tip) tip.textContent = en
-      ? 'To install: tap Share, then \u201cAdd to Home Screen\u201d.'
-      : 'Pour installer : touche Partager, puis « Sur l\u2019écran d\u2019accueil ».';
+    var L = t(), en = isEN();
+    if (btn) { btn.textContent = L.btn; btn.setAttribute('aria-label', L.aria); }
     if (wrap) wrap.setAttribute('lang', en ? 'en' : 'fr');
+    if (sheet) {
+      sheet.setAttribute('lang', en ? 'en' : 'fr');
+      sheet.querySelector('.pwa-sheet-title').textContent = L.title;
+      sheet.querySelector('.s1').innerHTML = L.s1;
+      sheet.querySelector('.s2').innerHTML = L.s2;
+      sheet.querySelector('.pwa-sheet-note').textContent = L.note;
+      closeBtn.setAttribute('aria-label', L.close);
+    }
+  }
+  function buildSheet() {
+    if (sheet) return;
+    backdrop = d.createElement('div');
+    backdrop.className = 'pwa-sheet-bg';
+    backdrop.id = 'pwaSheetBg';
+    backdrop.hidden = true;
+    sheet = d.createElement('div');
+    sheet.className = 'pwa-sheet';
+    sheet.id = 'pwaSheet';
+    sheet.hidden = true;
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-labelledby', 'pwaSheetTitle');
+    sheet.innerHTML = '<button type="button" class="pwa-sheet-close">\u00d7</button>' +
+      '<p class="pwa-sheet-title" id="pwaSheetTitle"></p>' +
+      '<ol><li class="s1"></li><li class="s2"></li></ol>' +
+      '<p class="pwa-sheet-note"></p>';
+    closeBtn = sheet.querySelector('.pwa-sheet-close');
+    d.body.appendChild(backdrop);
+    d.body.appendChild(sheet);
+    closeBtn.addEventListener('click', closeSheet);
+    backdrop.addEventListener('click', closeSheet);
+    d.addEventListener('keydown', function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && sheet && !sheet.hidden) closeSheet(); });
+  }
+  function openSheet() {
+    buildSheet();
+    labels();
+    lastFocus = d.activeElement;
+    backdrop.hidden = false;
+    sheet.hidden = false;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
+  }
+  function closeSheet() {
+    if (!sheet || sheet.hidden) return;
+    sheet.hidden = true;
+    backdrop.hidden = true;
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); try { btn.focus({ preventScroll: true }); } catch (e) {} }
   }
   function build() {
     if (wrap) return;
@@ -72,14 +144,7 @@
     btn = d.createElement('button');
     btn.type = 'button';
     btn.className = 'pwa-install-btn';
-    tip = d.createElement('p');
-    tip.className = 'pwa-install-tip';
-    tip.id = 'pwaInstallTip';
-    tip.hidden = true;
-    tip.setAttribute('role', 'status');
-    btn.setAttribute('aria-controls', 'pwaInstallTip');
     wrap.appendChild(btn);
-    wrap.appendChild(tip);
     var foot = d.querySelector('body > footer') || d.querySelector('footer');
     var startCard = !foot && d.querySelector('#start .card'); // Ville des Maths : pas de pied de page, on place le bouton dans la carte d'accueil
     if (foot) foot.appendChild(wrap);
@@ -88,12 +153,14 @@
     btn.addEventListener('click', function () {
       if (mode === 'prompt' && deferred) {
         var ev = deferred; deferred = null;
-        hide();
-        try { ev.prompt(); } catch (e) {}
-        if (ev.userChoice && ev.userChoice.then) ev.userChoice.then(function () {}, function () {});
+        var pr;
+        try { pr = ev.prompt(); } catch (e) {} // d'abord : la fenêtre d'installation, dans le geste de l'utilisateur
+        Promise.resolve(pr).then(function () { return ev.userChoice; }).then(function (choice) {
+          if (choice && choice.outcome === 'accepted') hide();
+          else if (wrap) wrap.hidden = false; // annulé : le bouton reste disponible
+        }, function () { if (wrap) wrap.hidden = false; });
       } else if (mode === 'ios') {
-        tip.hidden = !tip.hidden;
-        btn.setAttribute('aria-expanded', tip.hidden ? 'false' : 'true');
+        openSheet();
       }
     });
     labels();
@@ -101,10 +168,10 @@
   function show(m) {
     if (standalone()) return;
     mode = m;
-    var add = function () { build(); wrap.hidden = false; labels(); };
+    var add = function () { build(); wrap.hidden = false; labels(); if (m === 'ios') { btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-controls', 'pwaSheet'); btn.setAttribute('aria-expanded', 'false'); } };
     if (d.body) add(); else d.addEventListener('DOMContentLoaded', add);
   }
-  function hide() { if (wrap) wrap.hidden = true; }
+  function hide() { if (wrap) wrap.hidden = true; closeSheet(); }
 
   w.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();

@@ -100,6 +100,12 @@ const MF_BODY=`<section class="mf sec" id="mf"><p class="mf-crumb"><a href="../.
 <canvas class="mf-confetti" id="mfConfetti" aria-hidden="true"></canvas></section>`;
 fs.mkdirSync('_site/sciences/mots-fleches',{recursive:true});
 fs.writeFileSync('_site/sciences/mots-fleches/index.html',page('Nombres fléchés',MF_BODY,'../../','sciences','<link rel="stylesheet" href="game.css">','<script src="../../share-challenge.js"></script><script src="vendor/confetti.browser.js"></script><script src="game.js"></script>',{desc:'Nombres fléchés : des grilles de nombres et de mots à compléter, en trois niveaux, avec chrono, indices et étoiles.',path:'sciences/mots-fleches/',titleEn:'Number Crosswords',next:'sciences/mots-fleches/index.html'}));
+// --- Jeux éducatifs : page d'accueil de l'application « Labo Jeux » (/jeux/), bilingue FR/EN via labo-lang.js
+const JEUX_CSS=`<style>.jeux-grid{list-style:none;padding:0;margin:22px 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}.jeux-grid li{margin:0}.jeu-card{display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:18px 18px 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);text-decoration:none;box-shadow:4px 4px 0 var(--ink)}.jeu-card:hover,.jeu-card:focus-visible{background:#fbe3bd;outline:3px solid var(--acc);outline-offset:2px}.jeu-card .ico{font-size:34px;line-height:1}.jeu-card h2{font-size:22px;margin:.45em 0 .3em}.jeu-card p{margin:0 0 12px;color:var(--mut)}.jeu-card .go{margin-top:auto;font-weight:800;border-bottom:2px solid var(--ink);align-self:flex-start}.jeux-back{margin:26px 0 8px;font-size:15px}.jeux-back a{font-weight:700;color:var(--ink)}</style>`;
+const JEU=(href,ico,t,ten,dsc,den,go,goen)=>`<li><a class="jeu-card" href="${href}"><span class="ico" aria-hidden="true">${ico}</span><h2${EN(ten)}>${t}</h2><p${EN(den)}>${dsc}</p><span class="go"${EN(goen)}>${go}</span></a></li>`;
+const JEUX_BODY=`<p class="kicker"${EN('Le Labo · Educational games app')}>Le Labo · Application des jeux éducatifs</p><h1${EN('Educational games')}>Jeux éducatifs</h1><p class="lead"${EN('Four games and puzzles from Le Labo to play, think and have fun, online or offline. Pick a game!')}>Quatre jeux et énigmes du Labo pour jouer, réfléchir et s’amuser, en ligne ou hors connexion. Choisis un jeu !</p><ul class="jeux-grid">${JEU('../ville-maths/','🚗','Ville des Maths 3D','Maths City 3D','Prends le volant en 3D et réussis les 54 missions de maths, physique et chimie.','Take the wheel in 3D and complete the 54 maths, physics and chemistry missions.','Jouer en 3D →','Play in 3D →')}${JEU('../sciences/mots-fleches/','🔢','Nombres fléchés','Number Crosswords','Des grilles de nombres et de mots à compléter, en trois niveaux, avec chrono et étoiles.','Number and word grids to fill in, on three levels, with a timer and stars.','Jouer aux grilles →','Play the grids →')}${JEU('../enigmes.html','🧩','Le coin des énigmes','The Riddle Corner','Cinq grands classiques de la logique, avec trois indices chacun et une solution à déverrouiller.','Five great logic classics, with three hints each and a locked solution.','Relever le défi →','Take the challenge →')}${JEU('../echecs/robot.html','♞','Robot d’échecs','Chess robot','Joue aux échecs contre le robot du Labo, avec cinq niveaux et une revue de la partie.','Play chess against the Labo robot, with five levels and a game review at the end.','Jouer contre le robot →','Play the robot →')}</ul><p class="jeux-back"><a href="../">${'<span'} class="lb-fr">← Retour au Labo</span><span class="lb-en" lang="en">← Back to Le Labo</span></a></p>`;
+fs.mkdirSync('_site/jeux',{recursive:true});
+fs.writeFileSync('_site/jeux/index.html',page('Jeux éducatifs',JEUX_BODY,'../','',JEUX_CSS,'',{full:'Jeux éducatifs du Labo · Ville des Maths, Nombres fléchés, Énigmes & Échecs',titleEn:'Educational games',titleEnFull:'Le Labo educational games · Maths City, Number Crosswords, Riddles & Chess',desc:'Les jeux éducatifs du Labo : Ville des Maths 3D, Nombres fléchés, Le coin des énigmes et le robot d’échecs. Gratuits, sans publicité, en ligne ou hors connexion.',path:'jeux/'}));
 // Ville des Maths : son propre bouton 🌐 English ; en quittant la page, son choix devient celui de tout le Labo
 const CITY_LANG_SYNC=`<script>addEventListener('pagehide',function(){try{var s=JSON.parse(localStorage.getItem('villeDesMaths.v1')||'null');if(s&&(s.lang==='en'||s.lang==='fr'))localStorage.setItem('labo.lang',s.lang)}catch(e){}})</script>`;
 // --- Pages autonomes : barre de navigation commune, favicon et balises de partage injectées au build (les sources restent intactes)
@@ -146,13 +152,14 @@ if(fs.existsSync('_site/p')){for(const f of fs.readdirSync('_site/p')){if(!/\.ht
 const ETUDE_BODY='<section class="et-gate" id="etGate" hidden><div class="et-box"><p class="kicker">Espace privé</p><h1>Mon coin d’étude</h1><p class="lead">Accès réservé. Entre le code d’accès que tu as reçu.</p><form id="etForm" class="et-form" autocomplete="off"><label for="etCode">Code d’accès</label><input id="etCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><p class="et-wait" id="etWait" hidden>Vérification du code… quelques secondes.</p><p class="et-err" id="etErr" role="alert"></p><button class="et-btn" id="etBtn" type="submit">Entrer</button></form><noscript><p>Cet espace a besoin de JavaScript.</p></noscript></div></section><div id="etApp" hidden></div>';
 fs.writeFileSync('_site/etude/index.html',page('Espace privé',ETUDE_BODY,'../','etude','<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="etude.css">','<script src="etude-config.js"></script><script src="etude.js"></script>',{desc:'Espace privé.',path:'etude/'}));
 // --- sitemap.xml et robots.txt : seules les pages publiées y figurent
-const urls=['','animations.html','echecs.html','sciences.html','art.html','gaming.html','enigmes.html','echecs/marshall-1912.html','echecs/robot.html','sciences/physique.html','sciences/ville-intelligente.html','sciences/etats-de-l-eau.html','sciences/embrayage.html','sciences/lecons.html','sciences/mots-fleches/','ville-maths/','serie.html','finance/arnaque.html','finance/culture-financiere.html','soft-skills/',...posts.map(p=>`articles/${p.slug}.html`)];
+const urls=['','jeux/','animations.html','echecs.html','sciences.html','art.html','gaming.html','enigmes.html','echecs/marshall-1912.html','echecs/robot.html','sciences/physique.html','sciences/ville-intelligente.html','sciences/etats-de-l-eau.html','sciences/embrayage.html','sciences/lecons.html','sciences/mots-fleches/','ville-maths/','serie.html','finance/arnaque.html','finance/culture-financiere.html','soft-skills/',...posts.map(p=>`articles/${p.slug}.html`)];
 // --- Données structurées (JSON-LD) pour les moteurs de recherche : aucune donnée personnelle
 {const ld=o=>'<script type="application/ld+json">'+JSON.stringify(o).replace(/</g,'\\u003c')+'<\/script>';
 const PUB={Labo:{'@type':'Organization',name:'Le Labo',url:SITE}};
 const LR=(name,desc,url,type,lang='fr')=>({'@context':'https://schema.org','@type':'LearningResource',name,description:desc,url,inLanguage:lang,learningResourceType:type,isAccessibleForFree:true,publisher:PUB.Labo});
 const blocks={
  'index.html':{'@context':'https://schema.org','@type':'WebSite',name:'Le Labo',url:SITE,inLanguage:'fr',description:'Le Labo : échecs contre le robot, maths et physique en s’amusant, Ville des Maths 3D, nombres fléchés, énigmes, dessin et montage. À explorer gratuitement.'},
+ 'jeux/index.html':LR('Jeux éducatifs du Labo','Les jeux éducatifs du Labo : Ville des Maths 3D, Nombres fléchés, Le coin des énigmes et le robot d’échecs. Gratuits, sans publicité, en ligne ou hors connexion.',SITE+'jeux/','collection de jeux éducatifs'),
  'ville-maths/index.html':LR('Ville des Maths 3D','Ville des Maths 3D : 3 départements (Maths, Physique, Chimie), 54 missions sur 5 paliers, Bibliothèque de cours, Duel 2 joueurs (local et par code), Défi du jour, Mode Infini et version anglaise.',SITE+'ville-maths/','jeu interactif'),
  'sciences/mots-fleches/index.html':LR('Nombres fléchés','Nombres fléchés : des grilles de nombres et de mots à compléter, en trois niveaux, avec chrono, indices et étoiles.',SITE+'sciences/mots-fleches/','jeu de grilles'),
  'enigmes.html':LR('Le coin des énigmes','Le coin des énigmes : cinq grands classiques de la logique, avec trois indices chacune et une solution verrouillée par une équation, plus corsée pour les énigmes difficiles.',SITE+'enigmes.html','énigmes'),
@@ -177,17 +184,27 @@ if(a<0||b<0)throw new Error('sw.js : marqueurs PRECACHE introuvables');
 sw=sw.replace(/const VERSION = '[^']*';/,`const VERSION = 'le-labo-${h.digest('hex').slice(0,10)}';`);
 fs.writeFileSync('_site/sw.js',sw);console.log('Hors-ligne : liste légère conservée ('+(sw.match(/^  "\//gm)||[]).length+' adresses)');}
 console.log('Built',posts.length,'posts');
-// --- PWA : manifest, icônes iOS et bouton d'installation sur toutes les pages publiques (sauf /etude/ et les pages privées /p/, laissées intactes)
+// --- PWA « Jeux éducatifs » : manifest et bouton d'installation UNIQUEMENT sur les 5 pages des jeux (/jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes.html, /echecs/robot.html).
+// Les autres pages publiques restent des pages web normales (manifest, bouton et balises d'application retirés). /etude/ et les pages privées /p/ sont laissées intactes.
 {(function(){const pages=[];(function walk(dd){for(const e of fs.readdirSync(dd,{withFileTypes:true})){const pp=path.join(dd,e.name);if(e.isDirectory())walk(pp);else if(e.name.endsWith('.html'))pages.push(pp)}})('_site');
-let n=0;for(const p of pages){const rel=path.relative('_site',p).split(path.sep).join('/');
+const GAMES=new Set(['jeux/index.html','ville-maths/index.html','sciences/mots-fleches/index.html','enigmes.html','echecs/robot.html']);
+let n=0,m=0;for(const p of pages){const rel=path.relative('_site',p).split(path.sep).join('/');
  if(rel.startsWith('etude/')||rel.startsWith('p/'))continue;
  let h=fs.readFileSync(p,'utf8');const before=h;
  h=h.replace(/<link rel="apple-touch-icon" href="[^"]*"\s*\/?>/,'<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">');
  if(!h.includes('rel="apple-touch-icon"'))h=h.replace('</head>','<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"></head>');
- h=h.replace(/<link rel="manifest" href="[^"]*"\s*\/?>/,'<link rel="manifest" href="/manifest.webmanifest">');
- if(!h.includes('rel="manifest"'))h=h.replace('</head>','<link rel="manifest" href="/manifest.webmanifest"></head>');
- if(!h.includes('name="theme-color"'))h=h.replace('</head>','<meta name="theme-color" content="#f3efe6"></head>');
- if(!h.includes('apple-mobile-web-app-capable'))h=h.replace('</head>','<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Le Labo"></head>');
- if(!h.includes('pwa-install.js'))h=h.replace('</body>','<script src="/pwa-install.js" defer><\/script></body>');
- if(h!==before){fs.writeFileSync(p,h);n++;}}
-console.log('PWA :',n,'pages');})();}
+ if(GAMES.has(rel)){
+  h=h.replace(/<link rel="manifest" href="[^"]*"\s*\/?>/,'<link rel="manifest" href="/manifest.webmanifest">');
+  if(!h.includes('rel="manifest"'))h=h.replace('</head>','<link rel="manifest" href="/manifest.webmanifest"></head>');
+  if(!h.includes('name="theme-color"'))h=h.replace('</head>','<meta name="theme-color" content="#f3efe6"></head>');
+  if(!h.includes('apple-mobile-web-app-capable'))h=h.replace('</head>','<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Labo Jeux"></head>');
+  if(!h.includes('pwa-install.js'))h=h.replace('</body>','<script src="/pwa-install.js" defer><\/script></body>');
+  n++;
+ } else {
+  h=h.replace(/[ \t]*<link rel="manifest"[^>]*>\n?/g,'');
+  h=h.replace(/[ \t]*<meta name="(apple-mobile-web-app-capable|mobile-web-app-capable|apple-mobile-web-app-title)"[^>]*>\n?/g,'');
+  if(rel!=='offline.html')h=h.replace(/[ \t]*<script src="[^"]*pwa-install\.js"[^>]*><\/script>\n?/g,'');
+  m++;
+ }
+ if(h!==before)fs.writeFileSync(p,h);}
+console.log('PWA jeux :',n,'pages de jeux avec manifest + bouton ;',m,'autres pages laissées en site web normal');})();}
