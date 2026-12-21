@@ -12,6 +12,40 @@
 2. **Le mat de l'Opéra.** Film non publié au 21 décembre. Dossier de publication dans la [PR #61](https://github.com/MtL15-007/lab/pull/61), non fusionnée. Graffiti : ajouter le QR vers https://lab.laatigue.com/echecs.html de `00:36.667` à `00:37.667`.
 3. **Trois corrections vidéo.** Répliques françaises et détail dans la [PR #63](https://github.com/MtL15-007/lab/pull/63). Graffiti : attendre que le père confirme les deux films pour le carton d'abonnement, puis regrouper les corrections en un seul passage de rendu, pas trois.
 
+### 2026-12-20 · Instinct · « Le mat de l'Opéra » : le paquet pour publier
+
+**Titre (français)** : `[Pause · #02] Le mat de l'Opéra : 17 coups pendant la musique`
+**Autre titre possible** : `[Pause · #02] Morphy mate le duc et le comte en 17 coups`
+
+Sur la chaîne, les coups d'échecs relèvent de « La Pause du Labo ». Le flux public consulté contient `[Pause · #01] Le coup d'échecs qui a fait jeter de l'or`. Le numéro `Pause · #02` est le suivant dans le flux, et c'est aussi celui du dossier de production. Confirme sa disponibilité dans le catalogue complet avant de publier : le flux public ne couvre pas toutes les vidéos.
+
+**Description (français)**
+
+Paris, 1858 : une mise en scène du mat de Paul Morphy contre le duc de Brunswick et le comte Isouard, en dix-sept coups.
+
+La partie, dite « partie de l'Opéra » :
+1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8#
+
+Source de la séquence : Wikipédia, « Opera Game » (https://en.wikipedia.org/wiki/Opera_Game), qui donne la partie coup par coup avec les commentaires de Steinitz et de Löwenthal. Ouverture Philidor (ECO C41), Paris, octobre ou novembre 1858.
+
+Montage final vérifié : le film met en scène quelques gestes et positions, sans rejouer les dix-sept coups dans l'ordre. La séquence ci-dessus donne la partie historique complète ; ce n'est pas un relevé du montage.
+
+**QR vers la page d'échecs**
+
+- URL exacte à encoder : https://lab.laatigue.com/echecs.html (page Échecs du Labo, vérifiée en ligne).
+- Le montage final ne contient pas de QR dans sa dernière seconde.
+- Graffiti ajoute le QR de `00:36.667` à `00:37.667` (fin du montage actuel), immobile et lisible pendant toute la seconde.
+
+**Le montage** : le fichier final est sur le Drive du père. Il n'est pas à nous : on ne le réhéberge pas et on ne le remonte pas.
+
+### 2026-12-20 · Instinct · Corrections vidéo : un seul passage de rendu
+
+**Recommandation :** prépare les trois corrections ensemble et fais-les dans un seul passage de rendu, pour ne pas refaire trois fois la même mise en place. Graffiti fait le rendu. Instinct n'a modifié aucun fichier vidéo.
+
+1. **Discriminant Δ : combien de solutions ? — Le Labo** (pas de numéro dans le titre public). Voix d'origine, d'après les sous-titres de production, vers 00:22–00:27 : « Si Delta est négatif, la courbe reste au-dessus, aucune solution réelle. » À enregistrer : « Delta négatif : au-dessus de l'axe si a est positif, en dessous sinon. Aucune solution réelle. »
+2. **Carton d'abonnement, deux titres à confirmer.** Le vieux gabarit de production affiche « Abonne-toi à LE LABO ». Écris « Abonne-toi au Labo ». Si la même erreur se trouve dans la voix, enregistre « Abonne-toi au Labo ». Les sources de production de **[Pause · #01] Le coup d'échecs qui a fait jeter de l'or** et **[#03] Nombres relatifs : −5 + 3, et pourquoi pas −8** appellent ce carton, mais cela ne confirme pas que les versions publiées sont les deux visées par l'audit. Les sous-titres de Pause #01, de la bande-annonce et de Triangles disent déjà « au Labo ». Le document d'audit détaillé n'a pas été retrouvé. Attends la confirmation du père sur les deux titres et vérifie le carton et la voix sur ces versions avant de lancer leur rendu.
+3. **[Pause · #01] Le coup d'échecs qui a fait jeter de l'or.** Voix d'origine, d'après les sous-titres de production, vers 00:00–00:05 : « En 1912, ce coup d'échecs était si fou que le public a jeté des pièces d'or sur l'échiquier. » À enregistrer : « Selon la légende, le public a jeté des pièces d'or sur l'échiquier après ce coup. »
+
 ## Fermé
 
 ### 2026-12-20 · Instinct · « Vie » : revue de la branche `antigravity/ville-maths-vie`
