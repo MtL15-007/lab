@@ -311,11 +311,14 @@
       <button type="button" class="primary" id="btnNew" data-en="New game">Nouvelle partie</button>
       <button type="button" id="btnUndo" data-en="↶ Undo my move">↶ Annuler mon coup</button>
       <button type="button" id="btnFlip" data-en="Turn the board">Tourner l’échiquier</button>
+      <button type="button" id="btnShare" data-en="🤝 Challenge a friend">🤝 Défier un ami</button>
       <button type="button" id="btnSide" hidden data-en="Play as Black">Jouer les noirs</button>
     </div>
   </div>
 
   <p class="note" id="hint"><span data-en="Click a piece, then its destination square. Only legal moves are accepted.">Clique une pièce puis la case d’arrivée. Seuls les coups légaux sont acceptés.</span> <span data-en="To castle, touch the king, then its rook (or the square two steps away).">Pour roquer, touche le roi puis sa tour (ou la case à deux pas).</span> <span id="hintLevel" data-en="Start at level 1 and move up when you win.">Commence au niveau 1 et monte quand tu gagnes.</span> <span data-en="This page needs no account and sends nothing.">Cette page ne demande aucun compte et n’envoie rien.</span></p>
+
+  <div class="share-end" id="shareEnd" hidden style="margin:12px 0;text-align:center"><button type="button" id="btnShareEnd" data-en="🤝 Challenge a friend" style="font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer">🤝 Défier un ami</button></div>
 
   <section class="card" id="reviewCard" hidden aria-live="polite">
     <h2 data-en="Game review">Revue de la partie</h2>
@@ -348,6 +351,7 @@
     · <span data-en="Chess pieces: Cburnett, CC BY-SA 3.0">Pièces : Cburnett, CC BY-SA 3.0</span>
   </footer>
 </main>
+<script src="../share-challenge.js"></script>
 <script src="moteur.js"></script>
 <script>
 (function () {
@@ -739,8 +743,39 @@
   lvlSel.value = '1'; sideSel.value = 'w';
   loadNotes();
   reset();
+  // Défier un ami : partage le résultat (ou un défi simple) avec un lien propre, sans suivi.
+  (function () {
+    var SHARE_URL = 'https://lab.laatigue.com/echecs/robot.html';
+    var endBox = document.getElementById('shareEnd');
+    function lvlName() { var n = LEVEL_NAMES[level] || LEVEL_NAMES[1]; return L(n[0], n[1]); }
+    function msg() {
+      var ln = level + ' (' + lvlName() + ')';
+      if (!over) return L('🤝 Je te défie aux échecs contre le robot du Labo, niveau ' + ln + ' ! Tu fais mieux ?',
+                          '🤝 I challenge you to chess against the Le Labo robot, level ' + ln + '! Can you do better?');
+      var st = E.status(state);
+      var res;
+      if (st.over && st.reason === 'mat') res = st.result === human ? 'win' : 'loss'; else res = 'draw';
+      if (res === 'win') return L('🤝 J’ai battu le robot d’échecs du Labo au niveau ' + ln + ' ! Tu fais mieux ?',
+                                  '🤝 I beat the Le Labo chess robot at level ' + ln + '! Can you do better?');
+      if (res === 'loss') return L('🤝 J’ai affronté le robot d’échecs du Labo au niveau ' + ln + '. À toi de jouer, tu fais mieux ?',
+                                   '🤝 I played the Le Labo chess robot at level ' + ln + '. Your turn: can you do better?');
+      return L('🤝 Partie nulle contre le robot d’échecs du Labo au niveau ' + ln + '. À toi de jouer, tu fais mieux ?',
+               '🤝 A draw against the Le Labo chess robot at level ' + ln + '. Your turn: can you do better?');
+    }
+    function go() {
+      if (!window.ShareChallenge) return;
+      ShareChallenge.share({ text: msg(), url: SHARE_URL, lang: (window.LABO && window.LABO.en) ? 'en' : 'fr' });
+    }
+    ['btnShare', 'btnShareEnd'].forEach(function (id) { var b = document.getElementById(id); if (b) b.addEventListener('click', go); });
+    // Le bouton de fin n’apparaît que lorsque la partie est terminée.
+    var sync = function () { if (endBox) endBox.hidden = !over; };
+    ['click', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(sync, 0); setTimeout(sync, 400); }); });
+    setInterval(sync, 800);
+    sync();
+  })();
 })();
 </script>
-<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'>
+</script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

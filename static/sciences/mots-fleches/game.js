@@ -295,28 +295,29 @@ function win(){G.done=true;stopTimer();if(kbd)kbd.blur();dockShow(false);setMsg(
  board.classList.add('won');$('#mfCheck').disabled=true;$('#mfHint').disabled=true;
  setTimeout(function(){confettiBurst();playTone()},RM?0:350);
  showWin(ms,stars,rec,prevBest,newly);refresh();var cb=$('#mfCur');$('.lab',cb).textContent='✓';$('.tx',cb).textContent=T('Grille réussie !','Grid solved!')}
-function shareText(ms,stars,hints){var m=gridMeta(G.def.id),lv=MAN.levels[G.def.level-1];
+var MF_URL='https://lab.laatigue.com/sciences/mots-fleches/';
+function shareText(ms,stars,hints){
  var s='';for(var i=0;i<stars;i++)s+='⭐';
- var url=location.origin+location.pathname+'#'+G.def.id;
- if(EN)return 'Le Labo · '+gTitle(G.def)+' (level '+G.def.level+')\n'+s+' – '+fmtTime(ms)+' ('+hints+(hints===1?' hint':' hints')+')\n'+new Array(G.clues.length+1).join('🟩')+'\n'+url;
- return 'Le Labo · '+G.def.title+' (niveau '+G.def.level+')\n'+s+' – '+fmtTime(ms)+' ('+hints+(hints>1?' indices':' indice')+')\n'+new Array(G.clues.length+1).join('🟩')+'\n'+url}
+ if(EN)return '🤝 I challenge you! I solved “'+gTitle(G.def)+'” (level '+G.def.level+') in Number Crosswords on Le Labo: '+s+' in '+fmtTime(ms)+' ('+hints+(hints===1?' hint':' hints')+'). Can you do better?';
+ return '🤝 Je te défie ! J’ai réussi la grille « '+G.def.title+' » (niveau '+G.def.level+') des Nombres fléchés du Labo : '+s+' en '+fmtTime(ms)+' ('+hints+(hints>1?' indices':' indice')+'). Tu fais mieux ?'}
+function shareChallengeText(){
+ if(G&&G.def&&G.done)return shareText(elapsed(),starsFor(G.hints),G.hints);
+ var tot=0,all=0;MAN.levels.forEach(function(l){tot+=lvStars(l.n);all+=lvMax(l.n)});
+ if(G&&G.def)return EN?'🤝 I challenge you in “'+gTitle(G.def)+'” (level '+G.def.level+'), a Number Crosswords grid on Le Labo! Can you solve it?':'🤝 Je te défie dans la grille « '+G.def.title+' » (niveau '+G.def.level+') des Nombres fléchés du Labo ! Sauras-tu la résoudre ?';
+ return tot?(EN?'🤝 I challenge you in Number Crosswords on Le Labo! I have '+tot+'/'+all+' ★. Can you do better?':'🤝 Je te défie dans les Nombres fléchés du Labo ! J’ai '+tot+'/'+all+' ★. Tu fais mieux ?')
+  :(EN?'🤝 I challenge you in Number Crosswords on Le Labo! Can you solve the grids?':'🤝 Je te défie dans les Nombres fléchés du Labo ! Sauras-tu résoudre les grilles ?')}
+function shareNow(){if(window.ShareChallenge)ShareChallenge.share({text:shareChallengeText(),url:MF_URL,lang:EN?'en':'fr'})}
 function showWin(ms,stars,rec,prevBest,newly){var w=$('#mfWin');w.hidden=false;w.classList.toggle('rm',RM);
  var st='';for(var i=0;i<3;i++)st+='<span class="'+(i<stars?'on':'off')+'">⭐</span>';
  var nx=nextId(G.def.id);
  var un=newly.map(function(l){return'<p class="unlock">🔓 '+T('Niveau '+l.n+' débloqué : '+l.name+' !','Level '+l.n+' unlocked: '+lvName(l)+'!')+'</p>'}).join('');
  w.innerHTML='<h2>'+T('Bravo, grille réussie !','Well done, grid solved!')+'</h2><div class="stars" aria-label="'+(EN?stars+' star'+(stars>1?'s':'')+' out of 3':stars+' étoile'+(stars>1?'s':'')+' sur 3')+'">'+st+'</div>'+un+
   '<dl><div><dt>'+T('Temps','Time')+'</dt><dd>'+fmtTime(ms)+(rec?'<span class="rec">'+T('RECORD','BEST')+'</span>':'')+'</dd></div><div><dt>'+T('Indices','Hints')+'</dt><dd>'+G.hints+'</dd></div>'+(!rec&&prevBest!==undefined?'<div><dt>'+T('Meilleur','Best')+'</dt><dd>'+fmtTime(prevBest)+'</dd></div>':'')+'</dl>'+
-  '<div class="row"><button type="button" class="btn-mf line" id="mfShare">'+T('Partager','Share')+'</button>'+(nx?'<a class="btn-mf green" id="mfNext2" href="#'+nx+'">'+T('Grille suivante →','Next grid →')+'</a>':'<a class="btn-mf green" href="#niveaux">'+T('Choisir un niveau →','Choose a level →')+'</a>')+'</div>';
- $('#mfShare').onclick=function(){share(ms)};
+  '<div class="row"><button type="button" class="btn-mf line" id="mfShare">'+T('🤝 Défier un ami','🤝 Challenge a friend')+'</button>'+(nx?'<a class="btn-mf green" id="mfNext2" href="#'+nx+'">'+T('Grille suivante →','Next grid →')+'</a>':'<a class="btn-mf green" href="#niveaux">'+T('Choisir un niveau →','Choose a level →')+'</a>')+'</div>';
+ $('#mfShare').onclick=shareNow;
  var delay=RM?0:650;setTimeout(function(){w.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})},delay)}
+(function(){var top=$('#mfShareTop');if(top)top.onclick=shareNow})();
 function hideWin(){var w=$('#mfWin');w.hidden=true;w.innerHTML=''}
-function share(ms){var text=shareText(ms,starsFor(G.hints),G.hints);var b=$('#mfShare');
- function copied(){var o=b.textContent;b.textContent=T('Copié !','Copied!');setTimeout(function(){b.textContent=T('Partager','Share')},2000)}
- function clip(){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(copied).catch(legacy);return legacy()}
- function legacy(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');copied()}catch(e){}document.body.removeChild(t)}
- window.__mfLastShare=text;
- var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
- if(navigator.share&&coarse){navigator.share({text:text}).catch(function(e){if(e&&e.name==='AbortError')return;clip()})}else clip()}
 /* ---------- écrans ---------- */
 function showView(v){$('#mfLevels').hidden=v!=='levels';$('#mfGame').hidden=v!=='game';dockShow(v==='game'&&!!G&&!G.done)}
 function renderLevels(){
@@ -361,6 +362,6 @@ function init(){
  $('#mfResetAll').onclick=function(){if(confirm(T('Effacer toutes les étoiles et tous les records de ce jeu ?','Clear all the stars and best times for this game?'))){save.stars={};save.best={};persist();renderLevels()}};
  fetchJSON('index.json').then(function(m){MAN=m;$('#mfLoading').hidden=true;route()}).catch(function(){$('#mfLoading').hidden=true;$('#mfErr').hidden=false;showView('levels')})}
 // pour les tests automatiques
-window.__mf={get G(){return G},get save(){return save},shareText:function(){return G&&G.done?window.__mfLastShare:null},lvUnlocked:function(n){return lvUnlocked(n)},get TOUCH(){return TOUCH},get padMode(){return padMode()},get kbd(){return kbd}};
+window.__mf={get G(){return G},get save(){return save},shareText:function(){return G&&G.done?shareText(elapsed(),starsFor(G.hints),G.hints):null},lvUnlocked:function(n){return lvUnlocked(n)},get TOUCH(){return TOUCH},get padMode(){return padMode()},get kbd(){return kbd}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
