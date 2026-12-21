@@ -344,14 +344,14 @@
       vec2 toP = vWorld.xz - uCarPos.xz;
       float fwd = dot(toP, uCarDir);
       float side = toP.x * (-uCarDir.y) + toP.y * uCarDir.x;
-      if (uNight > 0.05 && fwd > 8.0 && fwd < 310.0) {
+      if (uNight > 0.05 && fwd > 6.0 && fwd < 360.0) {
         float coneW = 11.0 + fwd * 0.26;
         float nearFade = smoothstep(8.0, 32.0, fwd);
         float farFade = smoothstep(310.0, 38.0, fwd);
         float bL = smoothstep(coneW, coneW * 0.16, abs(side - 8.5));
         float bR = smoothstep(coneW, coneW * 0.16, abs(side + 8.5));
         float beam = clamp((bL + bR) * 0.72, 0.0, 1.15) * farFade * nearFade;
-        light += vec3(1.0, 0.95, 0.76) * beam * uNight * 0.58;
+        light += vec3(1.0, 0.95, 0.76) * beam * uNight * 0.82;
       }
       // Reflet cyan/émeraude sous la voiture pendant le Turbo
       if (uTurbo > 0.05) {
@@ -797,11 +797,18 @@
       } else {
         mb.box(b.x, 0, b.y, b.x + b.w, H, b.y + b.h, baseCol, roofCol, isWindowed ? 1 : 0, 0);
       }
-      // Corniche / parapet sur le toit
+      // Corniche / parapet sur le toit + liseré d'identité de quartier
+      const accCol = b.accent ? hexRGB(b.accent, 0.92) : trimCol;
       mb.box(b.x - 1.5, H, b.y - 1.5, b.x + b.w + 1.5, H + 3.5, b.y + 3, trimCol, trimCol);
       mb.box(b.x - 1.5, H, b.y + b.h - 3, b.x + b.w + 1.5, H + 3.5, b.y + b.h + 1.5, trimCol, trimCol);
       mb.box(b.x - 1.5, H, b.y + 3, b.x + 3, H + 3.5, b.y + b.h - 3, trimCol, trimCol);
       mb.box(b.x + b.w - 3, H, b.y + 3, b.x + b.w + 1.5, H + 3.5, b.y + b.h - 3, trimCol, trimCol);
+      if (b.accent && isWindowed) {
+        mb.box(b.x - 1.8, H + 3.5, b.y - 1.8, b.x + b.w + 1.8, H + 5.2, b.y + 0.8, accCol, accCol, 2, 2);
+        mb.box(b.x - 1.8, H + 3.5, b.y + b.h - 0.8, b.x + b.w + 1.8, H + 5.2, b.y + b.h + 1.8, accCol, accCol, 2, 2);
+        mb.box(b.x - 1.8, H + 3.5, b.y + 0.8, b.x + 0.8, H + 5.2, b.y + b.h - 0.8, accCol, accCol, 2, 2);
+        mb.box(b.x + b.w - 0.8, H + 3.5, b.y + 0.8, b.x + b.w + 1.8, H + 5.2, b.y + b.h - 0.8, accCol, accCol, 2, 2);
+      }
 
       const cx = b.x + b.w / 2, cz = b.y + b.h / 2;
       switch (b.roof) {
@@ -1198,7 +1205,9 @@
     }
 
     // État de la caméra 3D + particules
-    const camState = { x: world.car.x - 140, y: 78, z: world.car.y, tx: world.car.x, ty: 20, tz: world.car.y, yaw: world.car.a, roll: 0, pitch: 0 };
+    const camState = { x: world.car.x - 140, y: 78, z: world.car.y, tx: world.car.x, ty: 20, tz: world.car.y, yaw: world.car.a, roll: 0, pitch: 0 , laX: 0, laZ: 0 };
+    const lampsList = world.lamps || [];
+    const districtBeacons = world.districtBeacons || [];
     let lastVP = new Float32Array(16);
     const particles = [];
 
@@ -1319,18 +1328,24 @@
         lookZ = car.y + car.vy * 0.22;
         fovDeg = 48;
       } else {
-        // Chase 3D (par défaut) : vue légèrement surélevée pour bien anticiper les virages
-        const dist = (car.type === 'bus' ? 192 : car.type === 'labo' ? 168 : 158) + Math.min(sp * 0.08, 26) + (turbo ? 20 : 0);
+        // Chase 3D (par défaut) : suivi amorti avec anticipation douce dans les virages
+        const dist = (car.type === 'bus' ? 192 : car.type === 'labo' ? 168 : 158) + Math.min(sp * 0.085, 28) + (turbo ? 20 : 0);
         const h = (car.type === 'bus' ? 92 : car.type === 'labo' ? 83 : 78) + (turbo ? 4 : 0);
-        goalX = car.x - cfx * dist;
+        const laSmooth = expK(5.2);
+        const sway = (steerInput || 0) * Math.min(sp / 240, 1) * 16;
+        const targetLaX = car.vx * 0.14 - cfy * sway;
+        const targetLaZ = car.vy * 0.14 + cfx * sway;
+        camState.laX = lerp(camState.laX, targetLaX, laSmooth);
+        camState.laZ = lerp(camState.laZ, targetLaZ, laSmooth);
+        goalX = car.x - cfx * dist + camState.laX * 0.25;
         goalY = h;
-        goalZ = car.y - cfy * dist;
-        const lfx = fx * 0.65 + cfx * 0.35;
-        const lfy = fy * 0.65 + cfy * 0.35;
-        lookX = car.x + lfx * 120;
+        goalZ = car.y - cfy * dist + camState.laZ * 0.25;
+        const lfx = fx * 0.68 + cfx * 0.32;
+        const lfy = fy * 0.68 + cfy * 0.32;
+        lookX = car.x + lfx * 124 + camState.laX;
         lookY = 22;
-        lookZ = car.y + lfy * 120;
-        fovDeg = 57 + Math.min(sp / 320, 1) * 4 + (turbo ? 6 : 0);
+        lookZ = car.y + lfy * 124 + camState.laZ;
+        fovDeg = 57 + Math.min(sp / 320, 1) * 4.5 + (turbo ? 6 : 0);
       }
 
       const smooth = camMode === 'hood' ? 1 : expK(9.5);
@@ -1564,6 +1579,30 @@
         const cy = 34 + Math.sin(timeSec * 3.5) * 6;
         const rot = timeSec * 2.2;
         dynMB.rotBox(mk.x, mk.y, rot, -9, cy - 9, -9, 9, cy + 9, 9, col, 2, 0.95, 0.65, 0.65, cy);
+      }
+
+      // Halos lumineux des lampadaires au coucher du soleil et la nuit
+      const lampGlow = Math.max(night, dusk * 0.55);
+      if (lampGlow > 0.12 && lampsList.length) {
+        const lampWarm = [1.0, 0.86, 0.52];
+        const maxLampD = camMode === 'drone' ? 1200 : 880;
+        for (let li = 0; li < lampsList.length; li++) {
+          const l = lampsList[li];
+          if (Math.hypot(l.x - camState.x, l.y - camState.z) > maxLampD) continue;
+          dynMB.ring(l.x, 0.9, l.y, 0, 24, 12, lampWarm, 2, 0.22 * lampGlow);
+          dynMB.cylinder(l.x, 2, 34, l.y, 16, 3.2, 8, lampWarm, 2, 0.085 * lampGlow, false);
+        }
+      }
+
+      // Balises discrètes d'identité des quartiers
+      if (districtBeacons.length) {
+        const bAlpha = 0.10 + 0.12 * Math.max(night, dusk * 0.6);
+        for (const db of districtBeacons) {
+          if (Math.hypot(db.x - camState.x, db.y - camState.z) > 2200) continue;
+          const dc = hexRGB(db.col, 1.0);
+          dynMB.ring(db.x, 1.4, db.y, 26, 34 + pulse * 4, 16, dc, 2, bAlpha * 2.2);
+          dynMB.cylinder(db.x, 4, 155, db.y, 8, 2, 8, dc, 2, bAlpha, false);
+        }
       }
 
       // Feux tricolores : lampe allumée (rouge en haut, orange au milieu, vert en bas)
