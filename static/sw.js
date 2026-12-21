@@ -1,6 +1,7 @@
 /* Service Worker — Le Labo · application « Jeux éducatifs » (mode hors-ligne sans traçage)
    - Ne garde hors-ligne QUE les jeux éducatifs : /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes.html, /echecs/robot.html,
      la page de repli /offline.html et les fichiers dont ces pages ont besoin. Jamais les articles, l'accueil, les vidéos, /etude/ ni /p/.
+   - Le dé (/sciences/le-de.html) est aussi gardé hors ligne, sans ajout au menu de l’application.
    - Ignore tout sauf les GET de la même origine : jamais de POST, jamais de requête « range », jamais Cloudflare Web Analytics ni aucun domaine tiers.
    - /etude/ et /p/ ne sont jamais mis en cache, jamais préchargés et jamais interceptés.
    - Pages des jeux : réseau d'abord (les mises à jour apparaissent tout de suite), puis copie hors-ligne, puis /offline.html.
@@ -17,6 +18,9 @@ const OFFLINE_URL = '/offline.html';
 const GAME_PAGES = ['/jeux/', '/ville-maths/', '/sciences/mots-fleches/', '/enigmes.html', '/echecs/robot.html'];
 /* PRECACHE:START (les 5 pages des jeux éducatifs + /offline.html + leurs CSS, JS, icônes et données ; sans articles, sans accueil, sans vidéos, sans /etude/, sans /p/) */
 const PRECACHE = [
+  '/sciences/le-de.html',
+  '/sciences/le-de.css',
+  '/sciences/le-de.js',
   '/jeux/',
   '/ville-maths/',
   '/sciences/mots-fleches/',
@@ -152,8 +156,8 @@ self.addEventListener('fetch', event => {
 
   const isPage = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isPage) {
-    if (isGamePage(url.pathname)) {
-      // Jeux : réseau d'abord, puis copie hors-ligne
+    if (isGamePage(url.pathname) || url.pathname === '/sciences/le-de.html') {
+      // Jeux et expérience du dé : réseau d'abord, puis copie hors-ligne
       event.respondWith(
         fetch(req).then(res => keep(normPage(url.pathname), res)).catch(() =>
           matchGame(req, url.pathname).then(hit => hit || offlinePage()))
