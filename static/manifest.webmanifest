@@ -1,13 +1,33 @@
 {
-  "name": "Le Labo — Jeux & Sciences",
+  "id": "/",
+  "name": "Le Labo · Échecs, Maths, Physique & Jeux interactifs",
   "short_name": "Le Labo",
-  "description": "Carnet de laboratoire : échecs, sciences, art numérique et jeux éducatifs 3D.",
-  "start_url": "./index.html",
+  "description": "Carnet de laboratoire : échecs contre le robot, maths et physique en s'amusant, Ville des Maths 3D, nombres fléchés et énigmes. Gratuit, sans publicité.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "lang": "fr",
+  "dir": "ltr",
   "background_color": "#f3efe6",
   "theme_color": "#f3efe6",
   "icons": [
-    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

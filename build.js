@@ -167,14 +167,27 @@ for(const [f,o] of Object.entries(blocks)){const p='_site/'+f;let h=fs.readFileS
 console.log('JSON-LD :',Object.keys(blocks).length,'pages');}
 fs.writeFileSync('_site/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync('_site/robots.txt',`User-agent: *\nAllow: /\nDisallow: /etude/\nSitemap: ${SITE}sitemap.xml\n`);
-// --- Mode hors-ligne : sw.js garde une copie de tout le site (sauf vidéos), liste et VERSION recalculées à chaque build
+// --- Mode hors-ligne (PWA) : sw.js garde une liste légère écrite à la main (sans /etude/) ; la VERSION est recalculée à chaque build
 {const crypto=require('crypto');const files=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else files.push(path.relative('_site',p).split(path.sep).join('/'))}})('_site');
-const keepF=files.filter(f=>!/^(CNAME|robots\.txt|sitemap\.xml|sw\.js)$/.test(f)&&!/\.(mp4|webm|mov|md)$/i.test(f)&&!/^audio\//.test(f)&&!/^p\//.test(f)).sort();
-const urlsSW=['./'];for(const f of keepF){if(f.endsWith('/index.html'))urlsSW.push('./'+f.slice(0,-10));urlsSW.push('./'+f)}
+const keepF=files.filter(f=>!/^(CNAME|robots\.txt|sitemap\.xml|sw\.js)$/.test(f)&&!/^etude\//.test(f)&&!/\.(mp4|webm|mov|md)$/i.test(f)&&!/^audio\//.test(f)&&!/^p\//.test(f)).sort();
+// PWA : la liste PRECACHE légère est écrite dans static/sw.js (sans /etude/) et n'est plus remplacée ici ; seule la VERSION est recalculée.
 const h=crypto.createHash('sha256');for(const f of keepF)h.update(f).update(fs.readFileSync(path.join('_site',f)));
 let sw=fs.readFileSync('_site/sw.js','utf8');const a=sw.indexOf('/* PRECACHE:START'),b=sw.indexOf('/* PRECACHE:END */');
 if(a<0||b<0)throw new Error('sw.js : marqueurs PRECACHE introuvables');
-sw=sw.slice(0,sw.indexOf('\n',a)+1)+urlsSW.map(u=>'  '+JSON.stringify(u)).join(',\n')+'\n  '+sw.slice(b);
 sw=sw.replace(/const VERSION = '[^']*';/,`const VERSION = 'le-labo-${h.digest('hex').slice(0,10)}';`);
-fs.writeFileSync('_site/sw.js',sw);console.log('Hors-ligne :',urlsSW.length,'adresses gardées');}
+fs.writeFileSync('_site/sw.js',sw);console.log('Hors-ligne : liste légère conservée ('+(sw.match(/^  "\//gm)||[]).length+' adresses)');}
 console.log('Built',posts.length,'posts');
+// --- PWA : manifest, icônes iOS et bouton d'installation sur toutes les pages publiques (sauf /etude/ et les pages privées /p/, laissées intactes)
+{(function(){const pages=[];(function walk(dd){for(const e of fs.readdirSync(dd,{withFileTypes:true})){const pp=path.join(dd,e.name);if(e.isDirectory())walk(pp);else if(e.name.endsWith('.html'))pages.push(pp)}})('_site');
+let n=0;for(const p of pages){const rel=path.relative('_site',p).split(path.sep).join('/');
+ if(rel.startsWith('etude/')||rel.startsWith('p/'))continue;
+ let h=fs.readFileSync(p,'utf8');const before=h;
+ h=h.replace(/<link rel="apple-touch-icon" href="[^"]*"\s*\/?>/,'<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">');
+ if(!h.includes('rel="apple-touch-icon"'))h=h.replace('</head>','<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"></head>');
+ h=h.replace(/<link rel="manifest" href="[^"]*"\s*\/?>/,'<link rel="manifest" href="/manifest.webmanifest">');
+ if(!h.includes('rel="manifest"'))h=h.replace('</head>','<link rel="manifest" href="/manifest.webmanifest"></head>');
+ if(!h.includes('name="theme-color"'))h=h.replace('</head>','<meta name="theme-color" content="#f3efe6"></head>');
+ if(!h.includes('apple-mobile-web-app-capable'))h=h.replace('</head>','<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Le Labo"></head>');
+ if(!h.includes('pwa-install.js'))h=h.replace('</body>','<script src="/pwa-install.js" defer><\/script></body>');
+ if(h!==before){fs.writeFileSync(p,h);n++;}}
+console.log('PWA :',n,'pages');})();}
