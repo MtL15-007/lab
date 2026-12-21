@@ -2,6 +2,7 @@
 title: Douze choses vraies sur les échecs
 category: echecs
 date: 2026-12-18
+description: La dame était autrefois la pièce la plus faible, le Turc cachait un homme, Turing jouait à la main : douze faits vérifiés sur les échecs, avec leurs sources.
 ---
 *Un manuscrit de 1283, quatre-vingt-treize pièces d'ivoire, un homme caché dans une machine, un programme qui jouait à la main. Chaque fait a sa source. Les anecdotes célèbres que je n'ai pas pu vérifier ne sont pas ici.*
 

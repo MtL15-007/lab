@@ -2,6 +2,7 @@
 title: De 100 à 144, seulement avec des additions
 category: sciences
 date: 2026-12-03
+description: 100 + 10 + 11 = 121, puis 121 + 11 + 12 = 144 : la règle des carrés parfaits remarquée par une élève brésilienne, expliquée pas à pas, avec un exercice.
 ---
 En 2022, Júlia Helena Pimenta Ferreira avait 11 ans. Elle habitait Belo Horizonte, dans l’État du Minas Gerais, au Brésil. Pendant un cours de mathématiques, elle a remarqué un lien entre les carrés parfaits et les nombres qui se suivent.
 

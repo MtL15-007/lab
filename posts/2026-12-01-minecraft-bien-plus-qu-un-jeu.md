@@ -2,6 +2,7 @@
 title: Minecraft : bien plus qu’un jeu
 category: gaming
 date: 2026-12-01
+description: Créativité, logique, Redstone, géométrie, esprit d’équipe et montage vidéo : pourquoi Minecraft est bien plus qu’un jeu, et comment y jouer en toute confiance.
 ---
 Minecraft est un jeu « bac à sable » développé par Mojang et sorti officiellement en 2011. On y explore un monde entier fait de cubes, un peu comme un immense jeu de construction. On peut jouer en mode Survie, où il faut récolter des ressources et se protéger, ou en mode Créatif, où l’on construit librement. C’est aujourd’hui l’un des jeux les plus vendus au monde.
 

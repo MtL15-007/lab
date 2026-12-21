@@ -2,6 +2,7 @@
 title: À quoi servent les mathématiques ?
 category: sciences
 date: 2026-12-17
+description: Si la calculatrice calcule mieux, à quoi servent les maths ? À traduire une question en équation, voir des formes et distinguer le démontré de l’affirmé.
 ---
 
 On passe des années à apprendre des formules. On en oublie la plupart. Et un jour, quelqu'un demande : « À quoi ça sert, au fond ? » La question est bonne, et la réponse n'est pas « à calculer ».
