@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le dé · Le Labo</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="le-de.css">
+<script src="le-de.js" defer></script>
+</head>
+<body>
+<main id="main">
+<section class="sec dice" aria-labelledby="dice-title">
+  <p class="kicker" data-en="Maths &amp; Physics · Interactive experiment">Maths &amp; Physique · Expérience interactive</p>
+  <h1 id="dice-title" data-en="The die">Le dé</h1>
+  <p class="lead" data-en="Turn the die, pair up its faces, then see what a mirror changes.">Tourne le dé, associe ses faces, puis regarde ce que change un miroir.</p>
+  <div class="dice-lab">
+    <div class="dice-stage" id="dice-stage">
+      <figure>
+        <canvas id="die" tabindex="0" aria-label="Dé à six faces à faire tourner" data-en-aria-label="Six-sided die you can rotate" aria-describedby="dice-how"></canvas>
+        <figcaption data-en="Original">Original</figcaption>
+      </figure>
+      <div class="dice-reflection" id="dice-line" hidden aria-hidden="true"></div>
+      <figure id="dice-twin" hidden>
+        <canvas id="die-mirror" aria-hidden="true"></canvas>
+        <figcaption data-en="Mirror image">Image dans le miroir</figcaption>
+      </figure>
+    </div>
+    <p id="dice-how" data-en="Drag the die to turn it. You can also use the arrow keys.">Fais glisser le dé pour le tourner. Tu peux aussi utiliser les flèches du clavier.</p>
+    <div class="dice-controls dice-primary">
+      <button type="button" id="dice-mirror" aria-pressed="false" data-en="Compare in a mirror">Comparer dans un miroir</button>
+      <button type="button" id="dice-reset" data-en="Reset">Réinitialiser</button>
+    </div>
+    <p id="dice-mirror-note" hidden data-en="If opposite faces add to 7, there are only two layouts up to rotation. They are mirror images: no rotation can turn one die into the other.">Si les faces opposées font 7, il n’y a que deux dispositions, à rotation près. Elles se reflètent : aucune rotation ne transforme un dé en l’autre.</p>
+    <div class="dice-lessons">
+      <section aria-labelledby="dice-pairs-title">
+        <h2 id="dice-pairs-title" data-en="1. Opposite faces">1. Les faces opposées</h2>
+        <ol id="dice-pairs" class="dice-pairs" aria-label="Les trois paires" data-en-aria-label="The three pairs">
+          <li>1 + 6 = 7</li><li>2 + 5 = 7</li><li>3 + 4 = 7</li>
+        </ol>
+        <p class="dice-total"><span data-en="Running total:">Total cumulé :</span> <output id="dice-total" aria-live="polite">0</output> / 21</p>
+        <div class="dice-controls">
+          <button type="button" id="dice-pair" data-en="Show the first pair">Voir la première paire</button>
+          <button type="button" id="dice-flip" hidden></button>
+        </div>
+      </section>
+      <section aria-labelledby="dice-corners-title">
+        <h2 id="dice-corners-title" data-en="2. Two opposite corners">2. Deux sommets opposés</h2>
+        <div class="dice-controls"><button type="button" id="dice-corner" data-en="Mark the 1–2–3 corner">Marquer le sommet 1–2–3</button></div>
+        <p id="dice-corner-note" role="status"></p>
+      </section>
+    </div>
+  </div>
+  <noscript><p data-en="Enable JavaScript to turn the die.">Active JavaScript pour faire tourner le dé.</p></noscript>
+  <details class="dice-proof">
+    <summary data-en="Why are there only two layouts?">Pourquoi seulement deux dispositions ?</summary>
+    <p data-en="The three smallest numbers sit on different pairs of opposite faces, so they share a corner. Hold that corner towards you. Turning the die can put 1 at the top, but 2 and 3 can still follow it clockwise or anticlockwise. The opposite faces are then fixed: 6, 5 and 4. A rotation preserves the order around the corner, whereas a mirror reverses it.">Les trois plus petits nombres sont sur trois paires de faces différentes : ils se rejoignent donc à un sommet. Place ce sommet face à toi. Une rotation permet de mettre le 1 en haut. Le 2 et le 3 se suivent alors dans le sens des aiguilles d’une montre ou dans l’autre sens. Les faces opposées sont imposées : 6, 5 et 4. Une rotation conserve cet ordre autour du sommet ; un miroir l’inverse.</p>
+  </details>
+</section>
+</main>
+<footer><span data-en="© 2026 Le Labo · Site supervised by a parent">© 2026 Le Labo · Site supervisé par un parent</span></footer>
+</body>
+</html>
