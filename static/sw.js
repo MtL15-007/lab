@@ -29,6 +29,7 @@ const PRECACHE = [
   '/labo-lang.js',
   '/next-steps.css',
   '/share-challenge.js',
+  '/aventure-deux-labos.js',
   '/pwa-install.js',
   '/manifest.webmanifest',
   '/favicon.svg',
