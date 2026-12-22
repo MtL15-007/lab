@@ -16,8 +16,8 @@
        dans Safari iOS. playsinline=1 garde la lecture dans la page sur iPhone. */
     const frame = document.createElement('iframe');
     frame.src = `https://www.youtube.com/embed/${player.dataset.video}?rel=0&playsinline=1`;
-    frame.width = '560';
-    frame.height = '315';
+    frame.width = '315';
+    frame.height = '560';
     frame.title = play.getAttribute('aria-label');
     frame.setAttribute('frameborder', '0');
     frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
