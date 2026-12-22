@@ -12,7 +12,7 @@
 .qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin:18px 0 0}
 .qrcard{background:#fff;border:1px solid #ddd3c2;border-radius:14px;padding:16px;margin:0;text-align:center}
 .qrcard canvas{width:min(78vw,300px);height:auto;max-width:100%;display:block;margin:0 auto 10px;image-rendering:pixelated;background:#fff;border:1px solid #eee}
-.qrnum{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b655b;font-weight:700}
+.qrserie{grid-column:1/-1;margin:10px 0 0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#6b655b;font-weight:700}
 .qrcard h2{margin:2px 0 8px;font-size:17px;line-height:1.25}
 .qrurl{margin:0 0 10px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;color:#5a6488;word-break:break-all}
 .qrbtn{display:inline-block;min-height:44px;padding:11px 14px;border-radius:10px;border:1px solid #2f5d50;background:#2f5d50;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -83,11 +83,22 @@
   if (!list) return;
   if (!S.length) { list.innerHTML = '<p>La liste des shorts est vide.</p>'; return; }
 
-  var html = '';
+  var SERIES = [
+    { k: 'labo', nom: L('Labo', 'Labo') },
+    { k: 'ville', nom: L('Ville', 'Ville') },
+    { k: 'ville-des-maths', nom: L('Ville des Maths', 'Ville des Maths') }
+  ];
+  var NOMS = {};
+  SERIES.forEach(function (s) { NOMS[s.k] = s.nom; });
+  var html = '', serieCourante = null;
   S.forEach(function (e, i) {
+    var serie = e.serie || 'labo';
+    if (serie !== serieCourante) {
+      serieCourante = serie;
+      html += '<h2 class="qrserie">' + esc(NOMS[serie] || serie) + '</h2>';
+    }
     html += '<article class="qrcard">'
       + '<canvas id="qr' + i + '" role="img" aria-label="' + esc('QR ' + e.id) + '"></canvas>'
-      + '<p class="qrnum">' + esc(e.label || (L('Short', 'Short') + ' ' + e.n)) + '</p>'
       + '<h2>' + esc(e.t) + '</h2>'
       + '<p class="qrurl">' + esc(urlFor(e)) + '</p>'
       + '<button type="button" class="qrbtn" data-i="' + i + '">' + L('Télécharger le PNG', 'Download the PNG') + '</button>'
