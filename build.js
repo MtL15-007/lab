@@ -170,7 +170,7 @@ const blocks={
  'sciences.html':LR('Maths & Physique','Énigmes, démonstrations visuelles et physique appliquée aux jeux.',SITE+'sciences.html','atelier'),
  'echecs.html':LR('Échecs','Analyses de parties, problèmes tactiques et répertoire d’ouvertures.',SITE+'echecs.html','atelier')
 };
-for(const p of posts){blocks['articles/'+p.slug+'.html']={'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.description||p.title,datePublished:p.date,inLanguage:'fr',url:SITE+'articles/'+p.slug+'.html',image:SITE+'og-image.png',author:{'@type':'Person',name:'Taha'},publisher:PUB.Labo};}
+for(const p of posts){blocks['articles/'+p.slug+'.html']={'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.description||p.title,datePublished:p.date,inLanguage:'fr',url:SITE+'articles/'+p.slug+'.html',image:SITE+'og-image.png',author:PUB.Labo,publisher:PUB.Labo};}
 for(const [f,o] of Object.entries(blocks)){const p='_site/'+f;let h=fs.readFileSync(p,'utf8');
  if(!h.includes('</head>'))throw new Error('JSON-LD : </head> introuvable dans '+f);
  h=h.replace('</head>',ld(o)+'</head>');fs.writeFileSync(p,h);}
@@ -210,6 +210,9 @@ const PRIVACY_BODY=`<nav class="crumb" aria-label="Fil d’Ariane" data-en-aria-
 <p class="pv-back"><a href="index.html"${EN('← Back to Le Labo')}>← Retour au Labo</a></p>
 </article>`;
 fs.writeFileSync('_site/privacy.html',page('Politique de confidentialité',PRIVACY_BODY,'','',PRIVACY_CSS,'',{titleEn:'Privacy policy',desc:'Politique de confidentialité de Le Labo : aucune donnée personnelle collectée, statistiques anonymes sans cookies, et l’outil personnel le LaboTG pour la chaîne YouTube du projet.',path:'privacy'}));
+// --- Page 404 : GitHub Pages la sert pour toute adresse inconnue, à n’importe quelle profondeur, d’où les liens absolus (root « / »). Non indexée, absente du sitemap.
+const NOTFOUND_BODY=`<p class="kicker"${EN('Error 404')}>Erreur 404</p><h1${EN('This page does not exist.')}>Cette page n’existe pas.</h1><p class="lead"${EN('The address may be mistyped, or the page may have moved.')}>L’adresse est peut-être mal écrite, ou la page a déménagé.</p><p><a href="/index.html"${EN('← Back to Le Labo')}>← Retour au Labo</a> · <a href="/sciences/lecons.html"${EN('Interactive Lessons')}>Leçons interactives</a> · <a href="/jeux/"${EN('Educational games')}>Jeux éducatifs</a></p>`;
+fs.writeFileSync('_site/404.html',page('Page introuvable',NOTFOUND_BODY,'/','','<meta name="robots" content="noindex">','',{titleEn:'Page not found',desc:'Cette page n’existe pas sur Le Labo.',path:'404.html'}));
 // --- Lien « Confidentialité » dans le pied de page des pages publiques (sauf /etude/, les pages privées /p/ et la redirection finance/arnaque.html)
 {const LINK='<a href="/privacy" data-en="Privacy">Confidentialité</a>';const FOOT='<footer><span data-en="© 2026 Le Labo · Site supervised by a parent">© 2026 Le Labo · Site supervisé par un parent</span>';
 const pages=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.name.endsWith('.html'))pages.push(p)}})('_site');
