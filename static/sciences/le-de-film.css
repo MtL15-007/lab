@@ -1,6 +1,6 @@
 .de-film {max-width:560px;margin:0 0 24px;}
 .de-film h2 {font-size:20px;margin:0 0 8px;}
-.de-film-player {position:relative;aspect-ratio:16/9;background:#0d1220;border-radius:10px;overflow:hidden;}
+.de-film-player {position:relative;aspect-ratio:9/16;background:#0d1220;border-radius:10px;overflow:hidden;}
 .de-film-play,.de-film-player iframe {position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;}
 .de-film-play {background:#0d1220;cursor:pointer;}
 .de-film-play img {display:block;width:100%;height:100%;object-fit:cover;}
