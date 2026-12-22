@@ -1,5 +1,5 @@
 /* Service Worker — Le Labo · application « Jeux éducatifs » (mode hors-ligne sans traçage)
-   - Ne garde hors-ligne QUE les jeux éducatifs : /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes.html, /echecs/robot.html,
+   - Ne garde hors-ligne QUE les jeux éducatifs : /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes.html, /echecs/robot.html, /echecs/ouvertures.html,
      la page de repli /offline.html et les fichiers dont ces pages ont besoin. Jamais les articles, l'accueil, les vidéos, /etude/ ni /p/.
    - Le dé (/sciences/le-de.html) est aussi gardé hors ligne, sans ajout au menu de l’application.
    - Ignore tout sauf les GET de la même origine : jamais de POST, jamais de requête « range », jamais Cloudflare Web Analytics ni aucun domaine tiers.
@@ -14,9 +14,9 @@ const VERSION = 'le-labo-dev';
    à leur prochaine visite : copies effacées, service worker désinscrit, le site redevient un site normal. */
 const OFF = false;
 const OFFLINE_URL = '/offline.html';
-/* Les 5 pages des jeux éducatifs (chemins normalisés) */
-const GAME_PAGES = ['/jeux/', '/ville-maths/', '/sciences/mots-fleches/', '/enigmes.html', '/echecs/robot.html'];
-/* PRECACHE:START (les 5 pages des jeux éducatifs + /offline.html + leurs CSS, JS, icônes et données ; sans articles, sans accueil, sans vidéos, sans /etude/, sans /p/) */
+/* Les pages gardées hors ligne (chemins normalisés) */
+const GAME_PAGES = ['/jeux/', '/ville-maths/', '/sciences/mots-fleches/', '/enigmes.html', '/echecs/robot.html', '/echecs/ouvertures.html'];
+/* PRECACHE:START (les pages des jeux éducatifs + /echecs/ouvertures.html + /offline.html + leurs CSS, JS, icônes et données ; sans articles, sans accueil, sans vidéos, sans /etude/, sans /p/) */
 const PRECACHE = [
   '/sciences/le-de.html',
   '/sciences/le-de.css',
@@ -29,6 +29,7 @@ const PRECACHE = [
   '/sciences/mots-fleches/',
   '/enigmes.html',
   '/echecs/robot.html',
+  '/echecs/ouvertures.html',
   '/offline.html',
   '/style.css',
   '/labo-nav.css',

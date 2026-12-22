@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Cinq ouvertures d’échecs à apprendre coup par coup, puis à rejouer de mémoire.">
 <title>Cinq ouvertures · Le Labo</title>
-<meta name="claude:search" content="Page d’échecs en français et en anglais pour apprendre cinq ouvertures coup par coup, puis les rejouer de mémoire avec des indices. Échiquier vert et crème, italienne, espagnole, gambit dame, sicilienne, française. Chess opening trainer.">
 <style>
 :root{--bg:#f3efe6;--ink:#141414;--mut:#555;--acc:#e8a33d;--blue:#1f3fbf;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -48,6 +47,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </style>
 </head>
 <body>
+<noscript><p style="max-width:60ch;margin:24px 5vw;padding:14px 16px;border:2px solid #141414;background:#fff">Cette page a besoin de JavaScript pour afficher l’échiquier et les cinq ouvertures. / This page needs JavaScript to show the chessboard and the five openings.</p></noscript>
 <header><a href="https://lab.laatigue.com/echecs.html" id="back"></a><button type="button" class="btn" id="lang"></button></header>
 <main>
 <h1 id="h1"></h1><p class="lead" id="lead"></p>
@@ -227,7 +227,7 @@ function paint(){
  for(var k in T)$(k).textContent=L(T[k][0],T[k][1]);
  $('board').setAttribute('aria-label',L('Échiquier','Chessboard'));
  [].forEach.call($('tabs').children,function(t,k){t.textContent=L(O[k].n[0],O[k].n[1]);});choose(op);}
-$('lang').onclick=function(){lang=lang==='en'?'fr':'en';try{localStorage.setItem(KEY,lang);}catch(e){}paint();};
+$('lang').onclick=function(){var t=lang==='en'?'fr':'en';if(window.LABO&&window.LABO.set){window.LABO.set(t);return;}lang=t;try{localStorage.setItem(KEY,lang);}catch(e){}paint();};
 paint();
 })();
 </script>
