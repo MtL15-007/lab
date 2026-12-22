@@ -170,7 +170,7 @@ const blocks={
  'sciences.html':LR('Maths & Physique','Énigmes, démonstrations visuelles et physique appliquée aux jeux.',SITE+'sciences.html','atelier'),
  'echecs.html':LR('Échecs','Analyses de parties, problèmes tactiques et répertoire d’ouvertures.',SITE+'echecs.html','atelier')
 };
-for(const p of posts){blocks['articles/'+p.slug+'.html']={'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.description||p.title,datePublished:p.date,inLanguage:'fr',url:SITE+'articles/'+p.slug+'.html',image:SITE+'og-image.png',author:{'@type':'Person',name:'Taha'},publisher:PUB.Labo};}
+for(const p of posts){blocks['articles/'+p.slug+'.html']={'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.description||p.title,datePublished:p.date,inLanguage:'fr',url:SITE+'articles/'+p.slug+'.html',image:SITE+'og-image.png',author:PUB.Labo,publisher:PUB.Labo};}
 for(const [f,o] of Object.entries(blocks)){const p='_site/'+f;let h=fs.readFileSync(p,'utf8');
  if(!h.includes('</head>'))throw new Error('JSON-LD : </head> introuvable dans '+f);
  h=h.replace('</head>',ld(o)+'</head>');fs.writeFileSync(p,h);}
