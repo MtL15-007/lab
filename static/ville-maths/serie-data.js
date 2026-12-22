@@ -6,8 +6,9 @@
  * id  : identifiant de la mission dans le jeu (voir MISSIONS dans index.html)
  * yt  : identifiant YouTube du short (la partie après youtu.be/)
  * t   : titre affiché sur la page serie.html
- * label : (facultatif) l'étiquette affichée à la place de « Short n » quand la vidéo a sa propre
- *        numérotation, par exemple « Ville · 01 ». Sans label, la carte affiche « Short n ».
+ * serie : la série du short — 'labo', 'ville' ou 'ville-des-maths'. La page serie.html
+ *        regroupe les cartes sous le nom de la série ; la carte ne porte plus d'étiquette
+ *        de série ni de numéro (les titres YouTube ne les portent plus non plus).
  * sheet : (facultatif) false quand le short n'a pas encore de fiche de cours dans le catalogue
  *        (sciences/lecons.html). La carte de serie.html n'affiche alors que « Jouer la mission ».
  * code : code montré sur la carte de fin de la vidéo (S- puis 6 caractères, jamais 0 ni 1).
@@ -18,15 +19,15 @@
   'use strict';
 
   window.VILLE_SERIE = [
-    { n: 1, id: 'mtc1', yt: 'vpYikCOnEJQ', label: 'Labo · #01', t: 'Équation du 2nd degré (Δ)',
+    { n: 1, id: 'mtc1', yt: 'vpYikCOnEJQ', serie: 'labo', t: 'Équation du 2nd degré (Δ)',
       code: 'S-7QK4ZM', reward: { k: 'mission', v: 'mtc1' } },
-    { n: 2, id: 'mtc2', yt: 'l96ZPp0rH18', label: 'Labo · #02', t: 'Vecteurs et colinéarité',
+    { n: 2, id: 'mtc2', yt: 'l96ZPp0rH18', serie: 'labo', t: 'Vecteurs et colinéarité',
       code: 'S-9XH2PT', reward: { k: 'mission', v: 'mtc2' } },
-    { n: 3, id: 'mtc3', yt: 'tQ9gG0HcA7A', label: 'Labo · #03', t: 'Étude d’une fonction parabole' },
-    { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', label: 'Labo · #04', t: 'Suites arithmétiques et géométriques' },
-    { n: 5, id: 'p5', yt: '91KT-Ai-ckw', label: 'Ville · 01', t: 'Feux rouges ou rond-point ? La géométrie d’un carrefour' },
-    { n: 6, id: 'p6', yt: 'gZL3DYxxMg4', label: 'Ville · 02', t: 'Électrique ou thermique en ville : où part l’énergie ?' },
-    { n: 7, id: 'm5', yt: 'pc0ZX8cH4Xg', label: 'Ville des Maths · #01', sheet: false,
+    { n: 3, id: 'mtc3', yt: 'tQ9gG0HcA7A', serie: 'labo', t: 'Étude d’une fonction parabole' },
+    { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', serie: 'labo', t: 'Suites arithmétiques et géométriques' },
+    { n: 5, id: 'p5', yt: '91KT-Ai-ckw', serie: 'ville', t: 'Feux rouges ou rond-point ? La géométrie d’un carrefour' },
+    { n: 6, id: 'p6', yt: 'gZL3DYxxMg4', serie: 'ville', t: 'Électrique ou thermique en ville : où part l’énergie ?' },
+    { n: 7, id: 'm5', yt: 'pc0ZX8cH4Xg', serie: 'ville-des-maths', sheet: false,
       t: 'Le raccourci du parc : le théorème de Pythagore' }
   ];
 
