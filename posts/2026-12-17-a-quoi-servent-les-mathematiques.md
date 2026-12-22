@@ -29,7 +29,7 @@ Sans les mathématiques, on voit des points. Avec elles, on voit une forme, et u
 
 ## Un langage qui ne triche pas
 
-Il y a une chose étrange et belle dans cette discipline : elle ne se laisse pas convaincre par la parole. On peut avoir du charisme, une belle voix, une opinion très sûre de elle ; si la démonstration est fausse, elle est fausse. Un seul contre-exemple suffit à renverser une idée que tout le monde répétait.
+Il y a une chose étrange et belle dans cette discipline : elle ne se laisse pas convaincre par la parole. On peut avoir du charisme, une belle voix, une opinion très sûre d'elle ; si la démonstration est fausse, elle est fausse. Un seul contre-exemple suffit à renverser une idée que tout le monde répétait.
 
 C'est peut-être la leçon la plus utile de toutes. Dans un monde où beaucoup de gens affirment des choses très fort, les mathématiques enseignent une habitude rare : demander « pourquoi ? », et ne pas se contenter d'une réponse qui sonne bien. « C'est vrai parce que tout le monde le dit » n'est pas une preuve. « C'est vrai parce que je l'ai vérifié sur trois exemples » n'en est pas une non plus.
 
