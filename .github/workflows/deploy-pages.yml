@@ -1,12 +1,13 @@
 name: Deploy to Cloudflare Pages
 
 # Publie _site sur Cloudflare Pages à chaque poussée sur main.
-# Le projet Pages cible est « lab » par défaut ; on peut le remplacer
-# manuellement (workflow_dispatch) pour tester sur un projet jetable.
+# Le projet Pages cible est « lab » par défaut ; la variable de dépôt
+# PAGES_PROJECT permet de viser un autre projet (essai), et le lancement
+# manuel accepte aussi un nom de projet.
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci/cloudflare-pages]
   workflow_dispatch:
     inputs:
       project:
@@ -26,7 +27,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      PAGES_PROJECT: ${{ inputs.project || 'lab' }}
+      PAGES_PROJECT: ${{ inputs.project || vars.PAGES_PROJECT || 'lab' }}
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
