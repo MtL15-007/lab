@@ -1,6 +1,6 @@
 name: Deploy to Cloudflare Pages
 
-# Publie _site sur Cloudflare Pages à chaque poussée sur main.
+# Publie _site sur Cloudflare Pages (projet « lab ») à chaque poussée sur main.
 # Le projet Pages cible est « lab » par défaut ; la variable de dépôt
 # PAGES_PROJECT permet de viser un autre projet (essai), et le lancement
 # manuel accepte aussi un nom de projet.
