@@ -1,13 +1,6 @@
 .de-film {max-width:560px;margin:0 0 24px;}
 .de-film h2 {font-size:20px;margin:0 0 8px;}
-.de-film-player {position:relative;aspect-ratio:16/9;background:#0d1220;border-radius:10px;overflow:hidden;}
-.de-film-play,.de-film-player iframe {position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;}
-.de-film-play {background:#0d1220;cursor:pointer;}
-.de-film-play img {display:block;width:100%;height:100%;object-fit:cover;}
-.de-film-play span {position:absolute;inset:0;display:grid;place-items:center;}
-.de-film-play svg {width:54px;height:54px;filter:drop-shadow(0 2px 6px #000);}
-.de-film-play:hover img {opacity:.85;}
-.de-film-play:focus-visible {outline:3px solid #f0bb67;outline-offset:-4px;}
+.de-film-player {display:block;width:min(100%,315px);height:auto;aspect-ratio:9/16;background:#0d1220;border-radius:10px;}
 .de-film p {margin:7px 0 0;font-size:14px;}
 .de-film a,.de-film-link {color:var(--ink);font-weight:700;text-underline-offset:3px;}
 .de-film-card {display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,28%);align-items:center;gap:14px;}

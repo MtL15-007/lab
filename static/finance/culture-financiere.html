@@ -27,60 +27,470 @@
 
   .cf-note{margin:24px 0 0;padding:14px 16px;border:2px solid var(--ink);background:#faf8f3;font-size:14px;line-height:1.5}
   .cf-note strong{display:block;margin:0 0 4px}
+  .da-wrap{max-width:640px;margin:0 auto;padding:20px 5vw 48px}
+  .da-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+  .da-top .kicker{margin:0}
+  .da-count{font:700 13px ui-monospace,monospace;color:var(--ink);white-space:nowrap}
+  .da-title{font-size:clamp(28px,7vw,44px);line-height:1.06;letter-spacing:-.025em;margin:0 0 14px}
+
+  /* Barre de progression 10 segments */
+  .da-track{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:0 0 18px}
+  .da-seg{height:8px;border:1.5px solid var(--ink);background:#fff;transition:background .15s}
+  .da-seg.cur{background:var(--acc)}
+  .da-seg.ok{background:#15803d;border-color:#15803d}
+  .da-seg.ko{background:#b91c1c;border-color:#b91c1c}
+
+  /* Carte message (style SMS / messagerie sur fond editorial Le Labo) */
+  .da-card{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:0;overflow:hidden}
+  .da-msg-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1.5px solid var(--ink);background:var(--bg);font:700 12px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  .da-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);border:1.5px solid var(--ink);margin-right:7px;vertical-align:middle}
+  .da-msg-body{padding:24px 20px 22px}
+  .da-bubble{margin:0;padding:18px 18px;background:#faf8f3;border:1.5px solid #d6cfc2;border-radius:14px 14px 14px 4px;font-size:clamp(18px,4.6vw,21px);line-height:1.45;font-weight:600;color:var(--ink)}
+
+  /* Deux boutons principaux — mobile d'abord */
+  .da-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 0}
+  .da-btn{appearance:none;min-height:56px;padding:12px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 16px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s,background .12s,color .12s;text-align:center}
+  .da-btn:hover:not(:disabled){background:var(--bg)}
+  .da-btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .da-btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+  .da-btn.trust:hover:not(:disabled){background:#ecfdf5}
+  .da-btn.refuse{background:var(--ink);color:#fff}
+  .da-btn.refuse:hover:not(:disabled){background:#272727}
+  .da-btn:disabled{cursor:default;opacity:.55;box-shadow:none;transform:none}
+  .da-btn.picked-ok,.da-btn.picked-ok:disabled{opacity:1;background:#15803d;border-color:#15803d;color:#fff;transition:none}
+  .da-btn.picked-ko,.da-btn.picked-ko:disabled{opacity:1;background:#b91c1c;border-color:#b91c1c;color:#fff;transition:none}
+
+  /* Révélation en une ligne */
+  .da-reveal{margin:16px 0 0;padding:14px 16px;border:2px solid var(--ink);background:#fff;font-size:15.5px;line-height:1.45}
+  .da-reveal.is-ok{background:#dcfce7;border-color:#15803d;color:#14532d}
+  .da-reveal.is-ko{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+  .da-reveal p{margin:0}
+  .da-tag{display:inline-block;padding:2px 8px;margin-right:6px;border:1.5px solid currentColor;font:800 12px ui-monospace,monospace;letter-spacing:.06em;vertical-align:1px}
+  .da-state{font-weight:800;margin-right:6px}
+
+  .da-next-row{margin:14px 0 0}
+  .da-next{width:100%;min-height:52px;padding:12px 18px;border:2px solid var(--ink);background:var(--acc);color:var(--ink);font:800 16px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .da-next:hover{filter:brightness(1.03)}
+  .da-next:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .da-next:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+  /* Écran final */
+  .da-end{background:#fff;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:24px 20px}
+  .da-score-box{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:16px;border-bottom:1.5px solid var(--ink)}
+  .da-score-num{font-size:clamp(42px,11vw,60px);font-weight:900;line-height:1;letter-spacing:-.03em}
+  .da-score-num span{font-size:.46em;color:var(--mut);font-weight:700}
+  .da-share-quote{margin:16px 0 12px;padding:12px 14px;background:var(--bg);border:1.5px dashed var(--ink);font:700 16px ui-monospace,monospace;color:var(--ink)}
+  .da-end-actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin:0 0 22px}
+  .da-share-status{margin:-12px 0 18px;font:700 13px ui-monospace,monospace;color:#15803d;min-height:18px}
+
+  /* Les trois signes */
+  .da-signs{padding:18px 18px 16px;border:2px solid var(--ink);background:#faf8f3}
+  .da-signs h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+  .da-signs ol{margin:0;padding-left:20px}
+  .da-signs li{margin:0 0 8px;font-size:15.5px;line-height:1.45}
+  .da-signs li:last-child{margin-bottom:0}
+  .da-rule{margin:14px 0 0;padding-top:12px;border-top:1.5px solid var(--ink);font-size:15.5px}
+  .da-rule p{margin:0 0 6px;line-height:1.45;font-weight:600}
+  .da-rule p:first-child{font-weight:800}
+  .da-rule p:last-child{margin-bottom:0}
+
+  @media(max-width:440px){
+    .da-wrap{padding:16px 4.5vw 36px}
+    .da-msg-body{padding:18px 14px 16px}
+    .da-bubble{padding:15px 14px}
+    .da-actions{grid-template-columns:1fr;gap:10px}
+    .da-end-actions{grid-template-columns:1fr}
+  }
+
+  /* Détecteur d’arnaque intégré dans la page : pas de marges doubles */
+  .da-wrap.da-embed{max-width:none;padding:0;margin:26px 0 0}
 </style>
 </head>
 <body>
 <main id="main" class="cf-wrap">
   <div class="cf-top"><p class="kicker">Finance · Six épisodes</p></div>
   <h1 class="cf-title">Culture financière</h1>
-  <p class="cf-lead">Six épisodes courts sur l’argent : ce qu’il devient quand on le laisse, ce qu’il perd quand les prix montent, et ce qu’il faut savoir avant de signer. Chaque épisode répond à une question précise, et sa vidéo prendra place ici.</p>
+  <p class="cf-lead">Six épisodes courts sur l’argent : ce qu’il devient quand on le laisse, ce qu’il perd quand les prix montent, et ce qu’il faut savoir avant de signer. Chaque épisode répond à une question précise, et se lit en quelques minutes.</p>
 
-  <ol class="cf-list">
+  <ol class="cf-list" id="episodes">
     <li class="cf-ep">
       <p class="cf-n">Épisode 1</p>
       <h2>Les intérêts composés</h2>
       <p class="cf-p">Un placement rapporte un peu, et l’année suivante ce sont les gains qui rapportent à leur tour. C’est pour ça que la durée compte souvent plus que la somme de départ. L’épisode montre ce mécanisme, et pourquoi le résultat dépend du taux, du temps, et du fait de laisser les gains en place au lieu de les retirer.</p>
-      <div class="cf-video" role="img" aria-label="Vidéo de l’épisode 1 : à venir"><span><b>▶</b>Vidéo à venir</span></div>
+      <!-- Épisode 1 : le lecteur vidéo se place ici quand le film existe. -->
     </li>
 
     <li class="cf-ep">
       <p class="cf-n">Épisode 2</p>
       <h2>L’inflation</h2>
       <p class="cf-p">Les prix montent, et une somme gardée telle quelle achète un peu moins chaque année, sans que personne ne t’ait rien pris. L’épisode explique comment on mesure cette hausse, et pourquoi elle ne veut pas dire la même chose pour un loyer, un pain ou un téléphone.</p>
-      <div class="cf-video" role="img" aria-label="Vidéo de l’épisode 2 : à venir"><span><b>▶</b>Vidéo à venir</span></div>
+      <!-- Épisode 2 : le lecteur vidéo se place ici quand le film existe. -->
     </li>
 
     <li class="cf-ep">
       <p class="cf-n">Épisode 3</p>
       <h2>Le premier salaire</h2>
       <p class="cf-p">Entre ce qui est annoncé et ce qui arrive sur le compte, il y a les cotisations, le transport, le logement et les habitudes. L’épisode apprend à lire une fiche de paie et à décider, avant de dépenser, quelle part part de côté. Les montants dépendent du contrat et du pays : le but est de savoir les lire, pas de les deviner.</p>
-      <div class="cf-video" role="img" aria-label="Vidéo de l’épisode 3 : à venir"><span><b>▶</b>Vidéo à venir</span></div>
+      <!-- Épisode 3 : le lecteur vidéo se place ici quand le film existe. -->
     </li>
 
     <li class="cf-ep">
       <p class="cf-n">Épisode 4</p>
       <h2>La carte bancaire</h2>
       <p class="cf-p">Une carte, c’est un compte derrière un morceau de plastique. L’épisode suit un paiement de bout en bout : l’autorisation, le débit, le différé, et ce qu’il faut faire quand une carte est perdue ou qu’un prélèvement ne correspond à rien. Les plafonds et les frais dépendent de la banque et du contrat.</p>
-      <div class="cf-video" role="img" aria-label="Vidéo de l’épisode 4 : à venir"><span><b>▶</b>Vidéo à venir</span></div>
+      <!-- Épisode 4 : le lecteur vidéo se place ici quand le film existe. -->
     </li>
 
     <li class="cf-ep">
       <p class="cf-n">Épisode 5</p>
       <h2>Les arnaques</h2>
       <p class="cf-p">Une urgence, un paiement avant de recevoir, une promesse trop belle : un seul de ces signes suffit pour s’arrêter. L’épisode donne les trois réflexes : s’arrêter, ne jamais partager un code et ne jamais payer depuis le message, puis vérifier par un canal officiel cherché soi-même.</p>
-      <div class="cf-video" role="img" aria-label="Vidéo de l’épisode 5 : à venir"><span><b>▶</b>Vidéo à venir</span></div>
-      <p class="cf-more"><a href="arnaque.html">Tester le détecteur d’arnaque →</a></p>
+      <!-- Épisode 5 : le lecteur vidéo se place ici quand le film existe. -->
+      <p class="cf-more"><a href="#arnaque">Tester le détecteur d’arnaque →</a></p>
     </li>
 
     <li class="cf-ep">
       <p class="cf-n">Épisode 6</p>
       <h2>Les assurances</h2>
       <p class="cf-p">Une assurance ne rembourse pas tout : elle couvre ce qui est écrit au contrat, à partir d’un certain montant et sauf ce qui est exclu. L’épisode explique le risque, la franchise et les exclusions, pour qu’on sache ce qu’on achète vraiment. Ce que ça coûte dépend du contrat et de ce qui est assuré.</p>
-      <div class="cf-video" role="img" aria-label="Vidéo de l’épisode 6 : à venir"><span><b>▶</b>Vidéo à venir</span></div>
+      <!-- Épisode 6 : le lecteur vidéo se place ici quand le film existe. -->
     </li>
   </ol>
 
-  <p class="cf-note"><strong>Aucun chiffre sur cette page, et c’est volontaire.</strong>Un taux, un salaire ou une cotisation dépendent de la banque, du contrat et du pays, et changent avec le temps. Chaque épisode dit de quoi le résultat dépend, pour que tu puisses le vérifier toi-même plutôt que de retenir un nombre qui sera faux dans un an.</p>
+<p class="cf-note"><strong>Aucun chiffre sur cette page, et c’est volontaire.</strong>Un taux, un salaire ou une cotisation dépendent de la banque, du contrat et du pays, et changent avec le temps. Chaque épisode dit de quoi le résultat dépend, pour que tu puisses le vérifier toi-même plutôt que de retenir un nombre qui sera faux dans un an.</p>
+
+  <section id="arnaque" class="da-wrap da-embed" aria-labelledby="arnaque-title">
+  <div class="da-top">
+    <p class="kicker">Finance · 10 cartes</p>
+    <span class="da-count" id="daCount" aria-live="polite">1 / 10</span>
+  </div>
+  <h2 class="da-title" id="arnaque-title">Détecteur d’arnaque</h2>
+
+  <div class="da-track" id="daTrack" aria-label="Progression"></div>
+
+  <noscript>
+    <div class="da-card"><div class="da-msg-body"><p>Ce test a besoin de JavaScript pour fonctionner.</p></div></div>
+  </noscript>
+
+  <section id="daPlay" aria-label="Carte en cours" hidden>
+    <article class="da-card">
+      <div class="da-msg-head">
+        <span><span class="da-dot" aria-hidden="true"></span><span id="daChannel">Message</span></span>
+        <span>maintenant</span>
+      </div>
+      <div class="da-msg-body">
+        <p class="da-bubble" id="daMsg"></p>
+        <div class="da-actions" role="group" aria-label="Ta décision">
+          <button type="button" class="da-btn trust" id="daTrust">Je fais confiance</button>
+          <button type="button" class="da-btn refuse" id="daRefuse">Je refuse</button>
+        </div>
+        <div class="da-reveal" id="daReveal" role="status" aria-live="polite" hidden></div>
+        <div class="da-next-row" id="daNextRow" hidden>
+          <button type="button" class="da-next" id="daNext">Carte suivante →</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="daEnd" class="da-end" aria-label="Résultat final" hidden>
+    <div class="da-score-box">
+      <p class="kicker" style="margin:0">Score final</p>
+      <div class="da-score-num" id="daScoreNum">0 <span>/ 10</span></div>
+    </div>
+
+    <p class="da-share-quote" id="daShareText"></p>
+
+    <div class="da-end-actions">
+      <button type="button" class="da-next" id="daShareBtn">Partager mon score</button>
+      <button type="button" class="da-btn" id="daReplay">Rejouer</button>
+    </div>
+    <p class="da-share-status" id="daShareStatus" role="status" aria-live="polite"></p>
+
+    <aside class="da-signs" aria-labelledby="daSignsTitle">
+      <h2 id="daSignsTitle">Les trois signes</h2>
+      <ol>
+        <li>Une urgence : « maintenant », « dans 24 h », « places limitées ».</li>
+        <li>Un paiement avant de recevoir, ou un code qu'on te demande.</li>
+        <li>Une promesse trop belle : un prix trop bas, un rendement garanti, un cadeau.</li>
+      </ol>
+      <div class="da-rule">
+        <p>Un seul signe suffit : arrête-toi.</p>
+        <p>Ne partage jamais un code, et ne paie jamais depuis le message.</p>
+        <p>Vérifie par un canal officiel que tu as trouvé toi-même, jamais par le lien du message.</p>
+      </div>
+    </aside>
+  </section>
+</section>
 </main>
+<script>
+(function () {
+  'use strict';
+
+  var CARDS = [
+    {
+      channel: 'SMS · Cadeau',
+      text: '« 🎉 Félicitations ! Tu as gagné un iPhone 17. Pour le recevoir, règle 49 DH de frais de livraison. »',
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: 'on ne paie jamais pour recevoir un cadeau.'
+    },
+    {
+      channel: 'Message · Sécurité',
+      text: '« Ton compte sera suspendu dans 24 h. Confirme ton mot de passe ici : [lien]. »',
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: "l'urgence et le lien. Aucun service sérieux ne demande ton mot de passe par message."
+    },
+    {
+      channel: 'SMS · Banque',
+      text: "« Bonjour, c'est ta banque. Donne-nous le code à 6 chiffres reçu par SMS pour sécuriser ton compte. »",
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: 'ce code est la clé de ton compte. Il ne se donne à personne, jamais, même à sa banque.'
+    },
+    {
+      channel: 'Petite annonce',
+      text: '« Je vends ma PS5 encore sous emballage, 900 DH. Paiement par virement avant envoi. »',
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: "prix trop bas pour être vrai, et paiement avant de voir l'objet."
+    },
+    {
+      channel: 'Message privé',
+      text: '« 300 DH par jour pour liker des vidéos depuis ton téléphone. Envoie tes coordonnées bancaires pour être payé. »',
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: "un employeur n'a pas besoin de tes coordonnées bancaires pour te recruter."
+    },
+    {
+      channel: 'Offre · Investissement',
+      text: '« Investis 1 000 DH, on te garantit 10 % par mois. Places limitées. »',
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: "un rendement garanti n'existe pas. Et la rareté sert à t'empêcher de réfléchir."
+    },
+    {
+      channel: 'SMS · Livraison',
+      text: '« Ton colis est bloqué à la douane. Règle 25 DH ici pour le débloquer. »',
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: "le faux colis. Tu n'as rien commandé, et une douane ne se paie pas par lien."
+    },
+    {
+      channel: 'Support · Jeux',
+      text: '« Salut, je suis de la plateforme de jeux. Ton compte a été piraté, donne-moi ton code de vérification pour le récupérer. »',
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: 'celui qui te demande ton code de vérification est celui qui veut entrer.'
+    },
+    {
+      channel: 'Boutique en ligne',
+      text: '« Le vendeur accepte le paiement à la livraison, et sa boutique a 4,6 étoiles sur 2 000 avis. »',
+      scam: false,
+      verdict: 'PLUTÔT SÛR',
+      flaw: "aucune. Paiement à la livraison et réputation vérifiable : c'est le bon réflexe."
+    },
+    {
+      channel: 'Nouveau numéro',
+      text: "« Un ami de ton école t'écrit d'un nouveau numéro : prête-moi 200 DH, je te rends demain. »",
+      scam: true,
+      verdict: 'ARNAQUE',
+      flaw: 'nouveau numéro, urgence et argent. Appelle-le sur son ancien numéro avant de répondre.'
+    }
+  ];
+
+  var idx = 0;
+  var score = 0;
+  var answered = false;
+  var results = [];
+
+  var elCount = document.getElementById('daCount');
+  var elTrack = document.getElementById('daTrack');
+  var elPlay = document.getElementById('daPlay');
+  var elEnd = document.getElementById('daEnd');
+  var elChannel = document.getElementById('daChannel');
+  var elMsg = document.getElementById('daMsg');
+  var btnTrust = document.getElementById('daTrust');
+  var btnRefuse = document.getElementById('daRefuse');
+  var elReveal = document.getElementById('daReveal');
+  var elNextRow = document.getElementById('daNextRow');
+  var btnNext = document.getElementById('daNext');
+  var elScoreNum = document.getElementById('daScoreNum');
+  var elShareText = document.getElementById('daShareText');
+  var btnShare = document.getElementById('daShareBtn');
+  var elShareStatus = document.getElementById('daShareStatus');
+  var btnReplay = document.getElementById('daReplay');
+
+  function renderTrack() {
+    elTrack.innerHTML = '';
+    for (var i = 0; i < CARDS.length; i++) {
+      var seg = document.createElement('span');
+      seg.className = 'da-seg';
+      if (i < results.length) {
+        seg.className += results[i] ? ' ok' : ' ko';
+      } else if (i === idx && elEnd.hidden && results.length < CARDS.length) {
+        seg.className += ' cur';
+      }
+      elTrack.appendChild(seg);
+    }
+  }
+
+  function renderCard() {
+    answered = false;
+    var c = CARDS[idx];
+    elPlay.hidden = false;
+    elEnd.hidden = true;
+    elCount.textContent = (idx + 1) + ' / ' + CARDS.length;
+    elChannel.textContent = c.channel;
+    elMsg.textContent = c.text;
+
+    btnTrust.disabled = false;
+    btnRefuse.disabled = false;
+    btnTrust.className = 'da-btn trust';
+    btnRefuse.className = 'da-btn refuse';
+
+    elReveal.hidden = true;
+    elReveal.className = 'da-reveal';
+    elReveal.innerHTML = '';
+    elNextRow.hidden = true;
+    btnNext.textContent = idx === CARDS.length - 1 ? 'Voir mon score →' : 'Carte suivante →';
+    renderTrack();
+  }
+
+  function pick(choiceRefuse) {
+    if (answered) return;
+    answered = true;
+    var c = CARDS[idx];
+    var correct = (choiceRefuse === c.scam);
+    if (correct) score++;
+    results.push(correct);
+
+    btnTrust.disabled = true;
+    btnRefuse.disabled = true;
+    var pickedBtn = choiceRefuse ? btnRefuse : btnTrust;
+    pickedBtn.className += correct ? ' picked-ok' : ' picked-ko';
+
+    elReveal.className = 'da-reveal ' + (correct ? 'is-ok' : 'is-ko');
+    elReveal.innerHTML = '';
+    var p = document.createElement('p');
+
+    var tag = document.createElement('span');
+    tag.className = 'da-tag';
+    tag.textContent = c.verdict;
+    p.appendChild(tag);
+
+    var st = document.createElement('span');
+    st.className = 'da-state';
+    st.textContent = correct ? 'Bien vu.' : (c.scam ? 'Piégé.' : 'Raté.');
+    p.appendChild(st);
+
+    var tx = document.createTextNode('Faille : ' + c.flaw);
+    p.appendChild(tx);
+
+    elReveal.appendChild(p);
+    elReveal.hidden = false;
+    elNextRow.hidden = false;
+    renderTrack();
+    btnNext.focus({ preventScroll: true });
+  }
+
+  function shareSentence(n) {
+    return "J'ai déjoué " + n + ' ' + (n > 1 ? 'arnaques' : 'arnaque') + ' sur ' + CARDS.length + '.';
+  }
+
+  function showEnd() {
+    elPlay.hidden = true;
+    elEnd.hidden = false;
+    elCount.textContent = score + ' / ' + CARDS.length;
+    elScoreNum.innerHTML = score + ' <span>/ ' + CARDS.length + '</span>';
+    elShareText.textContent = '« ' + shareSentence(score) + ' »';
+    elShareStatus.textContent = '';
+    renderTrack();
+  }
+
+  function copyFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function shareScore() {
+    var line = shareSentence(score);
+    var shareUrl = 'https://lab.laatigue.com/finance/culture-financiere.html#arnaque';
+    var full = line + ' ' + shareUrl;
+
+    if (navigator.share) {
+      navigator.share({ title: "Détecteur d'arnaque · Le Labo", text: line, url: shareUrl })
+        .then(function () { elShareStatus.textContent = 'Score partagé.'; })
+        .catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          fallbackCopy(full);
+        });
+      return;
+    }
+    fallbackCopy(full);
+  }
+
+  function fallbackCopy(full) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(full).then(
+        function () { elShareStatus.textContent = 'Texte copié : prêt à coller.'; },
+        function () {
+          elShareStatus.textContent = copyFallback(full)
+            ? 'Texte copié : prêt à coller.'
+            : 'Sélectionne le texte ci-dessus pour le copier.';
+        }
+      );
+    } else {
+      elShareStatus.textContent = copyFallback(full)
+        ? 'Texte copié : prêt à coller.'
+        : 'Sélectionne le texte ci-dessus pour le copier.';
+    }
+  }
+
+  function reset() {
+    idx = 0;
+    score = 0;
+    results = [];
+    renderCard();
+  }
+
+  btnTrust.addEventListener('click', function () { pick(false); });
+  btnRefuse.addEventListener('click', function () { pick(true); });
+  btnNext.addEventListener('click', function () {
+    if (idx < CARDS.length - 1) {
+      idx++;
+      renderCard();
+    } else {
+      showEnd();
+    }
+  });
+  btnShare.addEventListener('click', shareScore);
+  btnReplay.addEventListener('click', reset);
+
+  document.addEventListener('keydown', function (e) {
+    if (elPlay.hidden) return;
+    if (!answered) {
+      if (e.key === '1' || e.key === 'ArrowLeft') pick(false);
+      else if (e.key === '2' || e.key === 'ArrowRight') pick(true);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (document.activeElement !== btnNext) {
+        e.preventDefault();
+        btnNext.click();
+      }
+    }
+  });
+
+  renderCard();
+})();
+</script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
