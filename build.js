@@ -155,7 +155,7 @@ if(fs.existsSync('_site/p')){for(const f of fs.readdirSync('_site/p')){if(!/\.ht
 const ETUDE_BODY='<section class="et-gate" id="etGate" hidden><div class="et-box"><p class="kicker">Espace privé</p><h1>Mon coin d’étude</h1><p class="lead">Accès réservé. Entre le code d’accès que tu as reçu.</p><form id="etForm" class="et-form" autocomplete="off"><label for="etCode">Code d’accès</label><input id="etCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><p class="et-wait" id="etWait" hidden>Vérification du code… quelques secondes.</p><p class="et-err" id="etErr" role="alert"></p><button class="et-btn" id="etBtn" type="submit">Entrer</button></form><noscript><p>Cet espace a besoin de JavaScript.</p></noscript></div></section><div id="etApp" hidden></div>';
 fs.writeFileSync('_site/etude/index.html',page('Espace privé',ETUDE_BODY,'../','etude','<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="etude.css">','<script src="etude-config.js"></script><script src="etude.js"></script>',{desc:'Espace privé.',path:'etude/'}));
 // --- sitemap.xml et robots.txt : seules les pages publiées y figurent
-const urls=['','animations.html','echecs.html','sciences.html','art.html','gaming.html','enigmes.html','echecs/marshall-1912.html','echecs/robot.html','sciences/physique.html','sciences/le-de.html','sciences/ville-intelligente.html','sciences/etats-de-l-eau.html','sciences/embrayage.html','sciences/lecons.html','sciences/defis.html','sciences/mots-fleches/','ville-maths/','serie.html','finance/culture-financiere.html','soft-skills/',...posts.map(p=>`articles/${p.slug}.html`)];
+const urls=['','animations.html','echecs.html','sciences.html','art.html','gaming.html','enigmes.html','echecs/marshall-1912.html','echecs/robot.html','sciences/physique.html','sciences/le-de.html','sciences/ville-intelligente.html','sciences/etats-de-l-eau.html','sciences/embrayage.html','sciences/lecons.html','sciences/defis.html','sciences/mots-fleches/','ville-maths/','serie.html','finance/culture-financiere.html','soft-skills/','privacy',...posts.map(p=>`articles/${p.slug}.html`)];
 // --- Données structurées (JSON-LD) pour les moteurs de recherche : aucune donnée personnelle
 {const ld=o=>'<script type="application/ld+json">'+JSON.stringify(o).replace(/</g,'\\u003c')+'<\/script>';
 const PUB={Labo:{'@type':'Organization',name:'Le Labo',url:SITE}};
@@ -175,6 +175,55 @@ for(const [f,o] of Object.entries(blocks)){const p='_site/'+f;let h=fs.readFileS
  if(!h.includes('</head>'))throw new Error('JSON-LD : </head> introuvable dans '+f);
  h=h.replace('</head>',ld(o)+'</head>');fs.writeFileSync(p,h);}
 console.log('JSON-LD :',Object.keys(blocks).length,'pages');}
+// --- Politique de confidentialité : privacy.html, servie par GitHub Pages à l’adresse /privacy (HTTP 200 direct). Page web normale, hors application des jeux.
+const PRIVACY_CSS=`<style>.pv h2{font-size:1.25em;margin:1.6em 0 .5em}.pv ul{padding-left:1.3em;margin:.4em 0 1em}.pv li{margin:.35em 0}.pv a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}.pv .pv-back{margin-top:2em}</style>`;
+const PRIVACY_BODY=`<nav class="crumb" aria-label="Fil d’Ariane" data-en-aria-label="Breadcrumb"><a href="index.html"${EN('Home')}>Accueil</a><span aria-hidden="true"> › </span><span aria-current="page"${EN('Privacy')}>Confidentialité</span></nav><article class="sec post pv"><p class="kicker"${EN('Le Labo · Privacy')}>Le Labo · Confidentialité</p><h1${EN('Privacy policy')}>Politique de confidentialité</h1>
+<p class="src"${EN('Last updated: 22 December 2026')}>Dernière mise à jour : 22 décembre 2026</p>
+<p${EN('Le Labo is a small website for discovery: chess, maths, physics, drawing, video editing and educational games. This page explains, simply, how the site and the <strong>le LaboTG</strong> application handle data.')}>Le Labo est un petit site de découverte : échecs, maths, physique, dessin, montage vidéo et jeux éducatifs. Cette page explique simplement comment le site et l’application <strong>le LaboTG</strong> traitent les données.</p>
+<h2${EN('Visitors to lab.laatigue.com')}>Les visiteurs de lab.laatigue.com</h2>
+<ul>
+<li${EN('No account is needed to browse the site or play the games.')}>Aucun compte n’est nécessaire pour visiter le site ou jouer.</li>
+<li${EN('The site sets no advertising or tracking cookies.')}>Le site ne dépose aucun cookie publicitaire ni cookie de suivi.</li>
+<li${EN('The site does not collect, share or sell visitors’ personal data, and has no contact form.')}>Le site ne collecte, ne partage et ne vend aucune donnée personnelle de ses visiteurs, et ne comporte aucun formulaire de contact.</li>
+</ul>
+<h2${EN('Visit statistics')}>Statistiques de visite</h2>
+<p${EN('The site uses <strong>Cloudflare Web Analytics</strong>, without cookies, solely to obtain anonymous, aggregate visit statistics (pages viewed, countries, traffic sources). These statistics do not identify visitors.')}>Le site utilise <strong>Cloudflare Web Analytics</strong>, sans cookies, uniquement pour obtenir des statistiques de visite anonymes et agrégées (pages consultées, pays, sources de visite). Ces statistiques n’identifient pas les visiteurs.</p>
+<h2${EN('Data stored in your browser')}>Données enregistrées dans votre navigateur</h2>
+<p${EN('The educational games and the language switcher may save progress, scores or preferences (for example French or English) only locally in your browser (<code>localStorage</code>). This information is never sent to a server, and you can delete it at any time by clearing this site’s data in your browser settings.')}>Les jeux éducatifs et le bouton de langue peuvent enregistrer une progression, des scores ou des préférences (par exemple le français ou l’anglais) uniquement dans votre navigateur (<code>localStorage</code>). Ces informations ne sont jamais envoyées à un serveur, et vous pouvez les effacer à tout moment en supprimant les données de ce site dans les réglages de votre navigateur.</p>
+<h2${EN('The le LaboTG application and YouTube API Services')}>L’application le LaboTG et les services API YouTube</h2>
+<p${EN('<strong>le LaboTG</strong> is a personal tool that uses <strong>YouTube API Services</strong> solely so that the channel owner can manage and publish content on the project’s YouTube channel.')}><strong>le LaboTG</strong> est un outil personnel qui utilise les <strong>services API YouTube</strong> (YouTube API Services) uniquement pour permettre au propriétaire de la chaîne de gérer et de publier le contenu de la chaîne YouTube du projet.</p>
+<ul>
+<li${EN('Access granted through Google sign-in (OAuth) is strictly limited to the owner’s own channel.')}>L’accès accordé par la connexion Google (OAuth) est strictement limité à la chaîne du propriétaire.</li>
+<li${EN('le LaboTG does not access, collect, store, transfer or sell data belonging to third-party users.')}>le LaboTG n’accède à aucune donnée d’utilisateurs tiers, et n’en collecte, n’en stocke, n’en transfère et n’en vend aucune.</li>
+<li${EN('le LaboTG complies with the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including its Limited Use requirements.')}>le LaboTG respecte la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">politique de Google relative aux données utilisateur des services API</a> (Google API Services User Data Policy), y compris ses exigences d’utilisation limitée (Limited Use).</li>
+</ul>
+<p${EN('By using YouTube, you are also subject to Google’s and YouTube’s own rules:')}>L’utilisation de YouTube est également soumise aux règles de Google et de YouTube :</p>
+<ul>
+<li><a href="https://policies.google.com/privacy" rel="noopener"${EN('Google Privacy Policy')}>Politique de confidentialité de Google</a></li>
+<li><a href="https://www.youtube.com/t/terms" rel="noopener"${EN('YouTube Terms of Service')}>Conditions d’utilisation de YouTube</a></li>
+<li><a href="https://myaccount.google.com/permissions" rel="noopener"${EN('Manage or revoke access granted to apps from your Google Account')}>Gérer ou révoquer les accès accordés aux applications depuis votre compte Google</a></li>
+</ul>
+<h2${EN('Changes to this policy')}>Modifications de cette politique</h2>
+<p${EN('This page may be updated if the site or the le LaboTG application changes. The date of the latest update appears at the top of the page.')}>Cette page peut être mise à jour si le site ou l’application le LaboTG évolue. La date de la dernière mise à jour figure en haut de la page.</p>
+<h2${EN('Contact')}>Contact</h2>
+<p${EN('For any question or request about privacy: ')}>Pour toute question ou demande concernant la confidentialité : </p><p><a href="mailto:el.laatigue@gmail.com">el.laatigue@gmail.com</a></p>
+<p class="pv-back"><a href="index.html"${EN('← Back to Le Labo')}>← Retour au Labo</a></p>
+</article>`;
+fs.writeFileSync('_site/privacy.html',page('Politique de confidentialité',PRIVACY_BODY,'','',PRIVACY_CSS,'',{titleEn:'Privacy policy',desc:'Politique de confidentialité de Le Labo : aucune donnée personnelle collectée, statistiques anonymes sans cookies, et l’outil personnel le LaboTG pour la chaîne YouTube du projet.',path:'privacy'}));
+// --- Lien « Confidentialité » dans le pied de page des pages publiques (sauf /etude/, les pages privées /p/ et la redirection finance/arnaque.html)
+{const LINK='<a href="/privacy" data-en="Privacy">Confidentialité</a>';const FOOT='<footer><span data-en="© 2026 Le Labo · Site supervised by a parent">© 2026 Le Labo · Site supervisé par un parent</span>';
+const pages=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.name.endsWith('.html'))pages.push(p)}})('_site');
+let added=0,made=0;for(const p of pages){const rel=path.relative('_site',p).split(path.sep).join('/');
+ if(rel.startsWith('etude/')||rel.startsWith('p/')||rel==='finance/arnaque.html')continue;
+ let h=fs.readFileSync(p,'utf8');const before=h;
+ if(h.includes('href="/privacy"'))continue;
+ if(h.includes('</footer>')){const i=h.lastIndexOf('</footer>'),j=h.lastIndexOf('<footer',i);const open=h.slice(j,h.indexOf('>',j)+1),f=h.slice(j,i);
+  if(/\sdata-(en|ar)=/.test(open)){const k=i+'</footer>'.length;h=h.slice(0,k)+' · '+LINK+h.slice(k);}
+  else h=h.slice(0,i)+(f.includes(' · ')||/^<footer>\s*<span/.test(f)?' · ':' ')+LINK+(f.endsWith('\n')?'\n  ':'')+h.slice(i);
+  added++;}
+ else if(h.includes('</main>')){h=h.replace('</main>','</main>'+FOOT+' · '+LINK+'</footer>');made++;}
+ if(h!==before)fs.writeFileSync(p,h);}
+console.log('Confidentialité : lien ajouté dans',added,'pieds de page existants ;',made,'pieds de page ajoutés');}
 fs.writeFileSync('_site/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync('_site/robots.txt',`User-agent: *\nAllow: /\nDisallow: /etude/\nSitemap: ${SITE}sitemap.xml\n`);
 // --- Mode hors-ligne (PWA) : sw.js garde une liste légère écrite à la main (sans /etude/) ; la VERSION est recalculée à chaque build
