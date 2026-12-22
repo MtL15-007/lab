@@ -11,6 +11,8 @@
  * code : code montré sur la carte de fin de la vidéo (S- puis 6 caractères, jamais 0 ni 1).
  *        Il est fixé AVANT le rendu : après publication, on ne peut plus l'ajouter sans re-rendre.
  *        Il ne voyage que par l'outil QR (outils/qr-shorts.html), jamais par le lien de serie.html.
+ * sheet : (facultatif) false quand le short n'a pas encore de fiche de cours dans le catalogue
+ *        (sciences/lecons.html). La carte de serie.html n'affiche alors que « Jouer la mission ».
  */
 (function () {
   'use strict';
@@ -23,7 +25,9 @@
     { n: 3, id: 'mtc3', yt: 'tQ9gG0HcA7A', t: 'Étude d’une fonction parabole' },
     { n: 4, id: 'm1b1', yt: 'ljxVN5ZaZQc', t: 'Suites arithmétiques et géométriques' },
     { n: 5, id: 'p5', yt: '91KT-Ai-ckw', label: 'Ville · 01', t: 'Feux rouges ou rond-point ? La géométrie d’un carrefour' },
-    { n: 6, id: 'p6', yt: 'gZL3DYxxMg4', label: 'Ville · 02', t: 'Électrique ou thermique en ville : où part l’énergie ?' }
+    { n: 6, id: 'p6', yt: 'gZL3DYxxMg4', label: 'Ville · 02', t: 'Électrique ou thermique en ville : où part l’énergie ?' },
+    { n: 7, id: 'm5', yt: 'pc0ZX8cH4Xg', label: 'Ville des Maths · #01', sheet: false,
+      t: 'Le raccourci du parc : le théorème de Pythagore' }
   ];
 
   /* Codes : un short peut porter un code (champ code + reward ci-dessus) ; la liste ci-dessous
