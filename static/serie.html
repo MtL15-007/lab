@@ -7,25 +7,26 @@
 <title>La série vidéo — Le Labo</title>
 <link rel="stylesheet" href="style.css">
 <style>
-.serie{list-style:none;padding:0;margin:18px 0 0}
-.serie li{background:#fff;border:1px solid #ddd3c2;border-radius:14px;padding:16px 18px;margin:0 0 14px}
-.serie .sn{margin:0;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#6b655b;font-weight:700}
-.serie h2{margin:2px 0 12px;font-size:19px;line-height:1.25}
-.serie .sl{display:flex;flex-wrap:wrap;gap:8px;margin:0}
-.serie .sl a{display:inline-block;padding:11px 14px;min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #2f5d50;color:#2f5d50;text-decoration:none;font-weight:700;font-size:14px;line-height:20px}
-.serie .sl a:first-child{background:#2f5d50;color:#fff}
-.serie .sl a:hover{opacity:.85}
-.serie .sl a:focus-visible{outline:3px solid #2f5d50;outline-offset:2px}
-@media(max-width:430px){.serie .sl a{flex:1 1 100%;text-align:center}}
-.serie .splayer{position:relative;aspect-ratio:16/9;background:#0d1220;border-radius:10px;overflow:hidden;margin:0 0 12px}
-.serie .splay{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#0d1220;cursor:pointer}
-.serie .splay img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s}
-.serie .splay:hover img{opacity:.88}
-.serie .splay .tri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);pointer-events:none}
-.serie .splay:focus-visible{outline:3px solid #2f5d50;outline-offset:-3px}
-.serie .siframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.serie .syt{margin:10px 0 0;font-size:13.5px}
-.serie .syt a{color:#2f5d50;font-weight:600}
+.serie-bloc{margin:26px 0 0}
+.serie-titre{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#6b655b;font-weight:700;margin:0 0 10px}
+.serie-liste{list-style:none;padding:0;margin:0}
+.serie-liste>li{background:#fff;border:1px solid #ddd3c2;border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.serie-liste h2{margin:2px 0 12px;font-size:19px;line-height:1.25}
+.serie-liste .sl{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.serie-liste .sl a{display:inline-block;padding:11px 14px;min-height:44px;box-sizing:border-box;border-radius:10px;border:1px solid #2f5d50;color:#2f5d50;text-decoration:none;font-weight:700;font-size:14px;line-height:20px}
+.serie-liste .sl a:first-child{background:#2f5d50;color:#fff}
+.serie-liste .sl a:hover{opacity:.85}
+.serie-liste .sl a:focus-visible{outline:3px solid #2f5d50;outline-offset:2px}
+@media(max-width:430px){.serie-liste .sl a{flex:1 1 100%;text-align:center}}
+.serie-liste .splayer{position:relative;aspect-ratio:16/9;background:#0d1220;border-radius:10px;overflow:hidden;margin:0 0 12px}
+.serie-liste .splay{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#0d1220;cursor:pointer}
+.serie-liste .splay img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s}
+.serie-liste .splay:hover img{opacity:.88}
+.serie-liste .splay .tri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65);pointer-events:none}
+.serie-liste .splay:focus-visible{outline:3px solid #2f5d50;outline-offset:-3px}
+.serie-liste .siframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.serie-liste .syt{margin:10px 0 0;font-size:13.5px}
+.serie-liste .syt a{color:#2f5d50;font-weight:600}
 </style>
 </head>
 <body>
@@ -34,7 +35,7 @@
 <p class="crumb" style="margin:0 0 6px"><a href="gaming.html" data-en="← Gaming &amp; Videos">← Gaming &amp; Vidéos</a></p>
 <h1 data-en="The Le Labo video series">La série vidéo du Labo</h1>
 <p data-en="Every short, in order, with its mission in the 3D game and its lesson sheet.">Chaque short, dans l’ordre, avec sa mission dans le jeu 3D et sa fiche de cours.</p>
-<ol class="serie" id="serieList"></ol>
+<div id="serieList"></div>
 <noscript><p>La liste a besoin de JavaScript. Les vidéos sont sur la chaîne YouTube Le Labo, et le jeu sur <a href="ville-maths/">Ville des Maths 3D</a>.</p></noscript>
 </section>
 </main>
@@ -47,8 +48,13 @@
   var list = document.getElementById('serieList');
   var S = Array.isArray(window.VILLE_SERIE) ? window.VILLE_SERIE : [];
   if (!list || !S.length) return;
-  var h = '';
-  S.forEach(function (e) {
+  var SERIES = [
+    { k: 'labo', nom: L('Labo', 'Labo') },
+    { k: 'ville', nom: L('Ville', 'Ville') },
+    { k: 'ville-des-maths', nom: L('Ville des Maths', 'Ville des Maths') }
+  ];
+  /* Une carte par short : la série est portée par le titre de section, pas par la carte. */
+  function carte(e) {
     var t = esc(e.t), id = encodeURIComponent(e.yt);
     /* Les liens de la carte dépendent de ce qui existe vraiment : la mission (e.id) et sa
        fiche de cours, sauf quand le short n'en a pas encore (e.sheet === false). */
@@ -57,19 +63,28 @@
       links += '<a href="ville-maths/?m=' + encodeURIComponent(e.id) + '">▶ ' + L('Jouer la mission', 'Play the mission') + '</a>';
       if (e.sheet !== false) links += '<a href="sciences/lecons.html#' + encodeURIComponent(e.id) + '">📖 ' + L('La fiche de cours', 'The lesson sheet') + '</a>';
     }
-    h += '<li>'
+    var h = '<li>'
       + '<div class="splayer" data-yt="' + esc(e.yt) + '" data-t="' + t + '">'
       + '<button type="button" class="splay" aria-label="' + esc(L('Lire la vidéo : ', 'Play the video: ') + e.t) + '">'
       + '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'
       + '<span class="tri" aria-hidden="true">▶</span>'
       + '</button></div>'
-      + '<p class="sn">' + esc(e.label || (L('Short', 'Short') + ' ' + e.n)) + '</p>'
       + '<h2>' + t + '</h2>'
       + (links ? '<p class="sl">' + links + '</p>' : '')
       + '<p class="syt"><a href="https://youtu.be/' + id + '" rel="noopener">' + L('Ouvrir sur YouTube ↗', 'Open on YouTube ↗') + '</a></p>'
       + '</li>';
+    return h;
+  }
+  var html = '';
+  SERIES.forEach(function (serie) {
+    var items = S.filter(function (e) { return (e.serie || 'labo') === serie.k; });
+    if (!items.length) return;
+    html += '<section class="serie-bloc" aria-labelledby="serie-' + serie.k + '">'
+      + '<h2 class="serie-titre" id="serie-' + serie.k + '">' + esc(serie.nom) + '</h2>'
+      + '<ol class="serie-liste">' + items.map(carte).join('') + '</ol>'
+      + '</section>';
   });
-  list.innerHTML = h;
+  list.innerHTML = html;
 
   /* La vignette vient de YouTube ; si elle ne charge pas, on essaie la petite, puis on garde le ▶ seul. */
   Array.prototype.forEach.call(list.querySelectorAll('.splay'), function (btn) {
