@@ -22,7 +22,7 @@ const PRECACHE = [
   '/sciences/le-de.css',
   '/sciences/le-de.js',
   '/sciences/le-de-film.css',
-  '/sciences/le-de-film.js',
+  '/sciences/media/le-de-22s-poster.jpg',
   '/sciences/le-de-film.jpg',
   '/jeux/',
   '/ville-maths/',
