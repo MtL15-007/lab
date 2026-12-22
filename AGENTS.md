@@ -143,6 +143,7 @@ Mettre ce tableau à jour en début et en fin de travail.
 | Branche | Assistant | Sujet | État |
 |---|---|---|---|
 | `claude/regles-communes` | Claude | Ce fichier, partie commune aux deux dépôts | Demande de fusion n° 27, à relire par le père |
+| `claude/retrait-audio` | Claude | Retrait de `static/audio/mtc1.mp3` du dépôt (commentaire mis à jour dans `build.js`) | Demande de fusion à relire par le père |
 | `instinct/corrections-fiches` | Instinct | Fiche Δ : signe de a et cas a < 0 ; chiffre des 90 % (accidents corporels graves) | Demande de fusion n° 41, à relire par le père |
 | `instinct/eau-etats` | Instinct | Page « Où est passée la glace ? » (énigme du samedi) et ses liens | Demande de fusion n° 43, à relire par le père |
 | `claude/lecons-corrections` | Claude | Corrections de la page des leçons de main (quiz, sections, labo de la tangente, nombre de fiches) + mode hors ligne et boîte à idées masquée | Demande de fusion n° 28, à relire par le père. Porte ce même fichier. Mise à jour avec `main` le 18 décembre 2026, sans conflit |

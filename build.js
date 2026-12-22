@@ -47,7 +47,7 @@ const row=(p,root)=>`<li><a href="${root}articles/${p.slug}.html"><span class="t
 function copyStatic(src,dest){fs.mkdirSync(dest,{recursive:true});for(const ent of fs.readdirSync(src,{withFileTypes:true})){const from=path.join(src,ent.name),to=path.join(dest,ent.name);if(ent.isDirectory())copyStatic(from,to);else fs.copyFileSync(from,to);}}
 fs.rmSync('_site',{recursive:true,force:true});fs.mkdirSync('_site/articles',{recursive:true});
 copyStatic('static','_site');
-// Audio privé : le fichier reste dans le dépôt (static/audio/mtc1.mp3) mais n'est pas publié sur le site.
+// Sécurité : aucun enregistrement audio privé ne doit être publié, même si ce fichier revenait un jour dans static/audio/.
 fs.rmSync('_site/audio/mtc1.mp3',{force:true});
 const board=Array.from({length:16},(_,i)=>`<span class="${((i>>2)+i)%2?'d':'l'}${i===6?' k':''}${i===13?' o':''}">${i===6?'♞':''}</span>`).join('');
 const VBTN=`<button type="button" class="vbtn" id="vBtn" aria-label="Mettre la vidéo en pause"><span class="vi" aria-hidden="true">⏸</span><span class="vt">Pause</span></button>`;
