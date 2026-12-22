@@ -5,6 +5,14 @@
 (function () {
   'use strict';
   const L = (mission, practice, icon, fr, en) => ({ id: mission, mission, practice, icon, fr, en });
+  /* Effort demandé par chaque fiche : 1 = on y arrive vite, 2 = ça demande du travail,
+     3 = ça résiste. Ce n'est pas un niveau scolaire et ce n'est pas une note :
+     AGENTS.md, section 5, interdit les noms de classe ou de cycle sur le site. */
+  var EFFORT = {
+    mtc1: 2, mtc2: 2, mtc3: 2, m1b1: 2, m1b2: 3, m1b3: 3, m2b1: 3, m2b2: 3, m2b3: 3,
+    p3: 1, ptc1: 1, ptc2: 1, p5: 2, p6: 2, p1b1: 2, p2b1: 3, p2b2: 2, p2b3: 3,
+    c4: 1, c7: 1, c8: 1, c9: 2, c1b1: 2, c1b2: 3, c2b1: 2, c2b2: 3, c2b3: 3
+  };
   window.VILLE_LESSONS = [
     /* ===================== MATHS ===================== */
     L('mtc1', 'm2a3', '📐',
@@ -90,5 +98,5 @@
     L('c2b3', 'c7', '🔌',
       { t: 'Piles et quantité d’électricité', idea: 'Une pile fait circuler des électrons. La charge Q débitée permet de compter les moles d’électrons, puis la masse de métal déposée.', f: 'Q = I × Δt · n(e⁻) = Q ÷ F (F = 96 500 C/mol) · Cu²⁺ + 2 e⁻ → Cu', ex: { q: 'I = 0,5 A pendant 3 860 s. Masse de cuivre déposée ? (M = 63,5 g/mol)', s: ['Q = 0,5 × 3 860 = 1 930 C.', 'n(e⁻) = 1 930 ÷ 96 500 = 0,02 mol, donc n(Cu) = 0,01 mol.', 'm = 0,01 × 63,5 = 0,635 g.'] }, tip: '2 électrons pour 1 atome de cuivre.' },
       { t: 'Cells and electric charge', idea: 'A cell makes electrons flow. The charge Q delivered lets you count the moles of electrons, then the mass of metal deposited.', f: 'Q = I × Δt · n(e⁻) = Q ÷ F (F = 96,500 C/mol) · Cu²⁺ + 2 e⁻ → Cu', ex: { q: 'I = 0.5 A for 3,860 s. Mass of copper deposited? (M = 63.5 g/mol)', s: ['Q = 0.5 × 3,860 = 1,930 C.', 'n(e⁻) = 1,930 ÷ 96,500 = 0.02 mol, so n(Cu) = 0.01 mol.', 'm = 0.01 × 63.5 = 0.635 g.'] }, tip: '2 electrons for 1 copper atom.' })
-  ];
+  ].map(function (l) { l.effort = EFFORT[l.id] || 2; return l; });
 })();
