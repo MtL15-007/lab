@@ -50,6 +50,13 @@
   var h = '';
   S.forEach(function (e) {
     var t = esc(e.t), id = encodeURIComponent(e.yt);
+    /* Les liens de la carte dépendent de ce qui existe vraiment : la mission (e.id) et sa
+       fiche de cours, sauf quand le short n'en a pas encore (e.sheet === false). */
+    var links = '';
+    if (e.id) {
+      links += '<a href="ville-maths/?m=' + encodeURIComponent(e.id) + '">▶ ' + L('Jouer la mission', 'Play the mission') + '</a>';
+      if (e.sheet !== false) links += '<a href="sciences/lecons.html#' + encodeURIComponent(e.id) + '">📖 ' + L('La fiche de cours', 'The lesson sheet') + '</a>';
+    }
     h += '<li>'
       + '<div class="splayer" data-yt="' + esc(e.yt) + '" data-t="' + t + '">'
       + '<button type="button" class="splay" aria-label="' + esc(L('Lire la vidéo : ', 'Play the video: ') + e.t) + '">'
@@ -58,10 +65,7 @@
       + '</button></div>'
       + '<p class="sn">' + esc(e.label || (L('Short', 'Short') + ' ' + e.n)) + '</p>'
       + '<h2>' + t + '</h2>'
-      + '<p class="sl">'
-      + '<a href="ville-maths/?m=' + encodeURIComponent(e.id) + '">▶ ' + L('Jouer la mission', 'Play the mission') + '</a>'
-      + '<a href="sciences/lecons.html#' + encodeURIComponent(e.id) + '">📖 ' + L('La fiche de cours', 'The lesson sheet') + '</a>'
-      + '</p>'
+      + (links ? '<p class="sl">' + links + '</p>' : '')
       + '<p class="syt"><a href="https://youtu.be/' + id + '" rel="noopener">' + L('Ouvrir sur YouTube ↗', 'Open on YouTube ↗') + '</a></p>'
       + '</li>';
   });
