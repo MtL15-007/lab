@@ -9,9 +9,11 @@
 :root{--bg:#f3efe6;--ink:#141414;--mut:#555;--acc:#e8a33d;--blue:#1f3fbf;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(#00000009 1px,transparent 1px),linear-gradient(90deg,#00000009 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 5vw;background:var(--bg);border-bottom:2px solid var(--ink)}
-header a{color:var(--ink);font-weight:700;text-decoration:none;padding:10px 0}
+.crumb{margin:0 0 6px;font:13px ui-monospace,monospace}
+.crumb a{color:var(--ink);font-weight:700;text-decoration:none;display:inline-block;padding:6px 0}
 main{max-width:1100px;margin:0 auto;padding:28px 5vw 48px}
+footer{background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:22px 5vw;margin-top:48px;font:12px ui-monospace,monospace}
+footer a{color:#fff}
 h1{font-size:clamp(36px,7vw,64px);line-height:1;letter-spacing:-.03em;margin:0 0 .3em}
 h2{font-size:28px;line-height:1.2;margin:0 0 4px}
 .lead{max-width:44ch;margin:0}
@@ -48,8 +50,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </head>
 <body>
 <noscript><p style="max-width:60ch;margin:24px 5vw;padding:14px 16px;border:2px solid #141414;background:#fff">Cette page a besoin de JavaScript pour afficher l’échiquier et les cinq ouvertures. / This page needs JavaScript to show the chessboard and the five openings.</p></noscript>
-<header><a href="https://lab.laatigue.com/echecs.html" id="back"></a><button type="button" class="btn" id="lang"></button></header>
 <main>
+<p class="crumb"><a href="https://lab.laatigue.com/echecs.html" id="back"></a></p>
 <h1 id="h1"></h1><p class="lead" id="lead"></p>
 <div class="bar" id="tabs"></div>
 <div class="lay">
@@ -61,6 +63,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </div>
 <p class="by" id="by"></p>
 </main>
+<footer><span data-en="© 2026 Le Labo · Site supervised by a parent">© 2026 Le Labo · Site supervisé par un parent</span></footer>
 <script>
 /* DATA:START — m = [départ+arrivée, notation anglaise, explication FR, explication EN].
    camp : camp joué à l'entraînement. mot : commentaire personnel [FR, EN] ; vide = rien ne s'affiche. */
@@ -220,14 +223,13 @@ $('again').onclick=function(){start(mode);};$('flip').onclick=function(){flip=!f
 O.forEach(function(o){var t=document.createElement('button');t.type='button';t.className='btn';t.onclick=function(){choose(o);};$('tabs').appendChild(t);});
 function paint(){
  document.documentElement.lang=lang;document.title=L('Cinq ouvertures · Le Labo','Five openings · Le Labo');
- var T={back:['← Échecs · Le Labo','← Chess · Le Labo'],lang:['English','Français'],h1:['Cinq ouvertures','Five openings'],
+ var T={back:['← Échecs','← Chess'],h1:['Cinq ouvertures','Five openings'],
  lead:['Apprends la ligne, comprends chaque coup, puis rejoue-la de mémoire.','Learn the line, understand each move, then replay it from memory.'],
  prev:['← Retour','← Back'],next:['Suivant →','Next →'],hint:['Indice','Hint'],again:['Recommencer','Restart'],flip:['Retourner','Flip'],learn:['Apprendre','Learn'],train:['S’entraîner','Practise'],
  by:['Outil préparé avec un assistant IA. Il existe d’autres bons coups dans chaque position : cette page apprend une ligne par ouverture.','Tool prepared with an AI assistant. There are other good moves in each position: this page teaches one line per opening.']};
  for(var k in T)$(k).textContent=L(T[k][0],T[k][1]);
  $('board').setAttribute('aria-label',L('Échiquier','Chessboard'));
  [].forEach.call($('tabs').children,function(t,k){t.textContent=L(O[k].n[0],O[k].n[1]);});choose(op);}
-$('lang').onclick=function(){var t=lang==='en'?'fr':'en';if(window.LABO&&window.LABO.set){window.LABO.set(t);return;}lang=t;try{localStorage.setItem(KEY,lang);}catch(e){}paint();};
 paint();
 })();
 </script>
