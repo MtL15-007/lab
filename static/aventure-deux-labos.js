@@ -1,5 +1,5 @@
 /* L'aventure des deux labos — la partie du Labo (le site de Taha).
-   1. Chez Ghaith (YayaCode), le joueur réussit le niveau « Le couloir secret » du robot et reçoit un code.
+   1. Chez YayaCode, le joueur réussit le niveau « Le couloir secret » du robot et reçoit un code.
    2. Ici, dans Le coin des énigmes, ce code ouvre l'« Énigme secrète » : trois épreuves.
    3. À la fin : une carte de réussite et le bouton « Défier un ami ».
    Rien n'est envoyé : pas de compte, pas de serveur. La progression reste dans le navigateur.
@@ -9,8 +9,8 @@
    - EPREUVES : pour chaque épreuve, la question, deux indices et la solution en français (fr) et
      en anglais (en), et la réponse (un nombre entier).
      Règle de la famille : on montre les indices avant la solution.
-   - EMPREINTE : l'empreinte du code secret que donne le robot de Ghaith. Le code lui-même n'est
-     écrit que chez Ghaith (site/js/aventure.js de YayaCode). Si vous changez de code tous les deux :
+   - EMPREINTE : l'empreinte du code secret que donne le robot de YayaCode. Le code lui-même n'est
+     écrit que chez YayaCode (site/js/aventure.js). Si vous changez de code tous les deux :
      node tools/aventure-empreinte.js "LE-NOUVEAU-CODE"   puis collez le résultat ici. */
 (function () {
   'use strict';
@@ -97,7 +97,7 @@
   var head =
     '<div class="top"><span class="mono">' + L('Énigme secrète', 'Secret riddle') + '</span><span class="pill av-pill">' + L('AVENTURE', 'ADVENTURE') + '</span></div>' +
     '<h2>' + L('🗝️ L’aventure des deux labos', '🗝️ The two-labs adventure') + '</h2>';
-  var note = '<p class="av-note">' + L('Défi préparé par un assistant, en attendant celui de Taha et Ghaith.', 'Challenge prepared by an assistant, until Taha and Ghaith write their own.') + '</p>';
+  var note = '<p class="av-note">' + L('Défi préparé par un assistant, en attendant celui de Taha et YayaCode.', 'Challenge prepared by an assistant, until Taha and YayaCode write their own.') + '</p>';
 
   function render() {
     if (!st.ouvert) return renderLock();
@@ -107,8 +107,8 @@
 
   function renderLock() {
     zone.innerHTML = head +
-      '<p>' + L('Cette énigme est fermée par un code secret. Le code est caché chez Ghaith : guide son robot jusqu’à l’étoile du niveau « Le couloir secret ».',
-        'This riddle is locked by a secret code. The code is hidden on Ghaith’s site: guide his robot to the star in the level “Le couloir secret” (the secret corridor).') + '</p>' +
+      '<p>' + L('Cette énigme est fermée par un code secret. Le code est caché chez YayaCode : guide son robot jusqu’à l’étoile du niveau « Le couloir secret ».',
+        'This riddle is locked by a secret code. The code is hidden on YayaCode’s site: guide its robot to the star in the level “Le couloir secret” (the secret corridor).') + '</p>' +
       '<p><a href="' + DEPART + '" target="_blank" rel="noopener">' + L('Aller chercher le code sur YayaCode →', 'Get the code on YayaCode →') + '</a></p>' +
       '<form class="lock av-form" autocomplete="off"><label>' + L('Code secret', 'Secret code') +
       ' <input type="text" class="av-code-in" autocapitalize="characters" spellcheck="false" maxlength="40" required></label> ' +
@@ -118,7 +118,7 @@
       ev.preventDefault();
       sha256(norm(inp.value)).then(function (h) {
         if (h === EMPREINTE) { st.ouvert = 1; st.i = 0; st.res = []; save(); render(); focusZone(); }
-        else { fb.className = 'fb bad'; fb.textContent = L('Ce n’est pas le bon code. Vérifie les lettres, ou retourne voir le robot de Ghaith.', 'That’s not the right code. Check the letters, or go back to Ghaith’s robot.'); inp.focus(); }
+        else { fb.className = 'fb bad'; fb.textContent = L('Ce n’est pas le bon code. Vérifie les lettres, ou retourne voir le robot de YayaCode.', 'That’s not the right code. Check the letters, or go back to YayaCode’s robot.'); inp.focus(); }
       }, function () {
         fb.className = 'fb bad'; fb.textContent = L('Ce navigateur ne sait pas vérifier le code. Essaie avec un navigateur à jour.', 'This browser can’t check the code. Try an up-to-date browser.');
       });
@@ -186,7 +186,7 @@
       '<p class="mono">' + L('Carte de réussite', 'Achievement card') + '</p>' +
       '<p class="av-titre">🏅 ' + titre + '</p>' +
       '<p>' + stars(t, max) + ' <strong>' + t + ' / ' + max + '</strong> ' + L('étoiles', 'stars') + '</p>' +
-      '<p>' + L('Code du couloir secret trouvé chez Ghaith, trois épreuves relevées chez Taha.', 'Secret corridor code found on Ghaith’s site, three trials completed on Taha’s.') + '</p>' +
+      '<p>' + L('Code du couloir secret trouvé chez YayaCode, trois épreuves relevées chez Taha.', 'Secret corridor code found on YayaCode’s site, three trials completed on Taha’s.') + '</p>' +
       '<p class="av-note">' + date + '</p></div>' +
       '<div class="btns"><button type="button" class="av-share">' + L('🤝 Défier un ami', '🤝 Challenge a friend') + '</button>' +
       '<button type="button" class="av-again">' + L('Rejouer les épreuves', 'Replay the trials') + '</button></div>' + note;
