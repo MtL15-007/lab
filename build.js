@@ -12,7 +12,7 @@ const NB_LECONS=(()=>{const w={};new Function('window',fs.readFileSync('static/v
 const SITE='https://lab.laatigue.com/';
 const YT='https://www.youtube.com/@leLaboTaha'; // Chaîne YouTube du Labo : tant que cette adresse est remplie, le bouton « ▶ Chaîne YouTube » apparaît dans la barre du haut (pages générées et pages autonomes). Vider la chaîne pour le masquer.
 const DESC_DEFAULT='Carnet de laboratoire : échecs, sciences, art et jeux.';
-const YAYACODE='https://yayacode.laatigue.com/code.html'; // site de Ghaith
+const YAYACODE='https://yayacode.laatigue.com/code.html'; // site YayaCode
 const SALONS='https://salons.laatigue.com/'; // salons privés (accès sur invitation)
 const CATS={echecs:['Échecs','Analyses de parties, problèmes tactiques et répertoire d’ouvertures.','♞'],sciences:['Maths & Physique','Énigmes, démonstrations visuelles et physique appliquée aux jeux.','∑'],art:['Art numérique','Carnet de croquis, dessins numériques et étapes de création.','✎'],gaming:['Gaming & Vidéos','Coulisses des tournages, critiques de jeux et astuces.','🎮']};
 // Version anglaise (bouton « English » de la barre du haut, script static/labo-lang.js) : [nom, description]
