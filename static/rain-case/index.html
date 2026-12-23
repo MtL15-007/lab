@@ -63,6 +63,7 @@
 .rc-soon{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);font:700 12px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#f2b950}
 .rc-soon i{width:9px;height:9px;border-radius:50%;background:#f2b950;animation:rcBlink 1.4s ease-in-out infinite}
 @keyframes rcBlink{50%{opacity:.25}}
+.rc-player video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#000}
 .rc-frame{position:absolute;inset:0;width:100%;height:100%;border:0}
 .rc-body{padding:20px 22px 22px}
 .rc-n{margin:0;font:700 12px ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#9aa3b5}
@@ -254,10 +255,15 @@
 
 <script>
 /* Épisodes de « L'affaire de la pluie ».
-   Pour publier un épisode : mettre dans yt l'identifiant de la vidéo YouTube (non répertoriée),
-   les 11 caractères après « v= » ou après « youtu.be/ ». Une adresse YouTube complète marche aussi.
-   Tant que yt est vide, l'épisode s'affiche avec son image et « Bientôt ici », sans lecteur.
-   Épisode suivant : copier le bloc, puis changer n, les titres, le résumé, la durée, l'image et yt. */
+   Le film est servi par son hébergeur, jamais depuis le dépôt : l'adresse de base ci-dessous est
+   le seul endroit à changer le jour où les films changent de serveur. Chaque épisode donne son
+   nom de fichier dans src ; l'adresse complète est RAIN_CASE_MEDIA_BASE + src.
+   Tant que RAIN_CASE_MEDIA_BASE est vide, l'épisode garde son lecteur YouTube (yt), et si yt est
+   vide aussi il s'affiche avec son image et « Bientôt ici », sans lecteur.
+   Pour publier un épisode : renseigner src (nom du fichier) et/ou yt (identifiant YouTube à
+   11 caractères, ou une adresse YouTube complète). Épisode suivant : copier le bloc, puis changer
+   n, les titres, le résumé, la durée, l'image, src et yt. */
+window.RAIN_CASE_MEDIA_BASE = ''; /* ex. 'https://media.laatigue.com/labo-media/' */
 window.RAIN_CASE_EPISODES = [
   {
     n: 1,
@@ -268,6 +274,7 @@ window.RAIN_CASE_EPISODES = [
     altEn: 'An open notebook: a drawing of Taha on the left, a clock showing 7:40 on the right.',
     sum: 'Après le club d’échecs, Taha ramasse le carnet qu’un vieil homme a laissé tomber sous la pluie. Le carnet annonçait le vol de la coupe de l’école à 7 h 40. L’inspectrice Noura y reconnaît le dossier d’un inspecteur disparu depuis trente ans, mais l’inspecteur en chef Daoud veut classer l’affaire.',
     sumEn: 'After chess club, Taha picks up the notebook an old man dropped in the rain. The notebook foretold the theft of the school trophy at 7:40. Inspector Noura recognises in it the file of an inspector who vanished thirty years ago, but Chief Inspector Daoud wants the case closed.',
+    src: 'rain-case-ep01-web.mp4', /* copie web H.264 servie par l'hébergeur des films */
     yt: 'oCpJsj8OZXA' /* épisode 1 « Le carnet », vidéo non répertoriée */
   }
 ];
@@ -277,6 +284,13 @@ window.RAIN_CASE_EPISODES = [
   var L = (window.LABO && window.LABO.L) ? window.LABO.L : function (f) { return f; };
   var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  /* Adresse complète du film d'un épisode, ou '' tant que l'hébergeur n'est pas renseigné. */
+  function mediaUrl(name) {
+    var base = String(window.RAIN_CASE_MEDIA_BASE || '').trim();
+    if (!base || !name) return '';
+    return base.replace(/\/?$/, '/') + String(name).replace(/^\//, '');
+  }
+
   /* Accepte un identifiant (11 caractères) ou une adresse YouTube ; renvoie '' si rien de valable. */
   function ytId(v) {
     v = String(v || '').trim();
@@ -315,11 +329,17 @@ window.RAIN_CASE_EPISODES = [
   var RING = '<span class="rc-ring" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3.5v17l14-8.5z"/></svg></span>';
   if (list && E.length) {
     list.innerHTML = E.map(function (e) {
-      var id = ytId(e.yt), title = L(e.fr, e.en);
-      var img = '<img src="' + esc(e.img) + '" alt="' + esc(id ? '' : L(e.alt, e.altEn)) + '" width="960" height="536" loading="lazy" decoding="async">';
-      var player = id
-        ? '<div class="rc-player" data-yt="' + esc(id) + '" data-t="' + esc(title) + '"><button type="button" class="rc-play" aria-label="' + esc(L('Lire l’épisode ', 'Play episode ') + e.n + ' : ' + title) + '">' + img + RING + '</button></div>'
-        : '<div class="rc-player">' + img + '<span class="rc-soon"><i aria-hidden="true"></i>' + L('Bientôt ici', 'Coming soon') + '</span></div>';
+      var id = ytId(e.yt), src = mediaUrl(e.src), title = L(e.fr, e.en);
+      var label = esc(L('Lire l’épisode ', 'Play episode ') + e.n + ' : ' + title);
+      var img = '<img src="' + esc(e.img) + '" alt="' + esc((id || src) ? '' : L(e.alt, e.altEn)) + '" width="960" height="536" loading="lazy" decoding="async">';
+      /* Film servi par son hébergeur : lecteur natif, affiche avant tout octet de vidéo.
+         preload="none" et aucune adresse dans le balisage : le navigateur ne demande rien
+         tant que le visiteur n'a pas cliqué sur l'affiche. */
+      var player = src
+        ? '<div class="rc-player" data-media="' + esc(src) + '" data-t="' + esc(title) + '"><video controls preload="none" playsinline poster="' + esc(e.img) + '" width="960" height="536" aria-label="' + label + '"></video><button type="button" class="rc-play" aria-label="' + label + '">' + img + RING + '</button></div>'
+        : id
+          ? '<div class="rc-player" data-yt="' + esc(id) + '" data-t="' + esc(title) + '"><button type="button" class="rc-play" aria-label="' + label + '">' + img + RING + '</button></div>'
+          : '<div class="rc-player">' + img + '<span class="rc-soon"><i aria-hidden="true"></i>' + L('Bientôt ici', 'Coming soon') + '</span></div>';
       return '<article class="rc-ep rv" id="ep' + e.n + '">' + player
         + '<div class="rc-body"><p class="rc-n">' + L('Épisode ', 'Episode ') + e.n + ' · ' + esc(e.dur) + '</p>'
         + '<h3>' + esc(title) + '</h3>'
@@ -328,10 +348,24 @@ window.RAIN_CASE_EPISODES = [
         + (id ? '<p><a href="https://youtu.be/' + encodeURIComponent(id) + '" rel="noopener">' + L('Ouvrir sur YouTube ↗', 'Open on YouTube ↗') + '</a></p>' : '')
         + '</div></article>';
     }).join('') + '<p class="rc-next rv">' + L('L’épisode suivant arrivera ici.', 'The next episode will appear here.') + '</p>';
-    /* Aucun script YouTube n'est chargé avant le clic : le clic remplace l'image par le lecteur (youtube-nocookie). */
+    /* Aucun octet de vidéo ni script YouTube n'est chargé avant le clic.
+       Film servi par l'hébergeur : le clic donne son adresse au lecteur natif et lance la lecture.
+       Sinon le clic remplace l'image par le lecteur YouTube (youtube-nocookie). */
     Array.prototype.forEach.call(list.querySelectorAll('.rc-play'), function (btn) {
       btn.addEventListener('click', function () {
-        var wrap = btn.parentNode, f = document.createElement('iframe');
+        var wrap = btn.parentNode;
+        if (wrap.getAttribute('data-media')) {
+          var v = wrap.querySelector('video');
+          if (v) {
+            if (!v.getAttribute('src')) v.setAttribute('src', wrap.getAttribute('data-media'));
+            wrap.removeChild(btn);
+            var pr = v.play();
+            if (pr && pr.catch) pr.catch(function () {});
+            if (sound.on) sound.toggle();
+            return;
+          }
+        }
+        var f = document.createElement('iframe');
         f.className = 'rc-frame';
         f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(wrap.getAttribute('data-yt')) + '?rel=0&autoplay=1';
         f.title = wrap.getAttribute('data-t') || '';
