@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Les sept nouvelles merveilles du monde dans sept boules à neige emboîtées, de 15 cm jusqu’à la taille d’un proton.">
+<title>Sept merveilles emboîtées · Le Labo</title>
+<style>
+:root{--bg:#f3efe6;--ink:#141414;--mut:#555;--acc:#e8a33d;--blue:#1f3fbf;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(#00000009 1px,transparent 1px),linear-gradient(90deg,#00000009 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.crumb{color:var(--ink);font:700 13px ui-monospace,monospace;text-decoration:none;padding:10px 0}
+main{max-width:1100px;margin:0 auto;padding:16px 5vw 48px}
+h1{font-size:clamp(34px,7vw,64px);line-height:1;letter-spacing:-.03em;margin:.2em 0 .3em;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 8px}
+.lead{max-width:52ch;margin:0 0 22px}
+button{font:inherit;color:var(--ink);cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:2px solid var(--ink);background:#fff;padding:7px 14px;font-weight:700;border-radius:8px}
+.btn.primary{background:var(--ink);color:#fff}.btn:disabled{opacity:.4;cursor:not-allowed}
+.lay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+#cv{display:block;width:100%;aspect-ratio:1;border:2px solid var(--ink);border-radius:8px;background:#e9dcc3}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px}
+.dots button{border:1px solid var(--ink);border-left-width:0;background:#fff;font:700 14px ui-monospace,monospace;padding:0}
+.dots button:first-child{border-left-width:1px;border-radius:8px 0 0 8px}.dots button:last-child{border-radius:0 8px 8px 0}
+.dots button[aria-current]{background:var(--acc)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:#fff;border:1px solid var(--ink);padding:18px 20px}
+.k{font:13px ui-monospace,monospace;color:var(--mut);margin:0}
+#size{font-size:clamp(30px,6vw,44px);font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:4px 0;font-variant-numeric:tabular-nums}
+#city{margin:14px 0 4px;font-size:20px;line-height:1.3}
+#ar{margin:0;font-size:20px;font-weight:700;text-align:left}#hist{margin:10px 0}#fact{margin:0;border-top:1px solid var(--ink);padding-top:10px}.lay .card{min-height:28em}
+.quiz{margin-top:44px}.quiz .card{margin-top:16px}.quiz .card p{margin:0 0 12px}
+.hint{border-left:4px solid var(--acc);padding-left:12px}
+.res{font-weight:700;margin-top:12px!important}
+.how{margin-top:44px;max-width:68ch}.how p{margin:0 0 12px}
+.note{font-size:14px;color:var(--mut)}
+footer{background:var(--ink);color:#fff;padding:22px 5vw;font:12px ui-monospace,monospace}footer a{color:#fff}
+@media(max-width:760px){.lay{grid-template-columns:minmax(0,1fr);gap:16px}.lay .card{min-height:31em}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="crumb" href="../sciences.html" data-t="back"></a><button class="btn" id="lang" type="button"></button></div>
+<h1 data-t="title"></h1>
+<p class="lead" data-t="lead"></p>
+<div class="lay">
+ <div>
+  <canvas id="cv" role="img"></canvas>
+  <div class="dots" id="dots"></div>
+  <input type="range" id="z" min="0" max="6" step="0.005" value="0">
+  <div class="bar"><button class="btn primary" id="down" type="button" data-t="down"></button><button class="btn" id="up" type="button" data-t="up"></button><button class="btn" id="shake" type="button" data-t="shake"></button></div>
+ </div>
+ <div class="card">
+  <p class="k" data-t="sizeLabel"></p>
+  <p id="size"></p>
+  <p class="k" id="sci"></p>
+  <h2 id="city"></h2>
+  <p id="ar" lang="ar" dir="rtl"></p>
+  <p class="k" id="place"></p>
+  <p id="hist"></p>
+  <p id="fact"></p>
+ </div>
+</div>
+<section class="quiz"><h2 data-t="quizT"></h2><p class="lead" data-t="quizL"></p><div id="quiz"></div></section>
+<section class="how"><h2 data-t="howT"></h2><p data-t="how1"></p><p data-t="how2"></p><p data-t="how3"></p><p class="note" data-t="credit"></p></section>
+</main>
+<footer><a href="../index.html">Le Labo</a></footer>
+<script>
+'use strict';
+const T={
+fr:{back:'← Maths & Physique',title:'Sept merveilles emboîtées',lead:'Les sept nouvelles merveilles du monde, chacune dans une boule à neige cachée au cœur de la précédente et 200 fois plus petite. Plonge : en six étapes, tu passes de ta main à la taille d’un proton.',down:'Plonger ↓',up:'Remonter ↑',shake:'Secouer',sizeLabel:'Largeur de la boule, à ce zoom',quizT:'Quatre défis',quizL:'Cherche d’abord. L’indice vient avant la solution.',howT:'Pourquoi ça va si vite ?',how1:'À chaque étape, on divise par 200. Après six étapes, on a divisé par 200 × 200 × 200 × 200 × 200 × 200, soit 6,4 × 10¹³ : soixante-quatre mille milliards. Multiplier ou diviser toujours par le même nombre s’appelle une évolution géométrique.',how2:'Les vraies boules s’arrêteraient bien avant la fin : le verre est fait d’atomes, on ne peut donc pas fabriquer une boule plus petite qu’eux. Les tailles des boules sont justes, les dessins sont simplifiés.',how3:'Cette liste vient d’un vote mondial organisé par une fondation privée, New7Wonders, et annoncé à Lisbonne le 7 juillet 2007. L’UNESCO n’y a pas participé : elle tient sa propre liste du patrimoine mondial.',credit:'Idée de départ : une expérience de boules à neige emboîtées partagée sur X par @edwinarbus. Dessins et code refaits pour Le Labo avec l’aide d’une IA.',hint:'Un indice',sol:'La solution',ok:'Exact ! ',no:'Pas encore. Essaie autrement ou demande un indice.',slider:'Niveau de zoom',globe:'Boule',sw:'English',alt:'Boule à neige : '},
+en:{back:'← Maths & Physics',title:'Seven nested wonders',lead:'The New Seven Wonders of the World, each in a snow globe hidden at the heart of the one before and 200 times smaller. Dive in: six steps take you from your hand to the size of a proton.',down:'Dive ↓',up:'Go back up ↑',shake:'Shake',sizeLabel:'Width of the globe at this zoom',quizT:'Four challenges',quizL:'Try first. The hint comes before the solution.',howT:'Why does it go so fast?',how1:'Each step divides by 200. After six steps we have divided by 200 × 200 × 200 × 200 × 200 × 200, or 6.4 × 10¹³: sixty-four trillion. Always multiplying or dividing by the same number is called a geometric progression.',how2:'Real globes would stop long before the end: glass is made of atoms, so you cannot make a globe smaller than them. The globe sizes are accurate; the drawings are simplified.',how3:'This list comes from a worldwide vote run by a private foundation, New7Wonders, and announced in Lisbon on 7 July 2007. UNESCO took no part: it keeps its own World Heritage List.',credit:'Starting idea: a nested snow globe experiment shared on X by @edwinarbus. Drawings and code redone for Le Labo with the help of an AI.',hint:'A hint',sol:'The solution',ok:'Correct! ',no:'Not yet. Try another answer or ask for a hint.',slider:'Zoom level',globe:'Globe',sw:'Français',alt:'Snow globe: '}};
+const W=[ // nom, lieu et date, histoire, taille
+{ar:"سور الصين العظيم",
+ fr:["La Grande Muraille", "Chine · dès le VIIe s. av. J.-C.", "Plusieurs murailles, bâties par des dynasties successives. Avec toutes ses branches, l’ensemble mesure 21 196 km. La plupart des parties visibles datent des Ming (1368–1644).", "La boule tient dans tes deux mains. Au centre de l’étoile, un point minuscule : c’est la suivante."],
+ en:["The Great Wall", "China · from the 7th c. BC", "Several walls, built by successive dynasties. With all its branches it measures 21,196 km. Most of what is visible dates from the Ming (1368–1644).", "The globe fits in your two hands. At the centre of the star is a tiny dot: the next one."]},
+{ar:"البتراء",
+ fr:["Pétra", "Jordanie · cité nabatéenne", "Les Nabatéens ont taillé ses façades directement dans la roche rose. La plus célèbre, ici, s’appelle le Khazneh, « le Trésor ».", "La boule a la taille d’un gros grain de sable, encore visible à l’œil nu."],
+ en:["Petra", "Jordan · Nabataean city", "The Nabataeans carved its façades straight into the rose-red rock. The most famous, shown here, is the Khazneh, “the Treasury”.", "The globe is the size of a coarse grain of sand, still visible to the naked eye."]},
+{ar:"الكولوسيوم",
+ fr:["Le Colisée", "Italie, Rome · vers 80", "Cet amphithéâtre accueillait les combats de gladiateurs. Vu du ciel, il ne forme pas un cercle mais une ellipse.", "La boule mesure la moitié d’un globule rouge. Il faut maintenant un microscope."],
+ en:["The Colosseum", "Italy, Rome · around AD 80", "This amphitheatre hosted gladiator fights. Seen from above, it is not a circle but an ellipse.", "The globe is half the size of a red blood cell. Now you need a microscope."]},
+{ar:"تشيتشن إيتزا",
+ fr:["Chichén Itzá", "Mexique · VIIIe–XIIe siècle", "La pyramide maya de Kukulcán a quatre escaliers, un par face. Le nombre total de ses marches cache un secret : cherche-le dans le défi 4.", "La boule est un peu plus petite qu’un ribosome, la machine qui fabrique les protéines dans nos cellules."],
+ en:["Chichén Itzá", "Mexico · 8th–12th century", "The Maya pyramid of Kukulcán has four stairways, one per side. The total number of steps hides a secret: find it in challenge 4.", "The globe is a little smaller than a ribosome, the machine that makes proteins in our cells."]},
+{ar:"ماتشو بيتشو",
+ fr:["Machu Picchu", "Pérou · vers 1450", "Cette cité inca est perchée à 2 430 m d’altitude, sur une crête des Andes. Ses terrasses retiennent la terre sur la pente.", "La boule a presque la taille d’un atome d’hydrogène. À partir d’ici, aucune boule en verre ne pourrait exister."],
+ en:["Machu Picchu", "Peru · around 1450", "This Inca city sits 2,430 m above sea level on a ridge in the Andes. Its terraces hold the soil on the slope.", "The globe is almost the size of a hydrogen atom. From here on, no glass globe could exist."]},
+{ar:"تاج محل",
+ fr:["Le Taj Mahal", "Inde, Agra · dès 1632", "L’empereur moghol Shah Jahan a fait construire ce mausolée de marbre blanc pour son épouse, Mumtaz Mahal. Sa façade est un modèle de symétrie.", "Nous sommes à l’intérieur de l’atome, qui est surtout du vide. La boule reste environ 280 fois plus large qu’un proton."],
+ en:["The Taj Mahal", "India, Agra · from 1632", "The Mughal emperor Shah Jahan had this white marble mausoleum built for his wife, Mumtaz Mahal. Its façade is a model of symmetry.", "We are inside the atom, which is mostly empty. The globe is still about 280 times wider than a proton."]},
+{ar:"تمثال المسيح الفادي",
+ fr:["Le Christ rédempteur", "Brésil, Rio · 1931", "La plus jeune des sept. Avec son socle, la statue atteint 38 m et domine la baie de Rio de Janeiro.", "La boule est à peine plus large qu’un proton. Et dans son étoile ? À toi d’imaginer une huitième merveille."],
+ en:["Christ the Redeemer", "Brazil, Rio · 1931", "The youngest of the seven. With its pedestal, the statue reaches 38 m and overlooks the bay of Rio de Janeiro.", "The globe is barely wider than a proton. And inside its star? An eighth wonder is yours to imagine."]}];
+const Q=[
+{a:1,fr:['Combien de fois la boule 3 est-elle plus petite que la boule 1 ?',['400 fois','40 000 fois','8 000 000 fois'],'Il y a deux étapes entre 1 et 3. À chaque étape, on divise encore par 200.','200 × 200 = 40 000. On multiplie les facteurs, on ne les additionne pas.'],en:['How many times smaller is globe 3 than globe 1?',['400 times','40,000 times','8,000,000 times'],'There are two steps between 1 and 3. Each step divides by 200 again.','200 × 200 = 40,000. Factors multiply; they do not add up.']},
+{a:1,fr:['Un atome mesure environ 10⁻¹⁰ m. Quelle boule a presque cette taille ?',['La boule 4','La boule 5','La boule 6'],'Passe d’une boule à l’autre et surveille l’exposant : 9,4 × 10⁻¹¹ est tout près de 10 × 10⁻¹¹.','La boule 5 mesure 9,4 × 10⁻¹¹ m, donc presque 10⁻¹⁰ m.'],en:['An atom is about 10⁻¹⁰ m wide. Which globe is almost that size?',['Globe 4','Globe 5','Globe 6'],'Move between globes and watch the exponent: 9.4 × 10⁻¹¹ is very close to 10 × 10⁻¹¹.','Globe 5 is 9.4 × 10⁻¹¹ m wide, so almost 10⁻¹⁰ m.']},
+{a:1,fr:['La boule 5 mesure environ 9,4 × 10⁻¹¹ m, un proton environ 1,7 × 10⁻¹⁵ m. Combien de protons faut-il aligner pour traverser la boule 5 ?',['Environ 550','Environ 55 000','Environ 5 500 000'],'Divise les nombres entre eux, puis soustrais les exposants : −11 − (−15) = 4.','9,4 ÷ 1,7 ≈ 5,5 et 10⁴ = 10 000, donc environ 55 000 protons.'],en:['Globe 5 is about 9.4 × 10⁻¹¹ m wide and a proton about 1.7 × 10⁻¹⁵ m. How many protons in a row would cross globe 5?',['About 550','About 55,000','About 5,500,000'],'Divide the numbers, then subtract the exponents: −11 − (−15) = 4.','9.4 ÷ 1.7 ≈ 5.5 and 10⁴ = 10,000, so about 55,000 protons.']},
+{a:1,fr:['À Chichén Itzá, la pyramide a 4 escaliers de 91 marches, plus une dernière marche au sommet. Combien de marches en tout ?',['364','365','455'],'Calcule d’abord 4 × 91, puis n’oublie pas la dernière marche.','4 × 91 + 1 = 365, comme les jours de l’année.'],en:['At Chichén Itzá, the pyramid has 4 stairways of 91 steps, plus one last step at the top. How many steps in all?',['364','365','455'],'Work out 4 × 91 first, then remember the last step.','4 × 91 + 1 = 365, like the days of the year.']}];
+const $=id=>document.getElementById(id),K=200,TAU=Math.PI*2,PY=.6;
+let lang='fr';try{if(localStorage.getItem('labo.lang')==='en')lang='en'}catch(e){}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=$('cv'),c=cv.getContext('2d');let z=0,anim=null,PX=0;
+
+/* ---------- dessin (rayon de la boule = 1) ---------- */
+const P=(col,...p)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
+const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+const C=(col,x,y,r)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+const L=(col,w,...p)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()};
+const arch=(col,x,y,w,h)=>{c.fillStyle=col;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x-w/2,y-h+w/2);c.arc(x,y-h+w/2,w/2,Math.PI,0);c.lineTo(x+w/2,y);c.fill()};
+const G=.3; // ligne du sol
+const stars=n=>{for(let i=0;i<n;i++){const a=i*2.399,r=Math.sqrt((i+.5)/n)*.95;C('#ffffffcc',Math.cos(a)*r,Math.sin(a)*r-.25,.005+.004*(i%3))}};
+const col=(x,b,h,w,a,d)=>{R(a,x-w/2,b-h,w,h);R(d,x+w*.12,b-h,w*.38,h);R(a,x-w*.75,b-h-.02,w*1.5,.025);R(a,x-w*.75,b-.02,w*1.5,.025)};
+const E=(col,x,y,a,b)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,0,0,TAU);c.fill()};
+const B=G+.03;
+const S=[
+{sky:['#7fc0e6','#f4f3dd'],gr:'#dfe9c4',st:['#a8582f','#fff2d3','#2f6f4f'],d(){ // Grande Muraille
+ P('#9db9b4',-1,.1,-.6,-.32,-.25,-.02,.15,-.4,.55,-.05,.8,-.28,1,0,1,.4,-1,.4);
+ P('#6f9c6a',-1,.02,-.55,-.12,-.1,.1,.35,-.16,.8,.06,1,-.04,1,.4,-1,.4);P('#4f8250',-1,.2,-.4,.08,.2,.22,.7,.1,1,.2,1,.4,-1,.4);
+ const w=[[-1,.2],[-.72,.06],[-.45,.13],[-.18,-.03],[.06,-.1],[.3,-.24],[.5,-.2],[.72,-.36]];
+ for(let i=0;i<w.length-1;i++){const[a,b]=w[i],[x,y]=w[i+1],h=.15-i*.014,k=.15-(i+1)*.014;P('#d9b98a',a,b-h*.4,x,y-k*.4,x,y+k*.6,a,b+h*.6);P('#b08a5c',a,b+h*.2,x,y+k*.2,x,y+k*.6,a,b+h*.6);
+  for(let j=0;j<6;j++){const t=j/6,m=h*.13;R('#d9b98a',a+(x-a)*t,b+(y-b)*t-h*.4-m,.026-i*.002,m+.012)}}
+ for(const i of[1,3,5,7]){const[x,y]=w[i],q=.2-i*.015;R('#c79f6c',x-q/2,y-q*.95,q,q*1.45);R('#a57d4f',x+q*.15,y-q*.95,q*.35,q*1.45);for(let j=0;j<4;j++)R('#c79f6c',x-q*.56+j*q*.32,y-q*1.12,q*.18,q*.2);arch('#5f4529',x-q*.18,y-q*.25,q*.22,q*.36);arch('#5f4529',x+q*.18,y-q*.25,q*.22,q*.36)}}},
+{sky:['#f2a07a','#fbd9b8'],gr:'#f0cfa8',st:['#a63f3a','#ffe6cb','#3a6a78'],d(){ // Petra
+ R('#c4694f',-1,-1,2,1.4);for(let i=0;i<9;i++){c.strokeStyle=i%2?'#d98267':'#a9523f';c.lineWidth=.035;c.beginPath();c.moveTo(-1,-.85+i*.14);c.bezierCurveTo(-.4,-.95+i*.14,.3,-.72+i*.14,1,-.88+i*.14);c.stroke()}
+ P('#f7c79c',-.16,-1,.22,-1,.1,-.8,.02,-.74,-.08,-.82);R('#8f4133',-.47,B-1,.94,1.02);
+ const a='#f0ae8c',d='#cf7f63';R('#b8604a',-.42,B-.5,.84,.5);
+ for(const x of[-.37,-.23,-.09,.09,.23,.37])col(x,B,.42,.062,a,d);arch('#5b241d',0,B,.13,.32);
+ R(a,-.44,B-.49,.88,.07);P(a,-.28,B-.49,0,B-.6,.28,B-.49);P(d,-.19,B-.5,0,B-.575,.19,B-.5);
+ for(const q of[-1,1]){for(const x of[.22,.37])col(q*x,B-.6,.22,.05,a,d);R(a,q*.295-.13,B-.86,.26,.045);P(a,q*.43,B-.86,q*.17,B-.86,q*.17,B-.95)}
+ for(const x of[-.09,0,.09])col(x,B-.6,.22,.042,a,d);R('#7a3428',-.066,B-.8,.045,.18);R('#7a3428',.024,B-.8,.045,.18);R(a,-.13,B-.86,.26,.045);P(a,-.13,B-.86,0,B-.98,.13,B-.86);C('#ffd2ae',0,B-1.0,.035);R('#b8604a',-.42,B-.6,.84,.02)}},
+{sky:['#6fb2df','#fdeccf'],gr:'#eadfc6',st:['#8c5a2b','#fff0d2','#35607c'],d(){ // Colisée
+ C('#fff6d8',.55,-.5,.11);for(const x of[-.86,.86]){L('#6b4a2f',.022,x,B,x,B-.3);E('#3f7048',x,B-.34,.13,.06)}
+ const a='#e6c795',d='#c39a63',k='#6d4d30';
+ c.fillStyle=d;c.beginPath();c.ellipse(0,B-.5,.6,.09,0,0,TAU);c.fill();
+ const row=(y,h,x0,x1,n,f)=>{c.fillStyle=a;c.beginPath();c.moveTo(x0,y);c.quadraticCurveTo(0,y+.07,x1,y);c.lineTo(x1,y-h);c.quadraticCurveTo(0,y-h+.07,x0,y-h);c.fill();c.strokeStyle='#fbe6bf';c.lineWidth=.016;c.beginPath();c.moveTo(x0,y-h);c.quadraticCurveTo(0,y-h+.07,x1,y-h);c.stroke();
+  for(let i=0;i<n;i++){const t=(i+.5)/n,g=-Math.cos(t*Math.PI)*.68;if(g<x0+.03||g>x1-.03)continue;const v=y+.035*(1-(g/.7)**2),w=.075*Math.sin(t*Math.PI)+.018;f?R(k,g-w*.25,v-h*.6,w*.5,h*.3):arch(k,g,v-.01,w,h*.72)}};
+ row(B-.02,.19,-.7,.7,15);row(B-.21,.18,-.7,.7,15);row(B-.39,.17,-.7,.42,15);row(B-.56,.15,-.7,.12,15,1);
+ P(d,.12,B-.53,.12,B-.69,.17,B-.6,.22,B-.58,.27,B-.54);P(d,.42,B-.36,.42,B-.54,.48,B-.46,.54,B-.44,.6,B-.38)}},
+{sky:['#4fa3d8','#e9f6e4'],gr:'#cfe3a8',st:['#2f7a55','#fff4cf','#b5482f'],d(){ // Chichén Itzá
+ for(let i=0;i<17;i++)C(['#2f6b41','#3f8450','#276038'][i%3],-.98+i*.122,B-.09-.03*((i*5)%3),.11);
+ const a='#ddd0b0',d='#b9a982',t=9,h=.066;
+ for(let i=0;i<t;i++){const w=.66-i*.055,y=B-i*h;R(a,-w,y-h,w*2,h+.004);R(d,-w,y-h*.35,w*2,h*.35);R('#efe5c9',-w,y-h,w*2,.01)}
+ P('#efe5c9',-.17,B,-.125,B-t*h,.125,B-t*h,.17,B);P('#cbbc95',-.13,B,-.095,B-t*h,.095,B-t*h,.13,B);
+ for(let i=1;i<24;i++){const y=B-i*t*h/24,w=.13-.035*i/24;L('#8f8159',.006,-w,y,w,y)}
+ C('#8f8159',-.17,B-.02,.035);C('#8f8159',.17,B-.02,.035);
+ const y=B-t*h;R(a,-.19,y-.17,.38,.17);R('#efe5c9',-.21,y-.19,.42,.035);R(d,-.19,y-.115,.38,.015);for(const x of[-.075,0,.075])R('#4d4229',x-.024,y-.1,.048,.1)}},
+{sky:['#8fc4e4','#f3f6ee'],gr:'#cfe0ac',st:['#5f7a2f','#fff5d8','#8a4a63'],d(){ // Machu Picchu
+ P('#a9bdcb',-1,0,-.7,-.4,-.35,-.05,-.1,-.25,.3,-.02,.7,-.38,1,-.05,1,.4,-1,.4);
+ c.fillStyle='#4f7d4c';c.beginPath();c.moveTo(-.12,.2);c.bezierCurveTo(.08,.02,.12,-.72,.28,-.76);c.bezierCurveTo(.42,-.74,.46,-.1,.78,.2);c.fill();
+ c.fillStyle='#3b653d';c.beginPath();c.moveTo(.3,-.75);c.bezierCurveTo(.42,-.74,.46,-.1,.78,.2);c.lineTo(.38,.2);c.bezierCurveTo(.42,-.1,.27,-.35,.3,-.75);c.fill();
+ c.fillStyle='#6a9a58';c.beginPath();c.moveTo(-.4,.2);c.quadraticCurveTo(-.2,-.28,-.05,-.27);c.quadraticCurveTo(.08,-.24,.2,.2);c.fill();
+ E('#ffffffa0',-.62,-.06,.26,.035);E('#ffffffa0',.68,-.12,.24,.03);
+ P('#7fae5e',-1,.12,-.3,.03,.35,.05,1,.16,1,.4,-1,.4);
+ for(let i=0;i<5;i++){const y=.1+i*.05;P('#b9ad92',-1,y+.02,-.42+i*.05,y-.01,-.42+i*.05,y+.012,-1,y+.045);P('#b9ad92',1,y+.05,.5-i*.04,y+.02,.5-i*.04,y+.04,1,y+.075)}
+ const g='#cfc5ad',d='#9d927a';for(const[x,y,w,q]of[[-.36,.13,.13,1],[-.18,.09,.12,1],[0,.11,.13,0],[.18,.1,.12,1],[.34,.15,.12,0],[-.3,.24,.15,1],[-.09,.22,.15,0],[.12,.23,.15,1],[.31,.26,.13,1]]){R(g,x-w/2,y-.07,w,.1);R(d,x+w*.2,y-.07,w*.3,.1);if(q)P(g,x-w/2,y-.07,x,y-.15,x+w/2,y-.07);R('#4c4434',x-w*.2,y-.03,.026,.06)}}},
+{sky:['#f6a5a0','#fdeedd'],gr:'#e6efd2',st:['#1f7d7a','#fff7e6','#c2546a'],d(){ // Taj Mahal
+ const a='#fffaf0',d='#dcd0c4',k='#a3968f';
+ for(const x of[-.78,-.6,.6,.78]){const h=Math.abs(x)>.7?.7:.62;R(a,x-.03,B-h,.06,h);R(d,x+.008,B-h,.022,h);for(let i=1;i<4;i++)R(d,x-.042,B-h*i/3.4,.084,.016);arch(a,x,B-h,.07,.065);L('#d9a441',.01,x,B-h-.06,x,B-h-.11)}
+ R(d,-.86,B-.07,1.72,.09);R(a,-.88,B-.085,1.76,.03);R(a,-.45,B-.43,.9,.36);
+ const dome=(x,y,q)=>{c.fillStyle=a;c.beginPath();c.moveTo(x-q*.8,y);c.bezierCurveTo(x-q*1.35,y-q*.8,x-q*.6,y-q*1.45,x,y-q*1.8);c.bezierCurveTo(x+q*.6,y-q*1.45,x+q*1.35,y-q*.8,x+q*.8,y);c.fill();c.fillStyle=d;c.beginPath();c.moveTo(x+q*.35,y);c.bezierCurveTo(x+q*.75,y-q*.8,x+q*.4,y-q*1.35,x,y-q*1.8);c.bezierCurveTo(x+q*.6,y-q*1.45,x+q*1.35,y-q*.8,x+q*.8,y);c.fill();L('#d9a441',q*.07,x,y-q*1.75,x,y-q*2.15);C('#d9a441',x,y-q*2,q*.07)};
+ R(d,-.17,B-.54,.34,.12);R(a,-.19,B-.55,.38,.025);dome(0,B-.55,.21);for(const x of[-.31,.31]){for(const e of[-.06,0,.06])R(a,x+e-.01,B-.5,.02,.08);dome(x,B-.5,.085)}
+ R(a,-.16,B-.48,.32,.41);R(d,-.16,B-.48,.32,.014);const iw=(x,y,w,h)=>{c.fillStyle=k;c.beginPath();c.moveTo(x-w/2,y);c.lineTo(x-w/2,y-h*.6);c.quadraticCurveTo(x-w/2,y-h*.85,x,y-h);c.quadraticCurveTo(x+w/2,y-h*.85,x+w/2,y-h*.6);c.lineTo(x+w/2,y);c.fill()};
+ iw(0,B-.085,.2,.34);R('#6f625f',-.035,B-.2,.07,.115);for(const x of[-.37,-.24,.24,.37]){iw(x,B-.085,.075,.14);iw(x,B-.255,.075,.14)}}},
+{sky:['#3f9bd6','#ffe9c4'],gr:'#f3e3bd',st:['#1f7a4a','#fff3c9','#2356a0'],d(){ // Christ rédempteur
+ C('#fff6d0',-.52,-.42,.12);R('#2d8fb5',-1,.08,2,.28);for(let i=0;i<7;i++)R('#9fd8e4',-.95+i*.28,.14+.045*(i%3),.13,.009);
+ c.fillStyle='#5d8a6a';c.beginPath();c.moveTo(-.98,.14);c.bezierCurveTo(-.8,.1,-.82,-.16,-.68,-.17);c.bezierCurveTo(-.54,-.16,-.55,.08,-.4,.14);c.fill();c.beginPath();c.moveTo(.5,.13);c.quadraticCurveTo(.72,-.03,1,.1);c.lineTo(1,.13);c.fill();
+ for(let i=0;i<9;i++)R(i%2?'#fff7e8':'#e9d3b2',.52+i*.052,.13-.03*((i*5)%3)-.02,.04,.1);
+ c.fillStyle='#3f7d4c';c.beginPath();c.moveTo(-.62,B+.02);c.bezierCurveTo(-.3,.2,-.2,-.02,-.08,-.06);c.lineTo(.08,-.06);c.bezierCurveTo(.2,-.02,.3,.2,.62,B+.02);c.fill();c.fillStyle='#2f6440';c.beginPath();c.moveTo(.02,-.06);c.lineTo(.08,-.06);c.bezierCurveTo(.2,-.02,.3,.2,.62,B+.02);c.lineTo(.2,B+.02);c.fill();
+ const a='#f6f1e4',d='#d2cab6';R('#b9ae97',-.075,-.14,.15,.1);
+ P(a,-.06,-.14,-.055,-.56,.055,-.56,.06,-.14);P(d,.015,-.14,.02,-.56,.055,-.56,.06,-.14);
+ P(a,-.05,-.58,-.42,-.565,-.42,-.525,-.24,-.5,-.055,-.44);P(a,.05,-.58,.42,-.565,.42,-.525,.24,-.5,.055,-.44);P(d,.05,-.5,.42,-.535,.42,-.525,.24,-.5,.055,-.44);
+ R(a,-.455,-.56,.04,.03);R(a,.415,-.56,.04,.03);R(a,-.02,-.61,.04,.05);E(a,0,-.645,.036,.048);for(const x of[-.025,0,.025])L(d,.006,x*.6,-.44,x,-.16)}}];
+function star8(col,r,rot){c.fillStyle=col;c.beginPath();for(let i=0;i<16;i++){const a=rot+i*TAU/16,q=i%2?r*.765:r;c.lineTo(Math.cos(a)*q,PY+Math.sin(a)*q)}c.closePath();c.fill()}
+const flakes=Array.from({length:90},(_,i)=>({x:Math.cos(i*2.4)*Math.sqrt(i/90)*.95,y:Math.sin(i*2.4)*Math.sqrt(i/90)*.95,vx:0,vy:0,r:.008+.009*((i*7)%5)/5}));
+let storm=0;
+function snow(dt){for(const f of flakes){f.vx+=((Math.random()-.5)*(storm*9+.25)-f.vx*1.4)*dt;f.vy+=((Math.random()-.5)*storm*12+(.16-f.vy)*1.4)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;const d=Math.hypot(f.x,f.y);if(d>.97){if(f.y>0&&storm<.2){const x=(Math.random()-.5)*1.5;f.x=x;f.y=-Math.sqrt(.9-x*x);f.vx=f.vy=0}else{f.x*=.96/d;f.y*=.96/d;f.vx*=-.5;f.vy*=-.5}}}storm=Math.max(0,storm-dt*.8)}
+function globe(n,x,y,r){
+ const s=S[n];c.save();c.translate(x,y);c.scale(r,r);
+ if(r<PX*2){P('#5b3a26',-.7,.7,.7,.7,.86,1.28,-.86,1.28);R('#7a5236',-.9,1.25,1.8,.07);if(r>PX*.03){R('#e8a33d',-.74,1.015,1.48,.215);R('#f6d08a',-.725,1.03,1.45,.185);const w=W[n][lang];c.save();c.scale(.001,.001);c.fillStyle='#2b1a0f';c.textAlign='center';c.textBaseline='middle';c.font='700 112px system-ui,sans-serif';c.fillText(w[0],0,1090,1400);c.font='600 66px system-ui,sans-serif';c.fillText(w[1],0,1175,1400);c.restore()}}
+ c.beginPath();c.arc(0,0,1,0,TAU);c.save();c.clip();
+ const g=c.createLinearGradient(0,-1,0,G);g.addColorStop(0,s.sky[0]);g.addColorStop(1,s.sky[1]);c.fillStyle=g;c.fillRect(-1,-1,2,2);
+ if(r>3)s.d();
+ c.fillStyle=s.gr;c.beginPath();c.moveTo(-1.1,G+.03);c.quadraticCurveTo(-.5,G-.03,0,G+.02);c.quadraticCurveTo(.5,G+.05,1.1,G);c.lineTo(1.1,1.1);c.lineTo(-1.1,1.1);c.fill();
+ if(r>8){let q=.24;for(let i=0;i<8;i++,q*=.62)star8(s.st[i%3],q,i%2?TAU/32:0);C('#fbf6ea',0,PY,.0085);if(n===6){c.fillStyle='#22386e';c.save();c.translate(0,PY);c.scale(.0001,.0001);c.font='700 90px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,0);c.restore()}}
+ if(r>25&&r<PX*3)for(const f of flakes)C('#ffffff',f.x,f.y,f.r);
+ c.restore();
+ if(r<PX*3){c.strokeStyle='#ffffffb0';c.lineWidth=.022;c.beginPath();c.arc(0,0,.985,0,TAU);c.stroke();c.lineCap='round';c.lineWidth=.045;c.strokeStyle='#ffffff90';c.beginPath();c.arc(0,0,.86,Math.PI*1.08,Math.PI*1.36);c.stroke();c.lineCap='butt';c.strokeStyle='#14141455';c.lineWidth=.012;c.beginPath();c.arc(0,0,1,0,TAU);c.stroke()}
+ c.restore()}
+function draw(){
+ const n=Math.min(6,Math.floor(z+1e-9)),f=z-n,R0=PX*.4,s=R0*Math.pow(K,f),q=PY*(1-Math.pow(K,-f))/(1-1/K);
+ const cx=PX/2,cy=PX*.46,y=cy-q*s;
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#e9dcc3';c.fillRect(0,0,PX,PX);
+ if(n===0){c.fillStyle='#c79a63';c.fillRect(0,y+s*1.18,PX,PX);c.fillStyle='#b4864f';c.fillRect(0,y+s*1.18,PX,3)}
+ else if(s<PX*2)globe(n-1,cx,y-PY*s*K,s*K);
+ globe(n,cx,y,s);if(n<6&&s/K>.3)globe(n+1,cx,y+PY*s,s/K)}
+
+/* ---------- textes ---------- */
+const num=(v,d)=>{let t=v.toFixed(d);return lang==='fr'?t.replace('.',','):t};
+const sup=e=>String(e).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function label(){
+ const D=.15*Math.pow(K,-z),U=[['cm',1e-2],['mm',1e-3],['µm',1e-6],['nm',1e-9],['pm',1e-12],['fm',1e-15]],u=U.find(a=>D>=a[1]*(a[0]==='cm'?1:.1))||U[5],v=D/u[1];
+ $('size').textContent=num(v,v>=10?0:v>=1?1:v>=.1?2:4)+' '+u[0];
+ let e=Math.floor(Math.log10(D)),m=D/Math.pow(10,e);if(m>=9.95){m=1;e++}
+ $('sci').textContent='≈ '+num(m,1)+' × 10'+sup(e)+' m';
+ const n=Math.round(z),w=W[n][lang],t=(n+1)+'/7 · '+w[0];
+ if($('city').textContent!==t){$('city').textContent=t;$('ar').textContent=W[n].ar;$('place').textContent=w[1];$('hist').textContent=w[2];$('fact').textContent=w[3];cv.setAttribute('aria-label',T[lang].alt+w[0]+', '+w[1])}
+ [...$('dots').children].forEach((b,i)=>i===n?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ $('z').value=z;$('z').setAttribute('aria-valuetext',t+', '+$('size').textContent);$('down').disabled=z>=6;$('up').disabled=z<=0}
+const setZ=v=>{z=Math.max(0,Math.min(6,v));label();if(calm)draw()};
+const go=t=>{t=Math.max(0,Math.min(6,t));if(calm)return setZ(t);anim={a:z,b:t,t:0,d:Math.max(1,Math.min(9,Math.abs(t-z)*2.6))}};
+function quiz(){const box=$('quiz');box.textContent='';Q.forEach((q,qi)=>{const[t,ans,hint,sol]=q[lang],d=document.createElement('div');d.className='card';const add=(tag,cl,tx,to=d)=>{const e=document.createElement(tag);e.className=cl;e.textContent=tx;to.append(e);return e};
+ add('p','',(qi+1)+'. '+t);const bar=add('div','bar',''),res=add('p','res','');res.setAttribute('aria-live','polite');res.hidden=true;
+ ans.forEach((a,i)=>{const b=add('button','btn',a,bar);b.type='button';b.onclick=()=>{res.hidden=false;const ok=i===q.a;res.textContent=ok?T[lang].ok+sol:T[lang].no;if(ok){b.classList.add('primary');h.hidden=true}}});
+ const hp=add('p','hint','');hp.hidden=true;hp.style.marginTop='12px';const h=add('button','btn',T[lang].hint);h.type='button';h.style.marginTop='12px';let st=0;
+ h.onclick=()=>{if(!st++){hp.textContent=hint;hp.hidden=false;h.textContent=T[lang].sol}else{res.hidden=false;res.textContent=sol;h.hidden=true}};box.append(d)})}
+function text(){const t=T[lang];document.documentElement.lang=lang;document.title=t.title+' · Le Labo';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('lang').textContent=t.sw;$('z').setAttribute('aria-label',t.slider);[...$('dots').children].forEach((b,i)=>b.setAttribute('aria-label',t.globe+' '+(i+1)));$('city').textContent='';quiz();label();if(PX)draw()}
+for(let i=0;i<7;i++){const b=document.createElement('button');b.type='button';b.textContent=i+1;b.onclick=()=>go(i);$('dots').append(b)}
+$('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';try{localStorage.setItem('labo.lang',lang)}catch(e){}text()};
+$('down').onclick=()=>go(Math.floor((anim?anim.b:z)+1.001));$('up').onclick=()=>go(Math.ceil((anim?anim.b:z)-1.001));
+$('shake').onclick=()=>{storm=1.6;if(calm){for(let i=0;i<40;i++)snow(.03);draw()}};
+$('z').oninput=e=>{anim=null;setZ(+e.target.value)};
+function size(){PX=cv.width=cv.height=Math.max(200,Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1)));draw()}
+let seen=true,last=0;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);new ResizeObserver(size).observe(cv);
+function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(anim){anim.t+=dt/anim.d;const k=Math.min(1,anim.t),e=k*k*(3-2*k);z=anim.a+(anim.b-anim.a)*e;if(k===1){z=anim.b;anim=null}label()}if(seen){snow(dt);draw()}requestAnimationFrame(tick)}
+text();size();if(!calm)requestAnimationFrame(tick);
+</script>
+</body>
+</html>
