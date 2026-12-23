@@ -129,11 +129,6 @@
 .rc-cast em{display:block;font:normal 700 11.5px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#f2b950;margin:2px 0 6px}
 .rc-cast span{display:block;font-size:14px;color:#b8bdc9}
 
-/* Coulisses */
-.rc-how{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr;gap:12px;counter-reset:h}
-@media(min-width:760px){.rc-how{grid-template-columns:repeat(2,1fr)}}
-.rc-how li{counter-increment:h;padding:16px 18px 16px 58px;position:relative;background:#0e121c;border:1px solid #232a3b;color:#cfd3dc}
-.rc-how li::before{content:counter(h,decimal-leading-zero);position:absolute;left:16px;top:14px;font:700 16px ui-monospace,monospace;color:#f2b950}
 .rc .crumb{padding:18px 0 0;color:#9aa3b5}
 .rc .crumb a{color:#d9dbe2}
 
@@ -240,18 +235,7 @@
   </div>
 </section>
 
-<section class="rc-sec" aria-labelledby="rcHow">
-  <div class="wrap">
-    <p class="kicker rv" data-en="Behind the scenes">Coulisses</p>
-    <h2 id="rcHow" class="rv" data-en="How the series is made">Comment la série est faite</h2>
-    <ol class="rc-how">
-      <li class="rv" data-en="The images and voices are generated with AI, then edited by Graffiti — Antigravity, an AI assistant for Le Labo.">Les images et les voix sont générées avec l’IA, puis montées par Graffiti — Antigravity, un assistant IA du Labo.</li>
-      <li class="rv" data-en="Each shot is generated from a reference image, never from text alone.">Chaque plan part d’une image de référence, jamais d’un texte seul.</li>
-      <li class="rv" data-en="Clocks, numbers and written text are drawn in the edit, never generated.">Les horloges, les chiffres et les textes sont dessinés au montage, jamais générés.</li>
-      <li class="rv" data-en="The subtitles translate only what is spoken or sung.">Les sous-titres ne traduisent que ce qui est dit ou chanté.</li>
-    </ol>
-  </div>
-</section>
+
 </main>
 
 <script>
