@@ -42,7 +42,7 @@ footer{background:var(--ink);color:#fff;padding:22px 5vw;font:12px ui-monospace,
 </style>
 </head>
 <body>
-<main>
+<main id="main">
 <div class="top"><a class="crumb" href="../sciences.html" data-t="back"></a><button class="btn" id="lang" type="button"></button></div>
 <h1 data-t="title"></h1>
 <p class="lead" data-t="lead"></p>
@@ -219,6 +219,9 @@ function quiz(){const box=$('quiz');box.textContent='';Q.forEach((q,qi)=>{const[
  h.onclick=()=>{if(!st++){hp.textContent=hint;hp.hidden=false;h.textContent=T[lang].sol}else{res.hidden=false;res.textContent=sol;h.hidden=true}};box.append(d)})}
 function text(){const t=T[lang];document.documentElement.lang=lang;const pv=document.querySelector('footer a[data-en="Privacy"]');if(pv)pv.textContent=(lang==='fr'?'Confidentialité':'Privacy');document.title=t.title+' · Le Labo';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('lang').textContent=t.sw;$('z').setAttribute('aria-label',t.slider);[...$('dots').children].forEach((b,i)=>b.setAttribute('aria-label',t.globe+' '+(i+1)));$('city').textContent='';quiz();label();if(PX)draw()}
 for(let i=0;i<7;i++){const b=document.createElement('button');b.type='button';b.textContent=i+1;b.onclick=()=>go(i);$('dots').append(b)}
+/* Avec la barre du site, le bouton de langue est celui de la barre (même choix, « labo.lang ») :
+   on masque celui de la page pour ne pas en avoir deux qui se contredisent. */
+if(document.querySelector('.lb-top [data-lb-lang]'))$('lang').style.display='none';
 $('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';try{localStorage.setItem('labo.lang',lang)}catch(e){}text()};
 $('down').onclick=()=>go(Math.floor((anim?anim.b:z)+1.001));$('up').onclick=()=>go(Math.ceil((anim?anim.b:z)-1.001));
 $('shake').onclick=()=>{storm=1.6;if(calm){for(let i=0;i<40;i++)snow(.03);draw()}};
