@@ -332,11 +332,12 @@ window.RAIN_CASE_EPISODES = [
       var id = ytId(e.yt), src = mediaUrl(e.src), title = L(e.fr, e.en);
       var label = esc(L('Lire l’épisode ', 'Play episode ') + e.n + ' : ' + title);
       var img = '<img src="' + esc(e.img) + '" alt="' + esc((id || src) ? '' : L(e.alt, e.altEn)) + '" width="960" height="536" loading="lazy" decoding="async">';
-      /* Film servi par son hébergeur : lecteur natif, affiche avant tout octet de vidéo.
-         preload="none" et aucune adresse dans le balisage : le navigateur ne demande rien
-         tant que le visiteur n'a pas cliqué sur l'affiche. */
+      /* Aucun élément vidéo avant le clic : sur iOS Safari la couche vidéo native passe
+         au-dessus du bouton et affiche son propre « lecture impossible », ce qui rendait le
+         cadre mort. Le balisage ne contient donc que l'affiche et le bouton ; la vidéo est
+         créée dans le gestionnaire de clic, où iOS garde le geste de l'utilisateur. */
       var player = src
-        ? '<div class="rc-player" data-media="' + esc(src) + '" data-t="' + esc(title) + '"><video controls preload="none" playsinline poster="' + esc(e.img) + '" width="960" height="536" aria-label="' + label + '"></video><button type="button" class="rc-play" aria-label="' + label + '">' + img + RING + '</button></div>'
+        ? '<div class="rc-player" data-media="' + esc(src) + '" data-t="' + esc(title) + '"><button type="button" class="rc-play" aria-label="' + label + '">' + img + RING + '</button></div>'
         : id
           ? '<div class="rc-player" data-yt="' + esc(id) + '" data-t="' + esc(title) + '"><button type="button" class="rc-play" aria-label="' + label + '">' + img + RING + '</button></div>'
           : '<div class="rc-player">' + img + '<span class="rc-soon"><i aria-hidden="true"></i>' + L('Bientôt ici', 'Coming soon') + '</span></div>';
@@ -353,17 +354,27 @@ window.RAIN_CASE_EPISODES = [
        Sinon le clic remplace l'image par le lecteur YouTube (youtube-nocookie). */
     Array.prototype.forEach.call(list.querySelectorAll('.rc-play'), function (btn) {
       btn.addEventListener('click', function () {
-        var wrap = btn.parentNode;
-        if (wrap.getAttribute('data-media')) {
-          var v = wrap.querySelector('video');
-          if (v) {
-            if (!v.getAttribute('src')) v.setAttribute('src', wrap.getAttribute('data-media'));
-            wrap.removeChild(btn);
-            var pr = v.play();
-            if (pr && pr.catch) pr.catch(function () {});
-            if (sound.on) sound.toggle();
-            return;
-          }
+        var wrap = btn.parentNode, media = wrap.getAttribute('data-media');
+        if (media) {
+          /* La vidéo naît ici, dans le clic : iOS accepte alors la lecture automatique.
+             Tout est synchrone pour ne pas perdre le geste. */
+          var poster = btn.querySelector('img');
+          var v = document.createElement('video');
+          v.className = 'rc-video';
+          v.setAttribute('controls', '');
+          v.setAttribute('playsinline', '');
+          v.setAttribute('webkit-playsinline', '');
+          v.setAttribute('autoplay', '');
+          v.setAttribute('preload', 'auto');
+          v.setAttribute('aria-label', wrap.getAttribute('data-t') || '');
+          if (poster && poster.getAttribute('src')) v.setAttribute('poster', poster.getAttribute('src'));
+          v.src = media;
+          wrap.removeChild(btn);
+          wrap.appendChild(v);
+          var pr = v.play();
+          if (pr && pr.catch) pr.catch(function () {});
+          if (sound.on) sound.toggle();
+          return;
         }
         var f = document.createElement('iframe');
         f.className = 'rc-frame';
