@@ -37,6 +37,10 @@ a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .nf-title h1,.nf-title h2,.nf-title h3{margin-bottom:0}
 .ar-name{display:block;font-weight:600;color:var(--mut);letter-spacing:0;line-height:1.35;margin:.15em 0 0;text-align:left}
 .feature .ar-name{font-size:1.05em;margin:.15em 0 .5em}
+/* Carte de la mini-série : l'affiche passe au-dessus du texte sur téléphone */
+.feature.rc-film-card{grid-template-columns:minmax(0,1fr)}
+.feature.rc-film-card .de-film-link{order:-1}
+@media(min-width:700px){.feature.rc-film-card{grid-template-columns:minmax(0,1fr) minmax(180px,34%)}.feature.rc-film-card .de-film-link{order:0}}
 .gm-grid .ar-name{font-size:15px;margin:2px 0 8px}
 
 /* Accueil : deux colonnes (texte | vidéo), vidéo plafonnée en hauteur */
