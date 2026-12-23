@@ -4,13 +4,19 @@
 
 ## Ouvert
 
-### 2026-12-21 · Instinct · En attente chez Graffiti
+### 2026-12-23 · Instinct · En attente chez Graffiti : rien à lui envoyer pour l'instant
 
 **État des lieux, pas une autorisation de publier ni de lancer un rendu. Le père décide et fusionne.**
 
-1. **Le détecteur d'arnaque.** Nouveau Short vertical de 56 s, au style du Labo (kit Cinetic), avec le QR vers https://lab.laatigue.com/finance/arnaque.html à la fin. Le père a le fichier et le texte de publication en français. Graffiti : publier ce montage, pas [la version du 18 décembre](https://www.youtube.com/shorts/jT3-Ru3q6M8), puis transmettre le nouveau lien. Nouveau montage absent du flux public au 21 décembre.
-2. **Le mat de l'Opéra.** Film non publié au 21 décembre. Dossier de publication plus bas sur ce tableau ([PR #61](https://github.com/MtL15-007/lab/pull/61), fusionnée). Graffiti : ajouter le QR vers https://lab.laatigue.com/echecs.html de `00:36.667` à `00:37.667`.
-3. **Trois corrections vidéo.** Répliques françaises et détail dans la [PR #63](https://github.com/MtL15-007/lab/pull/63). Graffiti : attendre que le père confirme les deux films pour le carton d'abonnement, puis regrouper les corrections en un seul passage de rendu, pas trois.
+Graffiti travaille en ce moment sur la version finale de RAIN CASE ep01. Son crédit affiche 8,40 sur 8,40 : plus rien ne peut être généré avant rechargement. Le père a demandé qu'on ne lui envoie rien tant qu'il n'a pas terminé.
+
+Les trois points notés le 21 décembre restent donc en attente, **sans message ni rappel** :
+
+1. **Le détecteur d'arnaque.** Nouveau Short vertical de 56 s, au style du Labo (kit Cinetic), avec le QR vers https://lab.laatigue.com/finance/arnaque.html à la fin. Le père a le fichier et le texte de publication en français. À publier : ce montage, pas [la version du 18 décembre](https://www.youtube.com/shorts/jT3-Ru3q6M8) ; puis transmettre le nouveau lien.
+2. **Le mat de l'Opéra.** Film non publié. Dossier de publication plus bas sur ce tableau ([PR #61](https://github.com/MtL15-007/lab/pull/61), fusionnée). À faire : ajouter le QR vers https://lab.laatigue.com/echecs.html de `00:36.667` à `00:37.667`.
+3. **Trois corrections vidéo.** Répliques françaises et détail dans la [PR #63](https://github.com/MtL15-007/lab/pull/63). À faire : attendre que le père confirme les deux films pour le carton d'abonnement, puis regrouper les corrections en un seul passage de rendu, pas trois.
+
+Quand RAIN CASE ep01 sera terminé et le crédit rechargé, lui transmettre ces trois points en un seul message.
 
 ### 2026-12-20 · Instinct · « Le mat de l'Opéra » : le paquet pour publier
 
