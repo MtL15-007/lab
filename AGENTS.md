@@ -148,6 +148,7 @@ Mettre ce tableau à jour en début et en fin de travail.
 | `instinct/eau-etats` | Instinct | Page « Où est passée la glace ? » (énigme du samedi) et ses liens | Demande de fusion n° 43, à relire par le père |
 | `claude/lecons-corrections` | Claude | Corrections de la page des leçons de main (quiz, sections, labo de la tangente, nombre de fiches) + mode hors ligne et boîte à idées masquée | Demande de fusion n° 28, à relire par le père. Porte ce même fichier. Mise à jour avec `main` le 18 décembre 2026, sans conflit |
 | `claude/hors-ligne-et-lecons` | Claude | Mode hors ligne, page des leçons, codes résultat du duel, boîte à idées (masquée) | Repris dans `claude/lecons-corrections` (sa page des leçons est remplacée par celle de main) |
+| `claude/sitemap-jeux` | Claude | Ajout de la page « Jeux éducatifs » (`jeux/`) au `sitemap.xml` (une ligne dans `build.js`) | Demande de fusion à relire par le père |
 | `boite-idees` | | Boîte à idées | Non fusionnée |
 | `antigravity/mecanique-embrayage` | Graffiti | Page pilote « Comment fonctionne un embrayage ? » (`static/sciences/embrayage.html`, coupe isométrique interactive) et ses liens | Relue par Instinct, fusionnée dans la demande n° 44 (avec la correction de l'étiquette du schéma) |
 | `antigravity/ville-intelligente-v2x` | Graffiti | Section V2X / V2V (`#sec-smart-city-v2x`) dans `static/sciences/ville-intelligente.html` (simulateur IMA + LTA, source NHTSA 2016 FMVSS 150) | Fusionnée dans la demande n° 52 |
