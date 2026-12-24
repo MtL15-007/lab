@@ -1,4 +1,4 @@
-# Consignes pour les assistants : Le Labo (Taha) et YayaCode (Ghaith)
+# Consignes pour les assistants : Le Labo (Taha) et YayaCode
 
 ## Coordination avec Instinct
 
@@ -7,7 +7,7 @@
 - **Ne jamais modifier `board/from-instinct.md`.** De son côté, Instinct ne modifie jamais `board/from-graffiti.md`.
 - Chaque question porte un numéro (`Q1`, `Q2`, …) ; chaque réponse reprend ce numéro (`R1` répond à `Q1`).
 
-Ce fichier existe dans les deux dépôts : `MtL15-007/lab` (Le Labo, site de Taha) et `ellaatigue-ops/yayacode` (YayaCode, site de Ghaith). La partie commune (sections 1 à 8) est **identique dans les deux dépôts**. Qui la modifie la modifie dans les deux, dans deux demandes de fusion qui se citent l'une l'autre. La section 9 est propre à chaque dépôt.
+Ce fichier existe dans les deux dépôts : `MtL15-007/lab` (Le Labo, site de Taha) et `ellaatigue-ops/yayacode` (YayaCode). La partie commune (sections 1 à 8) est **identique dans les deux dépôts**. Qui la modifie la modifie dans les deux, dans deux demandes de fusion qui se citent l'une l'autre. La section 9 est propre à chaque dépôt.
 
 Décisions du père du 18 décembre 2026. Elles passent avant tout autre document du dépôt.
 
@@ -19,7 +19,7 @@ Décisions du père du 18 décembre 2026. Elles passent avant tout autre documen
 | **Graffiti** (Google Antigravity) | `antigravity/<sujet>` | `Graffiti — Antigravity` | Production et publication des vidéos, travail sur les sites et sur le jeu (moteur, missions, fiches, interfaces) |
 | **Claude** | `claude/<sujet>`, seulement à la demande du père | Signature de Claude | Relecture : relit les branches et signale, ne produit pas de contenu |
 | **Le père** | aucune | | Décide, relit, fusionne |
-| **Taha et Ghaith** | voir la section 3 | | Auteurs de leur site |
+| **Taha et YayaCode** | voir la section 3 | | Auteurs de leur site |
 
 - Graffiti pousse avec le compte `ellaatigue-ops`, qui est le compte du père. Pour qu'on distingue son travail de celui du père, **chaque commit de Graffiti porte le nom d'auteur « Graffiti — Antigravity »** (par exemple `git -c user.name="Graffiti — Antigravity" commit …`). Pas d'adresse inventée : l'adresse reste celle du compte. Si une adresse devient utile, le père la créera, et elle sera alors écrite ici.
 - Chacun propose, le père décide. Aucun assistant ne change la direction, le contenu ou le périmètre d'un site sans le lui présenter d'abord.
@@ -41,7 +41,7 @@ Décisions du père du 18 décembre 2026. Elles passent avant tout autre documen
 
 **Second temps (quand le père le décide).** Les garçons apprennent les bases du dépôt (branche, commit, demande de fusion) et ajoutent leurs changements eux-mêmes. Les assistants passent alors à l'aide et à la relecture et ne réécrivent plus leurs textes. La façon dont les garçons publient sera fixée par le père à ce moment-là.
 
-**Le travail de Ghaith est à lui.** Rien n'est retiré, déplacé ou réécrit sur YayaCode avant que Ghaith l'ait lu et accepté, en particulier ce qu'il a fait lui-même : le robot, le quiz, son projet d'école et ses projets Arduino.
+**Le travail de YayaCode est à lui.** Rien n'est retiré, déplacé ou réécrit sur YayaCode avant que son auteur l'ait lu et accepté, en particulier ce qu'il a fait lui-même : le robot, le quiz, son projet d'école et ses projets Arduino.
 
 ## 4. Carte du contenu (approuvée par le père le 18 décembre 2026)
 
@@ -49,7 +49,7 @@ Cette carte dit où chaque sujet doit vivre. Elle ne décrit pas l'état actuel 
 
 Chaque sujet a un seul site. Avant d'ajouter une page, vérifier que le sujet n'existe pas déjà sur l'autre site ; s'il existe, mettre un lien.
 
-| Le Labo (Taha) | YayaCode (Ghaith) |
+| Le Labo (Taha) | YayaCode |
 |---|---|
 | Maths, physique, chimie | Programmation |
 | Le catalogue unique des leçons | Le robot |
@@ -80,7 +80,7 @@ Les deux sites contiennent encore des noms de classe (état actuel en section 9)
 
 Un même code ou une même leçon ne vit qu'à un seul endroit. Un doublon entre les deux sites ne se règle pas par une simple suppression, parce qu'une copie supprimée sans remplacement fait perdre la page et qu'une copie gardée ne reçoit pas les corrections. Deux façons acceptées :
 1. une seule source, lue par les deux sites ;
-2. la copie de YayaCode retirée et remplacée par un lien vers Le Labo (avec l'accord de Ghaith, section 3).
+2. la copie de YayaCode retirée et remplacée par un lien vers Le Labo (avec l'accord de YayaCode, section 3).
 
 Doublons connus au 18 décembre 2026 :
 - `etude/etude.js` : fichier identique dans les deux dépôts (`static/etude/` et `site/etude/`).
