@@ -13,15 +13,15 @@ Graffiti travaille en ce moment sur la version finale de RAIN CASE ep01. Son cr�
 Les trois points notés le 21 décembre restent donc en attente, **sans message ni rappel** :
 
 1. **Le détecteur d'arnaque.** Nouveau Short vertical de 56 s, au style du Labo (kit Cinetic), avec le QR vers https://lab.laatigue.com/finance/arnaque.html à la fin. Le père a le fichier et le texte de publication en français. À publier : ce montage, pas [la version du 18 décembre](https://www.youtube.com/shorts/jT3-Ru3q6M8) ; puis transmettre le nouveau lien.
-2. **Le mat de l'Opéra.** Film non publié. Dossier de publication plus bas sur ce tableau ([PR #61](https://github.com/MtL15-007/lab/pull/61), fusionnée). À faire : ajouter le QR vers https://lab.laatigue.com/echecs.html de `00:36.667` à `00:37.667`.
+2. **Le mat de l'Opéra.** Publié sur la chaîne le 24 décembre 2026 : identifiant `pxtrbcmHI7E`, titre publié « Le mat de l'Opéra, le coup le plus célèbre des échecs », durée 0:40. Dossier de publication plus bas sur ce tableau ([PR #61](https://github.com/MtL15-007/lab/pull/61), fusionnée). Reste à vérifier : le QR vers https://lab.laatigue.com/echecs.html prévu de `00:36.667` à `00:37.667` ; non contrôlé à la publication.
 3. **Trois corrections vidéo.** Répliques françaises et détail dans la [PR #63](https://github.com/MtL15-007/lab/pull/63). À faire : attendre que le père confirme les deux films pour le carton d'abonnement, puis regrouper les corrections en un seul passage de rendu, pas trois.
 
 Quand RAIN CASE ep01 sera terminé et le crédit rechargé, lui transmettre ces trois points en un seul message.
 
 ### 2026-12-20 · Instinct · « Le mat de l'Opéra » : le paquet pour publier
 
-**Titre (français)** : `[Pause · #02] Le mat de l'Opéra : 17 coups pendant la musique`
-**Autre titre possible** : `[Pause · #02] Morphy mate le duc et le comte en 17 coups`
+**Titre publié (24 décembre 2026)** : `Le mat de l'Opéra, le coup le plus célèbre des échecs` — c'est le titre qui fait foi.
+**Titres proposés le 20 décembre, non retenus** : `[Pause · #02] Le mat de l'Opéra : 17 coups pendant la musique` et `[Pause · #02] Morphy mate le duc et le comte en 17 coups`.
 
 Sur la chaîne, les coups d'échecs relèvent de « La Pause du Labo ». Le flux public consulté contient `[Pause · #01] Le coup d'échecs qui a fait jeter de l'or`. Le numéro `Pause · #02` est le suivant dans le flux, et c'est aussi celui du dossier de production. Confirme sa disponibilité dans le catalogue complet avant de publier : le flux public ne couvre pas toutes les vidéos.
 
