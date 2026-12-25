@@ -1,0 +1,7 @@
+/* Le film du robot d'échecs — page Échecs */
+.fr-film{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:6px}
+.fr-player{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--ink);border:2px solid var(--ink);border-radius:6px}
+.fr-text p{margin:0 0 12px}
+.fr-text .lead{font-size:17px}
+.fr-credit{font:12px ui-monospace,monospace;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+@media(max-width:800px){.fr-film{grid-template-columns:1fr;gap:18px}.fr-text .lead{font-size:16px}}
