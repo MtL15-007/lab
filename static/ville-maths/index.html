@@ -1345,6 +1345,7 @@ if(save.finalSeen&&!MISSIONS.every(m=>save.stars[m.id]))save.finalSeen=false;
 
 /* ---------------- Langue (français / anglais), saisons et ambiance ---------------- */
 if(!['fr','en'].includes(save.lang))save.lang='fr';
+{const q=/[?&]lang=(en|fr)(?:&|$)/.exec(location.search);if(q)save.lang=q[1];} // lien direct dans une langue : ville-maths/?lang=en
 if(typeof save.music!=='boolean')save.music=true;
 if(typeof save.voice!=='boolean')save.voice=true;
 const EN=window.VILLE_EN||null;
