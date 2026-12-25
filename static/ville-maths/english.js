@@ -77,7 +77,7 @@
       stBack: '← Back to Le Labo', stYaya: 'YayaCode',
       stCtrls: 'Keyboard: <kbd>↑</kbd> accelerate · <kbd>↓</kbd> <kbd>S</kbd> brake / reverse · <kbd>←</kbd> <kbd>→</kbd> steer · <kbd>Shift</kbd> Turbo ⚡ · <kbd>V</kbd> Easy/Sport driving · <kbd>C</kbd> 3D/2D camera · <kbd>T</kbd> day/night · <kbd>H</kbd> horn.',
       stCtrlsTouch: 'Touch: joystick on the left to steer and accelerate · <b>⚡</b> Turbo · <b>Brake</b> · <b>R</b> reverse · <b>A</b> action · 🐢 easy/sport driving · <b>3D</b> camera · ☀️ day/night.',
-      stCredit: 'Game made especially for Le Labo, a gift for its young researcher. No account, no data sent: your progress stays only on this device.',
+      stCredit: 'Game made especially for Le Labo, a gift for its young researcher. No account. Anonymous, cookie-free audience measurement. Your progress stays on this device.',
       lvKicker: 'Tiers &amp; modes',
       lvTitle: 'Choose your path',
       lvLab: '← Back to Le Labo',
