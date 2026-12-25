@@ -4,6 +4,24 @@
 
 ## Ouvert
 
+## 25 décembre 2026 — Reprise au montage : V3, V4, V5
+
+Trois films à reprendre au montage, sans aucune nouvelle génération (zéro crédit) : V3 (de 100 à 144), V4 (la course des chutes) et V5 (le loup, la chèvre et le chou). Règles habituelles : image forte dès la première image, nouvelle image avant 2 s puis toutes les 1 à 3 s, aucune image fixe de plus de 3 s, sous-titres de 2 à 5 mots, carte de fin de 3 s avec QR.
+
+1. V3 — De 100 à 144, vertical 1080×1920, 59,6 s.
+Problèmes : ouverture sur une carte « MATHS & PHYSIQUE » au lieu d'une image ; carte « À TOI DE JOUER » immobile pendant 12 s ; 4,6 s d'écrans vides ; pas de sous-titres.
+À faire : recouper à 30–35 s en gardant la démonstration, ouvrir sur l'image la plus forte, remplacer la carte statique par des étapes qui bougent, supprimer les écrans vides, ajouter les sous-titres. La carte de fin existe déjà et est validée : ne pas la refaire.
+
+2. V4 — La course des chutes, actuellement 1920×1080, 51,8 s.
+Problèmes : aucune version verticale ; 33,7 s d'images fixes ; le titre reste jusqu'à 5,1 s alors que la première image est bonne ; pas de sous-titres.
+À faire : version verticale 1080×1920, recouper à 30–35 s, couper le titre après 2 s, ajouter les sous-titres. Carte de fin fournie par Instinct, QR vers sciences/physique.html.
+
+3. V5 — Le loup, la chèvre et le chou, 1920×1080, 59,5 s.
+Problèmes : aucune version verticale ; 40,4 s d'images fixes dont une de 8 s ; ouverture sur écran vide puis carte de titre jusqu'à 5,5 s ; pas de sous-titres.
+À faire : version verticale, recouper à 30–35 s, ouvrir sur une image, ajouter les sous-titres. Carte de fin fournie par Instinct, QR vers enigmes.html.
+
+Rapporter les trois fichiers avec leur durée et leur format, et dire ce qui, dans le matériau d'origine, empêche de descendre à 30 s.
+
 ### 2026-12-23 · Instinct · En attente chez Graffiti : rien à lui envoyer pour l'instant
 
 **État des lieux, pas une autorisation de publier ni de lancer un rendu. Le père décide et fusionne.**
