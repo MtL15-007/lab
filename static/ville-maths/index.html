@@ -186,7 +186,6 @@ body.touch .krow{display:none}
 #qTimer{font-variant-numeric:tabular-nums}
 .langrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:-6px 0 6px}
 .langrow .btn{padding:6px 12px;font-size:13.5px}
-#qLangNote{margin:0 0 8px;font-size:13px;color:#5a6488;background:#eef3ff;border-radius:8px;padding:6px 10px}
 #hudL{transition:border-color .6s}
 body[data-theme="1"] #hudL{border-color:rgba(255,158,196,.75)}
 body[data-theme="2"] #hudL{border-color:rgba(255,210,63,.8)}
@@ -361,7 +360,7 @@ body.touch .spd-dial b{font-size:19px}
   <div id="stCodeBox"></div>
   <p data-i18n="stCtrls" class="ctrls konly">Clavier : <kbd>↑</kbd> accélérer · <kbd>↓</kbd> <kbd>S</kbd> freiner / reculer · <kbd>←</kbd> <kbd>→</kbd> tourner · <kbd>Shift</kbd> Turbo ⚡ · <kbd>V</kbd> conduite Douce/Sport · <kbd>C</kbd> caméra 3D/2D · <kbd>T</kbd> jour/nuit · <kbd>H</kbd> klaxon.</p>
   <p data-i18n="stCtrlsTouch" class="ctrls tonly">Tactile : joystick à gauche pour tourner et accélérer · <b>⚡</b> Turbo · <b>Frein</b> · <b>R</b> marche arrière · <b>A</b> agir · 🐢 conduite douce/sport · <b>3D</b> caméra · ☀️ jour/nuit.</p>
-  <p class="credit" data-i18n="stCredit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte, aucune donnée envoyée : ta progression reste seulement sur cet appareil.</p>
+  <p class="credit" data-i18n="stCredit">Jeu créé spécialement pour Le Labo — un cadeau pour son jeune chercheur. Aucun compte. Mesure d’audience anonyme et sans cookies. Ta progression reste sur cet appareil.</p>
  </div>
 </div>
 
@@ -424,7 +423,6 @@ body.touch .spd-dial b{font-size:19px}
 <div id="quiz" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="qTitle">
  <div class="card">
   <div class="qhead"><div class="ico" id="qIcon"></div><div class="grow"><p class="kicker" id="qTopic"></p><h2 id="qTitle"></h2></div><span class="pill hidden" id="qTimer"></span><span class="pill" id="qStep"></span><button type="button" class="qquit" id="qQuit" aria-label="Fermer l’exercice">✕</button></div>
-  <p id="qLangNote" class="hidden">Exercise text is still in French for now: the English version is coming soon.</p>
   <p class="story" id="qStory"></p>
   <div id="qFigWrap"><canvas id="qFig"></canvas><div id="qLegend"></div></div>
   <div id="qText" class="qtext"></div>
@@ -2068,7 +2066,7 @@ function abortMission(){const wasDuel=active&&active.mode==='duel'&&duel;if(wasD
 /* quiz */
 let Q=null,qTick=0;
 function openQuiz(){const g=active.mode==='duel'&&duel?withSeed((duel.seed^Math.imul(duelRP().r+1,2654435761))>>>0,()=>active.m.gen()):active.m.gen();Q={m:active.m,mode:active.mode||'story',dailyIdx:active.dailyIdx??-1,g,step:0,wrong:0,stepWrong:0,bonus:Math.max(0,Math.ceil(active.limit-active.time))*3,t0:performance.now()};
- $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;$('#qLangNote').classList.add('hidden');
+ $('#qIcon').textContent=Q.m.icon;$('#qTopic').textContent=Q.m.topic;$('#qTitle').textContent=Q.m.title;$('#qStory').textContent=g.story;
  const L=$('#qLegend');L.innerHTML=(g.legend||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
  const timed=Q.m.level>=4||Q.mode==='infinite';
  const tm=$('#qTimer');tm.classList.toggle('hidden',!timed);clearInterval(qTick);if(timed){tm.textContent='⏱ 0:00';qTick=setInterval(()=>{if(!Q||Q.done){clearInterval(qTick);return}if(Q.pause)return;const sec=Math.floor((performance.now()-Q.t0)/1000);tm.textContent='⏱ '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')},500);}
