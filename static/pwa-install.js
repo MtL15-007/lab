@@ -2,7 +2,8 @@
    Aucune donnée personnelle, aucun suivi, aucun stockage.
    - Enregistre /sw.js (jamais depuis /etude/).
    - Le bouton « 📲 Installer l'app » / « 📲 Install App » n'apparaît que sur les pages des jeux éducatifs :
-     /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes.html, /echecs/robot.html.
+     /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes, /echecs/robot (sans .html, la forme servie par le serveur ;
+     les anciennes adresses en .html restent acceptées).
    - iPhone/iPad : une carte fixée en bas de l'écran (toujours visible) explique « Partager → Sur l'écran d'accueil ».
    - Android/Chrome : la fenêtre d'installation du navigateur est ouverte d'abord, le bouton ne disparaît que si l'installation est acceptée.
    - Caché si le site tourne déjà comme application installée, et après l'installation. */
@@ -18,7 +19,7 @@
   var retry = d.getElementById('retry');
   if (retry) retry.addEventListener('click', function () { location.reload(); });
 
-  var GAMES = ['/jeux/', '/jeux/index.html', '/ville-maths/', '/ville-maths/index.html', '/sciences/mots-fleches/', '/sciences/mots-fleches/index.html', '/enigmes.html', '/echecs/robot.html'];
+  var GAMES = ['/jeux', '/jeux/', '/jeux/index.html', '/ville-maths', '/ville-maths/', '/ville-maths/index.html', '/sciences/mots-fleches', '/sciences/mots-fleches/', '/sciences/mots-fleches/index.html', '/enigmes', '/enigmes/', '/enigmes.html', '/echecs/robot', '/echecs/robot/', '/echecs/robot.html'];
   if (GAMES.indexOf(p) === -1) return;
 
   function isEN() {

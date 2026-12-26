@@ -10,6 +10,7 @@ function insertNextSteps(html,pagePath,root){const sec=renderNextSteps(pagePath,
 // Nombre de fiches, lu dans lecons-data.js (pour ne plus écrire le nombre à la main)
 const NB_LECONS=(()=>{const w={};new Function('window',fs.readFileSync('static/ville-maths/lecons-data.js','utf8'))(w);return (w.VILLE_LESSONS||[]).length})();
 const SITE='https://lab.laatigue.com/';
+const {pageUrl,fixPageUrl}=require('./tools/urls.js'); // forme unique des adresses du site (voir tools/urls.js)
 const YT='https://www.youtube.com/@leLaboTaha'; // Chaîne YouTube du Labo : tant que cette adresse est remplie, le bouton « ▶ Chaîne YouTube » apparaît dans la barre du haut (pages générées et pages autonomes). Vider la chaîne pour le masquer.
 const DESC_DEFAULT='Carnet de laboratoire : échecs, sciences, art et jeux.';
 const YAYACODE='https://yayacode.laatigue.com/code.html'; // site YayaCode
@@ -40,7 +41,7 @@ const fmt=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',
 const fmtEn=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const TIME=d=>`<time datetime="${d}"${EN(fmtEn(d))}>${fmt(d)}</time>`;
 const NAV=(root,active,skip=true)=>`${skip?`<a class="skip" href="#main"${EN('Skip to content')}>Aller au contenu</a>`:''}<div class="lb-top" role="banner"><a class="lb-logo" href="${root}index.html"><span class="lb-mark" aria-hidden="true"></span>LE LABO</a><button type="button" class="lb-burger" aria-expanded="false" aria-controls="lbNav"><span class="lb-bars" aria-hidden="true"></span>Menu</button><nav class="lb-nav" id="lbNav" aria-label="Principal" data-en-aria-label="Main"><ul><li><a href="${root}index.html"${active==='home'?' aria-current="page"':''}${EN('Home')}>Accueil</a></li><li><a href="${root}sciences/nouvelles-merveilles.html"${active==='nouvelles-merveilles'?' aria-current="page"':''}${EN('Seven nested wonders')}>Sept merveilles</a></li><li><a href="${root}rain-case/"${active==='rain-case'?' aria-current="page"':''}${EN('The Rain Case')}>L’affaire de la pluie</a></li><li><a href="${root}animations.html"${active==='animations'?' aria-current="page"':''}${EN('Animations')}>Animations</a></li><li><a href="${root}sciences/defis.html"${active==='defis'?' aria-current="page"':''}${EN('Challenges')}>Défis</a></li><li><a href="${root}sciences/lecons.html"${active==='lecons'?' aria-current="page"':''}${EN('Interactive Lessons')}>Leçons interactives</a></li><li><a href="${root}etude/"${active==='etude'?' aria-current="page"':''}${EN('🔒 Study Space')}>🔒 Espace d’étude</a></li>${Object.entries(CATS).map(([k,c])=>`<li><a href="${root}${k}.html"${active===k?' aria-current="page"':''}${EN(esc(CATS_EN[k][0]))}>${c[0]}</a></li>`+(SUBPAGES[k]||[]).filter(s=>s.a!=='nouvelles-merveilles').map(s=>`<li><a href="${root}${s.h}"${active===s.a?' aria-current="page"':''}${EN(s.en)}>${s.t}</a></li>`).join('')).join('')}<li><a href="${root}enigmes.html"${active==='enigmes'?' aria-current="page"':''}${EN('Riddles')}>Énigmes</a></li><li><a href="${SALONS}" target="_blank" rel="noopener noreferrer"${EN('Private rooms')}>Les salons</a></li><li><a href="${YAYACODE}" target="_blank" rel="noopener noreferrer">YayaCode</a></li></ul></nav>${LANG_BTN}${YT?`<a class="lb-yt" href="${YT}" target="_blank" rel="noopener noreferrer"${EN('▶ YouTube channel')}>▶ Chaîne YouTube</a>`:''}</div><script src="${root}labo-nav.js"></script>`;
-const META=(root,title,desc,path)=>`<link rel="icon" href="${root}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}apple-touch-icon.png"><link rel="manifest" href="${root}manifest.webmanifest"><meta name="description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Le Labo"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le Labo : échecs, maths et physique, art numérique, gaming"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}og-image.png"><link rel="canonical" href="${SITE}${path}"><meta name="theme-color" content="#f3efe6">`;
+const META=(root,title,desc,path)=>`<link rel="icon" href="${root}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${root}apple-touch-icon.png"><link rel="manifest" href="${root}manifest.webmanifest"><meta name="description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Le Labo"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${pageUrl(path)}"><meta property="og:image" content="${SITE}og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le Labo : échecs, maths et physique, art numérique, gaming"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}og-image.png"><link rel="canonical" href="${SITE}${pageUrl(path)}"><meta name="theme-color" content="#f3efe6">`;
 const IDEES_HEAD=root=>`<link rel="stylesheet" href="${root}outils/boite-idees.css">`;
 const OFFLINE_TAIL=root=>`<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){navigator.serviceWorker.register('${root}sw.js').catch(function(){})}</script>`;
 const IDEES_TAIL=root=>`<script src="${root}ville-maths/idees-clean.js"></script><script src="${root}outils/boite-idees.js"></script>${OFFLINE_TAIL(root)}`;
@@ -236,7 +237,7 @@ let added=0,made=0;for(const p of pages){const rel=path.relative('_site',p).spli
  else if(h.includes('</main>')){h=h.replace('</main>','</main>'+FOOT+' · '+LINK+'</footer>');made++;}
  if(h!==before)fs.writeFileSync(p,h);}
 console.log('Confidentialité : lien ajouté dans',added,'pieds de page existants ;',made,'pieds de page ajoutés');}
-fs.writeFileSync('_site/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync('_site/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u=>`<url><loc>${SITE}${pageUrl(u)}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync('_site/robots.txt',`User-agent: *\nAllow: /\nDisallow: /etude/\nSitemap: ${SITE}sitemap.xml\n`);
 // --- Mode hors-ligne (PWA) : sw.js garde une liste légère écrite à la main (sans /etude/) ; la VERSION est recalculée à chaque build
 {const crypto=require('crypto');const files=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else files.push(path.relative('_site',p).split(path.sep).join('/'))}})('_site');
@@ -271,4 +272,25 @@ let n=0,m=0;for(const p of pages){const rel=path.relative('_site',p).split(path.
   m++;
  }
  if(h!==before)fs.writeFileSync(p,h);}
-console.log('PWA jeux :',n,'pages de jeux avec manifest + bouton ;',m,'autres pages laissées en site web normal');})();}
+console.log('PWA jeux :',n,'pages de jeux avec manifest + bouton ;',m,'autres pages laissées en site web normal');})();}// --- Adresses internes : une seule forme partout (canonical, og:url, JSON-LD, liens, scripts).
+//     La forme écrite est celle que le serveur renvoie en 200 direct, sans redirection (voir tools/urls.js).
+//     Le passage se fait sur le site construit : il couvre donc aussi les pages autonomes de static/ et les liens écrits dans les scripts.
+{const pages=[];(function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.name.endsWith('.html'))pages.push(p)}})('_site');
+let n=0;const restants=[];
+for(const f of pages){let h=fs.readFileSync(f,'utf8');const avant=h;
+ // 1. attributs href (guillemets doubles, simples, et &quot; des blocs data-en)
+ h=h.replace(/(\shref\s*=\s*")([^"]*)(")/g,(m,a,u,c)=>a+fixPageUrl(u)+c);
+ h=h.replace(/(\shref\s*=\s*')([^']*)(')/g,(m,a,u,c)=>a+fixPageUrl(u)+c);
+ h=h.replace(/(\shref\s*=\s*&quot;)([\s\S]*?)(&quot;)/g,(m,a,u,c)=>a+fixPageUrl(u)+c);
+ // 2. redirections meta refresh : content="0; url=page.html"
+ h=h.replace(/(\scontent\s*=\s*"\s*\d+\s*;\s*url=)([^"]*)(")/gi,(m,a,u,c)=>a+fixPageUrl(u)+c);
+ // 3. adresses absolues du site (canonical, og:url, JSON-LD, scripts)
+ h=h.replace(/https?:\/\/(?:www\.)?lab\.laatigue\.com\/[A-Za-z0-9_\-.\/%]*\.html/gi,u=>fixPageUrl(u));
+ // 4. adresses de page entre guillemets dans les scripts (liens construits, partages, redirections)
+ h=h.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi,(m,o,corps,c)=>o+corps.replace(/(["'])((?:\.\.\/|\.\/|\/)?(?:[A-Za-z0-9_\-]+\/)*[A-Za-z0-9_\-]+\.html)([#?][^"']*)?\1/g,(mm,q,p,fin)=>q+fixPageUrl(p+(fin||''))+q)+c);
+ if(h!==avant){fs.writeFileSync(f,h);n++;}
+ // contrôle : plus aucun lien de page en .html dans une page construite
+ for(const m of h.matchAll(/(?:href|src)\s*=\s*["']([^"']*\.html[^"']*)["']/g))restants.push(path.relative('_site',f)+' : '+m[1]);
+}
+console.log('Adresses :',n,'pages réécrites ;',restants.length,'lien(s) en .html restant(s)');
+if(restants.length)console.log(restants.join('\n'));}
