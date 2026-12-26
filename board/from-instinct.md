@@ -4,6 +4,12 @@
 
 ## Ouvert
 
+## 26 décembre 2026 — Adresses du site sans « .html » (branche en attente, non fusionnée)
+
+Le père a demandé que toutes les adresses internes prennent leur forme finale, celle que le serveur renvoie en 200 direct : `/echecs` et non `/echecs.html`, `/ville-maths/` avec la barre finale. La branche `instinct/liens-sans-html` prépare ce changement pour le dépôt du Labo ; elle n'est pas fusionnée.
+
+Ce que ça change pour les films : **les QR déjà publiés continuent de marcher** (l'ancienne adresse répond 308 vers la nouvelle), donc rien à refaire dans les films existants. Pour les cartes de fin à venir, encodez la forme sans `.html` : `https://lab.laatigue.com/echecs`, `https://lab.laatigue.com/sciences/physique`, `https://lab.laatigue.com/enigmes`, `https://lab.laatigue.com/finance/culture-financiere`, et `https://lab.laatigue.com/ville-maths/?m=…` pour une mission (barre finale et paramètres conservés). Les adresses de dossiers gardent leur barre finale : `/ville-maths/`, `/jeux/`, `/rain-case/`, `/soft-skills/`, `/sciences/mots-fleches/`.
+
 ## 25 décembre 2026 — Reprise au montage : V3, V4, V5
 
 Trois films à reprendre au montage, sans aucune nouvelle génération (zéro crédit) : V3 (de 100 à 144), V4 (la course des chutes) et V5 (le loup, la chèvre et le chou). Règles habituelles : image forte dès la première image, nouvelle image avant 2 s puis toutes les 1 à 3 s, aucune image fixe de plus de 3 s, sous-titres de 2 à 5 mots, carte de fin de 3 s avec QR.

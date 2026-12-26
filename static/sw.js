@@ -1,11 +1,13 @@
 /* Service Worker — Le Labo · application « Jeux éducatifs » (mode hors-ligne sans traçage)
-   - Ne garde hors-ligne QUE les jeux éducatifs : /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes.html, /echecs/robot.html, /echecs/ouvertures.html,
-     la page de repli /offline.html et les fichiers dont ces pages ont besoin. Jamais les articles, l'accueil, les vidéos, /etude/ ni /p/.
-   - Le dé (/sciences/le-de.html) est aussi gardé hors ligne, sans ajout au menu de l’application.
+   - Ne garde hors-ligne QUE les jeux éducatifs : /jeux/, /ville-maths/, /sciences/mots-fleches/, /enigmes, /echecs/robot, /echecs/ouvertures,
+     la page de repli /offline et les fichiers dont ces pages ont besoin. Jamais les articles, l'accueil, les vidéos, /etude/ ni /p/.
+   - Le dé (/sciences/le-de) est aussi gardé hors ligne, sans ajout au menu de l’application.
+   - Les adresses sont celles que le serveur renvoie en 200 direct, sans redirection (sans .html) : une réponse redirigée
+     ne peut pas être mise en cache, et une page gardée sous /x.html ne répond pas à une visite de /x.
    - Ignore tout sauf les GET de la même origine : jamais de POST, jamais de requête « range », jamais Cloudflare Web Analytics ni aucun domaine tiers.
    - /etude/ et /p/ ne sont jamais mis en cache, jamais préchargés et jamais interceptés.
-   - Pages des jeux : réseau d'abord (les mises à jour apparaissent tout de suite), puis copie hors-ligne, puis /offline.html.
-   - Autres pages (accueil, articles…) : réseau seulement, sans copie ; hors connexion, /offline.html qui renvoie vers les jeux.
+   - Pages des jeux : réseau d'abord (les mises à jour apparaissent tout de suite), puis copie hors-ligne, puis /offline.
+   - Autres pages (accueil, articles…) : réseau seulement, sans copie ; hors connexion, /offline qui renvoie vers les jeux.
    - Ressources statiques : copie immédiate + mise à jour silencieuse en arrière-plan.
    - Vidéos et requêtes « range » : laissées au réseau.
    La VERSION est recalculée par build.js à chaque construction du site. */
@@ -13,12 +15,12 @@ const VERSION = 'le-labo-dev';
 /* INTERRUPTEUR : passer OFF à true, puis construire et publier, retire le mode hors-ligne de tous les appareils
    à leur prochaine visite : copies effacées, service worker désinscrit, le site redevient un site normal. */
 const OFF = false;
-const OFFLINE_URL = '/offline.html';
-/* Les pages gardées hors ligne (chemins normalisés) */
-const GAME_PAGES = ['/jeux/', '/ville-maths/', '/sciences/mots-fleches/', '/enigmes.html', '/echecs/robot.html', '/echecs/ouvertures.html'];
-/* PRECACHE:START (les pages des jeux éducatifs + /echecs/ouvertures.html + /offline.html + leurs CSS, JS, icônes et données ; sans articles, sans accueil, sans vidéos, sans /etude/, sans /p/) */
+const OFFLINE_URL = '/offline';
+/* Les pages gardées hors ligne (clés normalisées, voir pageKey) */
+const GAME_PAGES = ['/jeux', '/ville-maths', '/sciences/mots-fleches', '/enigmes', '/echecs/robot', '/echecs/ouvertures'];
+/* PRECACHE:START (les pages des jeux éducatifs + /echecs/ouvertures + /offline + leurs CSS, JS, icônes et données ; sans articles, sans accueil, sans vidéos, sans /etude/, sans /p/) */
 const PRECACHE = [
-  '/sciences/le-de.html',
+  '/sciences/le-de',
   '/sciences/le-de.css',
   '/sciences/le-de.js',
   '/sciences/le-de-film.css',
@@ -27,10 +29,10 @@ const PRECACHE = [
   '/jeux/',
   '/ville-maths/',
   '/sciences/mots-fleches/',
-  '/enigmes.html',
-  '/echecs/robot.html',
-  '/echecs/ouvertures.html',
-  '/offline.html',
+  '/enigmes',
+  '/echecs/robot',
+  '/echecs/ouvertures',
+  '/offline',
   '/style.css',
   '/labo-nav.css',
   '/labo-nav.js',
@@ -88,14 +90,19 @@ function isEtude(pathname) {
 function isPrivate(pathname) {
   return isEtude(pathname) || pathname === '/p' || pathname.indexOf('/p/') === 0;
 }
-/* /jeux, /jeux/ et /jeux/index.html désignent la même page */
-function normPage(pathname) {
-  let p = pathname.replace(/index\.html$/, '');
-  if (p !== '/' && !/\.html$/.test(p) && !p.endsWith('/')) p += '/';
+/* /jeux, /jeux/ et /jeux/index.html désignent la même page ; /enigmes, /enigmes/ et /enigmes.html aussi.
+   Clé d'une page : sans .html et sans / final (l'accueil reste '/'). C'est la forme servie en 200 direct. */
+function pageKey(pathname) {
+  let p = pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
   return p;
 }
+/* Clé de cache : celle de la page pour une page, l'adresse telle quelle pour un fichier. */
+function cacheKey(u) {
+  return /\/$/.test(u) || !/\.[a-z0-9]+$/i.test(u) ? pageKey(u) : u;
+}
 function isGamePage(pathname) {
-  return GAME_PAGES.indexOf(normPage(pathname)) !== -1;
+  return GAME_PAGES.indexOf(pageKey(pathname)) !== -1;
 }
 
 self.addEventListener('install', event => {
@@ -105,7 +112,7 @@ self.addEventListener('install', event => {
       .then(cache => Promise.allSettled(PRECACHE.filter(u => !isPrivate(u)).map(u =>
         fetch(new Request(u, { cache: 'reload' })).then(res => {
           // Ne garder que les vraies réponses 200 (jamais une redirection ni une page d'erreur)
-          if (res && res.status === 200 && !res.redirected) return cache.put(u, res);
+          if (res && res.status === 200 && !res.redirected) return cache.put(cacheKey(u), res);
         }).catch(() => {})
       )))
       .then(() => self.skipWaiting())
@@ -144,9 +151,10 @@ function offlinePage() {
 }
 
 function matchGame(req, pathname) {
-  const key = normPage(pathname);
+  const key = pageKey(pathname);
   return caches.match(req, { ignoreSearch: true }).then(hit => hit ||
-    caches.match(key).then(hit2 => hit2 || caches.match(key + 'index.html')));
+    caches.match(key).then(hit2 => hit2 ||
+      caches.match(key + '/').then(hit3 => hit3 || caches.match(key + '.html'))));
 }
 
 self.addEventListener('fetch', event => {
@@ -161,10 +169,10 @@ self.addEventListener('fetch', event => {
 
   const isPage = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isPage) {
-    if (isGamePage(url.pathname) || url.pathname === '/sciences/le-de.html') {
+    if (isGamePage(url.pathname) || pageKey(url.pathname) === '/sciences/le-de') {
       // Jeux et expérience du dé : réseau d'abord, puis copie hors-ligne
       event.respondWith(
-        fetch(req).then(res => keep(normPage(url.pathname), res)).catch(() =>
+        fetch(req).then(res => keep(cacheKey(url.pathname), res)).catch(() =>
           matchGame(req, url.pathname).then(hit => hit || offlinePage()))
       );
     } else {
