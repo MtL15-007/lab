@@ -7,40 +7,47 @@
   <title>End card</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0E1013; }
+    html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #F3EFE6; }
     #card {
       position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden;
-      background-color: #0E1013;
-      background-image: linear-gradient(rgba(240,230,210,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(240,230,210,.035) 1px, transparent 1px);
+      background-color: #F3EFE6;
+      background-image: linear-gradient(rgba(15,23,42,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,.05) 1px, transparent 1px);
       background-size: 64px 64px; visibility: hidden;
     }
-    .line { position: absolute; left: 180px; top: 344px; width: 648px; height: 2px; background: #E0A75A; transform-origin: left center; }
+    .line { position: absolute; left: 180px; top: 344px; width: 648px; height: 2px; background: #DC2626; transform-origin: left center; }
     .title {
       position: absolute; left: 120px; top: 392px; width: 768px; height: 118px;
-      display: flex; align-items: center; justify-content: center; color: #F0E6D2;
-      font-family: Arial, Helvetica, sans-serif; font-size: 96px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center; color: #0F172A;
+      font-family: 'Noto Sans', Arial, Helvetica, sans-serif; font-size: 96px; font-weight: 500;
       letter-spacing: -3.2px; white-space: nowrap; line-height: 1;
     }
     .qr-plate {
       position: absolute; left: 223.2px; top: 552px; width: 561.6px; height: 561.6px;
-      padding: 39.312px; background: #FAF9F4; border-radius: 8px;
+      padding: 39.312px; background: #FFFFFF; border-radius: 8px;
       display: flex; align-items: center; justify-content: center;
     }
     .qr-plate img { width: 100%; height: 100%; display: block; }
     .cta {
-      position: absolute; left: 120px; top: 1164px; width: 768px; height: 64px;
-      display: flex; align-items: center; justify-content: center; color: #E0A75A;
-      font-family: Arial, Helvetica, sans-serif; font-size: 48px; font-weight: 600;
-      letter-spacing: .2px; white-space: nowrap; line-height: 1;
+      position: absolute; left: 60px; top: 1160px; width: 960px; height: 56px;
+      display: flex; align-items: center; justify-content: center; color: #0F172A;
+      font-family: Arial, Helvetica, sans-serif; font-size: 34px; font-weight: 600;
+      letter-spacing: .4px; white-space: nowrap; line-height: 1;
+    }
+    .sign {
+      position: absolute; left: 0; top: 1290px; width: 1080px; height: 70px;
+      display: flex; align-items: center; justify-content: center; color: #0F172A;
+      font-family: Arial, Helvetica, sans-serif; font-size: 52px; font-weight: 700;
+      letter-spacing: -.5px; line-height: 1;
     }
   </style>
 </head>
 <body>
   <div id="card" class="clip" data-composition-id="end-card-vertical" data-width="1080" data-height="1920" data-start="0" data-duration="3" data-track-index="0">
     <div class="line"></div>
-    <div class="title">lab.laatigue.com</div>
+    <div class="title">Titre du film</div>
     <div class="qr-plate"><img src="./qr.svg" alt=""></div>
-    <div class="cta">Abonne-toi au Labo !</div>
+    <div class="cta">lab.laatigue.com/…</div>
+    <div class="sign">le LaboTG</div>
   </div>
   <script src="./gsap.min.js"></script>
   <script>
