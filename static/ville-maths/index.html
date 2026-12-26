@@ -47,7 +47,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 #prompt kbd{background:var(--y);color:#1a2140;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:800}
 #toast{left:50%;top:calc(94px + env(safe-area-inset-top));transform:translateX(-50%);padding:10px 16px;font-weight:700;transition:opacity .3s;opacity:0;text-align:center}
 #toast.on{opacity:1}
-#district{left:50%;top:calc(140px + env(safe-area-inset-top));transform:translateX(-50%);padding:7px 16px;font-weight:800;font-size:15px;transition:opacity .4s;opacity:0;pointer-events:none;white-space:nowrap}
+#district{left:50%;top:calc(140px + env(safe-area-inset-top));transform:translateX(-50%);padding:7px 16px;font-weight:800;font-size:15px;transition:opacity .4s;opacity:0;pointer-events:none;white-space:nowrap;z-index:4}
 #district.on{opacity:1}
 /* touch */
 #touch{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -151,7 +151,7 @@ body.touch .krow{display:none}
  #obj{top:calc(108px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:auto;transform:none;max-width:none;width:calc(100vw - 160px);font-size:12.5px;padding:6px 10px;text-align:left}
  #toast{top:auto;bottom:calc(250px + var(--lift,0px) + env(safe-area-inset-bottom));font-size:14px;max-width:86vw}
  body:not(.touch) #prompt{left:calc(12px + env(safe-area-inset-left));right:calc(144px + env(safe-area-inset-right));transform:none;max-width:none}
- #district{top:calc(162px + env(safe-area-inset-top));font-size:13px}
+ #district{top:calc(208px + env(safe-area-inset-top));font-size:13px}
 }
 @media (max-width:480px){
  #hudL .sc,#hudL b{display:none}
