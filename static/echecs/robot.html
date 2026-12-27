@@ -128,6 +128,17 @@
                 border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
   .botresult .revline{font-weight:700}
   #bcPlay{min-height:44px;padding:10px 20px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  /* ---------- revue des meilleurs coups ---------- */
+  .revbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+  .revbar button{font:inherit;font-weight:700;min-height:42px;padding:6px 13px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+  .revbar button:disabled{opacity:.4;cursor:default}
+  .brpicks{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .brpick{font:inherit;font-weight:700;min-height:40px;padding:5px 11px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+  .brpick:hover,.brpick:focus-visible{background:#fbe3bd}
+  .sq.revf,.sq.revt{background-color:rgba(183,121,31,.3)}
+  .sq.revf{box-shadow:inset 0 0 0 4px #b7791f}
+  .sq.revt{box-shadow:inset 0 0 0 4px #b7791f,inset 0 0 0 9px rgba(183,121,31,.35)}
+  #btnReview{min-height:44px;padding:10px 20px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;margin-top:6px;margin-right:8px}
   #btnReplay{min-height:44px;padding:10px 20px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:800;cursor:pointer;margin-top:6px}
 
   /* ---- robots : visages, carte, écran de partie, progression ---- */
@@ -405,6 +416,11 @@
         <div class="files" id="filesLbl" aria-hidden="true"></div>
       </div>
       <div class="matline" id="matLine" hidden></div>
+      <div class="revbar" id="revBar" hidden>
+        <button type="button" id="revPrev" data-en="‹ Previous">‹ Précédent</button>
+        <button type="button" id="revNext" data-en="Next ›">Suivant ›</button>
+        <button type="button" id="revExit" data-en="Leave the review">Quitter la revue</button>
+      </div>
       <div class="promo" id="promo" hidden>
         <div class="box">
           <p data-en="Promote to:">Promouvoir en :</p>
@@ -454,6 +470,7 @@
     <p class="revline" id="brPlayer"></p>
     <p class="revline" id="brBot"></p>
     <p class="revline" id="brBest"></p>
+    <button type="button" id="btnReview" hidden data-en="Review the game">Revoir la partie</button>
     <button type="button" class="primary" id="btnReplay" data-en="Play again">Rejouer</button>
   </section>
 
@@ -730,6 +747,12 @@
   var hintLine = document.getElementById('hintLine'), btnHint = document.getElementById('btnHint');
   var matLine = document.getElementById('matLine'), boardwrap = document.getElementById('boardwrap');
   var brBest = document.getElementById('brBest'), btnReplay = document.getElementById('btnReplay');
+  var revBar = document.getElementById('revBar');
+  var revPrev = document.getElementById('revPrev'), revNext = document.getElementById('revNext'), revExit = document.getElementById('revExit');
+  var btnReview = document.getElementById('btnReview');
+  // Revue de fin de partie : la liste des trois meilleurs coups du joueur, l'index courant,
+  // et la position affichée (reviewState) qui remplace la position vivante le temps de la revue.
+  var reviewList = [], reviewIdx = -1, reviewOn = false, reviewState = null, reviewMove = null;
   var brPlayer = document.getElementById('brPlayer'), brBot = document.getElementById('brBot');
   var SILKEY = 'labo.echecs.silence', silenced = false, bubbleTimer = null, speechPrimed = false;
   // Voix coupée par défaut : le navigateur ne parle que si l'on appuie sur « Mode voix ».
@@ -1045,6 +1068,38 @@
     }
   }
 
+  // ---------- revue de fin de partie ----------
+  function reviewLabel() {
+    var e = reviewList[reviewIdx];
+    if (!e) return '';
+    return L('Revue : coup ' + Math.ceil(e.ply / 2) + ' · ' + e.text,
+             'Review: move ' + Math.ceil(e.ply / 2) + ' · ' + e.text);
+  }
+  function showReview() {
+    var e = reviewList[reviewIdx];
+    if (!e) return;
+    reviewState = e.prev; reviewMove = e.move;
+    revBar.hidden = false;
+    revPrev.disabled = reviewIdx <= 0;
+    revNext.disabled = reviewIdx >= reviewList.length - 1;
+    statusText.textContent = reviewLabel();
+    render();
+  }
+  function enterReview(i) {
+    if (!over || !reviewList.length) return;
+    reviewOn = true;
+    reviewIdx = Math.max(0, Math.min(reviewList.length - 1, i || 0));
+    selected = null; clearHint(); hideBubble();
+    showReview();
+    if (boardwrap.scrollIntoView) boardwrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function exitReview() {
+    if (!reviewOn) return;
+    reviewOn = false; reviewState = null; reviewMove = null; reviewIdx = -1;
+    revBar.hidden = true;
+    render(); updateStatus();
+  }
+
   function showBotResult() {
     var p = estimatePlayerElo();
     brPlayer.textContent = playerMoves < 10
@@ -1055,9 +1110,24 @@
                           currentBot.name + ' played at: ' + botElo + ' Elo');
     var best = log.filter(function (e) { return e.color === human && typeof e.loss === 'number'; })
                   .slice().sort(function (a, b) { return a.loss - b.loss; }).slice(0, 3);
+    reviewList = best;
+    brBest.replaceChildren();
+    btnReview.hidden = !best.length;
     if (best.length) {
-      brBest.textContent = L('Tes trois meilleurs coups : ', 'Your three best moves: ') +
-        best.map(function (e) { return Math.ceil(e.ply / 2) + '. ' + e.text; }).join(' · ');
+      var lab = document.createElement('span');
+      lab.textContent = L('Tes trois meilleurs coups : ', 'Your three best moves: ');
+      brBest.appendChild(lab);
+      var picks = document.createElement('span');
+      picks.className = 'brpicks';
+      best.forEach(function (e, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'brpick';
+        b.textContent = Math.ceil(e.ply / 2) + '. ' + e.text;
+        b.addEventListener('click', function () { enterReview(i); });
+        picks.appendChild(b);
+      });
+      brBest.appendChild(picks);
     } else {
       brBest.textContent = L('Pas encore de coup à retenir.', 'No move worth keeping yet.');
     }
@@ -1147,6 +1217,8 @@
     log = []; queue = []; gamePly = 0; keys = [posKey(state)]; claimedDraw = false;
     promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
     hideBubble(); botResult.hidden = true; playerMoves = 0; playerLosses = []; openingSaid = false;
+    reviewOn = false; reviewState = null; reviewMove = null; reviewIdx = -1; reviewList = [];
+    revBar.hidden = true; btnReview.hidden = true;
     matLine.hidden = true; boardwrap.classList.remove('win', 'lose');
     oppFace.classList.remove('defeated'); clearHint(); renderMoveList();
     endSaid = false; lastSayPly = -99;
@@ -1158,15 +1230,19 @@
   function viewIndex(pos) { return flipped ? 63 - pos : pos; }
 
   function render() {
-    var legalNow = selected === null ? [] : E.legal(state).filter(function (m) { return m.f === selected; });
+    var shown = reviewState || state;
+    var legalNow = (reviewOn || selected === null) ? [] : E.legal(state).filter(function (m) { return m.f === selected; });
     var castleRook = -1;
     for (var ci = 0; ci < legalNow.length; ci++) if (legalNow[ci].castle) { castleRook = rookSq(legalNow[ci]); break; }
     for (var pos = 0; pos < 64; pos++) {
-      var cell = cells[viewIndex(pos)], p = state.b[pos];
+      var cell = cells[viewIndex(pos)], p = shown.b[pos];
       cell.dataset.sq = String(pos);
       cell.className = 'sq' + ((E.row(pos) + E.col(pos)) % 2 ? ' d' : '');
       if (p) cell.className += E.colorOf(p) === 'w' ? ' w' : ' b';
-      if (lastMove && (lastMove.f === pos || lastMove.t === pos)) cell.className += ' last';
+      if (reviewOn && reviewMove) {
+        if (reviewMove.f === pos) cell.className += ' revf';
+        if (reviewMove.t === pos) cell.className += ' revt';
+      } else if (lastMove && (lastMove.f === pos || lastMove.t === pos)) cell.className += ' last';
       if (selected === pos) cell.className += ' sel';
       if (pos === castleRook) cell.className += ' crook';
       cell.firstChild.innerHTML = p ? pieceSVG(p, p === p.toLowerCase()) : '';
@@ -1190,6 +1266,7 @@
   }
 
   function updateStatus() {
+    if (reviewOn) { statusText.textContent = reviewLabel(); return; }
     var st = E.status(state);
     var repDraw = !st.over && keys.length > 1 && repetitionCount() >= 3;
     var claimDraw = !st.over && !repDraw && claimedDraw;
@@ -1341,7 +1418,7 @@
   function rookSq(m) { return m.castle === 'K' ? m.f + 3 : m.f - 4; }
 
   function onSquare(pos) {
-    if (busy || over || pending) return;
+    if (reviewOn || busy || over || pending) return;
     var p = state.b[pos];
     var mine = p && E.colorOf(p) === state.turn && state.turn === human;
     if (selected === null) { if (mine) { selected = pos; render(); } return; }
@@ -1388,6 +1465,7 @@
   btnNew.addEventListener('click', reset);
   btnUndo.addEventListener('click', function () {
     if (busy || !history.length) return;
+    if (reviewOn) exitReview();
     state = history.pop().state;
     while (state.turn !== human && history.length) state = history.pop().state;
     lastMove = history.length ? history[history.length - 1].move : null;
@@ -1462,6 +1540,10 @@
   btnHint.addEventListener('click', showHint);
   bcPlay.addEventListener('click', function () { startGame(currentBot); });
   btnReplay.addEventListener('click', function () { startGame(currentBot); });
+  btnReview.addEventListener('click', function () { enterReview(0); });
+  revPrev.addEventListener('click', function () { if (reviewIdx > 0) { reviewIdx--; showReview(); } });
+  revNext.addEventListener('click', function () { if (reviewIdx < reviewList.length - 1) { reviewIdx++; showReview(); } });
+  revExit.addEventListener('click', exitReview);
   btnNew.addEventListener('click', function () { botCard.hidden = true; });
   loadNotes();
   reset();
