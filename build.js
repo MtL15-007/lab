@@ -36,7 +36,7 @@ function md(src){let h='',list=false;for(const b of src.split(/\n\s*\n/)){let t=
  else h+=`<p>${inl(t).replace(/\n/g,' ')}</p>`;}return h;}
 const readPost=file=>{const raw=fs.readFileSync(file,'utf8');const m=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);const meta={};m[1].split('\n').forEach(l=>{const i=l.indexOf(':');meta[l.slice(0,i).trim()]=l.slice(i+1).trim()});return{meta,html:md(m[2])}};
 // Traduction anglaise d’un article : posts-en/<même nom>.md (title + texte ; le reste vient de l’original)
-const posts=fs.readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{const {meta,html}=readPost('posts/'+f);const ef='posts-en/'+f;const tr=fs.existsSync(ef)?readPost(ef):null;return{...meta,slug:f.replace(/\.md$/,''),html,en:tr?{title:tr.meta.title||meta.title,html:tr.html}:null}}).sort((a,b)=>b.date.localeCompare(a.date));
+const posts=fs.readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{const {meta,html}=readPost('posts/'+f);const ef='posts-en/'+f;const tr=fs.existsSync(ef)?readPost(ef):null;return{...meta,slug:f.replace(/\.md$/,''),html,en:tr?{title:tr.meta.title||meta.title,html:tr.html,description:tr.meta.description||''}:null}}).sort((a,b)=>b.date.localeCompare(a.date));
 const fmt=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const fmtEn=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const TIME=d=>`<time datetime="${d}"${EN(fmtEn(d))}>${fmt(d)}</time>`;
@@ -120,7 +120,12 @@ fs.mkdirSync('_site/jeux',{recursive:true});
 // au dernier signe de ponctuation. Si un article n'en a pas, on prend la première
 // phrase de son texte. Rien n'est inventé.
 function ledeFor(p){
-  const raw=String(p.description||'').replace(/\s+/g,' ').trim();
+  let raw=String(p.description||'').replace(/\s+/g,' ').trim();
+  if(!raw){                       // pas de résumé : on prend la première phrase du texte
+    const txt=String(p.html||'').replace(/<[^>]+>/g,' ').replace(/&[a-z]+;/g,' ').replace(/\s+/g,' ').trim();
+    const m=txt.match(/^.{0,200}?[.!?](\s|$)/);
+    raw=(m?m[0]:txt).trim();
+  }
   if(!raw)return '';
   if(raw.length<=140)return raw;
   let cut=-1;
@@ -128,7 +133,7 @@ function ledeFor(p){
   if(cut<40)cut=raw.lastIndexOf(' ',140);
   return raw.slice(0,cut<0?140:cut).replace(/[\s,;:.!?·]+$/,'');
 }
-const rowArticle=(p,root)=>`<li><a href="${root}articles/${p.slug}.html"><span class="tag"${CATS_EN[p.category]?EN(esc(CATS_EN[p.category][0])):''}>${CATS[p.category]?.[0]||p.category}</span><span class="t"${p.en?EN(esc(p.en.title)):''}>${esc(p.title)}<span class="lede">${esc(ledeFor(p))}</span></span>${TIME(p.date)}</a></li>`;
+const rowArticle=(p,root)=>`<li><a href="${root}articles/${p.slug}.html"><span class="tag"${CATS_EN[p.category]?EN(esc(CATS_EN[p.category][0])):''}>${CATS[p.category]?.[0]||p.category}</span><span class="t"${p.en?EN(esc(p.en.title)):''}>${esc(p.title)}<span class="lede"${p.en?EN(esc(ledeFor({description:p.en.description,html:p.en.html}))):''}>${esc(ledeFor({description:p.description,html:p.html}))}</span></span>${TIME(p.date)}</a></li>`;
 const ARTICLES_BODY=`<nav class="crumb" aria-label="Fil d’Ariane" data-en-aria-label="Breadcrumb"><a href="index.html"${EN('Home')}>Accueil</a><span aria-hidden="true"> › </span><span aria-current="page"${EN('Articles')}>Articles</span></nav><p class="kicker"${EN('Le Labo · Articles')}>Le Labo · Articles</p><h1${EN('Articles')}>Articles</h1><p class="lead"${EN('Everything published on the site, newest first.')}>Tout ce qui est publié sur le site, du plus récent au plus ancien.</p><ul class="posts">${posts.map(p=>rowArticle(p,'../')).join('')}</ul>`;
 fs.writeFileSync('_site/articles/index.html',page('Articles',ARTICLES_BODY,'../','articles','','',{full:'Articles · Le Labo',titleEn:'Articles',titleEnFull:'Articles · Le Labo',desc:'Les articles du Labo, du plus récent au plus ancien : échecs, mathématiques, sciences et jeux.',path:'articles/'}));
 fs.writeFileSync('_site/jeux/index.html',page('Jeux éducatifs',JEUX_BODY,'../','',JEUX_CSS,'',{full:'Jeux éducatifs du Labo · Ville des Maths, Nombres fléchés, Énigmes & Échecs',titleEn:'Educational games',titleEnFull:'Le Labo educational games · Maths City, Number Crosswords, Riddles & Chess',desc:'Les jeux éducatifs du Labo : Ville des Maths 3D, Nombres fléchés, Le coin des énigmes et le robot d’échecs. Gratuits, sans publicité, en ligne ou hors connexion.',path:'jeux/'}));
