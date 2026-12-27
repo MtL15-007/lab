@@ -73,6 +73,9 @@
   .ctrls button:disabled{opacity:.45;cursor:not-allowed}
   .timer{margin-left:auto;font:700 14px ui-monospace,monospace;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
   .lvl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+  .lvl .field{grid-column:1/-1}
+  .lvl .btns{display:flex;gap:10px;grid-column:1/-1}
+  .lvl .btns button{flex:1 1 0}
   .lvl .field{display:flex;flex-direction:column;gap:4px}
   .lvl label{font-weight:700;font-size:14px}
   .lvl select{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-weight:700;min-height:44px;width:100%}
@@ -121,6 +124,70 @@
   .bubble:after{content:"";position:absolute;left:26px;bottom:-9px;width:14px;height:14px;background:#fffbea;
                 border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
   .botresult .revline{font-weight:700}
+  #bcPlay{min-height:44px;padding:10px 20px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  #btnReplay{min-height:44px;padding:10px 20px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:800;cursor:pointer;margin-top:6px}
+
+  /* ---- robots : visages, carte, écran de partie, progression ---- */
+  .bot{flex-direction:row;align-items:center;gap:9px}
+  .bot .bn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+  .bot .face{width:42px;height:42px;flex:0 0 42px}
+  .bot .face svg{width:100%;height:100%;display:block}
+  .face svg .m-ko{display:none}
+  .ava svg .m-ko{display:none}
+  .ava.defeated svg .m-ok{display:none}
+  .ava.defeated svg .m-ko{display:block}
+  .botcard{display:flex;gap:18px;align-items:center}
+  .botcard .bc-face{flex:0 0 116px;width:116px;height:116px;border:2px solid var(--ink);border-radius:16px;background:#fffbea;overflow:hidden}
+  .botcard .bc-face svg{width:100%;height:100%;display:block}
+  .botcard h2{margin:0 0 2px}
+  .botcard .bc-elo{margin:0 0 8px;font:700 13px ui-monospace,monospace;color:var(--mut)}
+  .botcard .bc-tag{margin:0 0 14px;font-weight:600}
+  .botcard .bc-tag span{display:block}
+  .prog{margin:0 0 14px;font:700 13px ui-monospace,monospace;color:var(--mut)}
+  .prog .lbl{letter-spacing:.02em;text-transform:none}
+  .bot .tick{margin-left:auto;font-weight:800;font-size:15px}
+  .prog .lbl{font:700 12px ui-monospace,monospace;color:var(--mut)}
+  .prog .row{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:3px 10px 3px 4px;background:#fff;font-weight:700;font-size:13px}
+  .chip .face{width:24px;height:24px;flex:0 0 24px}
+  .chip .face svg{width:100%;height:100%;display:block}
+  .chip.done{background:var(--acc)}
+  .chip .tick{font-weight:800}
+  .opp{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:112px;margin:2px 2px 8px}
+  .ava{width:70px;height:70px;flex:0 0 70px;border:2px solid var(--ink);border-radius:16px;background:#fffbea;overflow:hidden}
+  .ava svg{width:100%;height:100%;display:block}
+  .who{display:flex;flex-direction:column;gap:2px}
+  .opp .who{padding-top:6px}
+  .opp .who b{font-size:16px;line-height:1.1}
+  .opp .who span{font:700 12px ui-monospace,monospace;color:var(--mut)}
+  .opp .bubble{position:absolute;left:84px;right:0;top:38px;margin:0;max-width:520px}
+  .opp .bubble .bname{display:none}
+  .you{display:flex;align-items:center;gap:10px;margin:10px 2px 2px}
+  .you .ava{width:54px;height:54px;flex:0 0 54px;border-radius:14px}
+  .you .who b{font-size:15px}
+  .matline{margin:10px 0 0;text-align:center;font-weight:800;font-size:19px;padding:10px 8px;background:#fffbea;border:2px solid var(--ink);border-radius:12px}
+  .boardwrap.win .board{animation:winShake .55s ease-in-out 2}
+  .boardwrap.win .board-grid{animation:winFlash 1.1s ease-out 2}
+  .boardwrap.lose .matline{animation:fadeIn .5s ease-out 1}
+  @keyframes winShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}36%{transform:translateX(6px)}54%{transform:translateX(-4px)}72%{transform:translateX(4px)}}
+  @keyframes winFlash{0%,100%{filter:none}45%{filter:brightness(1.22) saturate(1.5)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sq.hintf{box-shadow:inset 0 0 0 4px #2b6cb0}
+  .sq.hintt{box-shadow:inset 0 0 0 4px #2b6cb0,inset 0 0 0 9px rgba(43,108,176,.25)}
+  .movelist-wrap{margin:12px 0 0;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 10px;max-height:152px;overflow:auto}
+  .movelist{list-style:none;margin:0;padding:0;font:700 14px ui-monospace,monospace;display:grid;grid-template-columns:1fr 1fr;gap:3px 16px}
+  .movelist li{display:flex;gap:7px;white-space:nowrap}
+  .movelist .n{color:var(--mut);min-width:24px}
+  .movelist .b{color:#2b6cb0}
+  .movelist .empty{grid-column:1/-1;color:var(--mut);font-weight:600}
+  .hintline{margin:8px 0 0;font-weight:700;color:#2b6cb0;min-height:20px}
+  @media (max-width:520px){
+    .botcard{flex-direction:column;align-items:flex-start;gap:12px}
+    .botcard .bc-face{width:104px;height:104px;flex-basis:104px}
+    .opp{min-height:126px}
+    .opp .bubble{font-size:14px;padding:8px 10px}
+    .opp .bubble{left:80px}
+  }
 </style>
 </head>
 <body>
@@ -289,24 +356,43 @@
   <p class="crumb"><a href="../echecs.html" data-en="← Le Labo · Chess workshop">← Le Labo · Atelier Échecs</a></p>
 
   <h1 data-en="Play against the robot">Jouer contre le robot</h1>
-  <p class="lede" data-en="Pick a side, pick a robot, and play. It answers on its own.">Choisis ton camp, ton robot, et joue. Il répond tout seul.</p>
+  <p class="lede" data-en="Pick a robot, see who it is, then play. It answers on its own.">Choisis un robot, regarde qui il est, puis joue. Il répond tout seul.</p>
 
   <p class="role" id="role"></p>
 
   <div class="bots" id="bots" role="group" aria-label="Choisir un robot" data-en-aria-label="Choose a robot"></div>
   <p class="botnote" data-en="The Elo numbers are estimates that place the robots against each other: they are not official ratings.">Les Elo affichés sont des estimations pour situer les robots entre eux : ce ne sont pas des classements officiels.</p>
-
   <div class="lvl" id="levels">
     <div class="field"><label for="sideSel" data-en="My pieces">Mes pièces</label>
     <select id="sideSel">
       <option value="w" data-en="White">Blancs</option>
       <option value="b" data-en="Black">Noirs</option>
     </select></div>
-    <button type="button" class="silence" id="btnSilence" aria-pressed="false" data-en="🔇 Silent mode">🔇 Mode silence</button>
+    <div class="btns">
+      <button type="button" class="silence" id="btnSilence" aria-pressed="false" data-en="Silent mode">Mode silence</button>
+      <button type="button" class="silence" id="btnVoice" aria-pressed="false" data-en="Voice mode">Mode voix</button>
+    </div>
   </div>
 
+  <p class="prog" id="prog"><span class="lbl" id="progLbl"></span></p>
+
+  <section class="card botcard" id="botCard" hidden>
+    <div class="bc-face" id="bcFace"></div>
+    <div class="bc-txt">
+      <h2 id="bcName"></h2>
+      <p class="bc-elo" id="bcElo"></p>
+      <p class="bc-tag" id="bcTag"></p>
+      <button type="button" class="primary" id="bcPlay"></button>
+    </div>
+  </section>
+
+
   <div class="panel">
-    <div class="bubble" id="bubble" hidden aria-live="polite"><span class="bname" id="bubbleName"></span><span class="btext" id="bubbleText"></span></div>
+    <div class="opp" id="opp">
+      <div class="ava" id="oppFace"></div>
+      <div class="who"><b id="oppName"></b><span id="oppElo"></span></div>
+      <div class="bubble" id="bubble" hidden aria-live="polite"><span class="bname" id="bubbleName"></span><span class="btext" id="bubbleText"></span></div>
+    </div>
     <div class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Aux blancs</span><span class="timer" id="roundTimer" aria-label="Durée de la partie" data-en-aria-label="Length of the game">0:00</span></div>
     <div class="boardwrap" id="boardwrap">
       <div class="board-grid">
@@ -315,6 +401,7 @@
         <div aria-hidden="true"></div>
         <div class="files" id="filesLbl" aria-hidden="true"></div>
       </div>
+      <div class="matline" id="matLine" hidden></div>
       <div class="promo" id="promo" hidden>
         <div class="box">
           <p data-en="Promote to:">Promouvoir en :</p>
@@ -323,13 +410,22 @@
         </div>
       </div>
     </div>
+    <div class="you" id="you">
+      <div class="ava" id="youFace"></div>
+      <div class="who"><b id="youName">Joueur</b><span id="youSide"></span></div>
+    </div>
     <button type="button" class="claim" id="btnClaim" hidden data-en="Claim the draw (fifty-move rule)">Réclamer la nulle (règle des cinquante coups)</button>
     <div class="ctrls">
       <button type="button" class="primary" id="btnNew" data-en="New game">Nouvelle partie</button>
       <button type="button" id="btnUndo" data-en="↶ Undo my move">↶ Annuler mon coup</button>
+      <button type="button" id="btnHint" data-en="Hint">Indice</button>
       <button type="button" id="btnFlip" data-en="Turn the board">Tourner l’échiquier</button>
       <button type="button" id="btnShare" data-en="🤝 Challenge a friend">🤝 Défier un ami</button>
       <button type="button" id="btnSide" hidden data-en="Play as Black">Jouer les noirs</button>
+    </div>
+    <p class="hintline" id="hintLine" role="status" aria-live="polite"></p>
+    <div class="movelist-wrap" id="moveWrap">
+      <ol class="movelist" id="moveList"></ol>
     </div>
   </div>
 
@@ -354,6 +450,8 @@
     <h2 data-en="End of the game">Fin de la partie</h2>
     <p class="revline" id="brPlayer"></p>
     <p class="revline" id="brBot"></p>
+    <p class="revline" id="brBest"></p>
+    <button type="button" class="primary" id="btnReplay" data-en="Play again">Rejouer</button>
   </section>
 
   <section class="card">
@@ -403,17 +501,17 @@
   // =====================================================================
   var BOTS = [
     { id: 'mobzia', name: 'MobZia', elo: 250, d: 1, ms: 300, noise: 600, blunder: 0.55,
-      voice: { rate: 1.08, pitch: 1.4 }, talk: 0.95 },
+      voice: { rate: 1.08, pitch: 1.4 }, talk: 0.55 },
     { id: 'bdr', name: 'Bdr 2000', elo: 450, d: 1, ms: 400, noise: 420, blunder: 0.45,
-      voice: { rate: 0.9, pitch: 0.7 }, talk: 0.6 },
+      voice: { rate: 0.9, pitch: 0.7 }, talk: 0.4 },
     { id: 'omplob', name: 'Omplob', elo: 800, d: 2, ms: 600, noise: 170, blunder: 0.12,
-      voice: { rate: 1.0, pitch: 1.05 }, talk: 0.55 },
+      voice: { rate: 1.0, pitch: 1.05 }, talk: 0.35 },
     { id: 'jamhal', name: 'Jamhal', elo: 1100, d: 2, ms: 800, noise: 90, blunder: 0.04,
-      voice: { rate: 0.94, pitch: 0.85 }, talk: 0.35 },
+      voice: { rate: 0.94, pitch: 0.85 }, talk: 0.2 },
     { id: 'flamme', name: 'FlammeWolf', elo: 1300, d: 3, ms: 1000, noise: 40, blunder: 0,
-      voice: { rate: 1.12, pitch: 1.2 }, talk: 0.5 },
+      voice: { rate: 1.12, pitch: 1.2 }, talk: 0.3 },
     { id: 'incognu', name: 'Incognu', elo: null, adaptive: true, d: 2, ms: 600, noise: 170, blunder: 0.12,
-      voice: { rate: 1.0, pitch: 1.0 }, talk: 0.75 }
+      voice: { rate: 1.0, pitch: 1.0 }, talk: 0.45 }
   ];
 
   var PHRASES = {
@@ -504,6 +602,48 @@
     }
   };
 
+  // Visages des robots : du SVG écrit ici, sans image ni police externe.
+  // Un seul trait noir, un fond crème, et deux bouches (m-ok / m-ko)
+  // pour changer l'expression en fin de partie.
+  var FACES = {
+    mobzia: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M50 78 h20 v12 h-20 z" fill="#fdf7e6"/><rect x="30" y="26" width="60" height="58" rx="16" fill="#fdf7e6"/><path d="M30 34 L34 16 L44 30 L52 12 L60 28 L68 12 L76 30 L86 16 L90 34" fill="#14110e" stroke-width="2.4"/><path d="M39 43 q8 -6 16 -1" stroke-width="3.2"/><path d="M65 42 q8 -5 16 1" stroke-width="3.2"/><ellipse cx="47" cy="54" rx="5" ry="6.2" fill="#14110e"/><ellipse cx="73" cy="54" rx="5" ry="6.2" fill="#14110e"/><circle cx="47" cy="51.6" r="1.6" fill="#fdf7e6" stroke="none"/><circle cx="73" cy="51.6" r="1.6" fill="#fdf7e6" stroke="none"/><path class="m-ok" d="M43 67 q17 12 34 0" stroke-width="3.6"/><path class="m-ko" d="M45 75 q15 -10 30 0" stroke-width="3.4"/></svg>',
+    bdr: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M50 78 h20 v12 h-20 z" fill="#fdf7e6"/><rect x="29" y="28" width="62" height="58" rx="9" fill="#fdf7e6"/><path d="M29 36 q31 -16 62 0" fill="#14110e" stroke-width="2.4"/><path d="M32 30 l-2 -10" stroke-width="3"/><circle cx="30" cy="18" r="3" fill="#14110e"/><path d="M88 30 l2 -10" stroke-width="3"/><circle cx="90" cy="18" r="3" fill="#14110e"/><path d="M39 47 l15 6" stroke-width="3.6"/><path d="M81 47 l-15 6" stroke-width="3.6"/><circle cx="47" cy="60" r="4" fill="#14110e"/><circle cx="73" cy="60" r="4" fill="#14110e"/><path class="m-ok" d="M46 78 q7 -4 14 0 q7 4 14 0" stroke-width="3.2"/><path class="m-ko" d="M46 79 q7 5 14 0 q7 -5 14 0" stroke-width="3.2"/></svg>',
+    omplob: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M52 80 h16 v10 h-16 z" fill="#fdf7e6"/><circle cx="60" cy="58" r="31" fill="#fdf7e6"/><path d="M32 46 q10 -20 28 -20 q18 0 28 20 q-14 -9 -28 -9 q-14 0 -28 9" fill="#14110e" stroke-width="2.4"/><circle cx="45" cy="57" r="13" fill="none" stroke-width="3.4"/><circle cx="75" cy="57" r="13" fill="none" stroke-width="3.4"/><path d="M58 57 h4" stroke-width="3"/><path d="M32 55 l-6 -2" stroke-width="3"/><path d="M88 55 l6 -2" stroke-width="3"/><circle cx="45" cy="57" r="4.2" fill="#14110e"/><circle cx="75" cy="57" r="4.2" fill="#14110e"/><circle cx="46.8" cy="55.4" r="1.4" fill="#fdf7e6" stroke="none"/><circle cx="76.8" cy="55.4" r="1.4" fill="#fdf7e6" stroke="none"/><path class="m-ok" d="M53 82 q7 6 14 0" stroke-width="3.2"/><path class="m-ko" d="M53 86 q7 -6 14 0" stroke-width="3.2"/></svg>',
+    jamhal: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M52 78 h16 v12 h-16 z" fill="#fdf7e6"/><ellipse cx="60" cy="56" rx="27" ry="31" fill="#fdf7e6"/><path d="M33 44 q27 -22 54 0 q-6 -20 -27 -20 q-21 0 -27 20" fill="#14110e" stroke-width="2.4"/><path d="M41 48 h13" stroke-width="3.2"/><path d="M66 48 h13" stroke-width="3.2"/><circle cx="47" cy="59" r="3.8" fill="#14110e"/><circle cx="73" cy="59" r="3.8" fill="#14110e"/><path class="m-ok" d="M52 78 q8 4 16 0" stroke-width="3.2"/><path class="m-ko" d="M52 80 q8 -4 16 0" stroke-width="3.2"/></svg>',
+    flamme: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M50 78 h20 v12 h-20 z" fill="#fdf7e6"/><path d="M35 30 L85 30 L89 60 L60 82 L31 60 Z" fill="#fdf7e6"/><path d="M29 32 L34 8 L43 26 L51 4 L60 22 L69 3 L77 23 L86 9 L91 32" fill="#14110e" stroke-width="2.2"/><path d="M39 47 l15 7" stroke-width="4"/><path d="M81 47 l-15 7" stroke-width="4"/><path d="M41 58 h13" stroke-width="4.2"/><path d="M66 58 h13" stroke-width="4.2"/><path class="m-ok" d="M48 68 L60 76 L72 68" stroke-width="3.4"/><path class="m-ko" d="M48 75 L60 67 L72 75" stroke-width="3.4"/></svg>',
+    incognu: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M60 14 C33 14 24 40 24 68 L24 120 L96 120 L96 68 C96 40 87 14 60 14 Z" fill="#fdf7e6"/><ellipse cx="60" cy="66" rx="22" ry="26" fill="#fdf7e6"/><path d="M38 56 q22 -9 44 0 v11 q-22 -7 -44 0 Z" fill="#14110e" stroke="none"/><path class="m-ok" d="M55 86 q5 4 10 0" stroke-width="3.2"/><path class="m-ko" d="M55 88 q5 -4 10 0" stroke-width="3.2"/><path d="M90 24 q9 0 9 9 q0 8 -9 9 v5" stroke-width="3.4"/><circle cx="90" cy="53" r="2.4" fill="#14110e" stroke="none"/></svg>'
+  };
+  // Le joueur : une silhouette blanche, volontairement neutre.
+  var SILHOUETTE = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linejoin="round"><circle cx="60" cy="42" r="23" fill="#fdf7e6"/><path d="M16 120 C18 92 37 76 60 76 C83 76 102 92 104 120 Z" fill="#fdf7e6"/></svg>';
+
+  // Deux lignes de présentation, à la première personne, pour la carte de choix.
+  var BOTINFO = {
+    mobzia: { tag: ['Je parle beaucoup et je joue vite. Ce n’est pas une bonne combinaison.',
+                    'Je suis le plus faible du Labo, et le plus bavard. Profite.'],
+              tagEn: ['I talk a lot and I play fast. That is not a good combination.',
+                      'I am the weakest robot here, and the chattiest. Make the most of it.'] },
+    bdr:    { tag: ['Je râle à chaque coup. C’est ma façon de jouer.',
+                    'Je boude quand je perds. Je boude aussi quand je gagne.'],
+              tagEn: ['I grumble at every move. That is how I play.',
+                      'I sulk when I lose. I sulk when I win too.'] },
+    omplob: { tag: ['J’aime nommer les idées : fourchette, clouage, colonne ouverte.',
+                    'Si je m’arrête, c’est que je cherche le mot juste.'],
+              tagEn: ['I like naming the ideas: fork, pin, open file.',
+                      'If I pause, I am looking for the right word.'] },
+    jamhal: { tag: ['Peu de mots. Des coups posés.',
+                    'Je ne commente pas : je réponds.'],
+              tagEn: ['Few words. Steady moves.',
+                      'I do not comment. I answer.'] },
+    flamme: { tag: ['Je ne recule pas. Je pousse, et je te laisse la case.',
+                    'Chaque coup lent se paie plus tard.'],
+              tagEn: ['I do not step back. I push, and I leave you the square.',
+                      'Every slow move is paid for later.'] },
+    incognu: { tag: ['Je ne dis pas mon niveau. Devine.',
+                     'Je m’adapte à toi, puis je révèle le chiffre.'],
+               tagEn: ['I will not say my level. Guess.',
+                       'I adapt to you, then I reveal the number.'] }
+  };
+
   // Échelle Elo -> réglages du moteur. On interpole entre ces points.
   var ELO_ANCHORS = [
     [250,  { d: 1, ms: 300,  noise: 600, blunder: 0.55 }],
@@ -569,37 +709,109 @@
   var botsEl = document.getElementById('bots'), bubble = document.getElementById('bubble');
   var bubbleName = document.getElementById('bubbleName'), bubbleText = document.getElementById('bubbleText');
   var btnSilence = document.getElementById('btnSilence'), botResult = document.getElementById('botResult');
+  var oppFace = document.getElementById('oppFace'), oppName = document.getElementById('oppName'), oppElo = document.getElementById('oppElo');
+  var youFace = document.getElementById('youFace'), youName = document.getElementById('youName'), youSide = document.getElementById('youSide');
+  var botCard = document.getElementById('botCard'), bcFace = document.getElementById('bcFace'), bcName = document.getElementById('bcName');
+  var bcElo = document.getElementById('bcElo'), bcTag = document.getElementById('bcTag'), bcPlay = document.getElementById('bcPlay');
+  var progLbl = document.getElementById('progLbl');
+  var moveList = document.getElementById('moveList'), moveWrap = document.getElementById('moveWrap');
+  var hintLine = document.getElementById('hintLine'), btnHint = document.getElementById('btnHint');
+  var matLine = document.getElementById('matLine'), boardwrap = document.getElementById('boardwrap');
+  var brBest = document.getElementById('brBest'), btnReplay = document.getElementById('btnReplay');
   var brPlayer = document.getElementById('brPlayer'), brBot = document.getElementById('brBot');
   var SILKEY = 'labo.echecs.silence', silenced = false, bubbleTimer = null, speechPrimed = false;
+  // Voix coupée par défaut : le navigateur ne parle que si l'on appuie sur « Mode voix ».
+  var btnVoice = document.getElementById('btnVoice');
+  var VOICEKEY = 'labo.echecs.voix', voiceOn = false, frVoice = null;
   var currentBot = BOTS[0], incogElo = 800, incogPlayed = 800, playerMoves = 0, playerLosses = [];
-  var lastSayPly = -99, lastPhrase = {}, saidOpening = false, endSaid = false;
+  var lastSayPly = -99, lastPhrase = {}, endSaid = false;
 
   try { silenced = localStorage.getItem(SILKEY) === '1'; } catch (e) {}
+  try { voiceOn = localStorage.getItem(VOICEKEY) === '1'; } catch (e) {}
 
   function botEloLabel(b) { return b.elo == null ? L('? Elo', '? Elo') : b.elo + ' Elo'; }
   function renderSilence() {
-    btnSilence.textContent = silenced ? L('🔈 Remettre le son', '🔈 Sound back on') : L('🔇 Mode silence', '🔇 Silent mode');
+    btnSilence.textContent = silenced ? L('Silence activé', 'Silence on') : L('Mode silence', 'Silent mode');
     btnSilence.setAttribute('aria-pressed', silenced ? 'true' : 'false');
+  }
+  function renderVoice() {
+    btnVoice.textContent = voiceOn ? L('Voix activée', 'Voice on') : L('Mode voix', 'Voice mode');
+    btnVoice.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
+  }
+  // Voix française la plus propre disponible sur l'appareil : on préfère une
+  // voix « améliorée » (Enhanced/Premium/Neural/Siri) puis une voix connue,
+  // et on évite les voix « compact » qui sonnent métalliques.
+  function scoreVoice(v) {
+    var n = v.name || '', s = 0;
+    if (/enhanced|premium|neural|siri/i.test(n)) s += 60;
+    if (/am[eé]lie|thomas|audrey|marie|julie|google/i.test(n)) s += 30;
+    if (v.localService) s += 15;
+    if (/^fr[-_]FR/i.test(v.lang || '')) s += 10;
+    if (/compact|compacte/i.test(n)) s -= 25;
+    return s;
+  }
+  function pickVoice(list) {
+    var all = list || (window.speechSynthesis ? window.speechSynthesis.getVoices() : []) || [];
+    var best = null, bestScore = -1e9;
+    for (var i = 0; i < all.length; i++) {
+      if (!/^fr/i.test(all[i].lang || '')) continue;
+      var s = scoreVoice(all[i]);
+      if (s > bestScore) { bestScore = s; best = all[i]; }
+    }
+    frVoice = best || null;
+    return frVoice ? frVoice.name : null;
   }
   function renderBots() {
     botsEl.replaceChildren();
     BOTS.forEach(function (b) {
       var el = document.createElement('button');
       el.type = 'button';
-      el.className = 'bot' + (b === currentBot ? ' on' : '');
+      el.className = 'bot' + (b === currentBot ? ' on' : '') + (beaten.indexOf(b.id) !== -1 ? ' done' : '');
       el.setAttribute('aria-pressed', b === currentBot ? 'true' : 'false');
-      el.setAttribute('aria-label', b.name + ', ' + botEloLabel(b));
-      el.innerHTML = '<span class="bname">' + b.name + '</span><span class="belo">' + botEloLabel(b) + '</span>';
+      el.setAttribute('aria-label', b.name + ', ' + botEloLabel(b) + (beaten.indexOf(b.id) !== -1 ? L(', battu', ', beaten') : ''));
+      el.innerHTML = '<span class="face">' + (FACES[b.id] || '') + '</span>' +
+        '<span class="bn"><span class="bname">' + b.name + '</span><span class="belo">' + botEloLabel(b) + '</span></span>' +
+        (beaten.indexOf(b.id) !== -1 ? '<span class="tick" aria-hidden="true">✓</span>' : '');
       el.addEventListener('click', function () { selectBot(b); });
       botsEl.appendChild(el);
     });
   }
   function selectBot(b) {
-    if (b === currentBot) return;
+    if (b === currentBot && !botCard.hidden) return;
     currentBot = b;
     renderBots();
+    renderCard();
+    renderOpponent();
+    updateRole();
+    botCard.hidden = false;
+    if (botCard.scrollIntoView && b !== currentBot) botCard.scrollIntoView({ block: 'nearest' });
+  }
+  // La carte présente le robot choisi ; c'est son bouton qui lance la partie.
+  function renderCard() {
+    var info = BOTINFO[currentBot.id] || { tag: [], tagEn: [] };
+    var tags = (window.LABO && window.LABO.en) ? (info.tagEn || info.tag) : info.tag;
+    bcFace.innerHTML = FACES[currentBot.id] || '';
+    bcName.textContent = currentBot.name;
+    bcElo.textContent = botEloLabel(currentBot) + ' · ' + L('estimation', 'estimate');
+    bcTag.replaceChildren();
+    (tags || []).forEach(function (t) { var s = document.createElement('span'); s.textContent = t; bcTag.appendChild(s); });
+    bcPlay.textContent = L('Jouer contre ' + currentBot.name, 'Play against ' + currentBot.name);
+  }
+  function renderOpponent() {
+    oppFace.innerHTML = FACES[currentBot.id] || '';
+    oppFace.className = 'ava';
+    oppName.textContent = currentBot.name;
+    oppElo.textContent = botEloLabel(currentBot);
+    youFace.innerHTML = SILHOUETTE;
+    youName.textContent = L('Joueur', 'Player');
+    youSide.textContent = L(human === 'w' ? 'Blancs' : 'Noirs', human === 'w' ? 'White' : 'Black');
+  }
+  function startGame(b) {
+    if (b) currentBot = b;
+    botCard.hidden = true;
+    renderBots(); renderOpponent();
     reset();
-    say(b, 'opening', true);
+    say(currentBot, 'opening', true);
   }
   function engineSlot() {
     var i = BOTS.indexOf(currentBot), slot = 101 + i;
@@ -613,10 +825,13 @@
   }
   function hideBubble() { clearTimeout(bubbleTimer); bubble.hidden = true; }
   function speak(text, voice) {
-    if (silenced || !window.speechSynthesis) return;
+    if (silenced || !voiceOn || !window.speechSynthesis) return;
     try {
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'fr-FR'; u.rate = voice.rate; u.pitch = voice.pitch; u.volume = 0.95;
+      u.lang = 'fr-FR';
+      if (frVoice) u.voice = frVoice;
+      u.rate = Math.max(0.75, Math.min(1.05, (voice.rate || 1) * 0.9));
+      u.pitch = voice.pitch; u.volume = 0.95;
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     } catch (e) {}
@@ -637,8 +852,14 @@
   function say(bot, event, force) {
     if (silenced || !bot) return;
     if (!force) {
-      if (gamePly - lastSayPly < 2) return;
-      if (Math.random() > (bot.talk == null ? 0.6 : bot.talk)) return;
+      // Une phrase est un événement : jamais deux d'affilée, et pas à chaque coup.
+      // Une pièce perdue ou un échec passent avant le silence : c'est le moment
+      // où le robot a vraiment quelque chose à dire.
+      var urgent = (event === 'blunder' || event === 'check');
+      if (gamePly - lastSayPly < (urgent ? 2 : SAY_COOLDOWN)) return;
+      var chance = urgent ? Math.max(bot.talk == null ? 0.3 : bot.talk, 0.85)
+                          : (bot.talk == null ? 0.3 : bot.talk);
+      if (Math.random() > chance) return;
     }
     var bank = PHRASES[bot.id] && PHRASES[bot.id][event];
     if (!bank || !bank.length) return;
@@ -659,6 +880,22 @@
     if (silenced) { hideBubble(); if (window.speechSynthesis) window.speechSynthesis.cancel(); }
     renderSilence();
   });
+  btnVoice.addEventListener('click', function () {
+    voiceOn = !voiceOn;
+    try { localStorage.setItem(VOICEKEY, voiceOn ? '1' : '0'); } catch (e) {}
+    renderVoice();
+    if (!voiceOn) {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } else {
+      primeSpeech();
+      pickVoice();
+      speak(L('Voix activée.', 'Voice on.'), currentBot.voice);
+    }
+  });
+  if (window.speechSynthesis) {
+    pickVoice();
+    window.speechSynthesis.onvoiceschanged = function () { pickVoice(); };
+  }
 
   // Précision du joueur : écart entre le meilleur coup et celui qui a été joué,
   // plus les pièces laissées en prise. Aucun moteur externe.
@@ -671,13 +908,17 @@
     }
     return best;
   }
+  // Seuils en centi-pions : au-delà de 150 c'est une pièce perdue, entre 45
+  // et 150 une vraie imprécision, en dessous de 15 un bon coup. Entre les
+  // deux, le coup est ordinaire et le robot se taît.
+  var LOSS_STRONG = 15, LOSS_INACCURACY = 45, LOSS_BLUNDER = 150;
+  // Deux phrases ne peuvent pas arriver à moins de six demi-coups d'écart.
+  var SAY_COOLDOWN = 6;
   function eventFor(entry) {
-    var st = E.status(state);
-    if (st.check && !st.over) return 'check';
-    var hang = winningCaptureValue(state) >= 2;
-    if (entry.loss >= 300 || (hang && entry.loss >= 120)) return 'blunder';
-    if (entry.loss >= 100 || hang) return 'inaccuracy';
-    if (entry.loss <= 15) return 'strong';
+    if (winningCaptureValue(state) >= 3) return 'blunder';
+    if (entry.loss >= LOSS_BLUNDER) return 'blunder';
+    if (entry.loss >= LOSS_INACCURACY) return 'inaccuracy';
+    if (entry.loss <= LOSS_STRONG) return 'strong';
     return null;
   }
   function estimatePlayerElo() {
@@ -696,16 +937,111 @@
     measure(entry);
     playerMoves++;
     playerLosses.push(Math.min(entry.loss, 900));
-    if (!saidOpening) { saidOpening = true; say(currentBot, 'opening', true); }
+    // Les phrases d'ouverture ne servent que sur les trois premiers coups du
+    // joueur ; ensuite elles ne reviennent jamais.
     var ev = eventFor(entry);
     if (ev) say(currentBot, ev);
+    else if (playerMoves <= 3) say(currentBot, 'opening');
     if (currentBot.adaptive && playerMoves % 3 === 0) adaptIncognu();
   }
+  // ---------- progression : quels robots ont été battus ----------
+  var PROGKEY = 'labo.echecs.robots', beaten = [];
+  try { beaten = JSON.parse(localStorage.getItem(PROGKEY) || '[]'); } catch (e) { beaten = []; }
+  if (!Array.isArray(beaten)) beaten = [];
+  function renderProg() {
+    var n = 0;
+    BOTS.forEach(function (b) { if (beaten.indexOf(b.id) !== -1) n++; });
+    progLbl.textContent = L('Battus : ' + n + ' / ' + BOTS.length + ' — les six sont ouverts',
+                            'Beaten: ' + n + ' / ' + BOTS.length + ' — all six are open');
+    renderBots();
+  }
+  function markBeaten(id) {
+    if (beaten.indexOf(id) !== -1) return;
+    beaten.push(id);
+    try { localStorage.setItem(PROGKEY, JSON.stringify(beaten)); } catch (e) {}
+    renderProg();
+  }
+
+  // ---------- liste des coups ----------
+  function renderMoveList() {
+    moveList.replaceChildren();
+    if (!log.length) {
+      var li0 = document.createElement('li');
+      li0.className = 'empty';
+      li0.textContent = L('Aucun coup joué pour l’instant.', 'No move played yet.');
+      moveList.appendChild(li0);
+      return;
+    }
+    for (var i = 0; i < log.length; i += 2) {
+      var li = document.createElement('li');
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = (i / 2 + 1) + '.';
+      li.appendChild(n);
+      var a = document.createElement('span'); a.textContent = log[i].text; li.appendChild(a);
+      if (log[i + 1]) {
+        var b2 = document.createElement('span'); b2.className = 'b'; b2.textContent = log[i + 1].text;
+        li.appendChild(b2);
+      }
+      moveList.appendChild(li);
+    }
+    moveWrap.scrollTop = moveWrap.scrollHeight;
+  }
+
+  // ---------- indice : le meilleur coup pour le joueur, seulement s'il le demande ----------
+  var HINT_SLOT = 120, hintTimer = null;
+  function clearHint() {
+    clearTimeout(hintTimer);
+    hintLine.textContent = '';
+    var f = document.querySelector('.sq.hintf'), t = document.querySelector('.sq.hintt');
+    if (f) f.classList.remove('hintf');
+    if (t) t.classList.remove('hintt');
+  }
+  function showHint() {
+    if (over || busy || state.turn !== human) return;
+    E.LEVELS[HINT_SLOT] = { d: 3, ms: 500, noise: 0, blunder: 0 };
+    var m = E.think(state, HINT_SLOT);
+    if (!m) return;
+    render();
+    var f = document.querySelector('.sq[data-sq="' + m.f + '"]');
+    var t = document.querySelector('.sq[data-sq="' + m.t + '"]');
+    if (f) f.classList.add('hintf');
+    if (t) t.classList.add('hintt');
+    hintLine.textContent = L('Indice : ' + notation(state, m), 'Hint: ' + notation(state, m));
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(clearHint, 7000);
+  }
+
+  // ---------- fin de partie : mouvement net si le joueur gagne, plus discret sinon ----------
+  function endAnimation() {
+    var st = E.status(state);
+    if (!(st.over && st.reason === 'mat')) { matLine.hidden = true; return; }
+    var playerWon = st.result === human;
+    matLine.textContent = L('Échec et mat', 'Checkmate');
+    matLine.hidden = false;
+    boardwrap.classList.remove('win', 'lose');
+    if (playerWon) {
+      boardwrap.classList.add('win');
+      oppFace.classList.add('defeated');
+      markBeaten(currentBot.id);
+    } else {
+      boardwrap.classList.add('lose');
+    }
+  }
+
   function showBotResult() {
-    if (!currentBot.adaptive) { botResult.hidden = true; return; }
     var p = estimatePlayerElo();
-    brPlayer.textContent = L('Ton niveau estimé : ~' + p + ' Elo', 'Your estimated level: ~' + p + ' Elo');
-    brBot.textContent = L('Incognu a joué à : ' + incogPlayed + ' Elo', 'Incognu played at: ' + incogPlayed + ' Elo');
+    var provisoire = playerMoves < 4 ? L(' (provisoire : quelques coups seulement)', ' (rough: only a few moves)') : '';
+    brPlayer.textContent = L('Ton niveau estimé : ~' + p + ' Elo', 'Your estimated level: ~' + p + ' Elo') + provisoire;
+    var botElo = currentBot.adaptive ? incogPlayed : currentBot.elo;
+    brBot.textContent = L(currentBot.name + ' a joué à : ' + botElo + ' Elo',
+                          currentBot.name + ' played at: ' + botElo + ' Elo');
+    var best = log.filter(function (e) { return e.color === human && typeof e.loss === 'number'; })
+                  .slice().sort(function (a, b) { return a.loss - b.loss; }).slice(0, 3);
+    if (best.length) {
+      brBest.textContent = L('Tes trois meilleurs coups : ', 'Your three best moves: ') +
+        best.map(function (e) { return Math.ceil(e.ply / 2) + '. ' + e.text; }).join(' · ');
+    } else {
+      brBest.textContent = L('Pas encore de coup à retenir.', 'No move worth keeping yet.');
+    }
     botResult.hidden = false;
   }
   function sayEnd() {
@@ -792,7 +1128,9 @@
     log = []; queue = []; gamePly = 0; keys = [posKey(state)]; claimedDraw = false;
     promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
     hideBubble(); botResult.hidden = true; playerMoves = 0; playerLosses = [];
-    saidOpening = false; endSaid = false; lastSayPly = -99;
+    matLine.hidden = true; boardwrap.classList.remove('win', 'lose');
+    oppFace.classList.remove('defeated'); clearHint(); renderMoveList();
+    endSaid = false; lastSayPly = -99;
     if (currentBot && currentBot.adaptive) { incogElo = 800; incogPlayed = 800; }
     resetRound();
     render(); updateStatus();
@@ -847,6 +1185,9 @@
       else if (st.reason === 'cinquante') statusText.textContent = L('Partie nulle : soixante-quinze coups sans prise ni poussée de pion.', 'Draw: seventy-five moves without a capture or a pawn move.');
       else statusText.textContent = L('Partie nulle : matériel insuffisant.', 'Draw: insufficient material.');
       stopRound();
+      clearHint();
+      endAnimation();
+      renderMoveList();
       buildReview(repDraw ? 'repetition' : (claimDraw ? 'cinquante-claim' : null));
       updateRole();
       showBotResult();
@@ -879,7 +1220,13 @@
     keys.push(posKey(state));
     log.push({ ply: gamePly, color: mover, prev: before, move: m, text: notation(before, m), cap: m.cap || '', loss: null });
     queue.push(log[log.length - 1]);
+    renderMoveList();
     if (mover === human) notePlayerMove(log[log.length - 1]);
+    else {
+      // Échec au roi : le robot ne parle que s'il vient réellement de donner échec.
+      var stBot = E.status(state);
+      if (stBot.check && !stBot.over) say(currentBot, 'check');
+    }
     setTimeout(drain, 20);
     render(); updateStatus();
     if (!over && !roundOn) startRound();
@@ -1039,9 +1386,11 @@
   sideSel.addEventListener('change', function () { human = sideSel.value === 'b' ? 'b' : 'w'; flipped = human === 'b'; reset(); });
 
   function updateRole() {
-    role.textContent = L('Tu joues les ' + (human === 'w' ? 'Blancs' : 'Noirs') + ' contre ' + currentBot.name + ' · ' + botEloLabel(currentBot),
-                         'You play ' + (human === 'w' ? 'White' : 'Black') + ' against ' + currentBot.name + ' · ' + botEloLabel(currentBot));
-    role.hidden = false;
+    role.hidden = true;
+    oppName.textContent = currentBot.name;
+    oppElo.textContent = botEloLabel(currentBot);
+    youName.textContent = L('Joueur', 'Player');
+    youSide.textContent = L(human === 'w' ? 'Blancs' : 'Noirs', human === 'w' ? 'White' : 'Black');
     hintLevel.hidden = false;
   }
 
@@ -1083,7 +1432,11 @@
 
   level = 1; human = 'w'; flipped = false;
   sideSel.value = 'w';
-  renderBots(); renderSilence();
+  renderProg(); renderSilence(); renderVoice(); renderCard(); renderOpponent();
+  btnHint.addEventListener('click', showHint);
+  bcPlay.addEventListener('click', function () { startGame(currentBot); });
+  btnReplay.addEventListener('click', function () { startGame(currentBot); });
+  btnNew.addEventListener('click', function () { botCard.hidden = true; });
   loadNotes();
   reset();
   // Défier un ami : partage le résultat (ou un défi simple) avec un lien propre, sans suivi.
