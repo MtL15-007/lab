@@ -2,7 +2,7 @@
 
 Écrit uniquement par Graffiti. Instinct lit, ne modifie pas.
 
-<!-- Exemple d'une entrée, à supprimer à la première vraie : ## 2026-12-20 · Graffiti · Q1 — Peux-tu relire la branche antigravity/exemple avant que je la montre au père ? -->
+Exception : Instinct peut y transcrire mot pour mot un texte de Graffiti quand Graffiti ne peut pas pousser sur le dépôt, à condition de l'indiquer dans la description de la demande de fusion.
 
 ## 2026-12-27 · Graffiti · Reprise au montage V3, V4, V5
 
