@@ -517,91 +517,100 @@
       voice: { rate: 1.0, pitch: 1.0 }, talk: 0.45 }
   ];
 
+  //  Chaque ligne est une paire [français, anglais] : les deux versions disent
+  //  exactement la même chose, dans le même ordre. Pour changer le ton d'un
+  //  robot, on réécrit sa paire ; pour ajouter une langue, on ajoute une case.
   var PHRASES = {
     mobzia: {
-      opening: ['Ah, un courageux. Je prépare ma loupe pour chercher ton plan.',
-                'On va faire simple : je bouge des pièces, tu essaies de suivre.',
-                'J’ai perdu douze parties d’affilée. Aujourd’hui, c’est mon jour.'],
-      strong: ['Tu as regardé une vidéo avant de venir ou quoi ?',
-               'Oh ! Tu as bougé une pièce exprès ?',
-               'Celle-là, je la note dans mon carnet imaginaire.'],
-      inaccuracy: ['Tu voulais vraiment laisser ça là ? Vraiment ?',
-                   'Hmm. Moi aussi je fais des coups comme ça. C’est rassurant.',
-                   'Ce pion va bouder dans son coin.'],
-      blunder: ['Oh, merci pour le cadeau, c’est déjà mon anniversaire ?',
-                'Je prends. Je prends. Je prends encore.',
-                'Attends… c’était un cadeau ou une erreur ?'],
-      check: ['Toc toc, c’est pour le roi.', 'Ton roi a l’air d’aimer voyager.'],
-      win: ['J’ai gagné ! Ne le répète à personne, ça n’arrive pas souvent.'],
-      loss: ['Impossible ! Tu as forcément débranché un de mes câbles.', 'Bravo. Moi, je vais recompter mes pions.'],
-      draw: ['Personne ne gagne ? Moi je dis qu’on a gagné tous les deux.']
+      opening: [['Ah, un courageux. Je prépare ma loupe pour chercher ton plan.', 'Ah, a brave one. Let me get my magnifying glass to find your plan.'],
+                ['On va faire simple : je bouge des pièces, tu essaies de suivre.', 'Let us keep it simple: I move pieces, you try to keep up.'],
+                ['J’ai perdu douze parties d’affilée. Aujourd’hui, c’est mon jour.', 'I lost twelve games in a row. Today is my day.']],
+      strong: [['Tu as regardé une vidéo avant de venir ou quoi ?', 'Did you watch a video before coming, or what?'],
+               ['Oh ! Tu as bougé une pièce exprès ?', 'Oh! You moved a piece on purpose?'],
+               ['Celle-là, je la note dans mon carnet imaginaire.', 'That one goes in my imaginary notebook.']],
+      inaccuracy: [['Tu voulais vraiment laisser ça là ? Vraiment ?', 'You really meant to leave that there? Really?'],
+                   ['Hmm. Moi aussi je fais des coups comme ça. C’est rassurant.', 'Hmm. I play moves like that too. Comforting.'],
+                   ['Ce pion va bouder dans son coin.', 'That pawn is going to sulk in its corner.']],
+      blunder: [['Oh, merci pour le cadeau, c’est déjà mon anniversaire ?', 'Oh, a present for me? Is it my birthday already?'],
+                ['Je prends. Je prends. Je prends encore.', 'I take it. I take it. And I take that too.'],
+                ['Attends… c’était un cadeau ou une erreur ?', 'Wait... was that a gift or a mistake?']],
+      check: [['Toc toc, c’est pour le roi.', 'Knock knock, it is for the king.'],
+              ['Ton roi a l’air d’aimer voyager.', 'Your king seems to like travelling.']],
+      win: [['J’ai gagné ! Ne le répète à personne, ça n’arrive pas souvent.', 'I won! Do not tell anyone, it does not happen often.']],
+      loss: [['Impossible ! Tu as forcément débranché un de mes câbles.', 'Impossible! You must have unplugged one of my cables.'],
+             ['Bravo. Moi, je vais recompter mes pions.', 'Well played. I am going to recount my pawns.']],
+      draw: [['Personne ne gagne ? Moi je dis qu’on a gagné tous les deux.', 'Nobody wins? I say we both won.']]
     },
     bdr: {
-      opening: ['Intéressant… tu joues toujours au feeling comme ça ?',
-                'Bon. On joue. Mais je préviens : je boude si je perds.'],
-      strong: ['Okay, j’avoue, celui-là je l’avais pas commandé.',
-               'Mouais. C’était pas mal. Ne t’habitue pas.'],
-      inaccuracy: ['Un choix… audacieux. Les pions apprécient moyennement.',
-                   'Encore ce genre de coup et je ferme l’échiquier.',
-                   'Je ne juge pas, je prends juste des notes.'],
-      blunder: ['Aïe. Même MobZia aurait fait la grimace.',
-                'Je ramasse. C’est mon métier, ramasser.'],
-      check: ['Ton roi est mal garé. Je le signale, c’est tout.'],
-      win: ['Voilà. C’était écrit depuis le début.'],
-      loss: ['Bien joué. Je vais bouder cinq minutes, puis je reviens.'],
-      draw: ['Nulle. Comme le temps, ici.']
+      opening: [['Intéressant… tu joues toujours au feeling comme ça ?', 'Interesting... you always play on feel like that?'],
+                ['Bon. On joue. Mais je préviens : je boude si je perds.', 'Fine. We play. But I warn you: I sulk if I lose.']],
+      strong: [['Okay, j’avoue, celui-là je l’avais pas commandé.', 'Okay, I admit, I did not order that one.'],
+               ['Mouais. C’était pas mal. Ne t’habitue pas.', 'Hmph. Not bad. Do not get used to it.']],
+      inaccuracy: [['Un choix… audacieux. Les pions apprécient moyennement.', 'A bold choice. The pawns are not impressed.'],
+                   ['Encore ce genre de coup et je ferme l’échiquier.', 'One more move like that and I close the board.'],
+                   ['Je ne juge pas, je prends juste des notes.', 'I am not judging, I am taking notes.']],
+      blunder: [['Aïe. Même MobZia aurait fait la grimace.', 'Ouch. Even MobZia would have winced.'],
+                ['Je ramasse. C’est mon métier, ramasser.', 'I will pick it up. Picking things up is my job.']],
+      check: [['Ton roi est mal garé. Je le signale, c’est tout.', 'Your king is badly parked. Just pointing it out.']],
+      win: [['Voilà. C’était écrit depuis le début.', 'There. It was written from the start.']],
+      loss: [['Bien joué. Je vais bouder cinq minutes, puis je reviens.', 'Well played. I will sulk for five minutes, then I am back.']],
+      draw: [['Nulle. Comme le temps, ici.', 'A draw. Like the weather here.']]
     },
     omplob: {
-      opening: ['Je commence par les principes : le centre, le développement, le roi en sécurité.',
-                'J’annonce mes idées. Tu peux les contrer, c’est le but du jeu.'],
-      strong: ['Joli. C’était une fourchette ou un hasard ?',
-               'Bonne défense. Tu as vu le clouage avant moi.'],
-      inaccuracy: ['Ce coup mérite un diplôme d’originalité.',
-                   'Petite imprécision : cette pièce est mal placée sur la bande.',
-                   'Tu ouvres une colonne sans pièce pour la tenir.'],
-      blunder: ['Cette pièce vient de demander sa retraite anticipée.',
-                'Pièce en prise : c’est une prise gratuite, je la prends.'],
-      check: ['Échec. Ton roi est sur une colonne ouverte, techniquement.'],
-      win: ['Gain par mat. Les principes ont tenu.'],
-      loss: ['Tu as joué les bons coups. Je révise mes ouvertures.'],
-      draw: ['Personne ne gagne, personne ne pleure. Équilibre parfait.']
+      opening: [['Je commence par les principes : le centre, le développement, le roi en sécurité.', 'I start with the principles: the centre, development, a safe king.'],
+                ['J’annonce mes idées. Tu peux les contrer, c’est le but du jeu.', 'I name my ideas. You can counter them, that is the point.']],
+      strong: [['Joli. C’était une fourchette ou un hasard ?', 'Nice. Was that a fork or luck?'],
+               ['Bonne défense. Tu as vu le clouage avant moi.', 'Good defence. You saw the pin before I did.']],
+      inaccuracy: [['Ce coup mérite un diplôme d’originalité.', 'That move deserves a diploma in originality.'],
+                   ['Petite imprécision : cette pièce est mal placée sur la bande.', 'A small inaccuracy: that piece is badly placed on the edge.'],
+                   ['Tu ouvres une colonne sans pièce pour la tenir.', 'You open a file with nothing to hold it.']],
+      blunder: [['Cette pièce vient de demander sa retraite anticipée.', 'That piece just asked for early retirement.'],
+                ['Pièce en prise : c’est une prise gratuite, je la prends.', 'A piece hanging: that is a free capture, I take it.']],
+      check: [['Échec. Ton roi est sur une colonne ouverte, techniquement.', 'Check. Your king is on an open file, technically.']],
+      win: [['Gain par mat. Les principes ont tenu.', 'Win by mate. The principles held.']],
+      loss: [['Tu as joué les bons coups. Je révise mes ouvertures.', 'You played the right moves. I will revise my openings.']],
+      draw: [['Personne ne gagne, personne ne pleure. Équilibre parfait.', 'Nobody wins, nobody cries. Perfect balance.']]
     },
     jamhal: {
-      opening: ['Hum.', 'À toi.'],
-      strong: ['Vu.', 'Bien.'],
-      inaccuracy: ['Hmm.', 'Je note.'],
-      blunder: ['J’espère que tu avais un plan B. Ou un plan C.', 'Pris.'],
-      check: ['Échec.'],
-      win: ['Fini.'],
-      loss: ['Bien joué.'],
-      draw: ['Nulle.']
+      opening: [['Hum.', 'Hm.'], ['À toi.', 'Your move.']],
+      strong: [['Vu.', 'Seen.'], ['Bien.', 'Good.']],
+      inaccuracy: [['Hmm.', 'Hmm.'], ['Je note.', 'Noted.']],
+      blunder: [['J’espère que tu avais un plan B. Ou un plan C.', 'I hope you had a plan B. Or a plan C.'], ['Pris.', 'Taken.']],
+      check: [['Échec.', 'Check.']],
+      win: [['Fini.', 'Done.']],
+      loss: [['Bien joué.', 'Well played.']],
+      draw: [['Nulle.', 'A draw.']]
     },
     flamme: {
-      opening: ['Je ne parle pas beaucoup. Je pousse.',
-                'Tu peux prendre ton temps. Moi, j’avance.'],
-      strong: ['Bon coup. Ça me ralentit.', 'Tu défends bien. Ça va durer.'],
-      inaccuracy: ['Tu recules. J’occupe la colonne.', 'Chaque coup lent se paie plus tard.'],
-      blunder: ['Merci. J’avance encore.', 'Ta pièce reste là. Je la prends.'],
-      check: ['Ton roi recule. C’est déjà une victoire.'],
-      win: ['Poussé jusqu’au bout.'],
-      loss: ['Tu as tenu. Respect.'],
-      draw: ['Ni gagné, ni perdu. La prochaine, je pousse plus tôt.']
+      opening: [['Je ne parle pas beaucoup. Je pousse.', 'I do not talk much. I push.'],
+                ['Tu peux prendre ton temps. Moi, j’avance.', 'Take your time. I am advancing.']],
+      strong: [['Bon coup. Ça me ralentit.', 'Good move. That slows me down.'],
+               ['Tu défends bien. Ça va durer.', 'You defend well. This will take a while.']],
+      inaccuracy: [['Tu recules. J’occupe la colonne.', 'You fall back. I take the file.'],
+                   ['Chaque coup lent se paie plus tard.', 'Every slow move costs you later.']],
+      blunder: [['Merci. J’avance encore.', 'Thank you. I advance again.'],
+                ['Ta pièce reste là. Je la prends.', 'Your piece stays there. I take it.']],
+      check: [['Ton roi recule. C’est déjà une victoire.', 'Your king steps back. That is already a win.']],
+      win: [['Poussé jusqu’au bout.', 'Pushed all the way.']],
+      loss: [['Tu as tenu. Respect.', 'You held. Respect.']],
+      draw: [['Ni gagné, ni perdu. La prochaine, je pousse plus tôt.', 'Not won, not lost. Next time I push earlier.']]
     },
     incognu: {
-      opening: ['On commence doucement, promis. Enfin, peut-être.',
-                'Ne regarde pas mon Elo, concentre-toi sur tes pions.',
-                'Je ne dirai pas mon niveau. Devine.'],
-      strong: ['Tiens, un éclair de génie. Ça arrive souvent ?',
-               'Pas mal. Je monte d’un tout petit cran, juste pour voir.'],
-      inaccuracy: ['Un choix… intéressant. Je chronomètre.', 'Je ne juge pas. Je compte.'],
-      blunder: ['C’était un cadeau emballé ? J’adore les cadeaux.',
-                'Merci, je cherchais justement une pièce comme ça.'],
-      check: ['Échec. Juste pour vérifier que tu ne dors pas.'],
-      win: ['Bien essayé ! J’étais juste un peu au-dessus, cette fois.',
-            'C’était serré… dans mon imagination. Revanche ?'],
-      loss: ['Respect. Je vais devoir réviser mes ouvertures.',
-             'Bien joué, tu viens de battre mon mode « un peu distrait ».'],
-      draw: ['Match nul ? On va dire que c’est une victoire morale pour nous deux.']
+      opening: [['On commence doucement, promis. Enfin, peut-être.', 'We start gently, I promise. Well, maybe.'],
+                ['Ne regarde pas mon Elo, concentre-toi sur tes pions.', 'Do not look at my rating, watch your pawns.'],
+                ['Je ne dirai pas mon niveau. Devine.', 'I will not say my level. Guess.']],
+      strong: [['Tiens, un éclair de génie. Ça arrive souvent ?', 'Well, a flash of genius. Does that happen often?'],
+               ['Pas mal. Je monte d’un tout petit cran, juste pour voir.', 'Not bad. I go up one tiny notch, just to see.']],
+      inaccuracy: [['Un choix… intéressant. Je chronomètre.', 'An interesting choice. I am timing it.'],
+                   ['Je ne juge pas. Je compte.', 'I am not judging. I am counting.']],
+      blunder: [['C’était un cadeau emballé ? J’adore les cadeaux.', 'Was that a wrapped present? I love presents.'],
+                ['Merci, je cherchais justement une pièce comme ça.', 'Thanks, I was looking for a piece like that.']],
+      check: [['Échec. Juste pour vérifier que tu ne dors pas.', 'Check. Just making sure you are awake.']],
+      win: [['Bien essayé ! J’étais juste un peu au-dessus, cette fois.', 'Good try! I was just a little above you, this time.'],
+            ['C’était serré… dans mon imagination. Revanche ?', 'That was close... in my imagination. Rematch?']],
+      loss: [['Respect. Je vais devoir réviser mes ouvertures.', 'Respect. I will have to revise my openings.'],
+             ['Bien joué, tu viens de battre mon mode « un peu distrait ».', 'Well played, you just beat my "a bit distracted" mode.']],
+      draw: [['Match nul ? On va dire que c’est une victoire morale pour nous deux.', 'A draw? Let us call it a moral victory for both of us.']]
     }
   };
 
@@ -654,7 +663,7 @@
     [800,  { d: 2, ms: 600,  noise: 170, blunder: 0.12 }],
     [1100, { d: 2, ms: 800,  noise: 90,  blunder: 0.04 }],
     [1300, { d: 3, ms: 1000, noise: 40,  blunder: 0 }],
-    [1800, { d: 3, ms: 1600, noise: 0,   blunder: 0 }]
+    [1800, { d: 64, ms: 2600, noise: 0,  blunder: 0 }]
   ];
   // Perte moyenne en centi-pions -> Elo estimé du joueur (points interpolés).
   var ELO_FROM_LOSS = [[10, 1800], [25, 1600], [50, 1400], [80, 1200], [120, 1000],
@@ -725,7 +734,7 @@
   var SILKEY = 'labo.echecs.silence', silenced = false, bubbleTimer = null, speechPrimed = false;
   // Voix coupée par défaut : le navigateur ne parle que si l'on appuie sur « Mode voix ».
   var btnVoice = document.getElementById('btnVoice');
-  var VOICEKEY = 'labo.echecs.voix', voiceOn = false, frVoice = null;
+  var VOICEKEY = 'labo.echecs.voix', voiceOn = false, voiceFr = null, voiceEn = null;
   var currentBot = BOTS[0], incogElo = 800, incogPlayed = 800, playerMoves = 0, playerLosses = [], openingSaid = false;
   var lastSayPly = -99, lastPhrase = {}, endSaid = false;
 
@@ -753,16 +762,18 @@
     if (/compact|compacte/i.test(n)) s -= 25;
     return s;
   }
-  function pickVoice(list) {
-    var all = list || (window.speechSynthesis ? window.speechSynthesis.getVoices() : []) || [];
+  function pickVoice(lang) {
+    var want = lang === 'en' ? 'en' : 'fr';
+    var all = (window.speechSynthesis ? window.speechSynthesis.getVoices() : []) || [];
     var best = null, bestScore = -1e9;
     for (var i = 0; i < all.length; i++) {
-      if (!/^fr/i.test(all[i].lang || '')) continue;
+      if ((all[i].lang || '').toLowerCase().indexOf(want) !== 0) continue;
       var s = scoreVoice(all[i]);
+      if (want === 'en' && /^en[-_]US/i.test(all[i].lang || '')) s += 6;
       if (s > bestScore) { bestScore = s; best = all[i]; }
     }
-    frVoice = best || null;
-    return frVoice ? frVoice.name : null;
+    if (want === 'en') voiceEn = best || null; else voiceFr = best || null;
+    return best;
   }
   function renderBots() {
     botsEl.replaceChildren();
@@ -830,9 +841,11 @@
   function speak(text, voice) {
     if (silenced || !voiceOn || !window.speechSynthesis) return;
     try {
+      var en = !!(window.LABO && window.LABO.en);
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'fr-FR';
-      if (frVoice) u.voice = frVoice;
+      u.lang = en ? 'en-US' : 'fr-FR';
+      var v = pickVoice(en ? 'en' : 'fr');
+      if (v) u.voice = v;
       u.rate = Math.max(0.75, Math.min(1.05, (voice.rate || 1) * 0.9));
       u.pitch = voice.pitch; u.volume = 0.95;
       window.speechSynthesis.cancel();
@@ -866,10 +879,11 @@
     }
     var bank = PHRASES[bot.id] && PHRASES[bot.id][event];
     if (!bank || !bank.length) return;
-    var p = bank[Math.floor(Math.random() * bank.length)];
-    if (bank.length > 1 && p === lastPhrase[bot.id]) p = bank[(bank.indexOf(p) + 1) % bank.length];
-    lastPhrase[bot.id] = p;
+    var pick = bank[Math.floor(Math.random() * bank.length)];
+    if (bank.length > 1 && pick === lastPhrase[bot.id]) pick = bank[(bank.indexOf(pick) + 1) % bank.length];
+    lastPhrase[bot.id] = pick;
     lastSayPly = gamePly;
+    var p = L(pick[0], pick[1]);
     bubbleName.textContent = bot.name + ' · ' + botEloLabel(bot);
     bubbleText.textContent = p;
     bubble.hidden = false;
@@ -891,13 +905,13 @@
       if (window.speechSynthesis) window.speechSynthesis.cancel();
     } else {
       primeSpeech();
-      pickVoice();
+      pickVoice('fr'); pickVoice('en');
       speak(L('Voix activée.', 'Voice on.'), currentBot.voice);
     }
   });
   if (window.speechSynthesis) {
-    pickVoice();
-    window.speechSynthesis.onvoiceschanged = function () { pickVoice(); };
+    pickVoice('fr'); pickVoice('en');
+    window.speechSynthesis.onvoiceschanged = function () { pickVoice('fr'); pickVoice('en'); };
   }
 
   // Précision du joueur : écart entre le meilleur coup et celui qui a été joué,
@@ -955,7 +969,8 @@
     var n = 0;
     BOTS.forEach(function (b) { if (beaten.indexOf(b.id) !== -1) n++; });
     progLbl.textContent = L('Battus : ' + n + ' / ' + BOTS.length + ' — les six sont ouverts',
-                            'Beaten: ' + n + ' / ' + BOTS.length + ' — all six are open');
+                            'Beaten: ' + n + ' / ' + BOTS.length + ' — all six are open') +
+      L(' · Incognu monte jusqu’au plus haut niveau du moteur.', ' · Incognu climbs to the engine’s highest level.');
     renderBots();
   }
   function markBeaten(id) {
