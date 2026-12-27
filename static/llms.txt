@@ -1,0 +1,63 @@
+# Le Labo
+
+> Le Labo (lab.laatigue.com) est un carnet de laboratoire éducatif et gratuit, en français avec une version anglaise : échecs, mathématiques, physique, chimie, dessin, montage vidéo et jeux interactifs. On y trouve la Ville des Maths 3D, des leçons interactives, des énigmes, un robot d’échecs et une série de vidéos courtes.
+
+Le Labo is a free educational lab notebook in French, with an English version available on every page: chess, maths, physics, chemistry, drawing, video editing and interactive games. All resources are free, with no ads and no account required.
+
+## Accueil et jeux / Home and games
+
+- [Accueil / Home](https://lab.laatigue.com/): présentation du Labo et de ses quatre ateliers (échecs, maths et physique, art numérique, gaming et vidéos).
+- [Jeux éducatifs / Educational games](https://lab.laatigue.com/jeux/): Ville des Maths 3D, Nombres fléchés, le coin des énigmes et le robot d’échecs, en ligne ou hors connexion.
+- [Ville des Maths 3D / Maths City 3D](https://lab.laatigue.com/ville-maths/): jeu en 3D avec 3 départements (maths, physique, chimie), 54 missions sur 5 paliers, bibliothèque de cours, duel à 2 joueurs, défi du jour et mode infini.
+- [Nombres fléchés / Number crosswords](https://lab.laatigue.com/sciences/mots-fleches/): grilles de nombres et de mots à compléter, en trois niveaux, avec chrono, indices et étoiles.
+- [Le coin des énigmes / Riddles corner](https://lab.laatigue.com/enigmes): cinq grands classiques de la logique, avec trois indices chacun et une solution verrouillée par une équation.
+
+## Échecs / Chess
+
+- [Échecs / Chess](https://lab.laatigue.com/echecs): analyses de parties, problèmes tactiques et répertoire d’ouvertures.
+- [Jouer contre le robot / Play against the robot](https://lab.laatigue.com/echecs/robot): partie d’échecs contre le robot du Labo, cinq niveaux et revue de la partie à la fin.
+- [Levitsky – Marshall, 1912](https://lab.laatigue.com/echecs/marshall-1912): le sacrifice de dame 23…Dg3 !! expliqué coup par coup sur un échiquier interactif.
+- [Cinq ouvertures / Five openings](https://lab.laatigue.com/echecs/ouvertures): italienne, espagnole, gambit dame, sicilienne et française, à apprendre coup par coup puis à rejouer de mémoire.
+
+## Maths, physique et chimie / Maths, physics and chemistry
+
+- [Maths & Physique / Maths & Physics](https://lab.laatigue.com/sciences): énigmes, démonstrations visuelles et physique appliquée aux jeux.
+- [Leçons interactives / Interactive lessons](https://lab.laatigue.com/sciences/lecons): 27 fiches de maths, physique et chimie, avec vidéo, résumé des règles, lexique FR/AR/EN, simulateurs et quiz.
+- [Les défis / Challenges](https://lab.laatigue.com/sciences/defis): six problèmes au-delà des fiches de cours (équation cachée, plus grand jardin, somme de 1 à 100, pliages, distance d’arrêt, dilutions).
+- [Physique en s’amusant / Physics for fun](https://lab.laatigue.com/sciences/physique): gravité, lumière et couleurs, pendule, en trois mini-expériences interactives avec quiz.
+- [Le dé / The dice](https://lab.laatigue.com/sciences/le-de): dé à six faces à tourner, faces opposées, sommets et dispositions dans un miroir.
+- [Ville intelligente / Smart city](https://lab.laatigue.com/sciences/ville-intelligente): simulateurs des feux rouges face aux ronds-points et de la voiture électrique face à la voiture thermique.
+- [Où est passée la glace ? / Where did the ice go?](https://lab.laatigue.com/sciences/etats-de-l-eau): fusion, vaporisation et sublimation, avec un banc d’essai interactif.
+- [Comment fonctionne un embrayage ? / How does a clutch work?](https://lab.laatigue.com/sciences/embrayage): coupe interactive d’un embrayage, vue éclatée et trois questions.
+- [Sept merveilles emboîtées / Seven nested wonders](https://lab.laatigue.com/sciences/nouvelles-merveilles): les sept nouvelles merveilles du monde dans sept boules à neige, de la main à la taille d’un proton, en français et en anglais.
+
+## Articles
+
+- [Douze choses vraies sur les échecs / Twelve true things about chess](https://lab.laatigue.com/articles/2026-12-18-douze-choses-vraies-sur-les-echecs): douze faits vérifiés sur l’histoire des échecs, avec leurs sources.
+- [À quoi servent les mathématiques ? / What is mathematics for?](https://lab.laatigue.com/articles/2026-12-17-a-quoi-servent-les-mathematiques): traduire une question en équation, voir des formes et distinguer le démontré de l’affirmé.
+- [De 100 à 144, seulement avec des additions / From 100 to 144 using only additions](https://lab.laatigue.com/articles/2026-12-03-de-100-a-144-seulement-avec-des-additions): la règle des carrés parfaits expliquée pas à pas, avec un exercice.
+- [Minecraft : bien plus qu’un jeu / Minecraft: much more than a game](https://lab.laatigue.com/articles/2026-12-01-minecraft-bien-plus-qu-un-jeu): créativité, logique, Redstone, géométrie, esprit d’équipe et montage vidéo.
+
+## Vidéos, art et création / Videos, art and creation
+
+- [La série vidéo / The video series](https://lab.laatigue.com/serie): les shorts du Labo dans l’ordre, chacun avec sa mission dans la Ville des Maths et sa fiche de cours.
+- [L’affaire de la pluie / The Rain Case](https://lab.laatigue.com/rain-case/): mini-série d’animation du Labo, en japonais sous-titré en arabe, avec les épisodes, le tableau des indices et les personnages.
+- [Animations / Animation workshop](https://lab.laatigue.com/animations): plans courts et verticaux réalisés dans Google Flow.
+- [Art numérique / Digital art](https://lab.laatigue.com/art): carnet de croquis, dessins numériques et étapes de création.
+- [Gaming & Vidéos / Gaming & Videos](https://lab.laatigue.com/gaming): coulisses des tournages, critiques de jeux et astuces.
+
+## Vie pratique / Life skills
+
+- [Culture financière / Financial literacy](https://lab.laatigue.com/finance/culture-financiere): six épisodes courts (intérêts composés, inflation, premier salaire, carte bancaire, arnaques, assurances) et un détecteur d’arnaque.
+- [Soft skills](https://lab.laatigue.com/soft-skills/): six situations courtes du quotidien, deux choix chacune, la conséquence de chaque piste et une règle à garder.
+
+## Official Channels
+
+- [Chaîne YouTube le LaboTG / le LaboTG YouTube channel](https://www.youtube.com/@leLaboTaha): vidéos courtes de maths, physique, code et IA, et la série du Labo.
+- [Chaîne YouTube Lumu / Lumu YouTube channel](https://www.youtube.com/@lumucow): dessins animés calmes et sans paroles, avec de la musique douce, pour les tout-petits.
+- [Plan du site / Sitemap](https://lab.laatigue.com/sitemap.xml): liste des pages publiques.
+- [Politique de confidentialité / Privacy policy](https://lab.laatigue.com/privacy): aucune donnée personnelle collectée, statistiques anonymes sans cookies.
+
+## Related
+
+- [YayaCode](https://yayacode.laatigue.com/): site frère consacré à la programmation, à l’électronique et Arduino, et à l’intelligence artificielle (français, arabe et anglais). / Sister site about coding, electronics and Arduino, and artificial intelligence.
