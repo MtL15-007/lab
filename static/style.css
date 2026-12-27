@@ -89,6 +89,8 @@ a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* --- Page /articles : étiquette et date sur la première ligne, titre et résumé dessous --- */
 .posts.posts-articles a{align-items:flex-start}
+.posts.posts-articles .tag{white-space:nowrap}
+.posts.posts-articles time{white-space:nowrap}
 .posts.posts-articles .t{flex:1 1 auto;min-width:0}
 @media(max-width:800px){
   .posts.posts-articles a{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
