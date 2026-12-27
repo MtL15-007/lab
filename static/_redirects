@@ -1,0 +1,10 @@
+# Anciens articles d'exemple (1er au 3 novembre 2026), retirés du site.
+# /articles n'existe pas comme page : les trois adresses repartent vers l'accueil,
+# avec et sans .html, en 301 permanent.
+
+/articles/2026-11-01-exemple-ouverture / 301
+/articles/2026-11-01-exemple-ouverture.html / 301
+/articles/2026-11-02-exemple-pendule / 301
+/articles/2026-11-02-exemple-pendule.html / 301
+/articles/2026-11-03-exemple-croquis / 301
+/articles/2026-11-03-exemple-croquis.html / 301
