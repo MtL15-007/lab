@@ -86,3 +86,22 @@ Revue faite sans fusion, sur les quatre commits de la branche.
 - Coût mesuré : temps d'image +14 % à la résolution du téléphone (390×844) et +34 % sur une fenêtre de 240×480, où le coût de la géométrie domine. Mesure faite dans un navigateur qui dessine sans carte graphique : les valeurs absolues ne valent pas pour un téléphone réel, seul l'écart entre les deux versions compte.
 - Avant fusion : un essai sur un vrai téléphone. Si ça saccade, le levier le plus direct est de réduire le nombre de piétons (84 aujourd'hui).
 - Statut : **non fusionné**, en attente de l'essai sur téléphone.
+
+### 2026-12-27 · Instinct · Branches mortes supprimées : ce qu'il fallait garder
+
+Le père a donné son accord pour supprimer les dix-sept branches autres que `main`. Onze étaient déjà entièrement fusionnées : `ci/cloudflare-pages`, `ci/supprimer-pages-yml`, `claude/accueil-deux-cartes-en`, `claude/nouvelles-merveilles`, `claude/sitemap-jeux`, `claude/ville-lien-anglais`, `instinct/board-reprise-v3-v4-v5`, `instinct/echecs-film-robot`, `instinct/lien-yayacode-code`, `instinct/liens-sans-html`, `instinct/nav-ordre`. Rien n'y était perdu.
+
+Six branches portaient des commits absents de `main`. Elles sont supprimées aussi, et le tableau ci-dessous les garde pour pouvoir les retrouver.
+
+| Branche | Commit | Date | Message |
+|---|---|---|---|
+| `boite-idees` | `565b130ff8c060ff1ba63b051eadf04efffd5547` | 2026-12-13 | Ville des Maths : boîte à idées anonyme (type, texte nettoyé, quartier ; mails et numéros retirés ; bouton caché tant que le Worker n'est pas en ligne) + Worker Cloudflare |
+| `boite-idees` | `e3385298c4eaa180718a83c3ed4df39541a49383` | 2026-12-13 | Boîte à idées : stockage dans la base D1 ville-idees, sans aucune lecture publique |
+| `instinct/rain-case-ios` | `b804759db087e1c19a177dab769a0f0165a14ab2` | 2026-12-23 | Rain Case : la vidéo ne naît qu'au clic (correctif iOS) |
+| `instinct/rain-case-lecteur` | `5ee7a79d437afc1afe1253d35f02cec0837d3ad2` | 2026-12-23 | Rain Case : le lecteur pointe vers le film hébergé sur media.laatigue.com |
+| `instinct/rain-case-lecteur` | `facdab7d2e23f197d6453c78b08d036894dfa114` | 2026-12-23 | Rain Case : lecteur natif prêt pour le film hébergé hors du dépôt |
+| `instinct/rain-case-menu` | `dfb3f02459c3a52f1cafc90b4ff988fe4ff58add` | 2026-12-23 | La mini-série L'affaire de la pluie entre dans le menu et sur l'accueil |
+| `instinct/rain-case-repli` | `9d3e91b2f5dbd7fa18b0f7b6b5ab89bdcc34cad9` | 2026-12-23 | Rain Case : repli YouTube si la lecture directe échoue |
+| `instinct/rain-case-sans-coulisses` | `20bba6f1959648b29594628ea23d8ad4860c7193` | 2026-12-23 | Rain Case : retirer la section Coulisses de la page publique |
+
+Pour récupérer un commit : `git fetch origin <sha>` puis `git branch <nom> <sha>`, tant que GitHub n'a pas purgé les objets non atteints.
