@@ -1285,7 +1285,7 @@
     else if (st.over && st.reason === 'cinquante') head = L('Partie nulle : soixante-quinze coups sans prise ni poussée de pion', 'Draw: seventy-five moves without a capture or a pawn move');
     else if (st.over) head = L('Partie nulle : matériel insuffisant', 'Draw: insufficient material');
     else head = L('Partie arrêtée', 'Game stopped');
-    head += L(' en ' + moves + ' coups.', ' in ' + moves + ' moves.');
+    head += L(' en ' + moves + (moves > 1 ? ' coups.' : ' coup.'), ' in ' + moves + (moves > 1 ? ' moves.' : ' move.'));
     var tail;
     if (!flagged.length) tail = L('La revue ne trouve aucune gaffe.', 'The review finds no blunder.');
     else {
