@@ -71,6 +71,7 @@
   .ctrls button:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
   .ctrls button.primary{background:var(--ink);color:#fff}
   .ctrls button:disabled{opacity:.45;cursor:not-allowed}
+  .ctrls button[aria-disabled="true"],.bot[aria-disabled="true"],#bcPlay[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
   .timer{margin-left:auto;font:700 14px ui-monospace,monospace;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
   .lvl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
   .lvl .field{grid-column:1/-1}
@@ -760,6 +761,9 @@
   var VOICEKEY = 'labo.echecs.voix', voiceOn = false, voiceFr = null, voiceEn = null;
   var currentBot = BOTS[0], incogElo = 800, incogPlayed = 800, playerMoves = 0, playerLosses = [], openingSaid = false;
   var lastSayPly = -99, lastPhrase = {}, endSaid = false;
+  // gameBot : le robot qui joue la partie en cours. Fixé par reset(), jamais ailleurs :
+  // c'est à lui seul, et non au robot affiché, que le résultat est attribué.
+  var gameBot = BOTS[0], robotTimer = null;
 
   try { silenced = localStorage.getItem(SILKEY) === '1'; } catch (e) {}
   try { voiceOn = localStorage.getItem(VOICEKEY) === '1'; } catch (e) {}
@@ -812,10 +816,21 @@
       el.addEventListener('click', function () { selectBot(b); });
       botsEl.appendChild(el);
     });
+    syncLock();
+  }
+  // Tant que le moteur calcule, on ne change pas de robot et on ne relance pas de partie.
+  // aria-disabled plutôt que disabled : le bouton garde le focus du clavier.
+  function syncLock() {
+    var list = [btnNew, bcPlay].concat(Array.prototype.slice.call(botsEl.children));
+    list.forEach(function (el) {
+      if (busy) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled');
+    });
   }
   function selectBot(b) {
-    if (b === currentBot && !botCard.hidden) return;
+    if (busy || (b === currentBot && !botCard.hidden)) return;
+    var changed = b !== currentBot;
     currentBot = b;
+    if (changed) reset();   // changer de robot clôt la partie en cours
     renderBots();
     renderCard();
     renderOpponent();
@@ -844,6 +859,7 @@
     youSide.textContent = L(human === 'w' ? 'Blancs' : 'Noirs', human === 'w' ? 'White' : 'Black');
   }
   function startGame(b) {
+    if (busy) return;
     if (b) currentBot = b;
     botCard.hidden = true;
     renderBots(); renderOpponent();
@@ -939,24 +955,40 @@
 
   // Précision du joueur : écart entre le meilleur coup et celui qui a été joué,
   // plus les pièces laissées en prise. Aucun moteur externe.
-  function winningCaptureValue(st) {
-    var mv = E.legal(st), best = 0;
+  // Ce que gagne le camp au trait en prenant sur la case « sq », reprises comprises :
+  // une dame prise puis reprise par une dame vaut 0. Personne n'est obligé de prendre.
+  function exchangeOn(st, sq) {
+    var mv = E.legal(st), m = null;
     for (var i = 0; i < mv.length; i++) {
-      if (!mv[i].cap) continue;
-      var g = VAL[mv[i].cap.toUpperCase()] - VAL[mv[i].p.toUpperCase()];
-      if (g > best) best = g;
+      if (!mv[i].cap || mv[i].t !== sq) continue;
+      // On prend d'abord avec la pièce la moins chère ; le roi en dernier.
+      if (!m || attackerRank(mv[i]) < attackerRank(m)) m = mv[i];
     }
-    return best;
+    return m ? Math.max(0, VAL[m.cap.toUpperCase()] - exchangeOn(E.play(st, m), sq)) : 0;
   }
-  // Seuils en centi-pions : au-delà de 150 c'est une pièce perdue, entre 45
-  // et 150 une vraie imprécision, en dessous de 15 un bon coup. Entre les
+  function attackerRank(m) { var t = m.p.toUpperCase(); return t === 'K' ? 99 : VAL[t]; }
+  // Matériel donné par le coup du joueur : meilleur échange du robot, moins ce que
+  // le joueur vient de prendre. Dame contre dame : 0. Fou contre pion : 2.
+  function givenAway(entry) {
+    var mv = E.legal(state), seen = {}, best = 0;
+    for (var i = 0; i < mv.length; i++) {
+      if (!mv[i].cap || seen[mv[i].t]) continue;
+      seen[mv[i].t] = true;
+      best = Math.max(best, exchangeOn(state, mv[i].t));
+    }
+    return best - (entry.cap ? VAL[entry.cap.toUpperCase()] : 0);
+  }
+  // Seuils en centi-pions : à partir de 45 c'est une imprécision, en dessous de 15 un bon coup. Entre les
   // deux, le coup est ordinaire et le robot se taît.
   var LOSS_STRONG = 15, LOSS_INACCURACY = 45, LOSS_BLUNDER = 150;
+  var MATE_SCORE = 90000;   // au-delà, l'évaluation annonce un mat
+  // « Merci pour le cadeau » : au moins deux points de matériel donnés sans contrepartie,
+  // et un vrai recul de la position (un sacrifice qui marche n'est pas un cadeau).
+  var GIFT_MIN = 2;
   // Deux phrases ne peuvent pas arriver à moins de six demi-coups d'écart.
   var SAY_COOLDOWN = 6;
   function eventFor(entry) {
-    if (winningCaptureValue(state) >= 3) return 'blunder';
-    if (entry.loss >= LOSS_BLUNDER) return 'blunder';
+    if (entry.loss >= LOSS_BLUNDER && givenAway(entry) >= GIFT_MIN) return 'blunder';
     if (entry.loss >= LOSS_INACCURACY) return 'inaccuracy';
     if (entry.loss <= LOSS_STRONG) return 'strong';
     return null;
@@ -992,8 +1024,7 @@
     var n = 0;
     BOTS.forEach(function (b) { if (beaten.indexOf(b.id) !== -1) n++; });
     progLbl.textContent = L('Battus : ' + n + ' / ' + BOTS.length + ' — les six sont ouverts',
-                            'Beaten: ' + n + ' / ' + BOTS.length + ' — all six are open') +
-      L(' · Incognu monte jusqu’au plus haut niveau du moteur.', ' · Incognu climbs to the engine’s highest level.');
+                            'Beaten: ' + n + ' / ' + BOTS.length + ' — all six are open');
     renderBots();
   }
   function markBeaten(id) {
@@ -1062,7 +1093,7 @@
     if (playerWon) {
       boardwrap.classList.add('win');
       oppFace.classList.add('defeated');
-      markBeaten(currentBot.id);
+      markBeaten(gameBot.id);
     } else {
       boardwrap.classList.add('lose');
     }
@@ -1100,22 +1131,38 @@
     render(); updateStatus();
   }
 
+  // Un coup qui a coûté la partie : il laisse un mat, il recule nettement au moment où il
+  // est joué, ou, dans une partie perdue, la position s'est effondrée au coup suivant.
+  function isLosingMove(e, next, lost) {
+    if (e.loss >= LOSS_INACCURACY || e.after <= -MATE_SCORE) return true;
+    return lost && !!next && e.best - next.best >= LOSS_BLUNDER;
+  }
+  // Les trois coups les mieux évalués quand ils ont été joués (le plus près du meilleur coup,
+  // puis la meilleure position obtenue), rendus dans l'ordre de la partie.
+  function bestMoves() {
+    var st = E.status(state), lost = st.over && st.reason === 'mat' && st.result !== human;
+    var mine = log.filter(function (e) { return e.color === human && typeof e.loss === 'number'; });
+    return mine.filter(function (e, i) { return !isLosingMove(e, mine[i + 1], lost); })
+               .sort(function (a, b) { return a.loss - b.loss || b.after - a.after; }).slice(0, 3)
+               .sort(function (a, b) { return a.ply - b.ply; });
+  }
+
   function showBotResult() {
     var p = estimatePlayerElo();
     brPlayer.textContent = playerMoves < 10
       ? L('Ton niveau estimé : approximatif, moins de 10 coups joués.', 'Your estimated level: rough, fewer than 10 moves played.')
       : L('Ton niveau estimé : ~' + p + ' Elo (approximatif).', 'Your estimated level: ~' + p + ' Elo (rough).');
-    var botElo = currentBot.adaptive ? incogPlayed : currentBot.elo;
-    brBot.textContent = L(currentBot.name + ' a joué à : ' + botElo + ' Elo',
-                          currentBot.name + ' played at: ' + botElo + ' Elo');
-    var best = log.filter(function (e) { return e.color === human && typeof e.loss === 'number'; })
-                  .slice().sort(function (a, b) { return a.loss - b.loss; }).slice(0, 3);
+    var botElo = gameBot.adaptive ? incogPlayed : gameBot.elo;
+    brBot.textContent = L(gameBot.name + ' a joué à : ' + botElo + ' Elo',
+                          gameBot.name + ' played at: ' + botElo + ' Elo');
+    var best = bestMoves();
     reviewList = best;
     brBest.replaceChildren();
     btnReview.hidden = !best.length;
     if (best.length) {
       var lab = document.createElement('span');
-      lab.textContent = L('Tes trois meilleurs coups : ', 'Your three best moves: ');
+      lab.textContent = best.length === 1 ? L('Ton meilleur coup : ', 'Your best move: ')
+                                        : L('Tes meilleurs coups : ', 'Your best moves: ');
       brBest.appendChild(lab);
       var picks = document.createElement('span');
       picks.className = 'brpicks';
@@ -1137,7 +1184,7 @@
     var st = E.status(state), res = 'draw';
     if (st.over && st.reason === 'mat') res = st.result === human ? 'loss' : 'win';
     lastSayPly = -99;
-    say(currentBot, res, true);
+    say(gameBot, res, true);
   }
 
 
@@ -1212,6 +1259,8 @@
   }
 
   function reset() {
+    clearTimeout(robotTimer); robotTimer = null;   // un robot de la partie d'avant ne joue plus
+    gameBot = currentBot;
     state = E.parseFen(E.START);
     history = []; lastMove = null; selected = null; busy = false; over = false; pending = null;
     log = []; queue = []; gamePly = 0; keys = [posKey(state)]; claimedDraw = false;
@@ -1257,6 +1306,7 @@
     }
     renderCoords();
     btnUndo.disabled = !history.length || busy;
+    syncLock();
   }
 
   function repetitionCount() {
@@ -1300,7 +1350,9 @@
   function scheduleRobot() {
     if (over || state.turn === human) return;
     busy = true; selected = null; render(); updateStatus();
-    setTimeout(function () {
+    clearTimeout(robotTimer);
+    robotTimer = setTimeout(function () {
+      robotTimer = null;
       var m = E.think(state, engineSlot());
       busy = false;
       if (m) applyMove(m); else { render(); updateStatus(); }
@@ -1349,6 +1401,7 @@
     var a = E.score(e.prev, 2);
     var after = E.play(e.prev, e.move);
     var b = -E.score(after, 1);
+    e.best = a; e.after = b;   // du point de vue de celui qui joue
     e.loss = Math.max(0, Math.round(a - b));
   }
   function drain() {
@@ -1462,7 +1515,11 @@
     var c = e.target.closest ? e.target.closest('.sq') : null;
     if (c) onSquare(+c.dataset.sq);
   });
-  btnNew.addEventListener('click', reset);
+  btnNew.addEventListener('click', function () {
+    if (busy) return;
+    botCard.hidden = true;
+    reset();
+  });
   btnUndo.addEventListener('click', function () {
     if (busy || !history.length) return;
     if (reviewOn) exitReview();
@@ -1480,7 +1537,7 @@
     queue = log.filter(function (e) { return e.loss === null; });
     gamePly = history.length;
     keys.length = history.length + 1;
-    claimedDraw = false;
+    claimedDraw = false; endSaid = false;   // la partie reprend : sa fin sera annoncée à nouveau
     selected = null; over = false; pending = null; promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
     render(); updateStatus();
     if (!over && state.turn !== human) scheduleRobot();
@@ -1544,7 +1601,6 @@
   revPrev.addEventListener('click', function () { if (reviewIdx > 0) { reviewIdx--; showReview(); } });
   revNext.addEventListener('click', function () { if (reviewIdx < reviewList.length - 1) { reviewIdx++; showReview(); } });
   revExit.addEventListener('click', exitReview);
-  btnNew.addEventListener('click', function () { botCard.hidden = true; });
   loadNotes();
   reset();
   // Défier un ami : partage le résultat (ou un défi simple) avec un lien propre, sans suivi.
