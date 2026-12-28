@@ -42,7 +42,7 @@ Le Labo is a free educational lab notebook in French, with an English version av
 
 - [La série vidéo / The video series](https://lab.laatigue.com/serie): les shorts du Labo dans l’ordre, chacun avec sa mission dans la Ville des Maths et sa fiche de cours.
 - [L’affaire de la pluie / The Rain Case](https://lab.laatigue.com/rain-case/): mini-série d’animation du Labo, en japonais sous-titré en arabe, avec les épisodes, le tableau des indices et les personnages.
-- [Animations / Animation workshop](https://lab.laatigue.com/animations): plans courts et verticaux réalisés dans Google Flow.
+- [Animations / Animation workshop](https://lab.laatigue.com/animations): plans courts et verticaux.
 - [Art numérique / Digital art](https://lab.laatigue.com/art): carnet de croquis, dessins numériques et étapes de création.
 - [Gaming & Vidéos / Gaming & Videos](https://lab.laatigue.com/gaming): coulisses des tournages, critiques de jeux et astuces.
 
