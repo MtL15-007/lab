@@ -15,7 +15,7 @@ Le Labo is a free educational lab notebook in French, with an English version av
 ## Échecs / Chess
 
 - [Échecs / Chess](https://lab.laatigue.com/echecs): analyses de parties, problèmes tactiques et répertoire d’ouvertures.
-- [Jouer contre le robot / Play against the robot](https://lab.laatigue.com/echecs/robot): partie d’échecs contre le robot du Labo, cinq niveaux et revue de la partie à la fin.
+- [Jouer contre le robot / Play against the robot](https://lab.laatigue.com/echecs/robot): partie d’échecs contre les six robots du Labo, avec une revue de la partie à la fin.
 - [Levitsky – Marshall, 1912](https://lab.laatigue.com/echecs/marshall-1912): le sacrifice de dame 23…Dg3 !! expliqué coup par coup sur un échiquier interactif.
 - [Cinq ouvertures / Five openings](https://lab.laatigue.com/echecs/ouvertures): italienne, espagnole, gambit dame, sicilienne et française, à apprendre coup par coup puis à rejouer de mémoire.
 
