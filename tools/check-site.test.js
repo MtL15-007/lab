@@ -50,6 +50,21 @@ fails('image absente', { 'jeux.html': page('Jeux', 'jeux', '<img src="rien.png" 
 fails('image absente dans le CSS', { 'style.css': 'a{background:url(rien.png)}' }, 'liens', /rien\.png/);
 fails('redirection vers une page absente', { '_redirects': '/vieux /rien 301\n' }, 'liens', /page absente/);
 warns('ancre absente', { 'jeux.html': page('Jeux', 'jeux', '<a href="doc/#zz">x</a>') }, 'liens', /ancre/);
+test('ancre créée par un script, déclarée : aucun avertissement', () => {
+  const r = run({ 'jeux.html': page('Jeux', 'jeux', '<a href="doc/#js">x</a>') }, { anchorsJs: ['doc#js'] });
+  assert.deepStrictEqual([r.errors, r.warnings], [[], []], JSON.stringify(r, null, 1));
+});
+test('ancre non déclarée : l’avertissement reste', () => {
+  const r = run({ 'jeux.html': page('Jeux', 'jeux', '<a href="doc/#autre">x</a>') }, { anchorsJs: ['doc#js'] });
+  assert.deepStrictEqual(r.errors, []);
+  assert.ok(r.warnings.some(w => w.rule === 'liens' && /ancre introuvable/.test(w.msg)), JSON.stringify(r, null, 1));
+});
+test('ancre déclarée pour une autre page : l’avertissement reste', () => {
+  const r = run({ 'jeux.html': page('Jeux', 'jeux', '<a href="doc/#js">x</a>') }, { anchorsJs: ['autre#js'] });
+  assert.deepStrictEqual(r.errors, []);
+  assert.ok(r.warnings.some(w => w.rule === 'liens' && /ancre introuvable/.test(w.msg)), JSON.stringify(r, null, 1));
+});
+
 warns('lien par redirection', { '_redirects': '# note\n/vieux /jeux 301\n', 'doc/index.html': page('Doc', 'doc/', '<h2 id="a">A</h2><a href="/vieux">x</a>') }, 'liens', /redirection/);
 
 // Sitemap
