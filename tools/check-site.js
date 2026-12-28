@@ -109,6 +109,18 @@ function check(dir, cfg) {
     return u.origin === origin ? resolve(u.pathname) : null;
   };
 
+  // Ancres qu'un script crée après le chargement : la page ne les a pas dans son HTML,
+  // mais le script ouvre bien la bonne chose. On ne les ignore que si elles sont
+  // nommées une par une dans la configuration (anchorsJs), jamais en bloc.
+  const jsAnchors = new Set((cfg.anchorsJs || []).map(a => String(a).trim().replace(/^\/+/, '')));
+  const isJsAnchor = (file, id) => {
+    const base = file.replace(/\.html$/i, '');
+    const short = base.replace(/(^|\/)index$/i, '$1');
+    const name = base.split('/').pop();
+    const dir = base.replace(/\/index$/i, '');
+    return [file, base, short, dir, name].some(k => jsAnchors.has(k + '#' + id));
+  };
+
   const pages = new Map();
   for (const f of files) if (/\.html$/i.test(f)) pages.set(f, parse(read(f)));
   const indexable = [...pages].filter(([f, p]) => !p.noindex && f !== '404.html');
@@ -132,7 +144,7 @@ function check(dir, cfg) {
     if (u.hash.length > 1 && pages.has(hit)) {
       let id; try { id = decodeURIComponent(u.hash.slice(1)); } catch { id = u.hash.slice(1); }
       // Une ancre peut être créée par un script : simple avertissement
-      if (id !== 'top' && !pages.get(hit).ids.has(id)) warn('liens', from, `ancre introuvable dans ${hit} : ${ref}`);
+      if (id !== 'top' && !pages.get(hit).ids.has(id) && !isJsAnchor(hit, id)) warn('liens', from, `ancre introuvable dans ${hit} : ${ref}`);
     }
   };
   for (const [f, p] of pages) for (const r of new Set(p.refs)) link(f, r, p.base);

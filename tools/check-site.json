@@ -1,5 +1,6 @@
 {
   "site": "https://lab.laatigue.com/",
   "dir": "_site",
-  "required": ["index.html", "404.html", "offline.html", "privacy.html", "_redirects", "robots.txt", "sitemap.xml", "manifest.webmanifest", "sw.js", "style.css", "favicon.svg", "apple-touch-icon.png", "og-image.png"]
+  "required": ["index.html", "404.html", "offline.html", "privacy.html", "_redirects", "robots.txt", "sitemap.xml", "manifest.webmanifest", "sw.js", "style.css", "favicon.svg", "apple-touch-icon.png", "og-image.png"],
+  "anchorsJs": ["lecons#mtc1", "lecons#mtc3", "lecons#m1b1", "lecons#m2b1", "lecons#p5", "lecons#c4", "lecons#p3", "rain-case/#ep1"]
 }
