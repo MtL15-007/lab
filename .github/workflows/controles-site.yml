@@ -1,0 +1,40 @@
+name: Contrôles du site
+
+# Construit le site et vérifie : liens internes, sitemap, canonical, titres, hreflang, fichiers requis.
+# Lecture seule : ne modifie et ne publie rien. Se lance sur chaque branche poussée, donc aussi sur les pull requests.
+# Règles et fichiers requis : tools/check-site.js et tools/check-site.json.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+
+      - name: Tester le contrôleur
+        run: node --test tools/check-site.test.js
+
+      - name: Construire le site
+        run: node build.js
+
+      - name: Contrôler le site
+        run: node tools/check-site.js tools/check-site.json

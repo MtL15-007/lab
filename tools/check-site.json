@@ -1,0 +1,5 @@
+{
+  "site": "https://lab.laatigue.com/",
+  "dir": "_site",
+  "required": ["index.html", "404.html", "offline.html", "privacy.html", "_redirects", "robots.txt", "sitemap.xml", "manifest.webmanifest", "sw.js", "style.css", "favicon.svg", "apple-touch-icon.png", "og-image.png"]
+}
