@@ -984,8 +984,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
     var custom = Array.isArray(extra) ? extra : [];
     ALL_LESSONS = custom.concat(adapted);
     var hashId = (location.hash || '').replace(/^#/, '');
-    var first = ALL_LESSONS.find(function (l) { return l.id === hashId; }) || ALL_LESSONS[0];
+    var parAncre = hashId ? ALL_LESSONS.find(function (l) { return l.id === hashId; }) : null;
+    var first = parAncre || ALL_LESSONS[0];
     if (first) selectLesson(first, false);
+    // Une adresse comme lecons#mtc1 ouvre la fiche et amène son en-tête en haut de l'écran.
+    if (parAncre) {
+      var t = document.getElementById('lTitle');
+      var box = t && t.closest ? t.closest('section') : null;
+      if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start' });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
