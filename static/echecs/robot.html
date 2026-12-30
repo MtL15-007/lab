@@ -203,6 +203,36 @@
     .opp .bubble{font-size:14px;padding:8px 10px}
     .opp .bubble{left:80px}
   }
+  /* ---------- téléphone : resserrer tout ce qui précède l'échiquier ----------
+     Rien ne change au-dessus de 600 px. L'échiquier garde exactement la même
+     largeur (les marges horizontales ne bougent pas) : seules les hauteurs et
+     les tailles de texte au-dessus de lui sont réduites. */
+  @media (max-width:600px){
+    .wrap{padding:6px 16px 40px}
+    .top{margin-bottom:0}
+    .crumb{font-size:13px;margin:0 0 4px}
+    h1{font-size:21px;line-height:1.08;margin:.1em 0 .15em}
+    .lede{font-size:13px;line-height:1.35;margin:0 0 8px}
+    .bots{margin:0 0 6px;gap:6px;padding-bottom:2px}
+    .bots .bot{min-width:112px;min-height:42px;padding:4px 8px;gap:0}
+    .bot .bname{font-size:14px}
+    .bot .belo{font-size:11px}
+    .botnote{font-size:11px;line-height:1.25;margin:0 0 6px}
+    .lvl{display:flex;align-items:flex-end;gap:6px;margin:0 0 6px}
+    .lvl .field{flex:0 0 auto;gap:1px}
+    .lvl label{font-size:12px}
+    .lvl select{min-height:38px;padding:2px 8px;font-size:14px;width:auto}
+    .lvl .btns{flex:1 1 auto;gap:6px;margin-left:4px}
+    .lvl .btns button{flex:1 1 0;min-height:38px;padding:4px 2px;font-size:12px;white-space:nowrap}
+    .prog{margin:0 0 6px;font-size:12px}
+    .panel{padding:8px}
+    .opp{min-height:110px;gap:8px;margin:0 0 6px}
+    .opp .ava{width:48px;height:48px;flex:0 0 48px;border-radius:12px}
+    .opp .who{padding-top:2px}
+    .opp .who b{font-size:15px}
+    .opp .bubble{left:58px;top:36px;font-size:13px;line-height:1.35;padding:6px 9px}
+    .status{min-height:24px;margin:0 2px 6px}
+  }
 </style>
 </head>
 <body>
@@ -865,6 +895,7 @@
     renderBots(); renderOpponent();
     reset();
     say(currentBot, 'opening', true);
+    scrollBoardIntoView();
   }
   function engineSlot() {
     var i = BOTS.indexOf(currentBot), slot = 101 + i;
@@ -877,6 +908,13 @@
     return slot;
   }
   function hideBubble() { clearTimeout(bubbleTimer); bubble.hidden = true; }
+  // Sur téléphone, amener l'échiquier à l'écran dès qu'une partie démarre :
+  // au-dessus de 600 px, rien ne bouge (le plateau est déjà visible).
+  function scrollBoardIntoView() {
+    if (!boardwrap.scrollIntoView) return;
+    if (!window.matchMedia || !window.matchMedia('(max-width:600px)').matches) return;
+    boardwrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
   function speak(text, voice) {
     if (silenced || !voiceOn || !window.speechSynthesis) return;
     try {
@@ -1519,6 +1557,7 @@
     if (busy) return;
     botCard.hidden = true;
     reset();
+    scrollBoardIntoView();
   });
   btnUndo.addEventListener('click', function () {
     if (busy || !history.length) return;
@@ -1544,7 +1583,7 @@
   });
   btnFlip.addEventListener('click', function () { flipped = !flipped; render(); });
 
-  sideSel.addEventListener('change', function () { human = sideSel.value === 'b' ? 'b' : 'w'; flipped = human === 'b'; reset(); });
+  sideSel.addEventListener('change', function () { human = sideSel.value === 'b' ? 'b' : 'w'; flipped = human === 'b'; reset(); scrollBoardIntoView(); });
 
   function updateRole() {
     role.hidden = true;
