@@ -12,20 +12,20 @@
   .vi-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:28px}
   .vi-head h1{font-size:clamp(30px,5vw,52px);margin:.15em 0 .25em;line-height:1.08}
   .vi-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-  .vi-tabs a{display:inline-block;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;text-decoration:none}
+  .vi-tabs a{display:inline-block;padding:8px 14px;border:1px solid #33405f;background:#131827;color:var(--ink);font:700 13px ui-monospace,monospace;text-decoration:none}
   .vi-tabs a:hover{background:var(--acc)}
-  .vi-lab{background:#fff;border:1px solid var(--line);padding:22px;margin:0 0 32px}
+  .vi-lab{background:#131827;border:1px solid var(--line);padding:22px;margin:0 0 32px}
   .vi-lab h2{font-size:clamp(22px,3.2vw,30px);margin:.2em 0 .35em}
   .vi-src{margin:0 0 12px;font-size:14px;color:var(--mut)}
   .vi-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-  .vi-btn{min-height:42px;padding:8px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:700 13px ui-monospace,monospace;cursor:pointer}
+  .vi-btn{min-height:42px;padding:8px 14px;border:1.5px solid #33405f;background:#131827;color:var(--ink);font:700 13px ui-monospace,monospace;cursor:pointer}
   .vi-btn:hover{background:var(--bg)}
-  .vi-btn.active{background:var(--ink);color:#fff}
+  .vi-btn.active{background:#38f2ff;color:#061018}
   .vi-btn.red.active{background:#dc2626;border-color:#dc2626;color:#fff}
   .vi-btn.green.active{background:#059669;border-color:#059669;color:#fff}
   .vi-btn.blue.active{background:var(--blue);border-color:var(--blue);color:#fff}
   .vi-slider{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);font:700 13px ui-monospace,monospace}
-  .vi-stage{background:#0f172a;border:2px solid var(--ink);overflow:hidden;margin:10px 0}
+  .vi-stage{background:#0f172a;border:2px solid #33405f;overflow:hidden;margin:10px 0}
   .vi-stage canvas{display:block;width:100%;height:auto}
   .vi-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 18px}
   .vi-m{border:1px solid var(--line);background:var(--bg);padding:10px 12px}
@@ -34,21 +34,25 @@
   .vi-quiz{border-top:1px dashed var(--line);padding-top:16px;margin-top:16px}
   .vi-quiz h3{font-size:17px;margin:0 0 10px}
   .vi-opts{display:flex;flex-wrap:wrap;gap:8px}
-  .vi-opt{min-height:40px;padding:7px 13px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
-  .vi-opt.ok{background:#dcfce7;border-color:#15803d;color:#14532d}
-  .vi-opt.ko{background:#fee2e2;border-color:#b91c1c;color:#7f1d1d}
+  .vi-opt{min-height:40px;padding:7px 13px;border:1px solid #33405f;background:#131827;color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
+  .vi-opt.ok{background:#193824;border-color:#15803d;color:#88f2b2}
+  .vi-opt.ko{background:#381919;border-color:#b91c1c;color:#f28888}
   .vi-fb{margin:8px 0 0;font-size:14px;font-weight:600;min-height:20px}
   .vi-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:12px 0}
   .vi-bar-card{border:1px solid var(--line);background:var(--bg);padding:12px 14px}
-  .vi-bar-track{height:28px;background:#cbd5e1;border:1px solid var(--ink);display:flex;overflow:hidden;margin:8px 0}
+  .vi-bar-track{height:28px;background:#1a2236;border:1px solid #33405f;display:flex;overflow:hidden;margin:8px 0}
   .vi-bar-seg{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,monospace;color:#fff}
-  .vi-pkt{border:1px solid var(--ink);background:#0f172a;color:#e2e8f0;font:600 13px ui-monospace,monospace;padding:10px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-  .vi-pkt .tag{background:#0284c7;color:#fff;padding:2px 7px;font-size:11px;letter-spacing:.04em}
-  .vi-pkt.off .tag{background:#64748b}
+  .vi-pkt{border:1px solid #33405f;background:#0f172a;color:#e2e8f0;font:600 13px ui-monospace,monospace;padding:10px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  .vi-pkt .tag{background:#0369a1;color:#fff;padding:2px 7px;font-size:11px;letter-spacing:.04em}
+  .vi-pkt.off .tag{background:#475569}
   .vi-pkt.warn .tag{background:#dc2626}
   .vi-hint{margin:8px 0 10px}
-  .vi-hint button{min-height:36px;padding:5px 11px;border:1px dashed var(--ink);background:var(--bg);color:var(--ink);font:700 12px ui-monospace,monospace;cursor:pointer}
+  .vi-hint button{min-height:36px;padding:5px 11px;border:1px dashed #33405f;background:var(--bg);color:var(--ink);font:700 12px ui-monospace,monospace;cursor:pointer}
   .vi-hint p{margin:6px 0 0;font-size:13.5px;color:var(--mut)}
+  /* coins du thème sombre */
+  .vi-lab{border-radius:16px}
+  .vi-stage,.vi-btn,.vi-opt,.vi-pkt,.vi-tabs a{border-radius:10px}
+  .vi-btn.blue.active,.vi-btn.green.active,.vi-bar-seg[style*="d97706"],.vi-bar-seg[style*="059669"]{color:#061018}
 </style>
 </head>
 <body>
@@ -681,7 +685,7 @@
         btn.classList.add(ok ? 'ok' : 'ko');
         if(fb){
           const en = isEn();
-          fb.style.color = ok ? '#15803d' : '#b91c1c';
+          fb.style.color = ok ? '#88f2b2' : '#f28888';
           if(ok){
             if(qid === 'q1') fb.textContent = en ? '✅ Exact! Only 8 merge/diverge points, zero 90° crossings, and lower speeds.' : '✅ Exact ! 8 points de fusion/sortie seulement, aucun croisement à 90° et vitesse réduite.';
             else if(qid === 'q2') fb.textContent = en ? '✅ Great! While braking, the electric motor acts as a generator and recharges the battery.' : '✅ Bravo ! Au freinage, le moteur électrique agit comme une dynamo et recharge la batterie.';

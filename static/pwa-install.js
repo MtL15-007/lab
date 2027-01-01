@@ -69,18 +69,18 @@
       '.pwa-install[hidden]{display:none!important}' +
       '.pwa-install-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px;background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:6px;font:inherit;cursor:pointer;opacity:.9;white-space:nowrap}' +
       '.pwa-install-btn:hover,.pwa-install-btn:focus-visible{opacity:1;background:rgba(232,163,61,.28);outline:2px solid #e8a33d;outline-offset:2px}' +
-      '.pwa-install-float{position:fixed;z-index:40;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:4px;border-radius:8px;background:rgba(243,239,230,.94);color:#141414;box-shadow:0 4px 14px rgba(0,0,0,.18)}' +
+      '.pwa-install-float{position:fixed;z-index:40;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:4px;border-radius:8px;background:rgba(19,24,39,.96);color:#eef2ff;border:1px solid #33405f;box-shadow:0 4px 14px rgba(0,0,0,.18)}' +
       '.pwa-install-float .pwa-install-btn{min-height:30px;font-size:12px}' +
-      '.pwa-install-card{display:flex;margin:10px 0 0;color:#1a2140}' +
-      '.pwa-sheet-bg{position:fixed;inset:0;z-index:9998;background:rgba(20,20,20,.42)}' +
+      '.pwa-install-card{display:flex;margin:10px 0 0;color:#eef2ff}' +
+      '.pwa-sheet-bg{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6)}' +
       '.pwa-sheet-bg[hidden],.pwa-sheet[hidden]{display:none!important}' +
-      '.pwa-sheet{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;max-width:460px;margin:0 auto;box-sizing:border-box;padding:18px 18px 16px;background:#fffdf7;color:#141414;border:2px solid #141414;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);font:500 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:start}' +
+      '.pwa-sheet{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9999;max-width:460px;margin:0 auto;box-sizing:border-box;padding:18px 18px 16px;background:#131827;color:#eef2ff;border:1px solid #33405f;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);font:500 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:start}' +
       '.pwa-sheet-title{margin:0 44px 10px 0;font:800 18px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
       '.pwa-sheet ol{margin:0 0 10px;padding-inline-start:22px}' +
       '.pwa-sheet li{margin:0 0 6px}' +
-      '.pwa-sheet-note{margin:0;font-size:13px;color:#555}' +
-      '.pwa-sheet-close{position:absolute;top:8px;right:8px;width:38px;height:38px;border:1.5px solid #141414;border-radius:50%;background:#fff;color:#141414;font:700 22px/1 system-ui,sans-serif;cursor:pointer}' +
-      '.pwa-sheet-close:hover,.pwa-sheet-close:focus-visible{background:#e8a33d;outline:2px solid #e8a33d;outline-offset:2px}' +
+      '.pwa-sheet-note{margin:0;font-size:13px;color:#9aa8c7}' +
+      '.pwa-sheet-close{position:absolute;top:8px;right:8px;width:38px;height:38px;border:1.5px solid #33405f;border-radius:50%;background:#1a2236;color:#eef2ff;font:700 22px/1 system-ui,sans-serif;cursor:pointer}' +
+      '.pwa-sheet-close:hover,.pwa-sheet-close:focus-visible{background:#e8a33d;color:#0b0d14;outline:2px solid #e8a33d;outline-offset:2px}' +
       '@media print{.pwa-install,.pwa-sheet,.pwa-sheet-bg{display:none!important}}';
     (d.head || d.documentElement).appendChild(s);
   }

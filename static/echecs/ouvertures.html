@@ -6,13 +6,13 @@
 <meta name="description" content="Cinq ouvertures d’échecs à apprendre coup par coup, puis à rejouer de mémoire.">
 <title>Cinq ouvertures · Le Labo</title>
 <style>
-:root{--bg:#f3efe6;--ink:#141414;--mut:#555;--acc:#e8a33d;--blue:#1f3fbf;color-scheme:light}
+:root{color-scheme:dark;--bg:#0b0d14;--ink:#eef2ff;--mut:#9aa8c7;--acc:#ffb830;--blue:#60a5fa;}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background-color:var(--bg);background-image:linear-gradient(#00000009 1px,transparent 1px),linear-gradient(90deg,#00000009 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(#00000009 1px,transparent 1px),linear-gradient(90deg,#00000009 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 'General Sans',system-ui,-apple-system,"Segoe UI",sans-serif}
 .crumb{margin:0 0 6px;font:13px ui-monospace,monospace}
 .crumb a{color:var(--ink);font-weight:700;text-decoration:none;display:inline-block;padding:6px 0}
 main{max-width:1100px;margin:0 auto;padding:28px 5vw 48px}
-footer{background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:22px 5vw;margin-top:48px;font:12px ui-monospace,monospace}
+footer{background:#070910;color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:22px 5vw;margin-top:48px;font:12px ui-monospace,monospace}
 footer a{color:#fff}
 h1{font-size:clamp(36px,7vw,64px);line-height:1;letter-spacing:-.03em;margin:0 0 .3em}
 h2{font-size:28px;line-height:1.2;margin:0 0 4px}
@@ -21,18 +21,18 @@ button{font:inherit;color:var(--ink);cursor:pointer;min-height:44px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #tabs{margin:22px 0}
-.btn{border:2px solid var(--ink);background:#fff;padding:7px 13px;font-weight:700;border-radius:8px}
-.btn[aria-pressed=true],.btn.primary{background:var(--ink);color:#fff}
+.btn{border:2px solid #33405f;background:#131827;padding:7px 13px;font-weight:700;border-radius:8px}
+.btn[aria-pressed=true],.btn.primary{background:#38f2ff;color:#061018}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .lay{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:32px;align-items:start}
 .grid{display:grid;grid-template-columns:1.15em minmax(0,1fr);gap:3px}
 #ranks{display:grid;grid-template-rows:repeat(8,1fr)}
 #files{display:grid;grid-template-columns:repeat(8,1fr);grid-column:2}
 #ranks span,#files span{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,monospace;color:var(--mut)}
-#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border:2px solid var(--ink);border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;border:2px solid #33405f;border-radius:8px;overflow:hidden;touch-action:manipulation;user-select:none}
 .sq{display:grid;place-items:center;border:0;padding:0;min-width:0;min-height:0;background:#ebecd0}
 .sq.d{background:#739552}.sq.last{background:#f0d97a}.sq.d.last{background:#c9ab3c}
-.sq.sel{box-shadow:inset 0 0 0 4px var(--blue)}.sq.tip{box-shadow:inset 0 0 0 5px #d1361f}
+.sq.sel{box-shadow:inset 0 0 0 4px #1f3fbf}.sq.tip{box-shadow:inset 0 0 0 5px #d1361f}
 .sq:focus-visible{outline-offset:-3px}
 .sq svg{width:80%;height:80%;display:block;fill:currentColor;stroke-linejoin:round;stroke-width:3;pointer-events:none}
 .sq.w svg{color:#fff;stroke:#141414}.sq.b svg{color:#1a1a1a;stroke:#f3efe6}
@@ -41,11 +41,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 #moves i{font-style:normal;color:var(--mut);margin-left:4px}
 .mv{border:0;background:none;padding:0 8px;border-radius:6px;font:inherit;font-weight:700}
 .mv[aria-current]{background:var(--acc)}.mv:disabled{color:var(--ink);cursor:default}
-#say{min-height:8.5em;background:#fff;border:1px solid var(--ink);padding:16px 18px}
+#say{min-height:8.5em;background:#131827;border:1px solid #33405f;padding:16px 18px}
 #say b{display:block;font-size:18px;margin-bottom:4px}
-#say.ok b{color:#1b7f3b}#say.no b{color:#b02a1c}
+#say.ok b{color:#88f2aa}#say.no b{color:#f29288}
 .by{font-size:14px;color:var(--mut);margin-top:32px;max-width:65ch}
 @media(max-width:800px){.lay{grid-template-columns:minmax(0,1fr);gap:20px}main{padding-top:20px}}
+#say{border-radius:14px}
 </style>
 </head>
 <body>
