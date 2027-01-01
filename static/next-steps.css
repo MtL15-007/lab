@@ -1,18 +1,26 @@
-/* Cartes « Étape suivante » — bas des pages intérieures du Labo.
-   Mêmes repères que le reste du site : fond crème, trait noir, ombre pleine.
-   Les variables ont un repli pour les pages autonomes qui ne chargent pas style.css. */
-.next-steps{margin:56px 0 0;padding:30px 0 6px;border-top:2px solid var(--ink,#141414)}
-.next-steps .kicker{margin:0;font:12px ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--mut,#555)}
-.next-steps h2{margin:.15em 0 .9em;font-size:clamp(22px,3.2vw,28px);line-height:1.2}
-.next-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));padding:0;margin:0;list-style:none}
-.next-card{display:flex;flex-direction:column;gap:6px;height:100%;background:#fff;border:2px solid var(--ink,#141414);
-  border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--ink,#141414);box-shadow:0 3px 0 var(--ink,#141414);
-  transition:transform .12s ease,box-shadow .12s ease}
-.next-card:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--ink,#141414)}
-.next-card:focus-visible{outline:3px solid var(--acc,#e8a33d);outline-offset:3px}
-.next-card .ico{display:block;color:var(--ink,#141414)}
-.next-card .ico svg{width:26px;height:26px;display:block}
-.next-card h3{margin:0;font-size:17px;line-height:1.3}
-.next-card p{margin:0;font-size:14px;line-height:1.45;color:var(--mut,#555)}
-.next-card .go{margin-top:auto;padding-top:8px;font:12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--blue,#1f3fbf)}
-@media (prefers-reduced-motion:reduce){.next-card{transition:none}.next-card:hover{transform:none;box-shadow:0 3px 0 var(--ink,#141414)}}
+/* Cartes « Étape suivante » — Teen Studio Hub */
+.next-steps{
+  margin:40px 0 16px;padding:24px;border-radius:20px;
+  background:#131827;border:1px solid rgba(154,168,199,.18);
+  color:#eef2ff;font-family:'General Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+.next-steps h2{
+  margin:0 0 16px;font:800 20px/1.2 'Cabinet Grotesk',system-ui,sans-serif;color:#eef2ff;
+}
+.next-steps ul{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:12px;list-style:none;margin:0;padding:0;
+}
+.next-steps li{margin:0}
+.next-steps a{
+  display:flex;flex-direction:column;gap:6px;height:100%;
+  padding:16px;border-radius:14px;
+  background:#1a2236;border:1px solid rgba(154,168,199,.18);
+  color:#eef2ff;text-decoration:none;
+  transition:transform .18s cubic-bezier(0.23,1,0.32,1),border-color .18s ease,background-color .18s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  .next-steps a:hover{transform:translateY(-3px);border-color:rgba(56,242,255,.45);background:#222c45}
+}
+.next-steps strong{font:700 16px/1.25 'Cabinet Grotesk',system-ui,sans-serif;color:#38f2ff}
+.next-steps span{font-size:14px;line-height:1.45;color:#9aa8c7}
