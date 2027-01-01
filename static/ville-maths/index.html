@@ -1700,7 +1700,7 @@ let curRoute=null,routeT=0;
 function targetPlace(){return active?PLACES[active.m.dest]:gpsTarget?PLACES[gpsTarget]:null}
 /* ---------------- Rendu ---------------- */
 let cssW=0,cssH=0,dpr=1;
-function resize(){dpr=Math.min(window.devicePixelRatio||1,2);cssW=innerWidth;cssH=innerHeight;cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
+function resize(){dpr=Math.min(window.devicePixelRatio||1,window.__v3Low?1.25:2);cssW=innerWidth;cssH=innerHeight;cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
  if(cv3){cv3.width=Math.round(cssW*dpr);cv3.height=Math.round(cssH*dpr);}
  const mc=$('#mini'),r=mc.getBoundingClientRect();mc.width=Math.round(r.width*dpr);mc.height=Math.round(r.height*dpr);}
 addEventListener('resize',resize);
@@ -1783,7 +1783,7 @@ function render(dt=0.016){
  const mks=markers();
  if(v3d&&camMode!=='2d'){
   cv3.style.display='block';
-  v3d.renderFrame({car,ai,peds,route:curRoute,markers:mks,night,dusk:dk,camMode,turbo:turboActive,dt,timeSec:performance.now()/1000,cssW,cssH,dpr,steerInput:lastSteer,lights:LIGHTS.map(L=>({poles:L.poles,x:L.x,y:L.y,s:[lightState(L,0),lightState(L,1)]})),kstars:KSTARS.filter(k=>!save.know.includes(k.id))});
+  v3d.renderFrame({car,ai,peds,route:curRoute,markers:mks,night,dusk:dk,camMode,turbo:turboActive,dt,timeSec:performance.now()/1000,cssW,cssH,dpr,steerInput:lastSteer,guides:window.__v3guides||null,lights:LIGHTS.map(L=>({poles:L.poles,x:L.x,y:L.y,s:[lightState(L,0),lightState(L,1)]})),kstars:KSTARS.filter(k=>!save.know.includes(k.id))});
   render3DOverlay(tp,mks,night);
   return;
  }
@@ -2784,8 +2784,18 @@ window.__ville={get car(){const vf=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a)
  get driveMode(){return save.drive},setDriveMode(m){if(DRIVE_MODES[m]){save.drive=m;persist();updDriveBtn();}},
  get dept(){return save.dept},get depts(){return Object.keys(DEPTS)},dailyMissions,dispatchInfinite,dispatchDaily,
  get quiz(){return Q&&!Q.done?{id:Q.m.id,step:Q.step,answers:Q.g.steps[Q.step].fields.map(f=>f.ans),wrong:Q.wrong}:null},places:PLACES,missions:MISSIONS.map(m=>({id:m.id,dept:m.dept,level:m.level,place:m.place,dest:m.dest})),levels:LEVELS.map(L=>({n:L.n,need:L.need})),
- genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;steerVal=0;thVal=0;lastSteer=0;cam.x=x;cam.y=y;if(v3d)v3d.snapCamera(car);},setTime(t){targetDayT=null;dayT=t;updTimeIcon();},openDailyModal,openQuiz,get save(){return JSON.parse(JSON.stringify(save))},rects,toggleLang,get lang(){return save.lang},get theme(){return curTheme},navVoice,missionText(id){const m=MISSIONS.find(x=>x.id===id);return{title:m.title,topic:m.topic,intro:m.intro}},placeName(k){return PLACES[k].name},rank:()=>getRank(),openIdea,openTransfer,encodeResultCode,decodeResultCode};
+ genTest(id){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const txt=[g.story,...g.steps.map(s=>s.q+s.hint.join(" ")+s.sol)].join(" ");return{bad:/undefined|NaN|\[object/.test(txt),ans:g.steps.flatMap(s=>s.fields.map(f=>f.ans)),txt}},drawFig(id,c){const m=MISSIONS.find(x=>x.id===id);const g=m.gen();const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;c._dpr=1;g.fig(c.getContext("2d"),r.width,r.height)},teleport(x,y,a=0){car.x=x;car.y=y;car.a=a;car.vx=car.vy=0;steerVal=0;thVal=0;lastSteer=0;cam.x=x;cam.y=y;if(v3d)v3d.snapCamera(car);},setTime(t){targetDayT=null;dayT=t;updTimeIcon();},openDailyModal,openQuiz,get save(){return JSON.parse(JSON.stringify(save))},rects,toggleLang,get lang(){return save.lang},get theme(){return curTheme},navVoice,missionText(id){const m=MISSIONS.find(x=>x.id===id);return{title:m.title,topic:m.topic,intro:m.intro}},placeName(k){return PLACES[k].name},rank:()=>getRank(),openIdea,
+ /* Pont v3 (aperçu local) : accès interne pour ville-v3.js */
+ v3:{get playing(){return playing},overlayOpen:()=>overlayOpen(),get gpsTarget(){return gpsTarget},get route(){return curRoute},get routeLen(){return curRoute?curRoute.l:null},speed:()=>speed(),
+  missionsOf:(l,d)=>missionsOf(l,d),isLocked:m=>isLocked(m),markers:()=>markers(),esc:t=>esc(t),tr:(f,e)=>tr(f,e),isEN:()=>isEN(),
+  deptInfo:()=>{const D=DEPTS[save.dept]||DEPTS.maths,Lv=LV(save.level);return{icon:D.icon,short:D.short,lv:Lv.short}},
+  levelMissions:()=>missionsOf(save.level,save.dept).map(m=>({id:m.id,title:m.title,place:m.place,done:!!save.stars[m.id],locked:isLocked(m)})),
+  lvStars:()=>lvStars(save.level,save.dept),lvMax:()=>lvMax(save.level,save.dept),mode:()=>save.mode,
+  activeInfo:()=>active&&{id:active.m.id,mode:active.mode,dailyIdx:active.dailyIdx??0,title:active.m.title,icon:active.m.icon,dest:active.m.dest,time:active.time,limit:active.limit},
+  get v3d(){return v3d},setLow(on){window.__v3Low=!!on;resize();},toast:(t,ms)=>toast(t,ms)},
+openTransfer,encodeResultCode,decodeResultCode};
 })();
 </script>
+<script src="ville-v3.js"></script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5e78a310dde643b68fff05131a1a0e56"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>

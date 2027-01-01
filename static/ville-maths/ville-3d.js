@@ -1210,6 +1210,7 @@
     const districtBeacons = world.districtBeacons || [];
     let lastVP = new Float32Array(16);
     const particles = [];
+    let lowQ = false;
 
     // Une saison par palier : 1 printemps, 2 été, 3 automne, 4 hiver, 5 désert doré
     const THEMES = {
@@ -1225,7 +1226,7 @@
     function updateWeather(dt, timeSec) {
       const wx = theme.wx;
       if (wx === 'none') return;
-      const want = wx === 'snow' ? 140 : wx === 'dust' ? 70 : 120;
+      const want = (wx === 'snow' ? 140 : wx === 'dust' ? 70 : 120) * (lowQ ? 0.4 : 1) | 0;
       const cx = camState.tx, cz = camState.tz;
       while (wxParts.length < want) {
         const a = Math.random() * TAU, r = 40 + Math.random() * 520;
@@ -1280,7 +1281,7 @@
     }
 
     function snapCamera(car) {
-      camState.yaw = car.a;
+      camState.yaw = car.a; camState.laX = 0; camState.laZ = 0; camState.fov = null;
       const fx = Math.cos(car.a), fy = Math.sin(car.a);
       camState.x = car.x - fx * 155;
       camState.y = 78;
@@ -1306,7 +1307,7 @@
       let da = (car.a - camState.yaw) % TAU;
       if (da > Math.PI) da -= TAU;
       if (da < -Math.PI) da += TAU;
-      const yawRate = car.rev ? 1.8 : (camMode === 'hood' ? 12 : 7.5);
+      const yawRate = car.rev ? 1.8 : (camMode === 'hood' ? 12 : 4.6);
       camState.yaw += da * expK(yawRate);
       const cfx = Math.cos(camState.yaw), cfy = Math.sin(camState.yaw);
       let goalX, goalY, goalZ, lookX, lookY, lookZ, fovDeg = 58;
@@ -1329,9 +1330,10 @@
         fovDeg = 48;
       } else {
         // Chase 3D (par défaut) : suivi amorti avec anticipation douce dans les virages
-        const dist = (car.type === 'bus' ? 192 : car.type === 'labo' ? 168 : 158) + Math.min(sp * 0.085, 28) + (turbo ? 20 : 0);
-        const h = (car.type === 'bus' ? 92 : car.type === 'labo' ? 83 : 78) + (turbo ? 4 : 0);
-        const laSmooth = expK(5.2);
+        const spdN = Math.min(sp / 300, 1);
+        const dist = (car.type === 'bus' ? 192 : car.type === 'labo' ? 168 : 158) + spdN * 34 + (turbo ? 22 : 0);
+        const h = (car.type === 'bus' ? 92 : car.type === 'labo' ? 83 : 78) + (turbo ? 4 : 0) - spdN * 7;
+        const laSmooth = expK(3.8);
         const sway = (steerInput || 0) * Math.min(sp / 240, 1) * 16;
         const targetLaX = car.vx * 0.14 - cfy * sway;
         const targetLaZ = car.vy * 0.14 + cfx * sway;
@@ -1345,11 +1347,13 @@
         lookX = car.x + lfx * 124 + camState.laX;
         lookY = 22;
         lookZ = car.y + lfy * 124 + camState.laZ;
-        fovDeg = 57 + Math.min(sp / 320, 1) * 4.5 + (turbo ? 6 : 0);
+        fovDeg = 56 + Math.min(sp / 290, 1) * 8 + (turbo ? 7 : 0);
       }
 
-      const smooth = camMode === 'hood' ? 1 : expK(9.5);
-      const lookSmooth = expK(12.5);
+      const smooth = camMode === 'hood' ? 1 : expK(camMode === 'chase' ? 5.6 : 9.5);
+      const lookSmooth = expK(camMode === 'chase' ? 7.6 : 12.5);
+      // Si la caméra est restée figée (menu, pause) ou a sauté, on la replace sans glissement
+      if (camMode !== 'hood' && Math.hypot(camState.x - car.x, camState.z - car.y) > 520) snapCamera(car);
       camState.x = lerp(camState.x, goalX, smooth);
       camState.y = lerp(camState.y, goalY, smooth);
       camState.z = lerp(camState.z, goalZ, smooth);
@@ -1371,6 +1375,10 @@
       camState.roll = lerp(camState.roll, targetRoll, attSmooth);
       camState.pitch = lerp(camState.pitch, targetPitch, attSmooth);
 
+      // Champ de vision amorti (pas de saut quand on active le turbo)
+      if (camState.fov == null || Math.abs(camState.fov - fovDeg) > 30) camState.fov = fovDeg;
+      camState.fov = lerp(camState.fov, fovDeg, expK(2.6));
+      fovDeg = camState.fov;
       const proj = perspective((fovDeg * Math.PI) / 180, cssW / Math.max(1, cssH), 4, 2800);
       const view = lookAt(camState.x + shx, camState.y + shy, camState.z, camState.tx, camState.ty, camState.tz, 0, 1, 0);
       lastVP = mul4(proj, view);
@@ -1379,22 +1387,28 @@
       let zenith = theme.zen.slice(), horizon = theme.hor.slice();
       let sunCol = theme.sun.slice(), ambCol = theme.amb.slice();
       if (dusk > 0) {
-        zenith = mix3(zenith, [0.22, 0.25, 0.52], dusk);
-        horizon = mix3(horizon, [0.99, 0.56, 0.34], dusk);
-        sunCol = mix3(sunCol, [1.0, 0.58, 0.32], dusk);
-        ambCol = mix3(ambCol, [0.46, 0.34, 0.42], dusk);
+        // Coucher de soleil : zénith violet, horizon orangé puis rose, lumière chaude rasante
+        zenith = mix3(zenith, [0.20, 0.17, 0.46], dusk);
+        horizon = mix3(horizon, [1.0, 0.50, 0.26], dusk);
+        horizon = mix3(horizon, [0.96, 0.42, 0.52], dusk * dusk * 0.45);
+        sunCol = mix3(sunCol, [1.0, 0.52, 0.26], dusk);
+        ambCol = mix3(ambCol, [0.50, 0.34, 0.40], dusk);
       }
       if (night > 0) {
-        zenith = mix3(zenith, [0.04, 0.06, 0.16], night);
-        horizon = mix3(horizon, [0.11, 0.16, 0.30], night);
+        zenith = mix3(zenith, [0.02, 0.03, 0.11], night);
+        horizon = mix3(horizon, [0.09, 0.12, 0.26], night);
+        // Fin du crépuscule : bande rose-violacée qui s'éteint
+        horizon = mix3(horizon, [0.34, 0.20, 0.36], night * (1 - night) * 1.6);
         sunCol = mix3(sunCol, [0.22, 0.28, 0.46], night);
         ambCol = mix3(ambCol, [0.19, 0.23, 0.36], night);
       }
       const sunDir = [0.46, 0.78 - 0.35 * dusk, 0.42];
       const sl = Math.hypot(...sunDir);
       sunDir[0] /= sl; sunDir[1] /= sl; sunDir[2] /= sl;
-      const fogStart = camMode === 'drone' ? 950 : 650;
-      const fogEnd = camMode === 'drone' ? 2450 : 1850;
+      // Brume plus proche au coucher du soleil et la nuit (profondeur, halos)
+      const fogK = 1 - 0.22 * dusk - 0.30 * night;
+      const fogStart = (camMode === 'drone' ? 950 : 650) * fogK;
+      const fogEnd = (camMode === 'drone' ? 2450 : 1850) * (1 - 0.12 * night);
 
       // ---- Passe 1 : Ciel ----
       gl.disable(gl.DEPTH_TEST);
@@ -1585,12 +1599,14 @@
       const lampGlow = Math.max(night, dusk * 0.55);
       if (lampGlow > 0.12 && lampsList.length) {
         const lampWarm = [1.0, 0.86, 0.52];
-        const maxLampD = camMode === 'drone' ? 1200 : 880;
+        const maxLampD = lowQ ? 560 : camMode === 'drone' ? 1200 : 880;
         for (let li = 0; li < lampsList.length; li++) {
           const l = lampsList[li];
           if (Math.hypot(l.x - camState.x, l.y - camState.z) > maxLampD) continue;
-          dynMB.ring(l.x, 0.9, l.y, 0, 24, 12, lampWarm, 2, 0.22 * lampGlow);
-          dynMB.cylinder(l.x, 2, 34, l.y, 16, 3.2, 8, lampWarm, 2, 0.085 * lampGlow, false);
+          dynMB.ring(l.x, 0.9, l.y, 0, 30, 12, lampWarm, 2, (0.22 + 0.10 * night) * lampGlow);
+          dynMB.cylinder(l.x, 2, 34, l.y, 18, 3.2, 8, lampWarm, 2, (0.085 + 0.05 * night) * lampGlow, false);
+          // ampoule lumineuse en haut du lampadaire
+          if (!lowQ) dynMB.box(l.x - 3.6, 30.6, l.y - 3.6, l.x + 3.6, 35.4, l.y + 3.6, [1.0, 0.95, 0.72], [1.0, 0.95, 0.72], 2, 2, 0.9 * lampGlow);
         }
       }
 
@@ -1665,6 +1681,62 @@
       // Météo de la saison (pétales, feuilles, neige, poussière dorée)
       updateWeather(dt || 0.016, timeSec || 0);
 
+      // Faisceaux de phares visibles (cônes lumineux légers) au crépuscule et la nuit
+      const beamAmt = Math.max(night, dusk * 0.45);
+      if (beamAmt > 0.08) {
+        const beamCol = [1.0, 0.95, 0.74];
+        const cone = (cx, cz, a, len, w) => {
+          const fx2 = Math.cos(a), fz2 = Math.sin(a), sx2 = -fz2, sz2 = fx2;
+          const x0 = cx + fx2 * 24, z0 = cz + fz2 * 24;
+          for (const sd of [-6, 6]) {
+            const ox = sx2 * sd, oz = sz2 * sd;
+            const ax = x0 + ox - sx2 * 3.2, az = z0 + oz - sz2 * 3.2, bx2 = x0 + ox + sx2 * 3.2, bz2 = z0 + oz + sz2 * 3.2;
+            const ex = x0 + ox + fx2 * len, ez = z0 + oz + fz2 * len;
+            dynMB.tri(ax, 3.2, az, bx2, 3.2, bz2, ex + sx2 * w, 1.2, ez + sz2 * w, beamCol, 0.13 * beamAmt, 2);
+            dynMB.tri(bx2, 3.2, bz2, ex - sx2 * w, 1.2, ez - sz2 * w, ex + sx2 * w, 1.2, ez + sz2 * w, beamCol, 0.13 * beamAmt, 2);
+          }
+        };
+        cone(car.x, car.y, car.a, 170, 13);
+        if (!lowQ) for (const c of ai) {
+          if (Math.hypot(c.x - camState.x, c.y - camState.z) > 700) continue;
+          cone(c.x, c.y, c.a, 120, 10);
+        }
+      }
+
+      // Guides de la ville (personnages low-poly procéduraux, sans visage réaliste)
+      if (state.guides) {
+        for (const g of state.guides) {
+          if (Math.hypot(g.x - camState.x, g.y - camState.z) > 1100) continue;
+          const bob = Math.sin(timeSec * 2.2 + g.ph) * 0.8;
+          const shirt = g.col, pants = [0.16, 0.19, 0.30], skin = g.skin, hair = g.hair;
+          dynMB.disc(g.x, 0.35, g.y, 9, 10, [0.05, 0.07, 0.12], 0.26);
+          // anneau lumineux au sol pour les repérer
+          dynMB.ring(g.x, 0.6, g.y, 11, 14 + Math.sin(timeSec * 3 + g.ph) * 1.5, 18, shirt, 2, 0.55);
+          const face = Math.atan2(car.y - g.y, car.x - g.x);
+          // jambes
+          dynMB.rotBox(g.x, g.y, face, -2.2, 0.5, -4.6, 2.2, 9, -1.2, pants, 0);
+          dynMB.rotBox(g.x, g.y, face, -2.2, 0.5, 1.2, 2.2, 9, 4.6, pants, 0);
+          // corps + bras
+          dynMB.rotBox(g.x, g.y, face, -3.4, 9 + bob, -5.6, 3.4, 20 + bob, 5.6, shirt, 0);
+          dynMB.rotBox(g.x, g.y, face, -2.6, 11 + bob, -7.8, 2.6, 19.5 + bob, -5.6, shirt, 0);
+          const wave = g.near ? Math.sin(timeSec * 7) * 0.6 : 0;
+          dynMB.rotBox(g.x, g.y, face, -2.6, 11 + bob, 5.6, 2.6, 19.5 + bob + (g.near ? 8 : 0), 7.8 + (g.near ? 1 : 0), shirt, 0, 1, wave, 0, 19 + bob);
+          // tête stylisée (casquette colorée, pas de traits réalistes)
+          dynMB.rotBox(g.x, g.y, face, -3.3, 20.4 + bob, -3.3, 3.3, 27 + bob, 3.3, skin, 0);
+          dynMB.rotBox(g.x, g.y, face, -3.6, 26.4 + bob, -3.6, 3.6, 28.6 + bob, 3.6, hair, 0);
+          dynMB.rotBox(g.x, g.y, face, 3.0, 25.6 + bob, -3.8, 6.4, 26.8 + bob, 3.8, hair, 0);
+          // bulle « ! » flottante
+          const qy = 36 + Math.sin(timeSec * 2.6 + g.ph) * 2;
+          dynMB.rotBox(g.x, g.y, timeSec * 1.4 + g.ph, -3.2, qy - 3.2, -3.2, 3.2, qy + 3.2, 3.2, [1.0, 0.82, 0.22], 2, 0.95, 0.7, 0.7, qy);
+        }
+      }
+
+      // Poussière / particules de vitesse derrière la voiture
+      if (!lowQ && sp > 150 && !turbo && Math.random() < (sp > 230 ? 0.7 : 0.35)) {
+        const bx = car.x - fx * 26 + (Math.random() - 0.5) * 16, bz = car.y - fy * 26 + (Math.random() - 0.5) * 16;
+        spawnTrail(bx, 2.5, bz, -fx * 20 + (Math.random() - 0.5) * 20, -fy * 20 + (Math.random() - 0.5) * 20, night > 0.4 ? [0.55, 0.58, 0.66] : [0.86, 0.84, 0.78], 2.4, 0.5);
+      }
+
       // Particules (turbo / freinage / confettis)
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
@@ -1706,6 +1778,8 @@
       setTheme,
       get theme() { return themeN; },
       getCamPos: () => ({ x: camState.x, y: camState.y, z: camState.z }),
+      setQuality: (q) => { lowQ = q === 'low'; },
+      get quality() { return lowQ ? 'low' : 'high'; },
       stats: { staticTris: Math.round(staticCount / 3) }
     };
   };
