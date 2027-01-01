@@ -395,7 +395,16 @@
   html[data-theme="nuit"] .movelist-wrap{background:#0d1328;border-color:#5b6bb0}
   html[data-theme="tournoi"] .movelist .b,html[data-theme="nuit"] .movelist .b{color:#8fd3ff}
   html[data-theme="tournoi"] .movelist .n,html[data-theme="nuit"] .movelist .n{color:#d8c6ad}
-  .opp .who span{white-space:normal}
+  .opp .who span{white-space:normal;overflow:visible;text-overflow:clip}
+  @media (max-width:520px){
+    #bots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding-bottom:0}
+    #bots .bot{min-width:0;padding:7px;gap:7px}
+    #bots .bot[data-bot] .face{width:44px;height:44px;flex-basis:44px}
+  }
+  html[data-theme="bois"] .bot[data-bot]{border-color:#5a3a20}
+  html[data-theme="nuit"] .bot[data-bot]{border-color:#05070f}
+  html[data-theme] #bots .bot[data-bot]{color:#1a1420}
+  html[data-theme] #bots .bot[data-bot] .belo{color:#2b2233}
 </style>
 </head>
 <body>
@@ -736,15 +745,15 @@
   //  Ce ne sont pas des classements officiels.
   // =====================================================================
   var BOTS = [
-    { id: 'mobzia', name: 'MobZia', elo: 250, d: 1, ms: 300, noise: 600, blunder: 0.55,
+    { id: 'mobzia', name: 'MobZia', elo: 350, d: 1, ms: 300, noise: 600, blunder: 0.55,
       voice: { rate: 1.08, pitch: 1.4 }, talk: 0.55 },
-    { id: 'bdr', name: 'Bdr 2000', elo: 450, d: 1, ms: 400, noise: 420, blunder: 0.45,
+    { id: 'bdr', name: 'Bdr 2000', elo: 600, d: 1, ms: 400, noise: 420, blunder: 0.45,
       voice: { rate: 0.9, pitch: 0.7 }, talk: 0.4 },
-    { id: 'omplob', name: 'Omplob', elo: 800, d: 2, ms: 600, noise: 170, blunder: 0.12,
+    { id: 'omplob', name: 'Omplob', elo: 1000, d: 2, ms: 600, noise: 170, blunder: 0.12,
       voice: { rate: 1.0, pitch: 1.05 }, talk: 0.35 },
-    { id: 'jamhal', name: 'Jamhal', elo: 1100, d: 2, ms: 800, noise: 90, blunder: 0.04,
+    { id: 'jamhal', name: 'Jamhal', elo: 1250, d: 2, ms: 800, noise: 90, blunder: 0.04,
       voice: { rate: 0.94, pitch: 0.85 }, talk: 0.2 },
-    { id: 'flamme', name: 'FlammeWolf', elo: 1300, d: 3, ms: 1000, noise: 40, blunder: 0,
+    { id: 'flamme', name: 'FlammeWolf', elo: 1850, d: 3, ms: 1000, noise: 40, blunder: 0,
       voice: { rate: 1.12, pitch: 1.2 }, talk: 0.3 },
     { id: 'incognu', name: 'Incognu', elo: null, adaptive: true, d: 2, ms: 600, noise: 170, blunder: 0.12,
       voice: { rate: 1.0, pitch: 1.0 }, talk: 0.45 }
@@ -983,7 +992,14 @@
   try { silenced = localStorage.getItem(SILKEY) === '1'; } catch (e) {}
   try { voiceOn = localStorage.getItem(VOICEKEY) === '1'; } catch (e) {}
 
-  function botEloLabel(b) { return b.elo == null ? L('? Elo', '? Elo') : b.elo + ' Elo'; }
+  function botEloLabel(b) {
+    if (b.elo != null) return '~' + b.elo + ' Elo';
+    if (typeof log !== 'undefined' && log && b === currentBot && typeof incogMode !== 'undefined') {
+      var live = estimateFromSamples(botGraded());
+      if (live && live.n >= 4) return '~' + live.elo + ' Elo';
+    }
+    return L('? Elo', '? Elo');
+  }
   function renderSilence() {
     btnSilence.textContent = silenced ? L('Silence activé', 'Silence on') : L('Mode silence', 'Silent mode');
     btnSilence.setAttribute('aria-pressed', silenced ? 'true' : 'false');
@@ -1086,16 +1102,17 @@
     (tags || []).forEach(function (t) { var s = document.createElement('span'); s.textContent = t; bcTag.appendChild(s); });
     bcPlay.textContent = L('Jouer contre ' + currentBot.name, 'Play against ' + currentBot.name);
   }
+  function renderOpponentElo() {
+    if (!currentBot.adaptive) { oppElo.textContent = botEloLabel(currentBot); return; }
+    var live = estimateFromSamples(botGraded());
+    if (live && live.n >= 4) oppElo.textContent = '~' + live.elo + ' Elo · ' + modeLabel() + L(' · mesuré', ' · measured');
+    else oppElo.textContent = modeLabel() + (over ? '' : L(' · mesure en cours', ' · measuring'));
+  }
   function renderOpponent() {
     oppFace.innerHTML = FACES[currentBot.id] || '';
     oppFace.className = 'ava';
     oppName.textContent = currentBot.name;
-    oppElo.textContent = currentBot.adaptive ? botEloLabel(currentBot) + ' · ' + modeLabel() : botEloLabel(currentBot);
-    if (currentBot.adaptive) {
-      var live = estimateFromSamples(botGraded());
-      if (live && live.n >= 4) oppElo.textContent += L(' · niveau mesuré ~' + live.elo, ' · measured level ~' + live.elo);
-      else oppElo.textContent += L(' · mesure en cours', ' · measuring');
-    }
+    renderOpponentElo();
     youFace.innerHTML = SILHOUETTE;
     youName.textContent = L('Joueur', 'Player');
     youSide.textContent = L(human === 'w' ? 'Blancs' : 'Noirs', human === 'w' ? 'White' : 'Black');
@@ -1395,6 +1412,34 @@
   }
 
   var FIXED_LOSS = { mobzia: 320, bdr: 230, omplob: 140, jamhal: 80, flamme: 30 };
+  // Niveaux fixes : part de meilleurs coups (best), part de coups quelconques parmi tous les coups légaux (slip),
+  // sinon un coup parmi les 8 meilleurs proche de la perte visée (loss).
+  var FIXED_PROFILE = {
+    mobzia: { loss: 400, best: 0,    slip: 0.90 },
+    bdr:    { loss: 350, best: 0,    slip: 0.45 },
+    omplob: { loss: 180, best: 0.10, slip: 0.18 },
+    jamhal: { loss: 120, best: 0.20, slip: 0.08 },
+    flamme: { loss: 60,  best: 0.40, slip: 0 }
+  };
+  function pickFixed(lines, pr) {
+    var cands = lines.map(function (l, i) { return { l: l, rank: i + 1, loss: Math.max(0, Math.min(1000, lines[0].cp) - Math.max(-1000, Math.min(1000, l.cp))) }; });
+    var r = Math.random();
+    if (r < pr.best) return cands[0];
+    if (r < pr.best + pr.slip) {
+      var legal = E.legal(state).filter(function (m) { return !m.promo || m.promo.toUpperCase() === 'Q'; });
+      var m = legal[Math.floor(Math.random() * legal.length)];
+      var u = uciOf(m);
+      var found = cands.filter(function (c) { return c.l.move === u; })[0];
+      if (found) return found;
+      var last = lines[lines.length - 1];
+      var est = Math.max(0, Math.min(1000, lines[0].cp - last.cp));
+      return { l: { move: u, cp: last.cp }, rank: lines.length + 1, loss: est };
+    }
+    var pool = cands.map(function (c) { c.d = Math.abs(c.loss - pr.loss); return c; });
+    pool.sort(function (a, b) { return a.d - b.d || a.rank - b.rank; });
+    var near = pool.filter(function (c) { return c.d <= pool[0].d + 20; }).slice(0, 3);
+    return near[Math.floor(Math.random() * near.length)];
+  }
 
   function chooseBotMove(res) {
     var lines = res.lines.filter(function (l) { return !!moveFromUci(state, l.move); });
@@ -1432,7 +1477,7 @@
       var fl = FIXED_LOSS[currentBot.id] == null ? 80 : FIXED_LOSS[currentBot.id];
       info.mode = 'fixe';
       info.targetLoss = fl;
-      choice = pickByTarget(lines, fl, fl >= 200, false);
+      choice = FIXED_PROFILE[currentBot.id] ? pickFixed(lines, FIXED_PROFILE[currentBot.id]) : pickByTarget(lines, fl, fl >= 200, false);
     }
     var mv = moveFromUci(state, choice.l.move);
     info.played = choice.l.move; info.rank = choice.rank; info.loss = choice.loss;
@@ -1446,7 +1491,7 @@
   }
 
   // Estimation approximative : perte moyenne en centi-pions -> Elo, puis pénalité
-  // pour chaque grosse erreur (pièce laissée en prise).
+  // selon la proportion de grosses erreurs (pièce laissée en prise).
   var SF_ELO_FROM_LOSS = [[8, 2300], [15, 2100], [25, 1900], [40, 1700], [60, 1500], [85, 1300],
                           [115, 1150], [150, 1000], [200, 850], [270, 700], [360, 550], [480, 400], [650, 300]];
   function botGraded() {
@@ -1461,7 +1506,8 @@
       if (s.loss >= 650) huge++;
     });
     var acpl = sum / samples.length;
-    var elo = interpolate(SF_ELO_FROM_LOSS, acpl) - big * 70 - huge * 120;
+    // Pénalité proportionnelle au taux de grosses erreurs, indépendante de la longueur de la partie.
+    var elo = interpolate(SF_ELO_FROM_LOSS, acpl) - (big / samples.length) * 600 - (huge / samples.length) * 400;
     elo = Math.max(200, Math.min(2400, elo));
     return { elo: Math.round(elo / 10) * 10, acpl: Math.round(acpl), big: big, n: samples.length };
   }
@@ -1663,12 +1709,18 @@
       ? L('Ton niveau estimé : approximatif, moins de 10 coups joués.', 'Your estimated level: rough, fewer than 10 moves played.')
       : L('Ton niveau estimé : ~' + p + ' Elo (approximatif).', 'Your estimated level: ~' + p + ' Elo (rough).');
     var botElo = gameBot.adaptive ? incogPlayed : gameBot.elo;
-    var sfB = usesStockfish() ? estimateFromSamples(botSamples) : null;
+    var sfB = usesStockfish() ? estimateFromSamples(botGraded().length ? botGraded() : botSamples) : null;
     if (sfB) {
       brBot.textContent = L(gameBot.name + ' a joué à : ~' + sfB.elo + ' Elo (estimation approximative, perte moyenne ' + sfB.acpl + ' centi-pions' + (sfB.big ? ', ' + sfB.big + ' grosse(s) erreur(s)' : '') + ')' + (gameBot.adaptive ? ' · mode ' + modeLabel() : ''),
                             gameBot.name + ' played at: ~' + sfB.elo + ' Elo (rough estimate, average loss ' + sfB.acpl + ' centipawns' + (sfB.big ? ', ' + sfB.big + ' big mistake(s)' : '') + ')' + (gameBot.adaptive ? ' · ' + modeLabel() + ' mode' : ''));
     } else brBot.textContent = L(gameBot.name + ' a joué à : ' + botElo + ' Elo',
                           gameBot.name + ' played at: ' + botElo + ' Elo');
+    if (sfB && gameBot.adaptive && currentBot === gameBot) {
+      oppElo.textContent = '~' + sfB.elo + ' Elo · ' + modeLabel() + L(' · mesuré', ' · measured');
+      var finalCard = document.querySelector('#bots .bot[data-bot="incognu"] .belo');
+      if (finalCard) finalCard.textContent = '~' + sfB.elo + ' Elo';
+      bcElo.textContent = '~' + sfB.elo + ' Elo · ' + L('estimation', 'estimate');
+    }
     var best = bestMoves();
     reviewList = best;
     brBest.replaceChildren();
@@ -1917,7 +1969,13 @@
         gradeMove(entry.prev, entry.move).then(function (g) {
           if (seq !== gameSeq || !g) return;
           entry.sfRank = g.rank; entry.sfLoss = g.loss;
-          if (currentBot.adaptive) { var keep = oppFace.className; renderOpponent(); oppFace.className = keep; }
+          if (currentBot.adaptive) {
+            var live2 = estimateFromSamples(botGraded());
+            renderOpponentElo();
+            var card = document.querySelector('#bots .bot[data-bot="incognu"] .belo');
+            if (card) card.textContent = botEloLabel(currentBot);
+            bcElo.textContent = botEloLabel(currentBot) + ' · ' + L('estimation', 'estimate');
+          }
         }).catch(function () {});
       })(log[log.length - 1], gameSeq);
     }
@@ -2103,7 +2161,7 @@
   function updateRole() {
     role.hidden = true;
     oppName.textContent = currentBot.name;
-    oppElo.textContent = currentBot.adaptive ? botEloLabel(currentBot) + ' · ' + modeLabel() : botEloLabel(currentBot);
+    renderOpponentElo();
     youName.textContent = L('Joueur', 'Player');
     youSide.textContent = L(human === 'w' ? 'Blancs' : 'Noirs', human === 'w' ? 'White' : 'Black');
     hintLevel.hidden = false;
