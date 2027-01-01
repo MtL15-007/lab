@@ -4,6 +4,14 @@
 @font-face{font-family:'General Sans';src:url('/fonts/general-sans-500.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:'General Sans';src:url('/fonts/general-sans-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 
+/* Lien « Aller au contenu » : caché jusqu'au focus clavier, y compris sur les pages sans style.css */
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:200;
+  padding:10px 16px;border-radius:0 0 10px 0;
+  background:#38f2ff;color:#061018;font:700 14px/1.3 'General Sans',system-ui,sans-serif;text-decoration:none;
+}
+.skip:focus,.skip:focus-visible{left:0}
+
 .lb-top,.lb-top *{box-sizing:border-box}
 .lb-top{
   position:sticky;top:0;z-index:90;
@@ -93,11 +101,11 @@
 .lb-yt{
   display:inline-flex;align-items:center;gap:6px;
   min-height:36px;padding:6px 12px;border-radius:999px;
-  background:#ff3b5c;color:#fff !important;border:1px solid #ff5c7c;
+  background:#d92344;color:#fff !important;border:1px solid #ff5c7c;
   font:700 13px/1 'General Sans',system-ui,sans-serif;white-space:nowrap;
   transition:transform .15s cubic-bezier(0.23,1,0.32,1),background-color .15s ease;
 }
-@media(hover:hover) and (pointer:fine){.lb-yt:hover{background:#ff5470;transform:translateY(-1px)}}
+@media(hover:hover) and (pointer:fine){.lb-yt:hover{background:#c01c3a;transform:translateY(-1px)}}
 
 .lb-burger{
   display:none;align-items:center;gap:8px;

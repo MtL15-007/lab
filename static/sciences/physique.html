@@ -13,31 +13,32 @@
   --border:#1A233A; --soft:#FFF0B8; --track:#EDEFF5;
   --shadow:6px 6px 0 #1A233A;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#141A2E; --card:#1F2847; --ink:#F5F2E6; --muted:#B8C0D6; --border:#F5F2E6; --soft:#2A3358; --track:#2A3358; --shadow:6px 6px 0 #000; }
+/* thème sombre du Labo */
+@media screen{
+  :root{ --bg:#0b0d14; --card:#131827; --ink:#eef2ff; --muted:#9aa8c7; --border:#33405f; --soft:#1a2236; --track:#1a2236; --shadow:0 12px 30px rgba(0,0,0,.35); }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+body{margin:0;font-family:'General Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
 background-image:radial-gradient(var(--soft) 1.6px, transparent 1.7px);background-size:22px 22px;}
 a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:16px 16px 48px}
-.hero{background:var(--yellow);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:26px 22px 22px;text-align:center;position:relative;overflow:hidden;color:#1A233A}
+.hero{background:radial-gradient(circle at 85% 15%,rgba(255,201,31,.16),transparent 55%),var(--card);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:26px 22px 22px;text-align:center;position:relative;overflow:hidden;color:var(--ink)}
 .hero h1{margin:0;font-size:clamp(32px,7vw,56px);line-height:1.05;letter-spacing:-.5px;font-weight:900}
-.hero h1 span{color:#E6392E;text-shadow:2px 2px 0 #fff}
+.hero h1 span{color:#ffc91f}
 .hero p{max-width:640px;margin:12px auto 0;font-size:18px;font-weight:700}
 .hero .ar{font-size:20px;margin-top:6px;direction:rtl;unicode-bidi:isolate}
-.burst{display:inline-block;background:#fff;border:2.5px solid #1A233A;border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-2deg)}
+.burst{display:inline-block;background:var(--soft);border:2px solid #ffc91f;color:#ffc91f;border-radius:999px;padding:6px 14px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-2deg)}
 .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
 .nav a,.btn{border:3px solid var(--border);border-radius:999px;padding:12px 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:4px 4px 0 var(--border);transition:transform .12s, box-shadow .12s;background:var(--card);color:var(--ink);font-family:inherit}
 .nav a:active,.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--border)}
-.btn-coral{background:var(--coral);color:#fff}.btn-teal{background:var(--teal);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-yellow{background:var(--yellow);color:#1A233A}.btn-pink{background:var(--pink);color:#1A233A}
+.btn-coral{background:var(--coral);color:#061018}.btn-teal{background:var(--teal);color:#061018}.btn-blue{background:var(--blue);color:#061018}.btn-yellow{background:var(--yellow);color:#1A233A}.btn-pink{background:var(--pink);color:#1A233A}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .progressbar{background:var(--card);border:3px solid var(--border);border-radius:18px;padding:14px 16px;margin:16px 0;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .progressbar strong{font-size:17px}
 .dots{display:flex;gap:8px}
 .dot{width:44px;height:44px;border-radius:50%;border:3px solid var(--border);display:grid;place-items:center;font-size:20px;background:var(--track)}
-.dot.done{background:var(--teal);color:#fff}
+.dot.done{background:var(--teal);color:#061018}
 #badgeBox{display:none;background:#1A233A;color:#FFC91F;border:3px solid var(--border);border-radius:18px;padding:18px;text-align:center;margin:16px 0}
 #badgeBox.show{display:block;animation:pop .5s ease}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
@@ -45,7 +46,7 @@ a{color:inherit}
 #badgeBox h3{margin:4px 0;font-size:24px;color:#fff}
 .card{background:var(--card);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:22px;margin:26px 0;overflow:hidden}
 .card-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.num{flex:0 0 auto;width:56px;height:56px;border-radius:16px;border:3px solid var(--border);display:grid;place-items:center;font-size:28px;font-weight:900;color:#fff}
+.num{flex:0 0 auto;width:56px;height:56px;border-radius:16px;border:3px solid var(--border);display:grid;place-items:center;font-size:28px;font-weight:900;color:#061018}
 .n1{background:var(--coral)}.n2{background:var(--blue)}.n3{background:var(--teal)}
 .card h2{margin:0;font-size:clamp(24px,4.5vw,34px);line-height:1.1;direction:ltr;unicode-bidi:isolate}
 .card h2 .ar-sub{display:block;font-size:18px;color:var(--muted);margin-top:4px;direction:rtl;unicode-bidi:isolate}
@@ -98,17 +99,17 @@ canvas{max-width:100%;height:auto;display:block;margin:0 auto;background:#10182E
 .opts{display:grid;gap:8px}
 .opt{border:2.5px solid var(--border);border-radius:14px;padding:12px 14px;min-height:48px;text-align:start;font:inherit;font-weight:700;cursor:pointer;background:var(--card);color:var(--ink);width:100%}
 .opt.sel{outline:4px solid var(--yellow);background:var(--soft)}
-.opt.correct{background:#C8F7C5!important;border-color:#1E7A1E}
-.opt.wrong{background:#FFD6D2!important;border-color:#B42318}
+.opt.correct{background:#12381f!important;border-color:#53f29a}
+.opt.wrong{background:#431a20!important;border-color:#ff5c7c}
 .score{display:none;margin-top:12px;font-weight:900;font-size:18px;border-radius:14px;padding:12px 14px}
 .score.show{display:block}
-.score.good{background:#C8F7C5;color:#14532D;border:2.5px solid #1E7A1E}
-.score.mid{background:#FFF0B8;color:#5B4300;border:2.5px solid var(--border)}
+.score.good{background:#12381f;color:#9af7c2;border:2.5px solid #1E7A1E}
+.score.mid{background:#3a2c0c;color:#ffd98a;border:2.5px solid var(--border)}
 /* Defi */
-.defi{background:var(--pink);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:22px;color:#1A233A}
+.defi{background:radial-gradient(circle at 90% 10%,rgba(255,123,172,.2),transparent 55%),var(--card);border:3px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:22px;color:var(--ink)}
 .defi h2{margin:0;font-size:28px}
 .defi .date{font-weight:900;text-transform:uppercase;font-size:13px;letter-spacing:.06em}
-#defiText{font-size:19px;font-weight:800;background:#fff;border:2.5px solid #1A233A;border-radius:14px;padding:14px 16px}
+#defiText{font-size:19px;font-weight:800;background:var(--soft);color:var(--ink);border:2px solid var(--border);border-radius:14px;padding:14px 16px}
 footer{text-align:center;color:var(--muted);font-weight:700;padding:10px;font-size:14px}
 .pbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:10px 14px;background:var(--card);border:3px solid var(--border);border-radius:16px;box-shadow:4px 4px 0 var(--border)}
 .pbar .back{display:flex;flex-wrap:wrap;gap:6px 16px}
@@ -133,10 +134,10 @@ body.show-ar #defiDate,body.show-ar #defiText,body.show-ar #defiDone,body.show-a
     <p data-en="3 mini-experiments to touch, test and film in your head in slow motion: drop things, mix colours, swing a pendulum… then take the quizzes!" data-ar="ثلاث تجارب صغيرة تلمسها وتجرّبها وتتخيّلها بالتصوير البطيء: أسقِط، امزج الألوان، حرّك بندولاً… ثم أجب عن الاختبارات!">3 mini-expériences à toucher, tester et filmer dans ta tête comme au ralenti : fais tomber, mélange les couleurs, balance un pendule… puis relève les quiz !</p>
     <p class="ar" lang="ar" dir="rtl">الفيزياء باللعب — ثلاث تجارب ممتعة</p>
     <nav class="nav" aria-label="Expériences" data-en-aria-label="Experiments">
-      <a href="#gravite" style="background:var(--coral);color:#fff" data-en="🪂 1. Gravity" data-ar="🪂 ١. الجاذبية">🪂 1. Gravité</a>
-      <a href="#lumiere" style="background:var(--blue);color:#fff" data-en="🌈 2. Light &amp; colours" data-ar="🌈 ٢. الضوء والألوان">🌈 2. Lumière &amp; couleurs</a>
-      <a href="#pendule" style="background:var(--teal);color:#fff" data-en="⏱️ 3. Pendulum" data-ar="⏱️ ٣. البندول">⏱️ 3. Pendule</a>
-      <a href="#defi" style="background:var(--yellow)" data-en="⭐ Daily challenge" data-ar="⭐ تحدّي اليوم">⭐ Défi du jour</a>
+      <a href="#gravite" style="background:var(--coral);color:#061018" data-en="🪂 1. Gravity" data-ar="🪂 ١. الجاذبية">🪂 1. Gravité</a>
+      <a href="#lumiere" style="background:var(--blue);color:#061018" data-en="🌈 2. Light &amp; colours" data-ar="🌈 ٢. الضوء والألوان">🌈 2. Lumière &amp; couleurs</a>
+      <a href="#pendule" style="background:var(--teal);color:#061018" data-en="⏱️ 3. Pendulum" data-ar="⏱️ ٣. البندول">⏱️ 3. Pendule</a>
+      <a href="#defi" style="background:var(--yellow);color:#061018" data-en="⭐ Daily challenge" data-ar="⭐ تحدّي اليوم">⭐ Défi du jour</a>
     </nav>
   </header>
 
@@ -156,7 +157,7 @@ body.show-ar #defiDate,body.show-ar #defiText,body.show-ar #defiDone,body.show-a
     <p class="date"><span data-en="⭐ Daily challenge —" data-ar="⭐ تحدّي اليوم —">⭐ Défi du jour —</span> <span id="defiDate"></span></p>
     <h2 data-en="Daily challenge" data-ar="تحدّي اليوم">Défi du jour</h2>
     <p id="defiText">…</p>
-    <button class="btn" style="background:#1A233A;color:#FFC91F" id="defiBtn" type="button" data-en="✅ I did the challenge!" data-ar="✅ لقد أنجزت التحدّي !">✅ J'ai relevé le défi !</button>
+    <button class="btn" style="background:#ffc91f;color:#061018" id="defiBtn" type="button" data-en="✅ I did the challenge!" data-ar="✅ لقد أنجزت التحدّي !">✅ J'ai relevé le défi !</button>
     <span id="defiDone" style="font-weight:900;margin-left:10px"></span>
   </section>
 
@@ -201,9 +202,9 @@ body.show-ar #defiDate,body.show-ar #defiText,body.show-ar #defiDone,body.show-a
   <!-- 2 LUMIERE -->
   <article class="card" id="lumiere">
     <div class="card-head"><div class="num n2">2</div><div><h2 dir="ltr" lang="fr" data-en="Light &amp;amp; colours: the RGB mixer <span class=&quot;ar-sub&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>الضوء والألوان — خلط الأحمر والأخضر والأزرق</span>">Lumière &amp; couleurs : le mélangeur RVB <span class="ar-sub" lang="ar" dir="rtl">الضوء والألوان — خلط الأحمر والأخضر والأزرق</span></h2></div></div>
-    <div class="explain" dir="ltr" lang="fr" data-en="The screen of your phone or your editing software mixes only <b>3 lights</b>: <b style=&quot;background:#FF5A4E;color:#fff&quot;>Red</b>, <b style=&quot;background:#2FBF71;color:#fff&quot;>Green</b> and <b style=&quot;background:#2D9CDB;color:#fff&quot;>Blue</b> — that’s the <b>RGB</b> system. Red + Green = <b>Yellow</b> (surprising, right?). All three at full power = <b>White</b>. This is <i>additive</i> mixing: you add light, unlike paint, where you take light away. Move the sliders and find your own colours to draw with later!
+    <div class="explain" dir="ltr" lang="fr" data-en="The screen of your phone or your editing software mixes only <b>3 lights</b>: <b style=&quot;background:#FF5A4E;color:#061018&quot;>Red</b>, <b style=&quot;background:#2FBF71;color:#061018&quot;>Green</b> and <b style=&quot;background:#2D9CDB;color:#061018&quot;>Blue</b> — that’s the <b>RGB</b> system. Red + Green = <b>Yellow</b> (surprising, right?). All three at full power = <b>White</b>. This is <i>additive</i> mixing: you add light, unlike paint, where you take light away. Move the sliders and find your own colours to draw with later!
       <div class=&quot;ar-trans&quot; lang=&quot;ar&quot; dir=&quot;rtl&quot;>شاشة هاتفك تخلط ثلاث أضواء فقط: الأحمر والأخضر والأزرق. الأحمر + الأخضر = أصفر، والثلاثة معاً = أبيض.</div>">
-      L'écran de ton téléphone ou de ton logiciel de montage mélange seulement <b>3 lumières</b> : <b style="background:#FF5A4E;color:#fff">Rouge</b>, <b style="background:#2FBF71;color:#fff">Vert</b> et <b style="background:#2D9CDB;color:#fff">Bleu</b> — c'est le système <b>RVB</b>. Rouge + Vert = <b>Jaune</b> (surprenant, non ?). Les trois à fond = <b>Blanc</b>. C'est le mélange <i>additif</i> : on ajoute de la lumière, contrairement à la peinture où l'on en enlève. Bouge les curseurs et trouve tes propres couleurs à dessiner ensuite !
+      L'écran de ton téléphone ou de ton logiciel de montage mélange seulement <b>3 lumières</b> : <b style="background:#FF5A4E;color:#061018">Rouge</b>, <b style="background:#2FBF71;color:#061018">Vert</b> et <b style="background:#2D9CDB;color:#061018">Bleu</b> — c'est le système <b>RVB</b>. Rouge + Vert = <b>Jaune</b> (surprenant, non ?). Les trois à fond = <b>Blanc</b>. C'est le mélange <i>additif</i> : on ajoute de la lumière, contrairement à la peinture où l'on en enlève. Bouge les curseurs et trouve tes propres couleurs à dessiner ensuite !
       <div class="ar-trans" lang="ar" dir="rtl">شاشة هاتفك تخلط ثلاث أضواء فقط: الأحمر والأخضر والأزرق. الأحمر + الأخضر = أصفر، والثلاثة معاً = أبيض.</div>
     </div>
     <div class="sim">
@@ -216,9 +217,9 @@ body.show-ar #defiDate,body.show-ar #defiText,body.show-ar #defiDone,body.show-a
         </div>
       </div>
       <div style="margin-top:14px">
-        <div class="slider-row"><span data-en="🔴 Red" data-ar="🔴 أحمر">🔴 Rouge</span><input type="range" id="rRange" min="0" max="255" value="255"><output id="rOut">255</output></div>
-        <div class="slider-row"><span data-en="🟢 Green" data-ar="🟢 أخضر">🟢 Vert</span><input type="range" id="gRange" min="0" max="255" value="180"><output id="gOut">180</output></div>
-        <div class="slider-row"><span data-en="🔵 Blue" data-ar="🔵 أزرق">🔵 Bleu</span><input type="range" id="bRange" min="0" max="255" value="0"><output id="bOut">0</output></div>
+        <div class="slider-row"><span data-en="🔴 Red" data-ar="🔴 أحمر">🔴 Rouge</span><input type="range" id="rRange" aria-label="Rouge" data-en-aria-label="Red" min="0" max="255" value="255"><output id="rOut">255</output></div>
+        <div class="slider-row"><span data-en="🟢 Green" data-ar="🟢 أخضر">🟢 Vert</span><input type="range" id="gRange" aria-label="Vert" data-en-aria-label="Green" min="0" max="255" value="180"><output id="gOut">180</output></div>
+        <div class="slider-row"><span data-en="🔵 Blue" data-ar="🔵 أزرق">🔵 Bleu</span><input type="range" id="bRange" aria-label="Bleu" data-en-aria-label="Blue" min="0" max="255" value="0"><output id="bOut">0</output></div>
       </div>
       <div class="presets">
         <span style="font-weight:900;align-self:center" data-en="Try:" data-ar="جرّب :">Essaie :</span>
