@@ -405,6 +405,12 @@
   html[data-theme="nuit"] .bot[data-bot]{border-color:#05070f}
   html[data-theme] #bots .bot[data-bot]{color:#1a1420}
   html[data-theme] #bots .bot[data-bot] .belo{color:#2b2233}
+  /* La bulle suit le nom et le niveau dans le flux normal, sans les recouvrir. */
+  .opp{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start;column-gap:12px;row-gap:8px}
+  .opp .ava{grid-column:1;grid-row:1 / span 2}
+  .opp .who{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+  .opp .bubble{position:relative;grid-column:2;grid-row:2;align-self:start;top:auto;left:auto;right:auto;margin:0 0 12px;line-height:1.35;overflow-wrap:anywhere}
+  .opp .bubble[hidden]{display:none}
 </style>
 </head>
 <body>
