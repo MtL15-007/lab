@@ -183,15 +183,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
   <section class="card no-print">
     <div class="cat-top">
       <div>
-        <h2 class="cat-title">📚 Leçons interactives de Le Labo (<span id="catCount">27</span> fiches)</h2>
-        <p class="sec-sub">Toutes les fiches de Maths, Physique et Chimie de la plateforme avec résumé, lexique FR/AR/EN, simulateur et quiz.</p>
+        <h2 class="cat-title" data-en="📚 Le Labo interactive lessons (&lt;span id=&quot;catCount&quot;&gt;27&lt;/span&gt; sheets)">📚 Leçons interactives de Le Labo (<span id="catCount">27</span> fiches)</h2>
+        <p class="sec-sub" data-en="All the Maths, Physics and Chemistry sheets, each with a summary, an FR/AR/EN glossary and a quiz. Some also have a simulator.">Toutes les fiches de Maths, Physique et Chimie de la plateforme avec résumé, lexique FR/AR/EN, simulateur et quiz.</p>
       </div>
-      <input id="catSearch" class="cat-search" type="search" placeholder="Rechercher une leçon…">
+      <input id="catSearch" class="cat-search" type="search" placeholder="Rechercher une leçon…" data-en-placeholder="Search for a lesson…">
     </div>
     <p class="sec-sub" style="margin:.6rem 0 0" data-en="&lt;a href=&quot;etats-de-l-eau.html&quot; style=&quot;font-weight:800&quot;&gt;🧊 Where did the ice go?&lt;/a&gt; — the riddle page: what really happens to Korvax’s frost ball."><a href="etats-de-l-eau.html" style="font-weight:800">🧊 Où est passée la glace ?</a> — la fiche de l’énigme : ce que devient vraiment la boule de givre de Korvax.</p>
     <p class="sec-sub" style="margin:.4rem 0 0" data-en="&lt;a href=&quot;embrayage.html&quot; style=&quot;font-weight:800&quot;&gt;⚙️ How does a clutch work?&lt;/a&gt; — interactive isometric cutaway of the five moving parts."><a href="embrayage.html" style="font-weight:800">⚙️ Comment fonctionne un embrayage ?</a> — coupe mécanique isométrique interactive des cinq pièces en mouvement.</p>
     <div id="catFilters" class="filters"></div>
-    <div id="catStrip" class="strip" role="listbox" aria-label="Choisir une leçon"></div>
+    <div id="catStrip" class="strip" role="listbox" aria-label="Choisir une leçon" data-en-aria-label="Choose a lesson"></div>
   </section>
 
   <!-- En-tête + Barre de progression -->
@@ -204,25 +204,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       <span id="lPct" class="pct">0%</span>
     </div>
     <h1 id="lTitle"></h1>
-    <div class="prog-track" aria-label="Progression"><div id="lBar" class="prog-fill"></div></div>
+    <div class="prog-track" aria-label="Progression" data-en-aria-label="Progress"><div id="lBar" class="prog-fill"></div></div>
     <div class="prog-meta">
       <span id="lStatus"></span>
       <span id="lScore" class="prog-score"></span>
     </div>
-    <p class="effort-key">Effort : <strong>●○○</strong> on y arrive vite · <strong>●●○</strong> ça demande du travail · <strong>●●●</strong> ça résiste. Ce n’est pas une note.</p>
-    <p class="effort-key" id="lDefiWrap" hidden><a id="lDefi" href="defis.html">Un défi sur cette fiche →</a></p>
+    <p class="effort-key" data-en="Effort: &lt;strong&gt;●○○&lt;/strong&gt; you get there quickly · &lt;strong&gt;●●○&lt;/strong&gt; it takes work · &lt;strong&gt;●●●&lt;/strong&gt; it puts up a fight. This is not a grade.">Effort : <strong>●○○</strong> on y arrive vite · <strong>●●○</strong> ça demande du travail · <strong>●●●</strong> ça résiste. Ce n’est pas une note.</p>
+    <p class="effort-key" id="lDefiWrap" hidden><a id="lDefi" href="defis.html" data-en="A challenge on this lesson →">Un défi sur cette fiche →</a></p>
   </section>
 
   <!-- 1. Vidéo & Scénario -->
   <section class="card no-print">
     <div class="sec-head">
       <div>
-        <h2><span class="num">1</span><span id="vTitle">Explication guidée</span></h2>
+        <h2><span class="num">1</span><span id="vTitle" data-en="Guided explanation">Explication guidée</span></h2>
         <p id="vSub" class="sec-sub">Scénario étape par étape tiré de la fiche de cours.</p>
       </div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-        <button id="toggleScript" type="button" class="btn" aria-expanded="false">Afficher le scénario ▼</button>
-        <a id="cityLink" class="btn primary" href="../ville-maths/">🏙️ Pratiquer en 3D →</a>
+        <button id="toggleScript" type="button" class="btn" aria-expanded="false" data-en="Show the steps ▼">Afficher le scénario ▼</button>
+        <a id="cityLink" class="btn primary" href="../ville-maths/" data-en="🏙️ Practise in 3D →">🏙️ Pratiquer en 3D →</a>
       </div>
     </div>
     <div id="videoBox" class="vbox"></div>
@@ -235,16 +235,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
   <section class="card print-sheet">
     <div class="sec-head">
       <div>
-        <h2><span class="num">2</span>Résumé des règles &amp; Lexique interactif</h2>
-        <p class="sec-sub">Idée clé, formules, exemple résolu pas à pas et vocabulaire scientifique traduit (FR → AR / EN).</p>
+        <h2 data-en="&lt;span class=&quot;num&quot;&gt;2&lt;/span&gt;Rules in brief &amp;amp; interactive glossary"><span class="num">2</span>Résumé des règles &amp; Lexique interactif</h2>
+        <p class="sec-sub" data-en="Key idea, formulas, a step-by-step worked example and the scientific vocabulary in three languages (EN · FR · AR).">Idée clé, formules, exemple résolu pas à pas et vocabulaire scientifique traduit (FR → AR / EN).</p>
       </div>
-      <button id="lcPrintPdf" type="button" class="btn no-print">📄 Fiche PDF / Imprimer</button>
+      <button id="lcPrintPdf" type="button" class="btn no-print" data-en="📄 PDF sheet / Print">📄 Fiche PDF / Imprimer</button>
     </div>
     <div id="rulesGrid" class="rules"></div>
     <div class="gloss-wrap">
       <div class="gloss-head">
-        <h3>📖 Lexique interactif (FR → AR · EN)</h3>
-        <span class="sec-sub rtl no-print">مرّر المؤشر أو انقر على المصطلح الفرنسي لعرض ترجمته بالعربية والإنجليزية</span>
+        <h3 data-en="📖 Interactive glossary (EN · FR · AR)">📖 Lexique interactif (FR → AR · EN)</h3>
+        <span class="sec-sub rtl no-print" data-en="مرّر المؤشر أو انقر على المصطلح لعرض ترجمته">مرّر المؤشر أو انقر على المصطلح الفرنسي لعرض ترجمته بالعربية والإنجليزية</span>
       </div>
       <div id="glossChips" class="chips"></div>
       <div class="gloss-card">
@@ -254,7 +254,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       </div>
       <div id="printGloss" class="print-only print-gloss"></div>
     </div>
-    <p class="print-only print-foot">Fiche de révision · Le Labo (lab.laatigue.com/sciences/lecons.html) · Vidéos gratuites : youtube.com/@leLaboTaha</p>
+    <p class="print-only print-foot" data-en="Revision sheet · Le Labo (lab.laatigue.com/sciences/lecons.html) · Free videos: youtube.com/@leLaboTaha">Fiche de révision · Le Labo (lab.laatigue.com/sciences/lecons.html) · Vidéos gratuites : youtube.com/@leLaboTaha</p>
   </section>
 
   <!-- 3. Laboratoire interactif (Parabole & Discriminant Δ) -->
@@ -304,8 +304,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
   <section class="card no-print">
     <div class="sec-head">
       <div>
-        <h2><span class="num">4</span>Exercices interactifs</h2>
-        <p class="sec-sub">Correction instantanée (vert / rouge) et explication détaillée pour chaque question.</p>
+        <h2 data-en="&lt;span class=&quot;num&quot;&gt;4&lt;/span&gt;Interactive exercises"><span class="num">4</span>Exercices interactifs</h2>
+        <p class="sec-sub" data-en="Instant marking (green / red) and a detailed explanation for every question.">Correction instantanée (vert / rouge) et explication détaillée pour chaque question.</p>
       </div>
     </div>
     <div id="qDots" class="dots"></div>
@@ -316,13 +316,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       <div id="qFb" class="fb" role="status" aria-live="polite"></div>
     </div>
     <div class="qnav">
-      <button id="prevQ" type="button" class="btn">← Précédent</button>
-      <button id="nextQ" type="button" class="btn primary">Suivant →</button>
+      <button id="prevQ" type="button" class="btn" data-en="← Previous">← Précédent</button>
+      <button id="nextQ" type="button" class="btn primary" data-en="Next →">Suivant →</button>
     </div>
     <div id="qRes" class="res" hidden>
       <div id="resScore" class="res-score"></div>
       <p id="resMsg" class="res-msg"></p>
-      <button id="restartQ" type="button" class="btn ok">🔄 Recommencer</button>
+      <button id="restartQ" type="button" class="btn ok" data-en="🔄 Start again">🔄 Recommencer</button>
     </div>
   </section>
 </main>
@@ -331,6 +331,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
 <script>
 (function () {
   'use strict';
+  // Langue de la page : français, ou anglais si le visiteur l'a choisi (labo-lang.js)
+  var L = window.LABO ? window.LABO.L : function (fr) { return fr; };
+  var EN = !!(window.LABO && window.LABO.en);
+  // Chaque fiche existe en français et en anglais dans ville-maths/lecons-data.js
+  function txt(vl) { return EN && vl.en ? vl.en : vl.fr; }
+  var SUBJ_EN = { 'Toutes': 'All', 'Maths': 'Maths', 'Physique': 'Physics', 'Chimie': 'Chemistry' };
+  function subj(s) { return EN ? (SUBJ_EN[s] || s) : s; }
   var DONE_KEY = 'labo.taha.lecons.done.v1';
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
@@ -486,7 +493,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
   // AGENTS.md, section 5 : aucun nom de classe ou de cycle scolaire sur le site.
   // La ligne dit l'effort que demande la fiche, pas un niveau : trois points, du plus
   // léger au plus exigeant, avec des mots qu'un enfant lit comme un effort.
-  var EFFORT_MOTS = { 1: 'on y arrive vite', 2: 'ça demande du travail', 3: 'ça résiste' };
+  var EFFORT_MOTS = { 1: L('on y arrive vite', 'you get there quickly'), 2: L('ça demande du travail', 'it takes work'), 3: L('ça résiste', 'it puts up a fight') };
   // Les fiches qui ont un défi dans defis.html (une ancre par fiche).
   var DEFIS_IDS = { mtc1: 1, mtc3: 1, m1b1: 1, m2b1: 1, p5: 1, c4: 1 };
   function effortMark(n) {
@@ -515,31 +522,31 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
   }
 
   function buildQuizForVille(vl, all) {
-    var fr = vl.fr;
+    var fr = txt(vl);
     var first = function (f) { return f.split('·')[0].trim(); };
-    var last = function (x) { return x.fr.ex.s[x.fr.ex.s.length - 1]; };
+    var last = function (x) { return txt(x).ex.s[txt(x).ex.s.length - 1]; };
     var f0 = first(fr.f);
     var finalStep = last(vl);
     return [
       {
-        question: 'Quelle formule essentielle correspond à la leçon « ' + fr.t + ' » ?',
-        options: [f0].concat(pickOthers(vl, all, 3, function (x) { return first(x.fr.f); }, f0)).sort(),
+        question: L('Quelle formule essentielle correspond à la leçon « ' + fr.t + ' » ?', 'Which key formula goes with the lesson “' + fr.t + '”?'),
+        options: [f0].concat(pickOthers(vl, all, 3, function (x) { return first(txt(x).f); }, f0)).sort(),
         answer: f0,
-        praise: 'Exact !',
-        explain: 'Formule complète : ' + fr.f
+        praise: L('Exact !', 'Exactly!'),
+        explain: L('Formule complète : ', 'Full formula: ') + fr.f
       },
       {
-        question: 'Exemple résolu — ' + fr.ex.q + ' Quelle est la conclusion correcte ?',
+        question: L('Exemple résolu — ' + fr.ex.q + ' Quelle est la conclusion correcte ?', 'Worked example: ' + fr.ex.q + ' Which conclusion is correct?'),
         options: [finalStep].concat(pickOthers(vl, all, 3, last, finalStep)).sort(),
         answer: finalStep,
-        praise: 'Très bien !',
-        explain: 'Étapes : ' + fr.ex.s.join(' → ')
+        praise: L('Très bien !', 'Very good!'),
+        explain: L('Étapes : ', 'Steps: ') + fr.ex.s.join(' → ')
       },
       {
-        question: 'Quel réflexe / astuce faut-il retenir pour « ' + fr.t + ' » ?',
-        options: [fr.tip].concat(pickOthers(vl, all, 3, function (x) { return x.fr.tip; }, fr.tip)).sort(),
+        question: L('Quel réflexe / astuce faut-il retenir pour « ' + fr.t + ' » ?', 'Which tip should you remember for “' + fr.t + '”?'),
+        options: [fr.tip].concat(pickOthers(vl, all, 3, function (x) { return txt(x).tip; }, fr.tip)).sort(),
         answer: fr.tip,
-        praise: 'Bravo !',
+        praise: L('Bravo !', 'Well done!'),
         explain: fr.idea
       }
     ];
@@ -553,29 +560,30 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
   };
 
   function adaptVilleLesson(vl, all) {
-    var subj = inferSubject(vl.id);
+    var sujet = inferSubject(vl.id);
+    var t = txt(vl);
     var lvl = effortLine(vl);
     var tool = (vl.id === 'mtc1' || vl.id === 'mtc3') ? 'parabola' : (vl.id === 'm1b2' ? 'tangent' : null);
     var media = VIDEO_BANK[vl.id] || null;
     return {
       id: vl.id,
       icon: vl.icon || '📘',
-      title: vl.fr.t,
-      subject: subj,
+      title: t.t,
+      subject: sujet,
       level: lvl,
       videoUrl: media ? media.url : '',
       videoPoster: media ? media.poster : '',
       interactiveTool: tool,
       script: [
-        { time: '1', text: 'Idée clé : ' + vl.fr.idea },
-        { time: '2', text: 'Formules à connaître : ' + vl.fr.f },
-        { time: '3', text: 'Exemple guidé : ' + vl.fr.ex.q + ' → ' + vl.fr.ex.s.join(' ') },
-        { time: '4', text: 'Astuce à retenir : ' + vl.fr.tip }
+        { time: '1', text: L('Idée clé : ', 'Key idea: ') + t.idea },
+        { time: '2', text: L('Formules à connaître : ', 'Formulas to know: ') + t.f },
+        { time: '3', text: L('Exemple guidé : ', 'Guided example: ') + t.ex.q + ' → ' + t.ex.s.join(' ') },
+        { time: '4', text: L('Astuce à retenir : ', 'Tip to remember: ') + t.tip }
       ],
       summary: [
-        { label: 'Idée clé', rule: vl.fr.idea, example: vl.en ? ('In English: ' + vl.en.idea) : '' },
-        { label: 'Formule essentielle', rule: vl.fr.f, example: 'Astuce : ' + vl.fr.tip },
-        { label: 'Exemple résolu', rule: vl.fr.ex.q, example: vl.fr.ex.s.join('  •  ') }
+        { label: L('Idée clé', 'Key idea'), rule: t.idea, example: EN ? ('En français : ' + vl.fr.idea) : (vl.en ? ('In English: ' + vl.en.idea) : '') },
+        { label: L('Formule essentielle', 'Key formula'), rule: t.f, example: L('Astuce : ', 'Tip: ') + t.tip },
+        { label: L('Exemple résolu', 'Worked example'), rule: t.ex.q, example: t.ex.s.join('  •  ') }
       ],
       glossary: GLOSSARY_BANK[vl.id] || [
         { fr: vl.fr.t, ar: 'عنوان الدرس', en: (vl.en && vl.en.t) || vl.fr.t }
@@ -605,7 +613,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     fWrap.replaceChildren();
     cats.forEach(function (c) {
       var count = c === 'Toutes' ? ALL_LESSONS.length : ALL_LESSONS.filter(function (l) { return l.subject === c; }).length;
-      var b = el('button', 'fbtn' + (filterCat === c ? ' on' : ''), c + ' (' + count + ')');
+      var b = el('button', 'fbtn' + (filterCat === c ? ' on' : ''), subj(c) + ' (' + count + ')');
       b.type = 'button';
       b.addEventListener('click', function () { filterCat = c; renderCatalog(); });
       fWrap.appendChild(b);
@@ -617,7 +625,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     var q = searchQuery.trim().toLowerCase();
     var list = ALL_LESSONS.filter(function (l) {
       if (filterCat !== 'Toutes' && l.subject !== filterCat) return false;
-      if (q && (l.title + ' ' + l.subject + ' ' + l.level).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (l.title + ' ' + subj(l.subject) + ' ' + l.level).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
     $('catCount').textContent = String(ALL_LESSONS.length);
@@ -642,12 +650,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     var need = Math.ceil(total * 2 / 3);
     var passed = total && answered === total && correct >= need;
     $('lStatus').textContent = answered === 0
-      ? ('Réponds aux exercices ci-dessous pour valider cette fiche (' + need + ' / ' + total + ' minimum)')
+      ? (L('Réponds aux exercices ci-dessous pour valider cette fiche (' + need + ' / ' + total + ' minimum)', 'Answer the exercises below to complete this sheet (at least ' + need + ' / ' + total + ')'))
       : answered < total
-        ? (answered + ' question(s) sur ' + total + ' complétée(s)')
+        ? (L(answered + ' question(s) sur ' + total + ' complétée(s)', answered + ' of ' + total + ' questions answered'))
         : passed
-          ? ('Fiche validée ! Score : ' + correct + ' / ' + total)
-          : ('Score : ' + correct + ' / ' + total + '. Il faut ' + need + ' bonnes réponses pour valider : recommence !');
+          ? (L('Fiche validée ! Score : ', 'Sheet completed! Score: ') + correct + ' / ' + total)
+          : (L('Score : ' + correct + ' / ' + total + '. Il faut ' + need + ' bonnes réponses pour valider : recommence !', 'Score: ' + correct + ' / ' + total + '. You need ' + need + ' correct answers to complete it: try again!'));
     if (passed) {
       saveDone(current.id);
       renderCatalog();
@@ -655,7 +663,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
   }
 
   function renderLesson() {
-    $('lSubj').textContent = (current.icon || '📘') + ' ' + current.subject;
+    $('lSubj').textContent = (current.icon || '📘') + ' ' + subj(current.subject);
     $('lLevel').textContent = current.level || '';
     $('lLevel').style.display = current.level ? '' : 'none';
     var dw = $('lDefiWrap'), dl = $('lDefi');
@@ -670,10 +678,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     var vb = $('videoBox');
     vb.replaceChildren();
     vb.classList.remove('has-media');
-    $('vTitle').textContent = current.videoUrl ? 'Vidéo & Explication guidée' : 'Explication guidée';
+    $('vTitle').textContent = current.videoUrl ? L('Vidéo & Explication guidée', 'Video & guided explanation') : L('Explication guidée', 'Guided explanation');
     $('vSub').textContent = current.videoUrl
-      ? 'Vidéo de la leçon + scénario étape par étape tiré de la fiche de cours.'
-      : 'Scénario étape par étape tiré de la fiche de cours.';
+      ? L('Vidéo de la leçon + scénario étape par étape tiré de la fiche de cours.', 'Lesson video (in French) + the steps, taken from the lesson sheet.')
+      : L('Scénario étape par étape tiré de la fiche de cours.', 'Step by step, taken from the lesson sheet.');
     if (current.videoUrl) {
       vb.hidden = false;
       vb.classList.add('has-media');
@@ -685,7 +693,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
         var play = document.createElement('button');
         play.type = 'button';
         play.className = 'vplay';
-        play.setAttribute('aria-label', 'Lire la vidéo : ' + current.title);
+        play.setAttribute('aria-label', L('Lire la vidéo : ', 'Play the video: ') + current.title);
         var im = document.createElement('img');
         im.src = 'https://i.ytimg.com/vi/' + ytid + '/hqdefault.jpg';
         im.alt = '';
@@ -738,7 +746,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     });
     state.scriptOpen = false;
     $('scriptPanel').hidden = true;
-    $('toggleScript').textContent = 'Afficher le scénario ▼';
+    $('toggleScript').textContent = L('Afficher le scénario ▼', 'Show the steps ▼');
     $('toggleScript').setAttribute('aria-expanded', 'false');
 
     // Règles
@@ -746,7 +754,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     rg.replaceChildren();
     (current.summary || []).forEach(function (item, idx) {
       var c = el('article', 'rule');
-      c.appendChild(el('span', 'rule-k', item.label || ('Règle ' + (idx + 1))));
+      c.appendChild(el('span', 'rule-k', item.label || (L('Règle ' + (idx + 1), 'Rule ' + (idx + 1)))));
       c.appendChild(el('p', 'rule-t', item.rule));
       if (item.example) c.appendChild(el('p', 'rule-ex', item.example));
       rg.appendChild(c);
@@ -765,7 +773,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       for (var k = 0; k < all.length; k++) all[k].classList.toggle('on', k === i);
     }
     terms.forEach(function (g, i) {
-      var ch = el('button', 'chip', g.fr);
+      var ch = el('button', 'chip', EN && g.en ? g.en : g.fr);
       ch.type = 'button';
       ch.addEventListener('click', function () { showTerm(i); });
       ch.addEventListener('mouseenter', function () { showTerm(i); });
@@ -779,7 +787,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       pg.replaceChildren();
       terms.forEach(function (g) {
         var r = el('div', 'print-gloss-row');
-        var left = el('span', 'print-gloss-fr', g.fr + (g.en ? ' (' + g.en + ')' : ''));
+        var left = el('span', 'print-gloss-fr', EN && g.en ? g.en + ' (' + g.fr + ')' : g.fr + (g.en ? ' (' + g.en + ')' : ''));
         r.appendChild(left);
         r.appendChild(el('span', 'print-gloss-ar', g.ar || '—'));
         pg.appendChild(r);
@@ -833,7 +841,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       fb.className = 'fb show ' + (existing.ok ? 'ok' : 'no');
       fb.textContent = existing.ok
         ? ('✅ ' + (q.praise ? q.praise + ' ' : '') + (q.explain || ''))
-        : ('❌ Pas tout à fait. Bonne réponse : ' + q.answer + (q.explain ? ' — ' + q.explain : ''));
+        : (L('❌ Pas tout à fait. Bonne réponse : ', '❌ Not quite. Correct answer: ') + q.answer + (q.explain ? ' — ' + q.explain : ''));
     } else { fb.className = 'fb'; fb.textContent = ''; }
 
     $('prevQ').disabled = state.qIndex === 0;
@@ -844,10 +852,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       var sc = 0; Object.keys(state.answers).forEach(function (k) { if (state.answers[k].ok) sc++; });
       $('resScore').textContent = sc + ' / ' + quiz.length;
       $('resMsg').textContent = sc === quiz.length
-        ? '🎉 Parfait ! Tu maîtrises cette leçon.'
+        ? L('🎉 Parfait ! Tu maîtrises cette leçon.', '🎉 Perfect! You have mastered this lesson.')
         : sc >= Math.ceil(quiz.length * 2 / 3)
-          ? '👏 Bien joué ! Relis le résumé si besoin et recommence pour viser 100 %.'
-          : '📖 Relis le résumé et la formule clé, puis recommence : il faut ' + Math.ceil(quiz.length * 2 / 3) + ' bonnes réponses pour valider.';
+          ? L('👏 Bien joué ! Relis le résumé si besoin et recommence pour viser 100 %.', '👏 Well played! Reread the summary if you need to, and try again to aim for 100%.')
+          : L('📖 Relis le résumé et la formule clé, puis recommence : il faut ' + Math.ceil(quiz.length * 2 / 3) + ' bonnes réponses pour valider.', '📖 Reread the summary and the key formula, then try again: you need ' + Math.ceil(quiz.length * 2 / 3) + ' correct answers to complete it.');
       res.hidden = false;
     } else res.hidden = true;
   }
@@ -871,11 +879,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     $('slA').value = st.a; $('slB').value = st.b; $('slC').value = st.c; $('slX0').value = st.x0;
     var tan = tool === 'tangent';
     $('rowX0').hidden = !tan;
-    $('simTitle').textContent = tan ? 'Laboratoire interactif : Tangente et nombre dérivé' : 'Laboratoire interactif : Parabole & Discriminant Δ';
+    $('simTitle').textContent = tan ? L('Laboratoire interactif : Tangente et nombre dérivé', 'Interactive lab: tangent and derivative') : L('Laboratoire interactif : Parabole & Discriminant Δ', 'Interactive lab: parabola & discriminant Δ');
     $('simSub').textContent = tan
-      ? 'Déplace x₀ pour voir la tangente et sa pente f’(x₀) = 2ax₀ + b. Quand f’(x₀) = 0, la tangente est horizontale.'
-      : 'Fais varier a, b et c pour observer le signe de Δ = b² − 4ac, le sommet et les racines en direct.';
-    $('paraSvg').setAttribute('aria-label', tan ? 'Courbe de f(x) = ax² + bx + c et sa tangente en x₀' : 'Courbe de f(x) = ax² + bx + c');
+      ? L('Déplace x₀ pour voir la tangente et sa pente f’(x₀) = 2ax₀ + b. Quand f’(x₀) = 0, la tangente est horizontale.', 'Move x₀ to see the tangent and its slope f’(x₀) = 2ax₀ + b. When f’(x₀) = 0, the tangent is horizontal.')
+      : L('Fais varier a, b et c pour observer le signe de Δ = b² − 4ac, le sommet et les racines en direct.', 'Change a, b and c to watch the sign of Δ = b² − 4ac, the vertex and the roots live.');
+    $('paraSvg').setAttribute('aria-label', tan ? L('Courbe de f(x) = ax² + bx + c et sa tangente en x₀', 'Graph of f(x) = ax² + bx + c and its tangent at x₀') : L('Courbe de f(x) = ax² + bx + c', 'Graph of f(x) = ax² + bx + c'));
     drawParabola();
   }
 
@@ -924,7 +932,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     var vy = a * vx * vx + b * vx + c;
     $('paraVertex').setAttribute('cx', sx(vx).toFixed(1));
     $('paraVertex').setAttribute('cy', Math.max(8, Math.min(232, sy(vy))).toFixed(1));
-    $('simVertex').textContent = 'Sommet S(' + vx.toFixed(2) + ' ; ' + vy.toFixed(2) + ')';
+    $('simVertex').textContent = L('Sommet S(', 'Vertex S(') + vx.toFixed(2) + ' ; ' + vy.toFixed(2) + ')';
 
     var r1 = $('paraR1'), r2 = $('paraR2');
     var tanMode = current && current.interactiveTool === 'tangent';
@@ -945,9 +953,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       r2.setAttribute('visibility', 'hidden');
       var r2d = function (v) { return Math.round(v * 100) / 100; };
       $('simDelta').textContent = 'f’(x₀) = 2 × ' + a + ' × ' + x0 + ' + (' + b + ') = ' + r2d(m);
-      $('simRoots').textContent = 'Tangente en x₀ = ' + x0 + ' : y = ' + r2d(m) + 'x ' + (p >= 0 ? '+ ' : '− ') + Math.abs(r2d(p)) +
-        (m === 0 ? ' → pente nulle : tangente horizontale (sommet).' : (m > 0 ? ' → la courbe monte.' : ' → la courbe descend.'));
-      $('simVertex').textContent = 'Point de contact (' + x0 + ' ; ' + r2d(y0) + ') · Sommet S(' + vx.toFixed(2) + ' ; ' + vy.toFixed(2) + ')';
+      $('simRoots').textContent = L('Tangente en x₀ = ', 'Tangent at x₀ = ') + x0 + ' : y = ' + r2d(m) + 'x ' + (p >= 0 ? '+ ' : '− ') + Math.abs(r2d(p)) +
+        (m === 0 ? L(' → pente nulle : tangente horizontale (sommet).', ' → zero slope: horizontal tangent (vertex).') : (m > 0 ? L(' → la courbe monte.', ' → the curve goes up.') : L(' → la courbe descend.', ' → the curve goes down.')));
+      $('simVertex').textContent = L('Point de contact (', 'Point of contact (') + x0 + ' ; ' + r2d(y0) + L(') · Sommet S(', ') · Vertex S(') + vx.toFixed(2) + ' ; ' + vy.toFixed(2) + ')';
       return;
     }
     tl.setAttribute('visibility', 'hidden');
@@ -957,17 +965,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
       var x2 = (-b + Math.sqrt(delta)) / (2 * a);
       r1.setAttribute('cx', sx(x1).toFixed(1)); r1.setAttribute('cy', '120'); r1.setAttribute('visibility', 'visible');
       r2.setAttribute('cx', sx(x2).toFixed(1)); r2.setAttribute('cy', '120'); r2.setAttribute('visibility', 'visible');
-      $('simRoots').textContent = 'Δ > 0 → 2 racines réelles : x₁ ≈ ' + x1.toFixed(2) + ' et x₂ ≈ ' + x2.toFixed(2);
+      $('simRoots').textContent = L('Δ > 0 → 2 racines réelles : x₁ ≈ ', 'Δ > 0 → 2 real roots: x₁ ≈ ') + x1.toFixed(2) + L(' et x₂ ≈ ', ' and x₂ ≈ ') + x2.toFixed(2);
     } else if (delta === 0) {
       var x0 = -b / (2 * a);
       r1.setAttribute('cx', sx(x0).toFixed(1)); r1.setAttribute('cy', '120'); r1.setAttribute('visibility', 'visible');
       r2.setAttribute('visibility', 'hidden');
-      $('simRoots').textContent = 'Δ = 0 → 1 racine double : x₀ = ' + x0.toFixed(2);
+      $('simRoots').textContent = L('Δ = 0 → 1 racine double : x₀ = ', 'Δ = 0 → 1 double root: x₀ = ') + x0.toFixed(2);
     } else {
       r1.setAttribute('visibility', 'hidden');
       r2.setAttribute('visibility', 'hidden');
-      $('simRoots').textContent = 'Δ < 0 → aucune racine réelle : la parabole ne coupe pas l’axe des abscisses, elle reste ' +
-        (a > 0 ? 'au-dessus de l’axe (a > 0).' : 'en dessous de l’axe (a < 0).');
+      $('simRoots').textContent = L('Δ < 0 → aucune racine réelle : la parabole ne coupe pas l’axe des abscisses, elle reste ', 'Δ < 0 → no real roots: the parabola does not cross the x-axis, it stays ') +
+        (a > 0 ? L('au-dessus de l’axe (a > 0).', 'above the axis (a > 0).') : L('en dessous de l’axe (a < 0).', 'below the axis (a < 0).'));
     }
   }
 
@@ -1001,7 +1009,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'General Sans',s
     $('toggleScript').addEventListener('click', function () {
       state.scriptOpen = !state.scriptOpen;
       $('scriptPanel').hidden = !state.scriptOpen;
-      this.textContent = state.scriptOpen ? 'Masquer le scénario ▲' : 'Afficher le scénario ▼';
+      this.textContent = state.scriptOpen ? L('Masquer le scénario ▲', 'Hide the steps ▲') : L('Afficher le scénario ▼', 'Show the steps ▼');
       this.setAttribute('aria-expanded', state.scriptOpen ? 'true' : 'false');
     });
     var printPdfBtn = $('lcPrintPdf');

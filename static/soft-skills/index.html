@@ -209,27 +209,27 @@
   <header class="ss-head">
     <div class="ss-head-left">
       <p class="ss-kicker">Soft skills · 6 situations</p>
-      <h1 class="ss-title">Que fais-tu&nbsp;?</h1>
+      <h1 class="ss-title" data-en="What do you do?">Que fais-tu&nbsp;?</h1>
     </div>
     <div class="ss-tools">
       <span class="ss-step-pill" id="ssStepPill" aria-live="polite">1 / 6</span>
-      <button type="button" class="ss-snd" id="ssSnd" aria-pressed="true" aria-label="Couper les effets sonores" title="Effets sonores">🔊</button>
+      <button type="button" class="ss-snd" id="ssSnd" aria-pressed="true" aria-label="Couper les effets sonores" data-en-aria-label="Mute sound effects" title="Effets sonores" data-en-title="Sound effects">🔊</button>
     </div>
   </header>
 
-  <nav class="ss-rail" id="ssRail" aria-label="Progression dans les 6 situations"></nav>
+  <nav class="ss-rail" id="ssRail" aria-label="Progression dans les 6 situations" data-en-aria-label="Progress through the 6 situations"></nav>
 
   <noscript>
-    <div class="ss-card"><div class="ss-body"><p>Cette expérience interactive a besoin de JavaScript.</p></div></div>
+    <div class="ss-card"><div class="ss-body"><p data-en="This interactive experience needs JavaScript.">Cette expérience interactive a besoin de JavaScript.</p></div></div>
   </noscript>
 
-  <section class="ss-deck" id="ssStage" aria-label="Situation en cours" hidden>
+  <section class="ss-deck" id="ssStage" aria-label="Situation en cours" data-en-aria-label="Current situation" hidden>
     <div class="ss-ghost ss-ghost-2" id="ssGhost2" aria-hidden="true"></div>
     <div class="ss-ghost ss-ghost-1" id="ssGhost1" aria-hidden="true"></div>
 
     <article class="ss-card" id="ssCard">
-      <div class="ss-swipe-ribbon left" id="ssRibbonL" aria-hidden="true">← Piste 1</div>
-      <div class="ss-swipe-ribbon right" id="ssRibbonR" aria-hidden="true">Piste 2 →</div>
+      <div class="ss-swipe-ribbon left" id="ssRibbonL" aria-hidden="true" data-en="← Path 1">← Piste 1</div>
+      <div class="ss-swipe-ribbon right" id="ssRibbonR" aria-hidden="true" data-en="Path 2 →">Piste 2 →</div>
 
       <div class="ss-banner">
         <p class="ss-theme"><span class="ss-num" id="ssNum">01</span><span id="ssTheme"></span></p>
@@ -241,21 +241,21 @@
 
         <div id="ssPickZone">
           <div class="ss-hint">
-            <span>Choisis une piste</span>
-            <span>← Glisse ou appuie →</span>
+            <span data-en="Choose a path">Choisis une piste</span>
+            <span data-en="← Swipe or tap →">← Glisse ou appuie →</span>
           </div>
-          <div class="ss-choices" id="ssChoices" role="group" aria-label="Deux choix possibles"></div>
+          <div class="ss-choices" id="ssChoices" role="group" aria-label="Deux choix possibles" data-en-aria-label="Two possible choices"></div>
         </div>
 
         <div id="ssOutcome" class="ss-outcome" hidden>
-          <div class="ss-tabs" role="tablist" aria-label="Comparer les conséquences">
-            <button type="button" class="ss-tab" role="tab" id="ssTabMine" aria-selected="true">Ton choix</button>
-            <button type="button" class="ss-tab" role="tab" id="ssTabOther" aria-selected="false">Et l’autre piste&nbsp;?</button>
+          <div class="ss-tabs" role="tablist" aria-label="Comparer les conséquences" data-en-aria-label="Compare the consequences">
+            <button type="button" class="ss-tab" role="tab" id="ssTabMine" aria-selected="true" data-en="Your choice">Ton choix</button>
+            <button type="button" class="ss-tab" role="tab" id="ssTabOther" aria-selected="false" data-en="And the other path?">Et l’autre piste&nbsp;?</button>
           </div>
           <p class="ss-picked-line" id="ssPickedLine"></p>
           <p class="ss-cons" id="ssCons" aria-live="polite"></p>
-          <aside class="ss-rule-card" aria-label="Règle à retenir">
-            <p class="ss-rule-kicker">Règle</p>
+          <aside class="ss-rule-card" aria-label="Règle à retenir" data-en-aria-label="Rule to remember">
+            <p class="ss-rule-kicker" data-en="Rule">Règle</p>
             <p class="ss-rule-txt" id="ssRule"></p>
           </aside>
           <div class="ss-foot-row">
@@ -266,29 +266,32 @@
     </article>
   </section>
 
-  <section id="ssCarnet" class="ss-carnet" aria-label="Carnet des 6 règles" hidden>
+  <section id="ssCarnet" class="ss-carnet" aria-label="Carnet des 6 règles" data-en-aria-label="The 6-rule notebook" hidden>
     <div class="ss-carnet-head">
-      <h2>Carnet des 6 règles</h2>
+      <h2 data-en="The 6-rule notebook">Carnet des 6 règles</h2>
       <span class="ss-step-pill">6 / 6</span>
     </div>
-    <p class="ss-carnet-sub">Appuie sur une règle pour rouvrir sa situation et comparer les deux pistes.</p>
+    <p class="ss-carnet-sub" data-en="Tap a rule to reopen its situation and compare the two paths.">Appuie sur une règle pour rouvrir sa situation et comparer les deux pistes.</p>
     <div class="ss-rules-list" id="ssRulesList"></div>
     <div class="ss-carnet-actions">
-      <button type="button" class="ss-copy-btn" id="ssCopyBtn">Copier les 6 règles</button>
-      <button type="button" class="ss-replay-btn" id="ssReplayBtn">Recommencer</button>
+      <button type="button" class="ss-copy-btn" id="ssCopyBtn" data-en="Copy the 6 rules">Copier les 6 règles</button>
+      <button type="button" class="ss-replay-btn" id="ssReplayBtn" data-en="Start again">Recommencer</button>
     </div>
     <p class="ss-copy-msg" id="ssCopyMsg" role="status" aria-live="polite"></p>
   </section>
 </main>
 
 <footer>
-  <span>© 2026 Le Labo · Site supervisé par un parent</span>
-  <a href="../index.html" style="color:#fff">← Retour au Labo</a>
+  <span data-en="© 2026 Le Labo · Site supervised by a parent">© 2026 Le Labo · Site supervisé par un parent</span>
+  <a href="../index.html" style="color:#fff" data-en="← Back to Le Labo">← Retour au Labo</a>
 </footer>
 
 <script>
 (function () {
   'use strict';
+
+  // Langue de la page : français, ou anglais si le visiteur l'a choisi (labo-lang.js)
+  var L = window.LABO ? window.LABO.L : function (fr) { return fr; };
 
   var SITUATIONS = [
     {
@@ -406,6 +409,69 @@
       svg: '<svg class="ss-illus" viewBox="0 0 76 36" fill="none"><g class="anim-pulse"><rect x="6" y="8" width="18" height="22" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/><rect x="29" y="6" width="18" height="22" rx="2" fill="#e8a33d" stroke="#141414" stroke-width="2"/><rect x="52" y="8" width="18" height="22" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/><text x="15" y="23" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="800" fill="#141414">1</text><text x="38" y="21" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="800" fill="#141414">2</text><text x="61" y="23" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" font-weight="800" fill="#141414">3</text></g></svg>'
     }
   ];
+
+  var SITUATIONS_EN = [
+      {
+          "theme": "Conflict with a friend",
+          "situation": "A friend told the whole class what you had told them in confidence. You find out at lunchtime.",
+          "a": "You write to them straight away, in the heat of the moment.",
+          "aThen": "You say things you don’t half mean. They get defensive, the group takes sides, and the real question, trust, gets lost.",
+          "b": "You wait until the evening and tell them three sentences face to face: what happened, how it made you feel, what you expect from them.",
+          "bThen": "It is harder and takes two minutes, but they cannot hide behind a screen. And you learn to put things into words.",
+          "rule": "In the heat of the moment, you don’t say what you think. You say what you’ll regret."
+      },
+      {
+          "theme": "Working as a team",
+          "situation": "A presentation for four. Two are working, two are doing nothing. The day before, everyone panics.",
+          "a": "You do it all yourself, in silence, and blame them after the grade.",
+          "aThen": "You deliver, you are exhausted, and you come across as the one who controls everything. Next time will be the same.",
+          "b": "On the first day, you write down on one page who does what, and by when.",
+          "bThen": "Some won’t do their part. But the conversation will have happened before the panic, not during it.",
+          "rule": "A disagreement about the work is settled on the first day, never the day before."
+      },
+      {
+          "theme": "Time",
+          "situation": "A test in six days, and a series to finish tonight.",
+          "a": "You study the night before, from 10 pm to 2 am.",
+          "aThen": "You remember it for tomorrow’s test, not for a month from now. And you arrive tired.",
+          "b": "Three times twenty minutes during the week, with your phone in another room.",
+          "bThen": "It doesn’t sound like much. It is what stays in your memory three weeks later.",
+          "rule": "The work that counts is short and repeated, not long and late."
+      },
+      {
+          "theme": "Asking for help",
+          "situation": "Stuck on an exercise for forty minutes.",
+          "a": "You carry on alone, because asking means admitting it.",
+          "aThen": "You lose the evening, and what you mostly remember is that being stuck is shameful.",
+          "b": "You write down the exact sentence where you are stuck, and you show it.",
+          "bThen": "The answer comes in thirty seconds. A precise question has an answer.",
+          "rule": "Asking for help is not saying “I don’t know”. It is saying where."
+      },
+      {
+          "theme": "The apology",
+          "situation": "You said something hurtful, and you know it.",
+          "a": "“It was a joke, they’re overreacting.”",
+          "aThen": "You defend your intention instead of hearing its effect. The other person understands they won’t be listened to.",
+          "b": "“What I said was hurtful. That isn’t what I meant.”",
+          "bThen": "Three unpleasant seconds, and a relationship that holds.",
+          "rule": "An apology is about the effect, not the intention."
+      },
+      {
+          "theme": "Speaking in front of others",
+          "situation": "A five-minute presentation in front of the class.",
+          "a": "You learn your text by heart.",
+          "aThen": "At the first blank, everything stops. The silence becomes bigger than the presentation.",
+          "b": "You remember three ideas, and one sentence for each.",
+          "bThen": "You can say it badly, and it still holds together.",
+          "rule": "You don’t memorise a text. You memorise an order."
+      }
+  ];
+  if (window.LABO && window.LABO.en) SITUATIONS.forEach(function (s, i) {
+    var e = SITUATIONS_EN[i];
+    s.theme = e.theme; s.situation = e.situation; s.rule = e.rule;
+    s.options[0].text = e.a; s.options[0].consequence = e.aThen;
+    s.options[1].text = e.b; s.options[1].consequence = e.bThen;
+  });
 
   /* Mélange équilibré de l'ordre d'affichage des deux choix pour éviter tout réflexe mécanique A/B */
   var orderMap = [];
@@ -535,7 +601,7 @@
 
     elPickedLine.innerHTML = '';
     var lbl = document.createElement('strong');
-    lbl.textContent = viewingOther ? "Si tu avais choisi l'autre piste" : 'Ton choix';
+    lbl.textContent = viewingOther ? L("Si tu avais choisi l'autre piste", "If you had chosen the other path") : L('Ton choix', "Your choice");
     elPickedLine.appendChild(lbl);
     elPickedLine.appendChild(document.createTextNode(shown.text));
 
@@ -544,8 +610,8 @@
 
     var allDone = picked.filter(function (v) { return v !== undefined; }).length === SITUATIONS.length;
     btnNext.textContent = (idx === SITUATIONS.length - 1 || allDone)
-      ? 'Ouvrir le carnet des 6 règles →'
-      : 'Situation suivante →';
+      ? L('Ouvrir le carnet des 6 règles →', "Open the 6-rule notebook →")
+      : L('Situation suivante →', "Next situation →");
   }
 
   function renderSituation() {
@@ -625,7 +691,7 @@
   function showCarnet() {
     elStage.hidden = true;
     elCarnet.hidden = false;
-    elPill.textContent = 'Carnet';
+    elPill.textContent = L('Carnet', "Notebook");
     elCopyMsg.textContent = '';
     elRulesList.innerHTML = '';
     playTone('done');
@@ -640,7 +706,7 @@
       var t1 = document.createElement('span');
       t1.textContent = s.num + ' · ' + s.theme;
       var t2 = document.createElement('span');
-      t2.textContent = 'Relire →';
+      t2.textContent = L('Relire →', "Read again →");
       meta.appendChild(t1);
       meta.appendChild(t2);
 
@@ -753,9 +819,9 @@
   });
 
   btnCopy.addEventListener('click', function () {
-    var lines = ['Soft skills — Les 6 règles (Le Labo)'];
+    var lines = [L('Soft skills — Les 6 règles (Le Labo)', "Soft skills: the 6 rules (Le Labo)")];
     SITUATIONS.forEach(function (s, i) {
-      lines.push((i + 1) + '. ' + s.theme + ' : ' + s.rule);
+      lines.push((i + 1) + '. ' + s.theme + L(' : ', ': ') + s.rule);
     });
     lines.push('https://lab.laatigue.com/soft-skills/');
     var text = lines.join('\n');
@@ -776,11 +842,11 @@
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        function () { elCopyMsg.textContent = 'Les 6 règles sont copiées.'; },
-        function () { elCopyMsg.textContent = fallback(text) ? 'Les 6 règles sont copiées.' : 'Copie impossible sur ce navigateur.'; }
+        function () { elCopyMsg.textContent = L('Les 6 règles sont copiées.', "The 6 rules are copied."); },
+        function () { elCopyMsg.textContent = fallback(text) ? L('Les 6 règles sont copiées.', "The 6 rules are copied.") : L('Copie impossible sur ce navigateur.', "Copying is not possible in this browser."); }
       );
     } else {
-      elCopyMsg.textContent = fallback(text) ? 'Les 6 règles sont copiées.' : 'Copie impossible sur ce navigateur.';
+      elCopyMsg.textContent = fallback(text) ? L('Les 6 règles sont copiées.', "The 6 rules are copied.") : L('Copie impossible sur ce navigateur.', "Copying is not possible in this browser.");
     }
   });
 
@@ -795,7 +861,7 @@
     soundOn = !soundOn;
     elSnd.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
     elSnd.textContent = soundOn ? '🔊' : '🔇';
-    elSnd.setAttribute('aria-label', soundOn ? 'Couper les effets sonores' : 'Activer les effets sonores');
+    elSnd.setAttribute('aria-label', soundOn ? L('Couper les effets sonores', "Mute sound effects") : L('Activer les effets sonores', "Turn on sound effects"));
   });
 
   document.addEventListener('keydown', function (e) {
