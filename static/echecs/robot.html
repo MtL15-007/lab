@@ -203,6 +203,144 @@
     .opp .bubble{font-size:14px;padding:8px 10px}
     .opp .bubble{left:80px}
   }
+
+  /* ---------- aperçu v2 : plateau, barre d'évaluation, choix de force ---------- */
+  :root{--light:#f0d9b5;--dark:#b58863}
+  .board{border:3px solid #6b4a2b;border-radius:10px;box-shadow:0 6px 0 #6b4a2b,0 10px 24px rgba(60,35,10,.18)}
+  .sq.last{background-image:linear-gradient(rgba(255,214,64,.55),rgba(255,214,64,.55));box-shadow:none}
+  .sq.sel{background-image:linear-gradient(rgba(255,214,64,.75),rgba(255,214,64,.75));box-shadow:inset 0 0 0 3px #1f3fbf}
+  .sq .tgt{background:rgba(20,20,20,.22)}
+  .sq.d .tgt{background:rgba(255,255,255,.32)}
+  .sq.cap .tgt{border-color:rgba(20,20,20,.28)}
+  .boardwrap{display:grid;grid-template-columns:12px minmax(0,1fr);gap:6px;align-items:stretch;max-width:540px}
+  .boardwrap .revbar,.boardwrap .matline{grid-column:1 / -1}
+  .evalbar{position:relative;grid-column:1;background:#2a2a2e;border:2px solid var(--ink);border-radius:6px;overflow:hidden;align-self:stretch;margin:0}
+  .evalfill{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f7f3ea;transition:height .45s ease}
+  .evaltxt{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);writing-mode:vertical-rl;font:700 9px ui-monospace,monospace;color:#3a2a1e;pointer-events:none}
+  .evalbar.black-ahead .evaltxt{top:3px;bottom:auto;color:#f7f3ea}
+  .boardwrap .board-grid{grid-column:2}
+  .modebar{border:2px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;margin:0 0 12px;box-shadow:0 2px 0 var(--ink)}
+  .modelbl{margin:0 0 6px;font-weight:800}
+  .modebtns{display:flex;flex-wrap:wrap;gap:6px}
+  .modebtn{min-height:44px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:700}
+  .modebtn.on{background:#1f2347;color:#fff}
+  .modebtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .modenote{margin:8px 0 0;font-size:13px;color:var(--mut)}
+  .modenote.engine{font:700 12px ui-monospace,monospace}
+  .bot .face,.ava,.botcard .bc-face{background:#fff}
+
+  /* ---------- aperçu v2 : thèmes de la page et de l'échiquier ---------- */
+  html{background:#1a120c}
+  body{background-color:#1a120c;background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(255,196,120,.20), transparent 55%),
+      radial-gradient(ellipse at 50% 110%, rgba(0,0,0,.55), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 7px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 46px),
+      linear-gradient(160deg,#3a2618 0%,#241710 45%,#140d09 100%);
+    background-attachment:fixed;color:#f4eadb;min-height:100vh}
+  .logo,.crumb a{color:#f0d7ad}
+  h1{color:#fff6e6;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .lede,.note,.botnote,.prog,.prog .lbl,.modenote,footer{color:#d8c6ad}
+  footer{border-top-color:#6b4d33}
+  footer a,.note a{color:#f2c27a}
+  .lb-lang{background:#2c1f16;color:#f4eadb;border-color:#c9a26b}
+  .panel,.card,.modebar{background:linear-gradient(180deg,#2f2219,#261b13);border-color:#0d0906;color:#f4eadb;
+    box-shadow:0 3px 0 #0d0906,0 14px 30px rgba(0,0,0,.35)}
+  .card .revline,.revline{color:#d8c6ad}
+  .bot{background:#3a2a1e;color:#f4eadb;border-color:#0d0906;box-shadow:0 2px 0 #0d0906}
+  .bot .belo{color:#d8c6ad}
+  .bot.on{background:linear-gradient(180deg,#e8a33d,#c9852a);color:#1b120b;border-color:#0d0906}
+  .bot.on .belo{color:#3a2612}
+  .modebtn,.silence,.ctrls button,.notebtns button,#btnReview,.lvl select{background:#3a2a1e;color:#f4eadb;border-color:#0d0906}
+  .modebtn.on{background:#f2c27a;color:#1b120b}
+  .silence[aria-pressed="true"]{background:#e8a33d;color:#1b120b}
+  .ctrls button.primary{background:#f2c27a;color:#1b120b}
+  .lvl select{border:2px solid #0d0906;border-radius:10px;padding:8px}
+  .lvl label{color:#f4eadb}
+  textarea{background:#1d140e;color:#f4eadb;border:2px solid #6b4d33;border-radius:10px}
+  .bubble{background:#fff6e3;color:#1b120b}
+  .opp .who span,.you .who span,.opp .who b,.you .who b{color:#f4eadb}
+  .opp .who span,.you .who span{color:#d8c6ad}
+  .status{color:#f4eadb}
+  .dot{border-color:#f4eadb}
+  .movelist,.movelist li{color:#f4eadb}
+  .themebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+  .themebar .tl{font-weight:800;font-size:14px;color:#f4eadb}
+  .themebtn{min-height:40px;padding:6px 12px;border:2px solid #c9a26b;border-radius:999px;background:rgba(0,0,0,.25);color:#f4eadb;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+  .themebtn .sw{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.6);display:inline-block}
+  .themebtn[aria-pressed="true"]{outline:3px solid #f2c27a;outline-offset:1px}
+  /* Salon de bois (clair, chaleureux) */
+  html[data-theme="bois"]{background:#e9d3b0}
+  html[data-theme="bois"] body{color:#2a1b10;background-color:#e9d3b0;background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(255,255,255,.55), transparent 55%),
+      repeating-linear-gradient(90deg, rgba(120,70,30,.05) 0 3px, transparent 3px 9px),
+      repeating-linear-gradient(0deg, rgba(90,50,20,.06) 0 1px, transparent 1px 38px),
+      linear-gradient(160deg,#f3e1c4,#e3c49a 60%,#d2ad7c)}
+  html[data-theme="bois"] .logo,html[data-theme="bois"] .crumb a{color:#4a2f1a}
+  html[data-theme="bois"] h1{color:#2a1b10;text-shadow:none}
+  html[data-theme="bois"] .lede,html[data-theme="bois"] .note,html[data-theme="bois"] .botnote,html[data-theme="bois"] .prog,html[data-theme="bois"] .prog .lbl,html[data-theme="bois"] .modenote,html[data-theme="bois"] footer,html[data-theme="bois"] .card .revline,html[data-theme="bois"] .revline{color:#5a3f2a}
+  html[data-theme="bois"] footer a{color:#7a3e12}
+  html[data-theme="bois"] .lb-lang{background:#fff8ec;color:#2a1b10;border-color:#5a3a20}
+  html[data-theme="bois"] .panel,html[data-theme="bois"] .card,html[data-theme="bois"] .modebar{background:linear-gradient(180deg,#fff9ef,#f8ecd8);border-color:#5a3a20;color:#2a1b10;box-shadow:0 3px 0 #5a3a20,0 12px 26px rgba(80,45,15,.18)}
+  html[data-theme="bois"] .bot,html[data-theme="bois"] .modebtn,html[data-theme="bois"] .silence,html[data-theme="bois"] .ctrls button,html[data-theme="bois"] .notebtns button,html[data-theme="bois"] #btnReview,html[data-theme="bois"] .lvl select{background:#fff8ec;color:#2a1b10;border-color:#5a3a20}
+  html[data-theme="bois"] .bot{box-shadow:0 2px 0 #5a3a20}
+  html[data-theme="bois"] .bot .belo{color:#5a3f2a}
+  html[data-theme="bois"] .bot.on{background:#e8a33d;color:#1b120b}
+  html[data-theme="bois"] .modebtn.on{background:#3a2618;color:#fff6e6}
+  html[data-theme="bois"] .ctrls button.primary{background:#3a2618;color:#fff6e6}
+  html[data-theme="bois"] .lvl label,html[data-theme="bois"] .themebar .tl{color:#2a1b10}
+  html[data-theme="bois"] .opp .who b,html[data-theme="bois"] .you .who b,html[data-theme="bois"] .status,html[data-theme="bois"] .movelist,html[data-theme="bois"] .movelist li{color:#2a1b10}
+  html[data-theme="bois"] .opp .who span,html[data-theme="bois"] .you .who span{color:#5a3f2a}
+  html[data-theme="bois"] .dot{border-color:#2a1b10}
+  html[data-theme="bois"] textarea{background:#fff;color:#2a1b10;border-color:#5a3a20}
+  html[data-theme="bois"] .themebtn{background:#fff8ec;color:#2a1b10;border-color:#5a3a20}
+  html[data-theme="bois"] .themebtn[aria-pressed="true"]{outline-color:#b5651d}
+  /* Nuit bleue */
+  html[data-theme="nuit"]{background:#0b1020}
+  html[data-theme="nuit"] body{color:#e8ecf8;background-color:#0b1020;background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(90,120,255,.28), transparent 50%),
+      radial-gradient(ellipse at 90% 20%, rgba(0,200,220,.16), transparent 45%),
+      radial-gradient(circle at 30% 40%, rgba(255,255,255,.05) 0 1px, transparent 1.5px),
+      linear-gradient(165deg,#141b36,#0b1020 60%,#070a16)}
+  html[data-theme="nuit"] .logo,html[data-theme="nuit"] .crumb a{color:#b9c6ff}
+  html[data-theme="nuit"] h1{color:#f4f6ff}
+  html[data-theme="nuit"] .lede,html[data-theme="nuit"] .note,html[data-theme="nuit"] .botnote,html[data-theme="nuit"] .prog,html[data-theme="nuit"] .prog .lbl,html[data-theme="nuit"] .modenote,html[data-theme="nuit"] footer,html[data-theme="nuit"] .card .revline,html[data-theme="nuit"] .revline{color:#b8c0dc}
+  html[data-theme="nuit"] footer a{color:#8fd3ff}
+  html[data-theme="nuit"] .lb-lang{background:#182043;color:#e8ecf8;border-color:#5b6bb0}
+  html[data-theme="nuit"] .panel,html[data-theme="nuit"] .card,html[data-theme="nuit"] .modebar{background:linear-gradient(180deg,#182043,#121833);border-color:#05070f;color:#e8ecf8;box-shadow:0 3px 0 #05070f,0 14px 30px rgba(0,0,0,.45)}
+  html[data-theme="nuit"] .bot,html[data-theme="nuit"] .modebtn,html[data-theme="nuit"] .silence,html[data-theme="nuit"] .ctrls button,html[data-theme="nuit"] .notebtns button,html[data-theme="nuit"] #btnReview,html[data-theme="nuit"] .lvl select{background:#1d2750;color:#e8ecf8;border-color:#05070f}
+  html[data-theme="nuit"] .bot .belo{color:#b8c0dc}
+  html[data-theme="nuit"] .bot.on{background:linear-gradient(180deg,#6f86ff,#4c63d8);color:#fff}
+  html[data-theme="nuit"] .bot.on .belo{color:#e8ecff}
+  html[data-theme="nuit"] .modebtn.on{background:#8fd3ff;color:#07101f}
+  html[data-theme="nuit"] .ctrls button.primary{background:#8fd3ff;color:#07101f}
+  html[data-theme="nuit"] .lvl label,html[data-theme="nuit"] .themebar .tl{color:#e8ecf8}
+  html[data-theme="nuit"] .opp .who b,html[data-theme="nuit"] .you .who b,html[data-theme="nuit"] .status,html[data-theme="nuit"] .movelist,html[data-theme="nuit"] .movelist li{color:#e8ecf8}
+  html[data-theme="nuit"] .opp .who span,html[data-theme="nuit"] .you .who span{color:#b8c0dc}
+  html[data-theme="nuit"] .dot{border-color:#e8ecf8}
+  html[data-theme="nuit"] textarea{background:#0d1328;color:#e8ecf8;border-color:#5b6bb0}
+  html[data-theme="nuit"] .themebtn{border-color:#5b6bb0;color:#e8ecf8}
+  html[data-theme="nuit"] .themebtn[aria-pressed="true"]{outline-color:#8fd3ff}
+  /* Échiquiers assortis */
+  html[data-theme="nuit"]{--light:#c9d1e8;--dark:#5d6d9e}
+  html[data-theme="nuit"] .board{border-color:#2a3566;box-shadow:0 6px 0 #1a2247,0 12px 30px rgba(0,0,0,.5)}
+  html[data-theme="bois"]{--light:#f1ddb8;--dark:#a9714b}
+  html[data-board="vert"]{--light:#ebecd0;--dark:#739552}
+  html[data-board="bleu"]{--light:#dee3e6;--dark:#8ca2ad}
+  .boardsel{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+  .boardsel button{width:40px;height:40px;min-height:40px;border-radius:8px;border:2px solid #c9a26b;padding:0;overflow:hidden;background:
+     conic-gradient(var(--bl) 0 25%, var(--bd) 0 50%, var(--bl) 0 75%, var(--bd) 0)}
+  .boardsel button[aria-pressed="true"]{outline:3px solid #f2c27a;outline-offset:1px}
+  html[data-theme="bois"] .boardsel button{border-color:#5a3a20}
+  .ranks,.files,.ranks span,.files span{color:inherit}
+  html[data-theme="tournoi"] .board-grid,html[data-theme="nuit"] .board-grid{color:#e6d6bf}
+  html[data-theme="nuit"] .board-grid{color:#c9d1e8}
+  .evaltxt{display:none}
+  .revblunders li{color:#2a1b10}
+  .matline{color:#1b120b}
+  .claim{color:#1b120b}
+  .brpick{color:#1b120b}
+  details summary{color:inherit}
 </style>
 </head>
 <body>
@@ -370,6 +508,18 @@
   </div>
   <p class="crumb"><a href="../echecs.html" data-en="← Le Labo · Chess workshop">← Le Labo · Atelier Échecs</a></p>
 
+<div class="themebar" id="themeBar" role="group" aria-label="Ambiance de la page" data-en-aria-label="Page theme">
+    <span class="tl" data-en="Ambiance">Ambiance</span>
+    <button type="button" class="themebtn" data-theme-pick="tournoi" aria-pressed="true"><span class="sw" style="background:linear-gradient(#3a2618,#140d09)"></span><span data-en="Tournament room">Salle de tournoi</span></button>
+    <button type="button" class="themebtn" data-theme-pick="bois" aria-pressed="false"><span class="sw" style="background:linear-gradient(#f3e1c4,#d2ad7c)"></span><span data-en="Wood lounge">Salon de bois</span></button>
+    <button type="button" class="themebtn" data-theme-pick="nuit" aria-pressed="false"><span class="sw" style="background:linear-gradient(#141b36,#070a16)"></span><span data-en="Blue night">Nuit bleue</span></button>
+    <span class="boardsel" role="group" aria-label="Couleurs de l’échiquier" data-en-aria-label="Board colours">
+      <button type="button" data-board-pick="theme" aria-pressed="true" aria-label="Échiquier assorti" data-en-aria-label="Matching board" style="--bl:#f0d9b5;--bd:#b58863"></button>
+      <button type="button" data-board-pick="vert" aria-pressed="false" aria-label="Échiquier vert" data-en-aria-label="Green board" style="--bl:#ebecd0;--bd:#739552"></button>
+      <button type="button" data-board-pick="bleu" aria-pressed="false" aria-label="Échiquier bleu-gris" data-en-aria-label="Blue-grey board" style="--bl:#dee3e6;--bd:#8ca2ad"></button>
+    </span>
+  </div>
+
   <h1 data-en="Play against the robot">Jouer contre le robot</h1>
   <p class="lede" data-en="Pick a robot, see who it is, then play. It answers on its own.">Choisis un robot, regarde qui il est, puis joue. Il répond tout seul.</p>
 
@@ -377,6 +527,13 @@
 
   <div class="bots" id="bots" role="group" aria-label="Choisir un robot" data-en-aria-label="Choose a robot"></div>
   <p class="botnote" data-en="The Elo numbers are estimates that place the robots against each other: they are not official ratings.">Les Elo affichés sont des estimations pour situer les robots entre eux : ce ne sont pas des classements officiels.</p>
+  <div class="modebar" id="modeBar" hidden>
+    <p class="modelbl" id="modeLbl" data-en="Incognu's strength">Force d’Incognu</p>
+    <div class="modebtns" id="modeBtns" role="group" aria-label="Force d’Incognu" data-en-aria-label="Incognu's strength"></div>
+    <p class="modenote" id="modeNote"></p>
+    <p class="modenote engine" id="engineNote"></p>
+  </div>
+
   <div class="lvl" id="levels">
     <div class="field"><label for="sideSel" data-en="My pieces">Mes pièces</label>
     <select id="sideSel">
@@ -410,6 +567,7 @@
     </div>
     <div class="status" id="status" role="status" aria-live="polite"><span class="dot" id="dot"></span><span id="statusText">Aux blancs</span><span class="timer" id="roundTimer" aria-label="Durée de la partie" data-en-aria-label="Length of the game">0:00</span></div>
     <div class="boardwrap" id="boardwrap">
+      <div class="evalbar" id="evalBar" aria-hidden="true" title="Évaluation"><div class="evalfill" id="evalFill"></div><span class="evaltxt" id="evalTxt"></span></div>
       <div class="board-grid">
         <div class="ranks" id="ranksLbl" aria-hidden="true"></div>
         <div class="board" id="board" role="grid" aria-label="Échiquier" data-en-aria-label="Chessboard"></div>
@@ -492,10 +650,12 @@
     · <a href="marshall-1912.html" data-en="Levitsky – Marshall, 1912">Levitsky – Marshall, 1912</a>
     · <a href="https://yayacode.laatigue.com/" rel="noopener">YayaCode</a>
     · <span data-en="Chess pieces: Cburnett, CC BY-SA 3.0">Pièces : Cburnett, CC BY-SA 3.0</span>
+    · <a href="stockfish/COPYING.txt" data-en="Engine: Stockfish 19 (stockfish.js), GPL-3.0">Moteur : Stockfish 19 (stockfish.js), GPL-3.0</a>
   </footer>
 </main>
 <script src="../share-challenge.js"></script>
 <script src="moteur.js"></script>
+<script src="sf-client.js"></script>
 <script>
 (function () {
   'use strict';
@@ -636,15 +796,15 @@
   // Un seul trait noir, un fond crème, et deux bouches (m-ok / m-ko)
   // pour changer l'expression en fin de partie.
   var FACES = {
-    mobzia: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M50 78 h20 v12 h-20 z" fill="#fdf7e6"/><rect x="30" y="26" width="60" height="58" rx="16" fill="#fdf7e6"/><path d="M30 34 L34 16 L44 30 L52 12 L60 28 L68 12 L76 30 L86 16 L90 34" fill="#14110e" stroke-width="2.4"/><path d="M39 43 q8 -6 16 -1" stroke-width="3.2"/><path d="M65 42 q8 -5 16 1" stroke-width="3.2"/><ellipse cx="47" cy="54" rx="5" ry="6.2" fill="#14110e"/><ellipse cx="73" cy="54" rx="5" ry="6.2" fill="#14110e"/><circle cx="47" cy="51.6" r="1.6" fill="#fdf7e6" stroke="none"/><circle cx="73" cy="51.6" r="1.6" fill="#fdf7e6" stroke="none"/><path class="m-ok" d="M43 67 q17 12 34 0" stroke-width="3.6"/><path class="m-ko" d="M45 75 q15 -10 30 0" stroke-width="3.4"/></svg>',
-    bdr: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M50 78 h20 v12 h-20 z" fill="#fdf7e6"/><rect x="29" y="28" width="62" height="58" rx="9" fill="#fdf7e6"/><path d="M29 36 q31 -16 62 0" fill="#14110e" stroke-width="2.4"/><path d="M32 30 l-2 -10" stroke-width="3"/><circle cx="30" cy="18" r="3" fill="#14110e"/><path d="M88 30 l2 -10" stroke-width="3"/><circle cx="90" cy="18" r="3" fill="#14110e"/><path d="M39 47 l15 6" stroke-width="3.6"/><path d="M81 47 l-15 6" stroke-width="3.6"/><circle cx="47" cy="60" r="4" fill="#14110e"/><circle cx="73" cy="60" r="4" fill="#14110e"/><path class="m-ok" d="M46 78 q7 -4 14 0 q7 4 14 0" stroke-width="3.2"/><path class="m-ko" d="M46 79 q7 5 14 0 q7 -5 14 0" stroke-width="3.2"/></svg>',
-    omplob: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M52 80 h16 v10 h-16 z" fill="#fdf7e6"/><circle cx="60" cy="58" r="31" fill="#fdf7e6"/><path d="M32 46 q10 -20 28 -20 q18 0 28 20 q-14 -9 -28 -9 q-14 0 -28 9" fill="#14110e" stroke-width="2.4"/><circle cx="45" cy="57" r="13" fill="none" stroke-width="3.4"/><circle cx="75" cy="57" r="13" fill="none" stroke-width="3.4"/><path d="M58 57 h4" stroke-width="3"/><path d="M32 55 l-6 -2" stroke-width="3"/><path d="M88 55 l6 -2" stroke-width="3"/><circle cx="45" cy="57" r="4.2" fill="#14110e"/><circle cx="75" cy="57" r="4.2" fill="#14110e"/><circle cx="46.8" cy="55.4" r="1.4" fill="#fdf7e6" stroke="none"/><circle cx="76.8" cy="55.4" r="1.4" fill="#fdf7e6" stroke="none"/><path class="m-ok" d="M53 82 q7 6 14 0" stroke-width="3.2"/><path class="m-ko" d="M53 86 q7 -6 14 0" stroke-width="3.2"/></svg>',
-    jamhal: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M52 78 h16 v12 h-16 z" fill="#fdf7e6"/><ellipse cx="60" cy="56" rx="27" ry="31" fill="#fdf7e6"/><path d="M33 44 q27 -22 54 0 q-6 -20 -27 -20 q-21 0 -27 20" fill="#14110e" stroke-width="2.4"/><path d="M41 48 h13" stroke-width="3.2"/><path d="M66 48 h13" stroke-width="3.2"/><circle cx="47" cy="59" r="3.8" fill="#14110e"/><circle cx="73" cy="59" r="3.8" fill="#14110e"/><path class="m-ok" d="M52 78 q8 4 16 0" stroke-width="3.2"/><path class="m-ko" d="M52 80 q8 -4 16 0" stroke-width="3.2"/></svg>',
-    flamme: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M50 78 h20 v12 h-20 z" fill="#fdf7e6"/><path d="M34 37 L22 9 L50 23 Z" fill="#14110e" stroke-width="2.2"/><path d="M86 37 L98 9 L70 23 Z" fill="#14110e" stroke-width="2.2"/><path d="M37 32 L29 17 L45 25 Z" fill="#fdf7e6" stroke-width="1.6"/><path d="M83 32 L91 17 L75 25 Z" fill="#fdf7e6" stroke-width="1.6"/><path d="M35 30 L85 30 L89 60 L60 82 L31 60 Z" fill="#fdf7e6"/><path d="M52 30 q3 -12 10 -13 q-4 8 1 13" stroke-width="2.6"/><path d="M64 30 q4 -10 10 -11 q-3 7 1 11" stroke-width="2.6"/><path d="M38 46 l15 8" stroke-width="4"/><path d="M82 46 l-15 8" stroke-width="4"/><path d="M41 58 h13" stroke-width="4.2"/><path d="M66 58 h13" stroke-width="4.2"/><path d="M74 64 l7 7 M78 62 l7 7 M82 60 l7 7" stroke-width="2.2"/><path class="m-ok" d="M48 70 L60 78 L72 70" stroke-width="3.4"/><path class="m-ko" d="M48 76 L60 68 L72 76" stroke-width="3.4"/></svg>',
-    incognu: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 120 C8 98 30 86 60 86 C90 86 112 98 114 120 Z" fill="#fdf7e6"/><path d="M52 82 h16 v10 h-16 z" fill="#fdf7e6"/><circle cx="60" cy="54" r="31" fill="#14110e" stroke-width="2.6"/><ellipse cx="49" cy="52" rx="5.4" ry="6.6" fill="#fdf7e6" stroke="none"/><ellipse cx="71" cy="52" rx="5.4" ry="6.6" fill="#fdf7e6" stroke="none"/><circle cx="50.4" cy="50" r="1.5" fill="#14110e" stroke="none"/><circle cx="72.4" cy="50" r="1.5" fill="#14110e" stroke="none"/><path d="M92 20 q7 -7 13 -1 q6 6 -3 11 q-3 2 -3 6" stroke-width="3.2"/><circle cx="99" cy="45" r="2.6" fill="#14110e" stroke="none"/></svg>'
+  mobzia: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="mz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f2d0"/><stop offset="1" stop-color="#5cc8a1"/></linearGradient><clipPath id="mzc"><rect width="120" height="120"/></clipPath></defs><g clip-path="url(#mzc)"><rect width="120" height="120" fill="url(#mz)"/><circle cx="96" cy="18" r="26" fill="#fff" opacity=".16"/><circle cx="18" cy="104" r="22" fill="#000" opacity=".08"/><path d="M16 120 C18 98 36 88 60 88 C84 88 102 98 104 120Z" fill="#2f8f6b" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 74 h20 v16 h-20z" fill="#f6d7b0" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="26" y="24" width="68" height="56" rx="26" fill="#fff7ea" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M26 50 a34 34 0 0 1 68 0" fill="none" stroke="#1b1b1f" stroke-width="4"/><rect x="18" y="44" width="12" height="20" rx="5" fill="#ffcf4d" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="90" y="44" width="12" height="20" rx="5" fill="#ffcf4d" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="46" cy="52" rx="7" ry="8" fill="#1b1b1f"/><ellipse cx="74" cy="52" rx="7" ry="8" fill="#1b1b1f"/><circle cx="48.5" cy="49" r="2.4" fill="#fff"/><circle cx="76.5" cy="49" r="2.4" fill="#fff"/><circle cx="38" cy="64" r="4" fill="#ff9aa8" opacity=".8"/><circle cx="82" cy="64" r="4" fill="#ff9aa8" opacity=".8"/><path class="m-ok" d="M46 66 q14 12 28 0" fill="none" stroke="#1b1b1f" stroke-width="3.2" stroke-linecap="round"/><path class="m-ko" d="M48 72 q12 -8 24 0" fill="none" stroke="#1b1b1f" stroke-width="3.2" stroke-linecap="round"/><path d="M60 24 v-8" stroke="#1b1b1f" stroke-width="3"/><circle cx="60" cy="13" r="4.5" fill="#ff6b6b" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g></svg>',
+  bdr: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="bd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9dcff"/><stop offset="1" stop-color="#6f8fe8"/></linearGradient><clipPath id="bdc"><rect width="120" height="120"/></clipPath></defs><g clip-path="url(#bdc)"><rect width="120" height="120" fill="url(#bd)"/><circle cx="96" cy="18" r="26" fill="#fff" opacity=".16"/><circle cx="18" cy="104" r="22" fill="#000" opacity=".08"/><path d="M16 120 C18 98 36 88 60 88 C84 88 102 98 104 120Z" fill="#2d4aa8" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="42" y="100" width="36" height="8" rx="2" fill="#ffcf4d" stroke="#1b1b1f" stroke-width="2"/><path d="M50 76 h20 v14 h-20z" fill="#d9dee8" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="24" y="22" width="72" height="58" rx="10" fill="#eef2f8" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="32" y="32" width="56" height="30" rx="6" fill="#1d2a4a" stroke="#1b1b1f" stroke-width="2.5"/><rect x="40" y="40" width="12" height="12" rx="2" fill="#6ef0ff"/><rect x="68" y="40" width="12" height="12" rx="2" fill="#6ef0ff"/><path d="M36 22 v-8 h10" fill="none" stroke="#1b1b1f" stroke-width="3"/><circle cx="48" cy="14" r="3.5" fill="#ff6b6b" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path class="m-ok" d="M44 70 h8 v4 h8 v-4 h8 v4 h8" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/><path class="m-ko" d="M46 74 h28" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/></g></svg>',
+  omplob: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="om" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#f0a04b"/></linearGradient><clipPath id="omc"><rect width="120" height="120"/></clipPath></defs><g clip-path="url(#omc)"><rect width="120" height="120" fill="url(#om)"/><circle cx="96" cy="18" r="26" fill="#fff" opacity=".16"/><circle cx="18" cy="104" r="22" fill="#000" opacity=".08"/><path d="M16 120 C18 98 36 88 60 88 C84 88 102 98 104 120Z" fill="#8a4b1f" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 96 l16 12 l16 -12 l-6 24 h-20z" fill="#fff7ea" stroke="#1b1b1f" stroke-width="2.4" stroke-linejoin="round"/><path d="M57 100 h6 l3 18 h-12z" fill="#c0392b" stroke="#1b1b1f" stroke-width="2"/><path d="M51 78 h18 v12 h-18z" fill="#f3c9a0" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="52" r="32" fill="#fff4e4" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 44 q8 -22 30 -22 q22 0 30 22 q-12 -8 -30 -8 q-18 0 -30 8z" fill="#5a3a22" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="45" cy="54" r="12" fill="#fff" fill-opacity=".35" stroke="#1b1b1f" stroke-width="3"/><circle cx="75" cy="54" r="12" fill="#fff" fill-opacity=".35" stroke="#1b1b1f" stroke-width="3"/><path d="M57 54 h6" stroke="#1b1b1f" stroke-width="3"/><circle cx="46" cy="55" r="4.5" fill="#1b1b1f"/><circle cx="76" cy="55" r="4.5" fill="#1b1b1f"/><circle cx="47.6" cy="53.4" r="1.6" fill="#fff"/><circle cx="77.6" cy="53.4" r="1.6" fill="#fff"/><path class="m-ok" d="M50 72 q10 8 20 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/><path class="m-ko" d="M50 76 q10 -6 20 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/></g></svg>',
+  jamhal: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0d4ff"/><stop offset="1" stop-color="#8d74d8"/></linearGradient><clipPath id="jhc"><rect width="120" height="120"/></clipPath></defs><g clip-path="url(#jhc)"><rect width="120" height="120" fill="url(#jh)"/><circle cx="96" cy="18" r="26" fill="#fff" opacity=".16"/><circle cx="18" cy="104" r="22" fill="#000" opacity=".08"/><path d="M16 120 C18 98 36 88 60 88 C84 88 102 98 104 120Z" fill="#4c3a8a" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M51 76 h18 v14 h-18z" fill="#cfc6ea" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 70 V46 q0 -26 28 -28 q28 2 28 28 v24 q-14 12 -28 12 q-14 0 -28 -12z" fill="#efeaff" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M52 20 q8 -16 16 0 q-8 -4 -16 0z" fill="#f2c14e" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 46 h48 v14 h-48z" fill="#2a2350" stroke="#1b1b1f" stroke-width="2.5"/><rect x="42" y="50" width="12" height="6" rx="3" fill="#b9a6ff"/><rect x="66" y="50" width="12" height="6" rx="3" fill="#b9a6ff"/><path class="m-ok" d="M50 72 q10 5 20 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/><path class="m-ko" d="M50 75 q10 -5 20 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/></g></svg>',
+  flamme: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="fw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0b8"/><stop offset="1" stop-color="#e25b3a"/></linearGradient><clipPath id="fwc"><rect width="120" height="120"/></clipPath></defs><g clip-path="url(#fwc)"><rect width="120" height="120" fill="url(#fw)"/><circle cx="96" cy="18" r="26" fill="#fff" opacity=".16"/><circle cx="18" cy="104" r="22" fill="#000" opacity=".08"/><path d="M16 120 C18 98 36 88 60 88 C84 88 102 98 104 120Z" fill="#7a2418" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 78 h20 v12 h-20z" fill="#f0c2a0" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M34 40 L20 10 L52 26 Z" fill="#3a1d1a" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M86 40 L100 10 L68 26 Z" fill="#3a1d1a" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M35 34 L27 18 L46 27 Z" fill="#ffb199"/><path d="M85 34 L93 18 L74 27 Z" fill="#ffb199"/><path d="M32 34 h56 l6 28 l-34 24 l-34 -24 z" fill="#fff1e6" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 30 q4 -12 12 -10 q-6 6 0 12" fill="#ff7a3d" stroke="#1b1b1f" stroke-width="2"/><path d="M38 48 l16 7" stroke="#1b1b1f" stroke-width="3.4" stroke-linecap="round"/><path d="M82 48 l-16 7" stroke="#1b1b1f" stroke-width="3.4" stroke-linecap="round"/><path d="M42 58 h12" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M66 58 h12" stroke="#ffb000" stroke-width="5" stroke-linecap="round"/><path d="M55 70 l5 5 l5 -5" fill="#1b1b1f"/><path class="m-ok" d="M48 78 l12 6 l12 -6" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/><path class="m-ko" d="M48 82 l12 -6 l12 6" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/></g></svg>',
+  incognu: '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f6b"/><stop offset="1" stop-color="#171a33"/></linearGradient><clipPath id="icc"><rect width="120" height="120"/></clipPath></defs><g clip-path="url(#icc)"><rect width="120" height="120" fill="url(#ic)"/><circle cx="96" cy="18" r="26" fill="#fff" opacity=".16"/><circle cx="18" cy="104" r="22" fill="#000" opacity=".08"/><path d="M12 120 C16 92 34 82 60 82 C86 82 104 92 108 120Z" fill="#23264a" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 78 C22 40 36 16 60 16 C84 16 98 40 96 78 C84 70 74 68 60 68 C46 68 36 70 24 78Z" fill="#2c315c" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 74 C34 46 44 30 60 30 C76 30 86 46 84 74 C76 68 68 66 60 66 C52 66 44 68 36 74Z" fill="#0e1024" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="49" cy="52" rx="6" ry="7" fill="#7df0ff"/><ellipse cx="71" cy="52" rx="6" ry="7" fill="#7df0ff"/><circle cx="50.5" cy="50.5" r="2" fill="#ffffff"/><circle cx="72.5" cy="50.5" r="2" fill="#ffffff"/><path d="M60 84 l-8 10 l8 8 l8 -8 z" fill="#f2c14e" stroke="#1b1b1f" stroke-width="2"/><path class="m-ok" d="M52 60 q8 4 16 0" fill="none" stroke="#7df0ff" stroke-width="2.4" stroke-linecap="round"/><path class="m-ko" d="M52 62 q8 -4 16 0" fill="none" stroke="#7df0ff" stroke-width="2.4" stroke-linecap="round"/><text x="97" y="31" font-family="Georgia,serif" font-size="24" font-weight="700" fill="#f2c14e">?</text></g></svg>'
   };
   // Le joueur : une silhouette blanche, volontairement neutre.
-  var SILHOUETTE = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#14110e" stroke-width="3.4" stroke-linejoin="round"><circle cx="60" cy="42" r="23" fill="#fdf7e6"/><path d="M16 120 C18 92 37 76 60 76 C83 76 102 92 104 120 Z" fill="#fdf7e6"/></svg>';
+var SILHOUETTE = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e7c6"/><stop offset="1" stop-color="#e2c48a"/></linearGradient><clipPath id="plc"><rect width="120" height="120"/></clipPath></defs><g clip-path="url(#plc)"><rect width="120" height="120" fill="url(#pl)"/><circle cx="96" cy="18" r="26" fill="#fff" opacity=".16"/><circle cx="18" cy="104" r="22" fill="#000" opacity=".08"/><path d="M16 120 C18 96 36 84 60 84 C84 84 102 96 104 120Z" fill="#1f3fbf" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M52 70 h16 v16 h-16z" fill="#f6d7b0" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="48" r="26" fill="#f8dfc2" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 44 q4 -24 24 -24 q22 0 24 22 q-10 -10 -24 -8 q-14 -2 -24 10z" fill="#3b2a22" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="51" cy="50" r="3.4" fill="#1b1b1f"/><circle cx="69" cy="50" r="3.4" fill="#1b1b1f"/><path d="M52 62 q8 6 16 0" fill="none" stroke="#1b1b1f" stroke-width="3" stroke-linecap="round"/></g></svg>';
 
   // Deux lignes de présentation, à la première personne, pour la carte de choix.
   var BOTINFO = {
@@ -834,6 +994,7 @@
     renderBots();
     renderCard();
     renderOpponent();
+    renderModeBar();
     updateRole();
     botCard.hidden = false;
     if (botCard.scrollIntoView && b !== currentBot) botCard.scrollIntoView({ block: 'nearest' });
@@ -853,7 +1014,7 @@
     oppFace.innerHTML = FACES[currentBot.id] || '';
     oppFace.className = 'ava';
     oppName.textContent = currentBot.name;
-    oppElo.textContent = botEloLabel(currentBot);
+    oppElo.textContent = currentBot.adaptive ? botEloLabel(currentBot) + ' · ' + modeLabel() : botEloLabel(currentBot);
     youFace.innerHTML = SILHOUETTE;
     youName.textContent = L('Joueur', 'Player');
     youSide.textContent = L(human === 'w' ? 'Blancs' : 'Noirs', human === 'w' ? 'White' : 'Black');
@@ -1005,8 +1166,19 @@
     incogElo = Math.max(250, Math.min(1800, p + 50 + Math.floor(Math.random() * 51)));
     incogPlayed = incogElo;
   }
+  var sfPending = null;
   function notePlayerMove(entry) {
     measure(entry);
+    if (usesStockfish()) {
+      var seq = gameSeq, before = entry.prev, mv = entry.move;
+      sfPending = gradeMove(before, mv).then(function (g) {
+        if (seq !== gameSeq || !g) return;
+        entry.sfRank = g.rank; entry.sfLoss = g.loss;
+        playerSamples.push({ rank: g.rank, loss: g.loss, ply: entry.ply });
+        sfLog.push({ who: 'joueur', ply: entry.ply, move: uciOf(mv), rank: g.rank, loss: g.loss, best: g.bestMove });
+        try { console.info('[joueur] ' + uciOf(mv) + ' rang ' + g.rank + (g.listed ? '' : '+') + ', perte ' + g.loss + 'cp, meilleur ' + g.bestMove); } catch (e) {}
+      }).catch(function () { sfOk = false; });
+    }
     playerMoves++;
     playerLosses.push(Math.min(entry.loss, 900));
     // Les phrases d'ouverture ne servent que sur les trois premiers coups du
@@ -1016,6 +1188,252 @@
     else if (playerMoves <= 3 && !openingSaid) { openingSaid = true; say(currentBot, 'opening'); }
     if (currentBot.adaptive && playerMoves % 3 === 0) adaptIncognu();
   }
+
+  // =====================================================================
+  //  STOCKFISH + MODE ADAPTATIF (aperçu v2)
+  //  Stockfish 19 « lite » mono-fil tourne dans un Web Worker (sf-client.js).
+  //  Pour chaque coup du joueur, on classe le coup parmi les meilleurs (MultiPV)
+  //  et on mesure la perte en centi-pions. Incognu choisit ensuite, parmi ses
+  //  propres coups classés, un coup d'une qualité proche de celle du joueur.
+  // =====================================================================
+  var SF = window.LaboSF || null;
+  var sfOk = !!(SF && SF.available());
+  var SF_MULTIPV = 8, SF_DEPTH = 12, SF_TIME = 600;
+  var MODES = [
+    { id: 'adaptatif', fr: 'Adaptatif', en: 'Adaptive' },
+    { id: 'debutant', fr: 'Débutant', en: 'Beginner', loss: 260 },
+    { id: 'facile', fr: 'Facile', en: 'Easy', loss: 150 },
+    { id: 'intermediaire', fr: 'Intermédiaire', en: 'Intermediate', loss: 80 },
+    { id: 'avance', fr: 'Avancé', en: 'Advanced', loss: 35 },
+    { id: 'maitre', fr: 'Maître', en: 'Master', loss: 10 },
+    { id: 'max', fr: 'Stockfish max', en: 'Stockfish max', loss: 0 }
+  ];
+  var MODEKEY = 'labo.echecs.incognu.mode';
+  var incogMode = 'adaptatif';
+  try { var savedMode = localStorage.getItem(MODEKEY); if (savedMode && MODES.some(function (m) { return m.id === savedMode; })) incogMode = savedMode; } catch (e) {}
+  var sfCache = {};          // fen -> résultat d'analyse (position -> coups classés)
+  var playerSamples = [];    // { rank, loss, ply }
+  var botSamples = [];
+  var sfLog = [];            // journal de débogage (window.__chessDebug)
+  var gameSeq = 0;
+
+  function toFen(s) {
+    var rows = [], r, c, p, empty, row;
+    for (r = 0; r < 8; r++) {
+      row = ''; empty = 0;
+      for (c = 0; c < 8; c++) {
+        p = s.b[r * 8 + c];
+        if (!p) empty++;
+        else { if (empty) { row += empty; empty = 0; } row += p; }
+      }
+      if (empty) row += empty;
+      rows.push(row);
+    }
+    var cast = (s.cast.wK ? 'K' : '') + (s.cast.wQ ? 'Q' : '') + (s.cast.bK ? 'k' : '') + (s.cast.bQ ? 'q' : '');
+    return rows.join('/') + ' ' + s.turn + ' ' + (cast || '-') + ' ' + (s.ep == null ? '-' : E.idxToSq(s.ep)) + ' ' + s.half + ' ' + s.full;
+  }
+  function uciOf(m) { return E.idxToSq(m.f) + E.idxToSq(m.t) + (m.promo ? m.promo.toLowerCase() : ''); }
+  function moveFromUci(s, uci) {
+    var list = E.legal(s);
+    for (var i = 0; i < list.length; i++) if (uciOf(list[i]) === uci) return list[i];
+    // promotion non précisée : on prend la dame
+    for (var j = 0; j < list.length; j++) if (uciOf(list[j]) === uci + 'q') return list[j];
+    return null;
+  }
+  function sfAnalyse(fen, depth, time) {
+    if (sfCache[fen]) return Promise.resolve(sfCache[fen]);
+    return SF.analyse(fen, { multipv: SF_MULTIPV, depth: depth || SF_DEPTH, movetime: time || SF_TIME }).then(function (res) {
+      sfCache[fen] = res;
+      return res;
+    });
+  }
+  function usesStockfish() {
+    // Tous les robots passent par Stockfish quand il est disponible ; sinon l'ancien moteur.
+    return sfOk && SF && !SF.failed();
+  }
+
+  // Classe un coup joué : rang parmi les meilleurs coups et perte en centi-pions.
+  function gradeMove(before, move) {
+    var fen = toFen(before), uci = uciOf(move);
+    return sfAnalyse(fen).then(function (res) {
+      var lines = res.lines;
+      if (!lines.length) return null;
+      var best = lines[0].cp;
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].move === uci) return { rank: i + 1, loss: Math.max(0, best - lines[i].cp), listed: true, bestMove: lines[0].move, n: lines.length };
+      }
+      // Coup hors des 8 meilleurs : on évalue la position obtenue.
+      var after = E.play(before, move);
+      if (!E.legal(after).length) {
+        var st = E.status(after);
+        var cpAfter = st.reason === 'mat' ? 100000 : 0; // mat pour celui qui vient de jouer ; pat = 0
+        return { rank: lines.length + 1, loss: Math.max(0, best - cpAfter), listed: false, bestMove: lines[0].move, n: lines.length };
+      }
+      return sfAnalyse(toFen(after), 10, 350).then(function (r2) {
+        var opp = r2.lines.length ? r2.lines[0].cp : 0;
+        return { rank: lines.length + 1, loss: Math.max(0, best + opp), listed: false, bestMove: lines[0].move, n: lines.length };
+      });
+    });
+  }
+
+  function rolling(samples) {
+    var recent = samples.slice(-8);
+    if (!recent.length) return null;
+    var sl = 0, sr = 0;
+    recent.forEach(function (s) { sl += Math.min(s.loss, 1000); sr += s.rank; });
+    return { loss: sl / recent.length, rank: sr / recent.length, n: recent.length };
+  }
+
+  // Choisit un coup parmi les coups classés du robot.
+  // targetLoss : perte visée ; weak : le joueur fait lui-même de grosses erreurs.
+  function pickByTarget(lines, targetLoss, weak, preferBest) {
+    var best = lines[0].cp;
+    var cands = lines.map(function (l, i) { return { l: l, rank: i + 1, loss: Math.max(0, best - l.cp) }; });
+    var pool;
+    if (preferBest) return cands[0];
+    // Le joueur a laissé quelque chose : si le meilleur coup rapporte nettement plus que le 2e,
+    // le robot le joue (il punit l'erreur) au lieu de refléter un niveau plus faible.
+    if (cands.length > 1 && cands[0].l.cp - cands[1].l.cp >= 150) return cands[0];
+    if (cands[0].l.mate != null && cands[0].l.mate > 0) return cands[0];
+    if (!weak) {
+      // Jamais de pièce offerte tant que le joueur ne le fait pas lui-même.
+      var safe = cands.filter(function (c) { return c.loss < 150; });
+      pool = safe.length ? safe : [cands[0]];
+    } else {
+      var ok = cands.filter(function (c) { return c.loss < 450; });
+      pool = ok.length ? ok : [cands[0]];
+    }
+    pool.forEach(function (c) { c.d = Math.abs(c.loss - targetLoss); });
+    pool.sort(function (a, b) { return a.d - b.d || a.rank - b.rank; });
+    // Joueur précis (cible basse) : le robot joue le meilleur coup, sans hasard.
+    if (targetLoss < 15) return pool.filter(function (c) { return c.rank === 1; })[0] || pool[0];
+    var near = pool.filter(function (c) { return c.d <= pool[0].d + 20; }).slice(0, 3);
+    // Un peu de hasard entre les coups aussi proches de la cible.
+    return near[Math.floor(Math.random() * near.length)];
+  }
+
+  var FIXED_LOSS = { mobzia: 320, bdr: 230, omplob: 140, jamhal: 80, flamme: 30 };
+
+  function chooseBotMove(res) {
+    var lines = res.lines.filter(function (l) { return !!moveFromUci(state, l.move); });
+    var noUnder = lines.filter(function (l, i) { return i === 0 || !/[rbn]$/.test(l.move); });
+    if (noUnder.length) lines = noUnder;
+    if (!lines.length) return null;
+    var info = { mode: null, targetLoss: null, player: rolling(playerSamples) };
+    var choice;
+    if (currentBot.adaptive) {
+      info.mode = incogMode;
+      if (incogMode === 'adaptatif') {
+        var pr = info.player;
+        if (!pr) {
+          // Pas encore de coup du joueur : Incognu joue solide, parmi les deux meilleurs.
+          choice = pickByTarget(lines, 8, false, false);
+          info.targetLoss = 8;
+        } else {
+          // Il reflète la perte moyenne du joueur, en restant un peu plus exigeant (×0,85)
+          // pour que la partie reste un défi.
+          var t = Math.min(600, pr.loss * 0.85);
+          var weak = pr.loss >= 250 || pr.rank >= 6;
+          choice = pickByTarget(lines, t, weak, false);
+          info.targetLoss = Math.round(t);
+          info.weak = weak;
+        }
+      } else if (incogMode === 'max') {
+        choice = pickByTarget(lines, 0, false, true);
+        info.targetLoss = 0;
+      } else {
+        var m = MODES.filter(function (x) { return x.id === incogMode; })[0] || MODES[3];
+        choice = pickByTarget(lines, m.loss, m.loss >= 200, m.loss === 0);
+        info.targetLoss = m.loss;
+      }
+    } else {
+      var fl = FIXED_LOSS[currentBot.id] == null ? 80 : FIXED_LOSS[currentBot.id];
+      info.mode = 'fixe';
+      info.targetLoss = fl;
+      choice = pickByTarget(lines, fl, fl >= 200, false);
+    }
+    var mv = moveFromUci(state, choice.l.move);
+    info.played = choice.l.move; info.rank = choice.rank; info.loss = choice.loss;
+    info.lines = lines.map(function (l, i) { return (i + 1) + ':' + l.move + '(' + l.cp + ')'; }).join(' ');
+    sfLog.push({ who: currentBot.name, ply: gamePly + 1, info: info });
+    try { console.info('[robot] ' + currentBot.name + ' mode=' + info.mode + ' cible=' + info.targetLoss + 'cp' +
+      (info.player ? ' joueur: rang moyen ' + info.player.rank.toFixed(1) + ', perte moyenne ' + Math.round(info.player.loss) + 'cp' : '') +
+      ' -> ' + info.played + ' (rang ' + info.rank + ', perte ' + info.loss + 'cp) | ' + info.lines); } catch (e) {}
+    choice.entry = info;
+    return { move: mv, choice: choice };
+  }
+
+  // Estimation approximative : perte moyenne en centi-pions -> Elo, puis pénalité
+  // pour chaque grosse erreur (pièce laissée en prise).
+  var SF_ELO_FROM_LOSS = [[8, 2300], [15, 2100], [25, 1900], [40, 1700], [60, 1500], [85, 1300],
+                          [115, 1150], [150, 1000], [200, 850], [270, 700], [360, 550], [480, 400], [650, 300]];
+  function estimateFromSamples(samples) {
+    if (!samples.length) return null;
+    var sum = 0, big = 0, huge = 0;
+    samples.forEach(function (s) {
+      sum += Math.min(s.loss, 1000);
+      if (s.loss >= 300) big++;
+      if (s.loss >= 650) huge++;
+    });
+    var acpl = sum / samples.length;
+    var elo = interpolate(SF_ELO_FROM_LOSS, acpl) - big * 70 - huge * 120;
+    elo = Math.max(200, Math.min(2400, elo));
+    return { elo: Math.round(elo / 10) * 10, acpl: Math.round(acpl), big: big, n: samples.length };
+  }
+
+  // Barre d'évaluation (point de vue des blancs).
+  var evalFill = null, evalTxt = null;
+  function showEval(res, turn) {
+    if (!evalFill || !res || !res.lines.length) return;
+    var l = res.lines[0], cp = turn === 'w' ? l.cp : -l.cp;
+    var pct;
+    if (l.mate != null) pct = cp > 0 ? 100 : 0;
+    else pct = 50 + 50 * (2 / (1 + Math.exp(-cp / 320)) - 1);
+    evalFill.style.height = pct.toFixed(1) + '%';
+    var label = l.mate != null ? (cp > 0 ? '+' : '-') + 'M' + Math.abs(l.mate) : (cp > 0 ? '+' : '') + (cp / 100).toFixed(1);
+    evalTxt.textContent = label;
+    var bar = document.getElementById('evalBar');
+    if (bar) bar.classList.toggle('black-ahead', pct < 18);
+  }
+
+  function renderModeBar() {
+    var bar = document.getElementById('modeBar');
+    if (!bar) return;
+    bar.hidden = !currentBot.adaptive;
+    var box = document.getElementById('modeBtns');
+    box.replaceChildren();
+    MODES.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'modebtn' + (m.id === incogMode ? ' on' : '');
+      b.setAttribute('aria-pressed', m.id === incogMode ? 'true' : 'false');
+      b.dataset.mode = m.id;
+      b.textContent = L(m.fr, m.en);
+      b.addEventListener('click', function () {
+        if (busy || m.id === incogMode) return;
+        incogMode = m.id;
+        try { localStorage.setItem(MODEKEY, incogMode); } catch (e) {}
+        renderModeBar();
+        renderOpponent();
+      });
+      box.appendChild(b);
+    });
+    var note = document.getElementById('modeNote');
+    note.textContent = incogMode === 'adaptatif'
+      ? L('Incognu connaît le meilleur coup, mais joue à peu près aussi précisément que toi : si tu joues le 3e ou 4e meilleur coup, il répond dans le même esprit, sans offrir de pièce.',
+          'Incognu knows the best move, but plays about as precisely as you: if you play the 3rd or 4th best move, it answers in the same spirit, without giving pieces away.')
+      : L('Niveau fixe choisi pour cette partie.', 'Fixed level chosen for this game.');
+    var eng = document.getElementById('engineNote');
+    if (eng) eng.textContent = usesStockfish()
+      ? L('Moteur : Stockfish 19 (dans ton navigateur).', 'Engine: Stockfish 19 (in your browser).')
+      : L('Moteur de secours du Labo (Stockfish indisponible).', 'Lab fallback engine (Stockfish unavailable).');
+  }
+
+  function modeLabel() {
+    var m = MODES.filter(function (x) { return x.id === incogMode; })[0] || MODES[0];
+    return L(m.fr, m.en);
+  }
+
   // ---------- progression : quels robots ont été battus ----------
   var PROGKEY = 'labo.echecs.robots', beaten = [];
   try { beaten = JSON.parse(localStorage.getItem(PROGKEY) || '[]'); } catch (e) { beaten = []; }
@@ -1149,11 +1567,20 @@
 
   function showBotResult() {
     var p = estimatePlayerElo();
-    brPlayer.textContent = playerMoves < 10
+    var sfP = usesStockfish() ? estimateFromSamples(playerSamples) : null;
+    if (sfP) {
+      brPlayer.textContent = sfP.n < 8
+        ? L('Ton niveau estimé : encore approximatif (' + sfP.n + ' coups analysés par Stockfish).', 'Your estimated level: still rough (' + sfP.n + ' moves analysed by Stockfish).')
+        : L('Ton niveau estimé : ~' + sfP.elo + ' Elo (estimation approximative, d’après ta perte moyenne de ' + sfP.acpl + ' centi-pions par coup' + (sfP.big ? ' et ' + sfP.big + ' grosse(s) erreur(s)' : '') + ').', 'Your estimated level: ~' + sfP.elo + ' Elo (rough estimate, from your average loss of ' + sfP.acpl + ' centipawns per move' + (sfP.big ? ' and ' + sfP.big + ' big mistake(s)' : '') + ').');
+    } else brPlayer.textContent = playerMoves < 10
       ? L('Ton niveau estimé : approximatif, moins de 10 coups joués.', 'Your estimated level: rough, fewer than 10 moves played.')
       : L('Ton niveau estimé : ~' + p + ' Elo (approximatif).', 'Your estimated level: ~' + p + ' Elo (rough).');
     var botElo = gameBot.adaptive ? incogPlayed : gameBot.elo;
-    brBot.textContent = L(gameBot.name + ' a joué à : ' + botElo + ' Elo',
+    var sfB = usesStockfish() ? estimateFromSamples(botSamples) : null;
+    if (sfB) {
+      brBot.textContent = L(gameBot.name + ' a joué à : ~' + sfB.elo + ' Elo (estimation approximative, perte moyenne ' + sfB.acpl + ' centi-pions' + (sfB.big ? ', ' + sfB.big + ' grosse(s) erreur(s)' : '') + ')' + (gameBot.adaptive ? ' · mode ' + modeLabel() : ''),
+                            gameBot.name + ' played at: ~' + sfB.elo + ' Elo (rough estimate, average loss ' + sfB.acpl + ' centipawns' + (sfB.big ? ', ' + sfB.big + ' big mistake(s)' : '') + ')' + (gameBot.adaptive ? ' · ' + modeLabel() + ' mode' : ''));
+    } else brBot.textContent = L(gameBot.name + ' a joué à : ' + botElo + ' Elo',
                           gameBot.name + ' played at: ' + botElo + ' Elo');
     var best = bestMoves();
     reviewList = best;
@@ -1179,6 +1606,7 @@
       brBest.textContent = L('Pas encore de coup à retenir.', 'No move worth keeping yet.');
     }
     botResult.hidden = false;
+    if (sfPending) { var sq2 = gameSeq; sfPending.then(function () { if (sq2 === gameSeq && over && !botResult.hidden) { sfPending = null; showBotResult(); } }).catch(function () {}); }
   }
   function sayEnd() {
     var st = E.status(state), res = 'draw';
@@ -1267,6 +1695,7 @@
     promo.hidden = true; reviewCard.hidden = true; btnClaim.hidden = true;
     hideBubble(); botResult.hidden = true; playerMoves = 0; playerLosses = []; openingSaid = false;
     reviewOn = false; reviewState = null; reviewMove = null; reviewIdx = -1; reviewList = [];
+    gameSeq++; playerSamples = []; botSamples = []; sfPending = null;
     revBar.hidden = true; btnReview.hidden = true;
     matLine.hidden = true; boardwrap.classList.remove('win', 'lose');
     oppFace.classList.remove('defeated'); clearHint(); renderMoveList();
@@ -1353,9 +1782,35 @@
     clearTimeout(robotTimer);
     robotTimer = setTimeout(function () {
       robotTimer = null;
-      var m = E.think(state, engineSlot());
-      busy = false;
-      if (m) applyMove(m); else { render(); updateStatus(); }
+      if (!usesStockfish()) {
+        var m0 = E.think(state, engineSlot());
+        busy = false;
+        if (m0) applyMove(m0); else { render(); updateStatus(); }
+        return;
+      }
+      var seq = gameSeq, before = state;
+      var waitGrade = sfPending || Promise.resolve();
+      waitGrade.catch(function () {}).then(function () {
+        if (seq !== gameSeq) return null;
+        return sfAnalyse(toFen(before), currentBot.adaptive && incogMode === 'max' ? 16 : SF_DEPTH, SF_TIME);
+      }).then(function (res) {
+        if (seq !== gameSeq || !res) return;
+        showEval(res, before.turn);
+        var pick = chooseBotMove(res);
+        busy = false;
+        if (pick && pick.move) {
+          botSamples.push({ rank: pick.choice.rank, loss: pick.choice.loss });
+          applyMove(pick.move);
+        } else { render(); updateStatus(); }
+      }).catch(function (err) {
+        if (seq !== gameSeq) return;
+        sfOk = false;
+        try { console.warn('Stockfish indisponible, moteur de secours', err); } catch (e) {}
+        var m1 = E.think(state, engineSlot());
+        busy = false;
+        if (m1) applyMove(m1); else { render(); updateStatus(); }
+        renderModeBar();
+      });
     }, 220);
   }
 
@@ -1370,6 +1825,14 @@
     queue.push(log[log.length - 1]);
     renderMoveList();
     if (mover === human) notePlayerMove(log[log.length - 1]);
+    else if (usesStockfish()) {
+      (function (entry, seq) {
+        gradeMove(entry.prev, entry.move).then(function (g) {
+          if (seq !== gameSeq || !g) return;
+          entry.sfRank = g.rank; entry.sfLoss = g.loss;
+        }).catch(function () {});
+      })(log[log.length - 1], gameSeq);
+    }
     else {
       // Échec au roi : le robot ne parle que s'il vient réellement de donner échec.
       var stBot = E.status(state);
@@ -1533,6 +1996,9 @@
     playerLosses = log.filter(function (e) { return e.color === human && typeof e.loss === 'number'; })
                       .map(function (e) { return Math.min(e.loss, 900); });
     botResult.hidden = true; matLine.hidden = true;
+    gameSeq++; sfPending = null;
+    playerSamples = log.filter(function (e) { return e.color === human && typeof e.sfLoss === 'number'; }).map(function (e) { return { rank: e.sfRank, loss: e.sfLoss, ply: e.ply }; });
+    botSamples = log.filter(function (e) { return e.color !== human && typeof e.sfLoss === 'number'; }).map(function (e) { return { rank: e.sfRank, loss: e.sfLoss }; });
     boardwrap.classList.remove('win', 'lose'); oppFace.classList.remove('defeated');
     queue = log.filter(function (e) { return e.loss === null; });
     gamePly = history.length;
@@ -1549,7 +2015,7 @@
   function updateRole() {
     role.hidden = true;
     oppName.textContent = currentBot.name;
-    oppElo.textContent = botEloLabel(currentBot);
+    oppElo.textContent = currentBot.adaptive ? botEloLabel(currentBot) + ' · ' + modeLabel() : botEloLabel(currentBot);
     youName.textContent = L('Joueur', 'Player');
     youSide.textContent = L(human === 'w' ? 'Blancs' : 'Noirs', human === 'w' ? 'White' : 'Black');
     hintLevel.hidden = false;
@@ -1594,6 +2060,28 @@
   level = 1; human = 'w'; flipped = false;
   sideSel.value = 'w';
   renderProg(); renderSilence(); renderVoice(); renderCard(); renderOpponent();
+
+  // ---------- thèmes ----------
+  (function () {
+    var root = document.documentElement, TK = 'labo.echecs.theme', BK = 'labo.echecs.board';
+    var theme = 'tournoi', board = 'theme';
+    try { theme = localStorage.getItem(TK) || theme; board = localStorage.getItem(BK) || board; } catch (e) {}
+    if (['tournoi', 'bois', 'nuit'].indexOf(theme) < 0) theme = 'tournoi';
+    if (['theme', 'vert', 'bleu'].indexOf(board) < 0) board = 'theme';
+    function apply() {
+      root.setAttribute('data-theme', theme);
+      if (board === 'theme') root.removeAttribute('data-board'); else root.setAttribute('data-board', board);
+      document.querySelectorAll('[data-theme-pick]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.themePick === theme ? 'true' : 'false'); });
+      document.querySelectorAll('[data-board-pick]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.boardPick === board ? 'true' : 'false'); });
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'bois' ? '#e9d3b0' : theme === 'nuit' ? '#0b1020' : '#1a120c');
+    }
+    document.querySelectorAll('[data-theme-pick]').forEach(function (b) { b.addEventListener('click', function () { theme = b.dataset.themePick; try { localStorage.setItem(TK, theme); } catch (e) {} apply(); }); });
+    document.querySelectorAll('[data-board-pick]').forEach(function (b) { b.addEventListener('click', function () { board = b.dataset.boardPick; try { localStorage.setItem(BK, board); } catch (e) {} apply(); }); });
+    apply();
+  })();
+  evalFill = document.getElementById('evalFill'); evalTxt = document.getElementById('evalTxt'); renderModeBar();
+  if (sfOk) SF.start().then(function () { renderModeBar(); }).catch(function () { sfOk = false; renderModeBar(); });
   btnHint.addEventListener('click', showHint);
   bcPlay.addEventListener('click', function () { startGame(currentBot); });
   btnReplay.addEventListener('click', function () { startGame(currentBot); });

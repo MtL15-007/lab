@@ -1,0 +1,15 @@
+Stockfish 19 — version « lite », mono-fil, compilée en WebAssembly par stockfish.js
+
+Stockfish : Copyright (C) 2004-2026 The Stockfish developers.
+stockfish.js : Copyright (c) 2026 Chess.com, LLC — Nathan Rugg. https://github.com/nmrugg/stockfish.js
+Paquet npm : stockfish@19.0.2 (https://www.npmjs.com/package/stockfish)
+
+Licence : GNU General Public License v3.0 (voir COPYING.txt dans ce dossier).
+Code source correspondant : https://github.com/nmrugg/stockfish.js/tree/v19.0.2 et https://github.com/official-stockfish/Stockfish
+
+Fichiers non modifiés : stockfish-19-lite-single.js, stockfish-19-lite-single.wasm.
+Ils sont chargés uniquement par la page /echecs/robot, dans un Web Worker séparé.
+
+---
+Stockfish 19, "lite" single-threaded WebAssembly build by stockfish.js (nmrugg / Chess.com, LLC).
+Licensed under GPL-3.0. Unmodified files. Loaded only by /echecs/robot in a separate Web Worker.
