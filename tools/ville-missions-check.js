@@ -1,6 +1,6 @@
 /* Vérification des missions de Ville des Maths 3D.
    Usage : node tools/ville-missions-check.js   (aucune dépendance)
-   Contrôle que static/ville-maths/ville-missions.js contient les 54 missions,
+   Contrôle que static/ville-maths/ville-missions.js contient les 62 missions,
    sans doublon d'identifiant, avec tous les champs remplis en français et en
    anglais, et que chaque mission trouve bien son générateur de question. */
 const fs = require('fs');
@@ -19,7 +19,7 @@ require(path.join(ROOT, 'ville-missions.js'));
 const M = global.window.VILLE_MISSIONS;
 ok('ville-missions.js charge un tableau', Array.isArray(M), typeof M);
 if (!Array.isArray(M)) process.exit(1);
-ok('54 missions', M.length === 54, M.length);
+ok('62 missions', M.length === 62, M.length);
 
 // 2. identifiants uniques et bien formés
 const ids = M.map(m => m.id);
@@ -58,6 +58,9 @@ for (const list of [sci.PHYSICS, sci.CHEMISTRY, lyc.EXTRA_MISSIONS]) {
   for (const m of list || []) if (m && m.gen) gens.add(m.id);
 }
 const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+// Quartier Néon : ses générateurs vivent dans ville-neon.js (même forme, espaces tolérés).
+const neon = fs.existsSync(path.join(ROOT, 'ville-neon.js')) ? fs.readFileSync(path.join(ROOT, 'ville-neon.js'), 'utf8') : '';
+for (const m of neon.matchAll(/\{\s*id:\s*'([a-z][a-z0-9]*)',\s*gen\(\)\s*\{/g)) gens.add(m[1]);
 for (const m of page.matchAll(/\{id:'([a-z][a-z0-9]*)',gen\(\)\{/g)) gens.add(m[1]);
 const noGen = ids.filter(id => !gens.has(id));
 const orphanGen = [...gens].filter(id => !ids.includes(id));
@@ -73,5 +76,5 @@ ok('aucun palier vide', holes.length === 0, holes);
 console.log('\nRépartition :');
 for (const d of DEPTS) console.log('  ' + d.padEnd(9) + [1, 2, 3, 4, 5].map(l => (grid[d + ' ' + l] || 0)).join(' · '));
 
-console.log('\n' + (fails ? fails + ' ÉCHEC(S)' : 'Tout est bon : 54 missions, données complètes.'));
+console.log('\n' + (fails ? fails + ' ÉCHEC(S)' : 'Tout est bon : 62 missions, données complètes.'));
 process.exit(fails ? 1 : 0);

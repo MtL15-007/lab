@@ -1131,6 +1131,7 @@
     // 4. Géométrie statique de toute la ville (1 seul VBO !)
     const staticMB = new MeshBuilder(65536);
     buildStaticCity(staticMB, world);
+    if (window.VilleNeon) { try { window.VilleNeon.buildStatic(staticMB, null); } catch (e) { console.warn('neon static', e); } }
     const staticBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, staticBuf);
     gl.bufferData(gl.ARRAY_BUFFER, staticMB.data.subarray(0, staticMB.count * STRIDE), gl.STATIC_DRAW);
@@ -1749,6 +1750,7 @@
         dynMB.box(pt.x - s, pt.y - s, pt.z - s, pt.x + s, pt.y + s, pt.z + s, pt.col, pt.col, 2, 2, al);
       }
 
+      if (window.VilleNeon) { try { window.VilleNeon.drawDynamic(dynMB, { car, dt, timeSec, low: lowQ, camMode, roll: camState.roll }); } catch (e) { if (!window.__neonErr) { window.__neonErr = String(e); console.warn('neon draw', e); } } }
       if (dynMB.count > 0) {
         gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
         gl.bufferData(gl.ARRAY_BUFFER, dynMB.data.subarray(0, dynMB.count * STRIDE), gl.DYNAMIC_DRAW);

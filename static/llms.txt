@@ -8,7 +8,7 @@ Le Labo is a free educational lab notebook in French, with an English version av
 
 - [Accueil / Home](https://lab.laatigue.com/): présentation du Labo et de ses quatre ateliers (échecs, maths et physique, art numérique, gaming et vidéos).
 - [Jeux éducatifs / Educational games](https://lab.laatigue.com/jeux/): Ville des Maths 3D, Nombres fléchés, le coin des énigmes et le robot d’échecs, en ligne ou hors connexion.
-- [Ville des Maths 3D / Maths City 3D](https://lab.laatigue.com/ville-maths/): jeu en 3D avec 3 départements (maths, physique, chimie), 54 missions sur 5 paliers, bibliothèque de cours, duel à 2 joueurs, défi du jour et mode infini.
+- [Ville des Maths 3D / Maths City 3D](https://lab.laatigue.com/ville-maths/): jeu en 3D avec 3 départements (maths, physique, chimie), 62 missions sur 5 paliers, bibliothèque de cours, duel à 2 joueurs, défi du jour et mode infini.
 - [Nombres fléchés / Number crosswords](https://lab.laatigue.com/sciences/mots-fleches/): grilles de nombres et de mots à compléter, en trois niveaux, avec chrono, indices et étoiles.
 - [Le coin des énigmes / Riddles corner](https://lab.laatigue.com/enigmes): cinq grands classiques de la logique, avec trois indices chacun et une solution verrouillée par une équation.
 

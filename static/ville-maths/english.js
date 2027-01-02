@@ -8,11 +8,12 @@
       jardin: 'Olive Tree Garden', marche: 'Market', tour: 'Radio Tower', taxis: 'Taxi Company',
       mairie: 'City Hall', parc: 'Central Park', stade: 'Stadium', lac: 'Lake',
       college: 'Youth Center', musee: 'Science Museum', galerie: 'Shopping Mall',
-      parking: 'Parking Lot', cinema: 'Movie Theater', centrale: 'Solar Power Plant'
+      parking: 'Parking Lot', cinema: 'Movie Theater', centrale: 'Solar Power Plant',
+      neonporte: 'Neon Gate', neonpi: 'Pi Square', neonsum: 'Sigma Tower', neonsqrt: 'Root Gallery'
     },
     districts: {
       centre: 'Downtown', jardins: 'The Gardens', ateliers: 'The Workshops',
-      campus: 'Science Campus', loisirs: 'Fun Zone'
+      campus: 'Science Campus', loisirs: 'Fun Zone', neon: 'Neon District'
     },
     landmarks: {
       'Tour Horizon': 'Horizon Tower', 'Grande roue': 'Ferris Wheel', 'Planétarium': 'Planetarium',
@@ -69,7 +70,7 @@
       btnR: '<b>R</b><span>Reverse</span>',
       stKicker: 'Le Labo · 📐 Maths · ⚡ Physics · 🧪 Chemistry in 3D',
       stTitle: 'Maths City 3D',
-      stIntro: 'Explore the city in 3D: <b>3 departments</b> (Maths, Physics, Chemistry), <b>54 missions</b> on 5 difficulty tiers, from the warm-up to the grand challenge, a <b>Daily challenge</b> and an <b>Infinite Mode</b>!',
+      stIntro: 'Explore the city in 3D: <b>3 departments</b> (Maths, Physics, Chemistry), <b>62 missions</b> on 5 difficulty tiers, from the warm-up to the grand challenge, a <b>Daily challenge</b> and an <b>Infinite Mode</b>!',
       stVeh: 'Choose your vehicle <span style="font-weight:600;color:#5a6488;font-size:13px">(the others unlock as you win stars)</span>:',
       bQuickInf: '♾️ Infinite Mode',
       bHow: 'How to play',

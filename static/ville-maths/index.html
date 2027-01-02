@@ -402,7 +402,7 @@ body.touch .spd-dial b{font-size:19px}
   <div class="hero-start">
    <p data-i18n="stKicker" class="kicker" style="color:#5b2a00">Le Labo · 📐 Maths · ⚡ Physique · 🧪 Chimie en 3D</p>
    <h1 data-i18n="stTitle">Ville des Maths 3D</h1>
-   <p data-i18n="stIntro" style="margin:0;font-weight:600">Explore la ville en 3D : <b>3 départements</b> (Maths, Physique, Chimie), <b>54 missions</b> sur 5 paliers de difficulté, de l’échauffement au grand défi, un <b>Défi du jour</b> et un <b>Mode Infini</b> !</p>
+   <p data-i18n="stIntro" style="margin:0;font-weight:600">Explore la ville en 3D : <b>3 départements</b> (Maths, Physique, Chimie), <b>62 missions</b> sur 5 paliers de difficulté, de l’échauffement au grand défi, un <b>Défi du jour</b> et un <b>Mode Infini</b> !</p>
    <div class="rankbar" id="startRank">🌱 Apprenti chercheur</div>
   </div>
   <p data-i18n="stVeh" style="margin:0 0 4px;font-weight:700">Choisis ton véhicule <span style="font-weight:600;color:#5a6488;font-size:13px">(les autres se débloquent en gagnant des étoiles)</span> :</p>
@@ -632,6 +632,7 @@ body.touch .spd-dial b{font-size:19px}
 </div>
 <script src="../share-challenge.js"></script>
 <script src="ville-3d.js"></script>
+<script src="ville-neon.js"></script>
 <script src="ville-sfx.js"></script>
 <script>function __tx(f,e){try{return window.__vEN&&window.__vEN()?e:f}catch(_){return f}}</script>
 <script src="sciences-data.js"></script>
@@ -648,7 +649,7 @@ body.touch .spd-dial b{font-size:19px}
 'use strict';
 const $=s=>document.querySelector(s);
 const cv=$('#game'),ctx=cv.getContext('2d'),cv3=$('#game3d');
-const B=520,W=120,NX=6,NY=5,WW=NX*B+W,WH=NY*B+W,LANE=30,SW=18;
+const B=520,W=120,NX=6,NY=5,WW=NX*B+W+(window.VilleNeon?window.VilleNeon.X1-(NX*B+W):0),WH=NY*B+W,LANE=30,SW=18;
 const TAU=Math.PI*2;
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -673,6 +674,7 @@ const PLACES={
  parking:{i:1,j:4,name:'Parking'}, cinema:{i:4,j:4,name:'Cinéma'}, centrale:{i:5,j:4,name:'Centrale solaire'}
 };
 for(const k in PLACES){const p=PLACES[k];p.key=k;const r=blockRect(p.i,p.j);p.cx=r.x+r.w/2;p.cy=r.y+r.h/2;p.mx=p.cx;p.my=(p.j+1)*B+LANE;}
+if(window.VilleNeon)window.VilleNeon.addPlaces(PLACES);
 const placeAt=(i,j)=>Object.values(PLACES).find(p=>p.i===i&&p.j===j);
 
 /* ---------------- Quartiers et monuments ---------------- */
@@ -681,9 +683,10 @@ const DISTRICTS={
  jardins:{name:'Les Jardins',icon:'🏡',col:'#5fae5a'},
  ateliers:{name:'Les Ateliers',icon:'🏭',col:'#c98a3d'},
  campus:{name:'Le Campus des sciences',icon:'🔭',col:'#4aa8ff'},
- loisirs:{name:'Les Loisirs',icon:'🎡',col:'#e84393'}
+ loisirs:{name:'Les Loisirs',icon:'🎡',col:'#e84393'},
+ neon:{name:'Quartier Néon',icon:'🌃',col:'#ff4fc3'}
 };
-const districtOf=(i,j)=>j>=4?'loisirs':i<=1?'jardins':(i<=3&&j<=2)?'centre':j<=1?'ateliers':'campus';
+const districtOf=(i,j)=>i>=NX?'neon':j>=4?'loisirs':i<=1?'jardins':(i<=3&&j<=2)?'centre':j<=1?'ateliers':'campus';
 const LANDMARKS=[];
 const landmark=(name,icon,x,y,h)=>LANDMARKS.push({name,icon,x,y,h});
 
@@ -987,6 +990,7 @@ function buildLayer(){
  mini=document.createElement('canvas');const ms=0.12;mini.width=WW*ms|0;mini.height=WH*ms|0;const m=mini.getContext('2d');
  m.drawImage(layer,0,0,mini.width,mini.height);m.fillStyle='rgba(0,0,0,.08)';m.fillRect(0,0,mini.width,mini.height);
  for(const b of buildings){m.fillStyle=b.col;m.fillRect(b.x*ms,b.y*ms,b.w*ms,b.h*ms);}
+ if(window.VilleNeon){window.VilleNeon.paintGround(g);window.VilleNeon.paintGround(g2);window.VilleNeon.buildStatic({box(){},rotBox(){}},rects);m.drawImage(layer,0,0,mini.width,mini.height);m.fillStyle='rgba(0,0,0,.08)';m.fillRect(0,0,mini.width,mini.height);for(const b of buildings){m.fillStyle=b.col;m.fillRect(b.x*ms,b.y*ms,b.w*ms,b.h*ms);}}
 }
 const PLAZA_TILES={centre:['#c8c2b6','#bab3a6','#8f8a82'],jardins:['#d8c6a0','#cbb68e','#9d8a68'],ateliers:['#bdb6aa','#aea697','#857e72'],campus:['#cf9a7a','#c2896a','#8e5f48'],loisirs:['#e7c08f','#dbae7c','#a87f58']};
 function drawStatic(g,s){
@@ -1337,6 +1341,8 @@ if(window.createLyceeMissions){
  if(lyc&&lyc.EXTRA_MISSIONS)__addGen(lyc.EXTRA_MISSIONS);
 }
 
+if(window.VilleNeon)__addGen(window.VilleNeon.missions({ri,pick,F,tx:__tx}));
+
 /* Jointure : la donnée de ville-missions.js, le générateur de la page ou des modules.
    L'ordre est celui du fichier de données, donc celui d'avant. */
 const MISSION_DATA=Array.isArray(window.VILLE_MISSIONS)?window.VILLE_MISSIONS:[];
@@ -1640,7 +1646,7 @@ function updateCar(dt){
  // Accélérateur progressif (pas d'à-coup au démarrage)
  const thGoal=(brake||wantRev)?0:(turboActive?1:th);
  thVal+=(thGoal-thVal)*ek(thGoal>thVal?5:9);
- const boostMul=turboActive?1.26:1,vmaxBase=v.max*dm.speedMul,accBase=v.acc*dm.accMul;
+ const boostMul=turboActive?1.26:1,vmaxBase=v.max*dm.speedMul*(window.VilleNeon?window.VilleNeon.speedMul():1),accBase=v.acc*dm.accMul;
  let fx=Math.cos(car.a),fy=Math.sin(car.a);let vf=car.vx*fx+car.vy*fy;
  const absVf=Math.abs(vf),goingBack=vf<-6||(wantRev&&vf<=16);
  // Rayon de virage : serré à basse vitesse, plus large à haute vitesse (vitesse de rotation plafonnée)
@@ -1789,7 +1795,7 @@ function render(dt=0.016){
  const mks=markers();
  if(v3d&&camMode!=='2d'){
   cv3.style.display='block';
-  v3d.renderFrame({car,ai,peds,route:curRoute,markers:mks,night,dusk:dk,camMode,turbo:turboActive,dt,timeSec:performance.now()/1000,cssW,cssH,dpr,steerInput:lastSteer,guides:window.__v3guides||null,lights:LIGHTS.map(L=>({poles:L.poles,x:L.x,y:L.y,s:[lightState(L,0),lightState(L,1)]})),kstars:KSTARS.filter(k=>!save.know.includes(k.id))});
+  v3d.renderFrame({car,ai,peds,route:curRoute,markers:mks,night:window.VilleNeon?Math.max(night,window.VilleNeon.nightBoost()):night,dusk:dk,camMode,turbo:turboActive,dt,timeSec:performance.now()/1000,cssW,cssH,dpr,steerInput:lastSteer,guides:window.__v3guides||null,lights:LIGHTS.map(L=>({poles:L.poles,x:L.x,y:L.y,s:[lightState(L,0),lightState(L,1)]})),kstars:KSTARS.filter(k=>!save.know.includes(k.id))});
   render3DOverlay(tp,mks,night);
   return;
  }
@@ -2759,7 +2765,8 @@ let last=performance.now(),hudT=0;
 function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
  if(!document.hidden){
   if(targetDayT!==null){const diff=((targetDayT-(dayT%180)+270)%180)-90;if(Math.abs(diff)<0.45){dayT=targetDayT;targetDayT=null;}else{dayT=(dayT+diff*Math.min(1,dt*4.8)+180)%180;}}
-  if(playing&&!overlayOpen()){if(targetDayT===null)dayT+=dt;lightT+=dt;updateCar(dt);for(const c of ai)updateAI(c,dt);for(const p of peds)updatePed(p,dt);checkWorld(dt);navVoice(dt);
+  if(window.VilleNeon)window.VilleNeon.update(dt,playing&&!overlayOpen());
+ if(playing&&!overlayOpen()){if(targetDayT===null)dayT+=dt;lightT+=dt;updateCar(dt);for(const c of ai)updateAI(c,dt);for(const p of peds)updatePed(p,dt);checkWorld(dt);navVoice(dt);
    if(active){active.time+=dt;const d=PLACES[active.m.dest];if(Math.hypot(d.mx-car.x,d.my-car.y)<70){car.vx*=.3;car.vy*=.3;sfx('arrive');say('You have arrived.',true);openQuiz();}}
    else if(gpsTarget){const d=PLACES[gpsTarget];if(Math.hypot(d.mx-car.x,d.my-car.y)<55){gpsTarget=null;curRoute=null;toast(tr('Tu es arrivé ! Appuie sur Espace / A pour démarrer.','You have arrived! Press Space / A to start.'));say('You have arrived.',true);}}}
   render(dt);hudT-=dt;if(hudT<=0){hudT=0.12;const k=kmh();$('#spd').textContent=k;const arc=$('#spdArc');if(arc){const frac=Math.min(1,k/95);arc.style.strokeDashoffset=(107*(1-frac)).toFixed(1);arc.style.stroke=turboActive?'#38bdf8':car.rev?'#ff5a4e':frac>0.72?'#ffd23f':frac>0.38?'#4aa8ff':'#19c3a6';}$('#speed').classList.toggle('rev',!!car.rev);$('#speed').classList.toggle('turbo',!!turboActive);$('#boostBar').style.width=Math.round(boost*100)+'%';updTimeIcon();updTheme();updObjective();updPrompt();if(amb){amb.music.setDrive(playing?Math.min(1,speed()/290):0);amb.music.setFocus(!$('#quiz').classList.contains('hidden'));}}
@@ -2769,6 +2776,7 @@ buildLayer();
 const DISTRICT_BEACONS=[{k:'centre',x:2.5*B+W/2,y:1.5*B+W/2,col:DISTRICTS.centre.col},{k:'jardins',x:1*B+W/2,y:2*B+W/2,col:DISTRICTS.jardins.col},{k:'ateliers',x:4.5*B+W/2,y:1*B+W/2,col:DISTRICTS.ateliers.col},{k:'campus',x:4.5*B+W/2,y:3*B+W/2,col:DISTRICTS.campus.col},{k:'loisirs',x:3*B+W/2,y:4.5*B+W/2,col:DISTRICTS.loisirs.col}];
 if(window.createVille3D){try{v3d=window.createVille3D(cv3,{WW,WH,buildings,trees,lamps,statics,props,lights:LIGHTS,car,groundCanvas:groundLayer,districtBeacons:DISTRICT_BEACONS});}catch(e){console.warn('3D fallback to 2D:',e);v3d=null;}}
 if(!v3d)camMode='2d';
+if(window.VilleNeon)window.VilleNeon.setup({car,isEN:()=>isEN(),toast:(t,ms)=>toast(t,ms),sfx:(n)=>sfx(n),canAct:()=>playing&&!overlayOpen(),gps:(k)=>{gpsTarget=k;curRoute=null;playing=true;hide('#start');hide('#menu');toast(tr('GPS : Quartier Néon — suis la ligne bleue vers l’est, par le tunnel.','GPS: Neon District — follow the blue line east, through the tunnel.'),3600);}});
 if(window.VilleSFX)window.VilleSFX.setEnabled(!!save.sound);resize();setSoundBtn();updCamBtn();updDriveBtn();updTimeIcon();updHud();applyLang();openStart();openFromLink();
 try{
  const qDuel=new URLSearchParams(location.search).get('duel');
